@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-master-e70fdc7-level",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/e70fdc77742cc2511d5699b484ce534588c2212c/src/kernel/level.cpp",
+    "sha256": "8b940f545bedaa3e3333f92e97575df9868df731e1e1c97dd2745207af73c5d3",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-master-e70fdc7-level/excerpt.txt",
+      "sha256": "1f2fbd95de367ea30fed93a38d21dc056881b1761b4fff17b2f5da18eaeb787b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel universe levels on lean4 master at e70fdc77742cc2511d5699b484ce534588c2212c (committed 2026-10-01), to check whether the level-equivalence gap is still present upstream. Original: https://raw.githubusercontent.com/leanprover/lean4/e70fdc77742cc2511d5699b484ce534588c2212c/src/kernel/level.cpp, sha256 8b940f545bedaa3e3333f92e97575df9868df731e1e1c97dd2745207af73c5d3."
+    }
+  ]
+}

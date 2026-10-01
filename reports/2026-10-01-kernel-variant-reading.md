@@ -81,7 +81,7 @@ The proofs use only the standard axioms.
 
 `tests/LevelEquivGap.lean` shows this on the pinned toolchain: both conversions between `Sort (imax u 3)` and `Sort (max u 3)` are rejected, and the `max`/`max` control is accepted. The mirror reproduces both normal forms exactly.
 
-This rejects valid terms, so it is incompleteness, not unsoundness. It is reachable only by building terms directly, because the elaborator simplifies `imax u 3` first. I have not checked whether it is already reported upstream; filing it is outward-facing and waits for the owner's go-ahead.
+This rejects valid terms, so it is incompleteness, not unsoundness. It is reachable only by building terms directly, because the elaborator simplifies `imax u 3` first. It is already reported upstream as leanprover/lean4#12747 (open, P-low); `2026-10-01-level-equivalence-gap.md` verifies it against the semantics, the elaborator, and the four other kernels.
 
 **Still to do:**
 - `check_uniform_ind_occs` and nested-inductive elimination (the #14576 and #14582 site), read against ind-models, which constructs the same objects independently.

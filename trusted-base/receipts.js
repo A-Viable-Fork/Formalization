@@ -952,6 +952,26 @@ const RECEIPTS = [
     "end": 346,
     "quote": "auto l1 = normalize(imax_lhs(r));\n        auto l2 = normalize(imax_rhs(r));\n        return mk_succ(mk_imax(l1, l2), p.second);",
     "note": "The imax case returns mk_imax's result without re-normalizing; when mk_imax turns it into a max, the arguments are not sorted."
+  },
+  {
+    "id": "K096",
+    "source": "lean4-master-e70fdc7-level",
+    "file": "trusted-base/sources/lean4-master-e70fdc7-level/excerpt.txt",
+    "sha256": "1f2fbd95de367ea30fed93a38d21dc056881b1761b4fff17b2f5da18eaeb787b",
+    "start": 220,
+    "end": 346,
+    "quote": "auto l1 = normalize(imax_lhs(r));\n        auto l2 = normalize(imax_rhs(r));\n        return mk_succ(mk_imax(l1, l2), p.second);",
+    "note": "The imax case is unchanged on master as of 2026-10-01."
+  },
+  {
+    "id": "K097",
+    "source": "lean4-master-e70fdc7-level",
+    "file": "trusted-base/sources/lean4-master-e70fdc7-level/excerpt.txt",
+    "sha256": "1f2fbd95de367ea30fed93a38d21dc056881b1761b4fff17b2f5da18eaeb787b",
+    "start": 795,
+    "end": 953,
+    "quote": "bool is_equivalent(level const & lhs, level const & rhs) {\n    check_system(\"level constraints\");\n    return lhs == rhs || normalize(lhs) == normalize(rhs);\n}",
+    "note": "is_equivalent unchanged on master."
   }
 ];
 

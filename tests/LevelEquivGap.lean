@@ -4,7 +4,8 @@ normal forms, and `normalize` does not put `imax u k` (k a nonzero literal) and 
 same form, although the two levels are equal under every assignment. The kernel therefore
 rejects conversions between `Sort (imax u 3)` and `Sort (max u 3)`. This is incompleteness (a
 valid term rejected), not unsoundness. The elaborator simplifies `imax u 3` before the kernel
-sees it, so the gap is reachable only by building terms directly.
+sees it, so the gap is reachable only by building terms directly. Reported upstream as
+leanprover/lean4#12747; verification in reports/2026-10-01-level-equivalence-gap.md.
 
 This file records the behaviour on the pinned toolchain. Run: `lake env lean tests/LevelEquivGap.lean`.
 It prints the mirror's normal forms, then sends three definitions straight to the kernel with
