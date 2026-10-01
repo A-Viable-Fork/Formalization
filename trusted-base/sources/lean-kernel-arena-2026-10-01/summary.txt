@@ -1,0 +1,117 @@
+Lean Kernel Arena results, revision 66c354d695968cd4e43dea7d75bb5d9cd9760064, generated 2026-10-01 16:39:50 UTC.
+Tests: 221 (accept 132, either 18, reject 71).
+Lean versions the tests were exported with: 4.29.1, 4.33.0, 4.34.0, 4.34.0-rc2, 4.34.1.
+
+Per checker: invalid tests rejected / wrongly accepted; valid tests accepted / wrongly rejected; declined, timeouts or errors.
+checker canonical-min (version kernel-arena (0acb45d), https://github.com/FrederickPu/Canonical-min): invalid 25 rejected / 1 wrongly accepted; valid 41 accepted / 50 wrongly rejected; declined, timeout or error 92.
+checker con-leche (version a31e829, https://github.com/leanprover/con-leche): invalid 68 rejected / 0 wrongly accepted; valid 126 accepted / 0 wrongly rejected; declined, timeout or error 9.
+checker con-ron (version 2cfc5fb, https://github.com/leanprover/con-ron): invalid 68 rejected / 0 wrongly accepted; valid 126 accepted / 0 wrongly rejected; declined, timeout or error 9.
+checker eink0rn (version 1.1.6, https://github.com/Timeroot/eink0rn): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker evmlean (version 0.5.0, https://github.com/FawadHa1der/evm_proof_checker): invalid 67 rejected / 0 wrongly accepted; valid 104 accepted / 0 wrongly rejected; declined, timeout or error 32.
+checker ind-models (version 86caadd, https://github.com/nomeata/lean-inductive-models): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker kiota (version 0.1.0, https://github.com/sankalpsthakur/kiota): invalid 71 rejected / 0 wrongly accepted; valid 125 accepted / 1 wrongly rejected; declined, timeout or error 6.
+checker lazylean (version 0.3.0, https://github.com/corun1024/lazylean): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker lean4cobol (version d2e7b79, https://github.com/kim-em/lean4cobol.git): invalid 71 rejected / 0 wrongly accepted; valid 124 accepted / 0 wrongly rejected; declined, timeout or error 8.
+checker lean4lean (version arena (bce3448), https://github.com/digama0/lean4lean): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker mathgraph (version flash, https://github.com/metalogiclabs/mathgraph-lean-kernel): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker metalean-fast (version cc8ccb6, https://github.com/intgrah/metalean): invalid 67 rejected / 1 wrongly accepted; valid 127 accepted / 0 wrongly rejected; declined, timeout or error 8.
+checker metalean-slow (version cc8ccb6, https://github.com/intgrah/metalean): invalid 60 rejected / 0 wrongly accepted; valid 104 accepted / 0 wrongly rejected; declined, timeout or error 44.
+checker mini (version 7ea4f55, https://github.com/nomeata/lean-mini-kernel): invalid 62 rejected / 0 wrongly accepted; valid 104 accepted / 0 wrongly rejected; declined, timeout or error 38.
+checker nanobruijn (version 4f9b955, https://github.com/nomeata/nanobruijn): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker nanoclo (version a2aa37e, https://github.com/sgraf812/nanoclo): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker nanoclo-fortran (version b3a13ef, https://github.com/kim-em/nanoclo-fortran): invalid 71 rejected / 0 wrongly accepted; valid 131 accepted / 1 wrongly rejected; declined, timeout or error 0.
+checker nanoda (version 4c544ed, https://github.com/ammkrn/nanoda_lib): invalid 71 rejected / 0 wrongly accepted; valid 130 accepted / 0 wrongly rejected; declined, timeout or error 2.
+checker official (version v4.34.1, official distribution): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker overfull (version b275736, https://github.com/kim-em/overfull): invalid 65 rejected / 0 wrongly accepted; valid 102 accepted / 0 wrongly rejected; declined, timeout or error 41.
+checker parse-only (version v4.34.1, official distribution): invalid 6 rejected / 65 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker rpylean (version v2026.9.1, https://github.com/Julian/rpylean): invalid 68 rejected / 3 wrongly accepted; valid 124 accepted / 2 wrongly rejected; declined, timeout or error 6.
+checker sokonanoda (version 708859e, https://github.com/intgrah/sokonanoda): invalid 69 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 2.
+checker tenet (version 0.11.1, https://github.com/keithadler/tenet): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.
+checker vow-lean-kernel (version 0.1.0, https://github.com/pmatos/vow-lean-kernel): invalid 64 rejected / 5 wrongly accepted; valid 113 accepted / 1 wrongly rejected; declined, timeout or error 20.
+
+Invalid tests wrongly accepted, with the checkers that accepted them:
+test bugs/constlevels: accepted by parse-only.
+test bugs/ctor-num-fields: accepted by parse-only.
+test bugs/k-rec-conv: accepted by parse-only.
+test bugs/large-elim-param: accepted by parse-only, rpylean, vow-lean-kernel.
+test bugs/large-elim-prop-bool: accepted by parse-only, rpylean, vow-lean-kernel.
+test bugs/level-imax-leq: accepted by parse-only.
+test bugs/level-imax-normalization: accepted by parse-only.
+test bugs/nat-rec-k-lie: accepted by parse-only.
+test bugs/nat-rec-rules: accepted by parse-only.
+test bugs/nested-unused-param: accepted by metalean-fast, parse-only.
+test bugs/orphan-rec: accepted by parse-only.
+test bugs/proj-non-structure: accepted by parse-only.
+test bugs/proj-of-imax-prop: accepted by parse-only.
+test bugs/proj-of-stuck-prop: accepted by parse-only.
+test bugs/proj-of-subst-prop: accepted by parse-only.
+test bugs/rec-k-lie: accepted by parse-only.
+test bugs/rec-missing-ih: accepted by parse-only, rpylean.
+test bugs/rec-of-subst-prop: accepted by parse-only.
+test other/extra-rec: accepted by parse-only.
+test other/nat-lit-add-bad: accepted by parse-only.
+test other/orphan-ctor: accepted by parse-only, vow-lean-kernel.
+test other/proj-of-prop: accepted by parse-only.
+test perf/refute-cheap-first: accepted by parse-only.
+test perf/refute-cheap-last: accepted by parse-only.
+test tutorial/002_badDef: accepted by parse-only.
+test tutorial/009_forallSortBad: accepted by parse-only.
+test tutorial/010_nonTypeType: accepted by parse-only.
+test tutorial/011_nonTypeAxiom: accepted by canonical-min, parse-only.
+test tutorial/012_nonPropThm: accepted by parse-only.
+test tutorial/014_selfProof: accepted by parse-only, vow-lean-kernel.
+test tutorial/019_tut06_bad01: accepted by parse-only.
+test tutorial/046_inductBadNonSort: accepted by parse-only.
+test tutorial/047_inductBadNonSort2: accepted by parse-only.
+test tutorial/048_inductLevelParam: accepted by parse-only.
+test tutorial/049_inductTooFewParams: accepted by parse-only.
+test tutorial/050_inductWrongCtorParams: accepted by parse-only.
+test tutorial/051_inductWrongCtorResParams: accepted by parse-only.
+test tutorial/052_inductWrongCtorResLevel: accepted by parse-only.
+test tutorial/053_inductInIndex: accepted by parse-only.
+test tutorial/054_indNeg: accepted by parse-only.
+test tutorial/056_reduceCtorType.mk: accepted by parse-only.
+test tutorial/057_indNegReducible: accepted by parse-only.
+test tutorial/061_typeWithTooHighTypeField.mk: accepted by parse-only.
+test tutorial/073_BogusRecursor: accepted by parse-only, vow-lean-kernel.
+test tutorial/087_projOutOfRange: accepted by parse-only.
+test tutorial/088_projNotStruct: accepted by parse-only.
+test tutorial/090_projProp2: accepted by parse-only.
+test tutorial/092_projProp4: accepted by parse-only.
+test tutorial/093_projProp5: accepted by parse-only.
+test tutorial/094_projProp6: accepted by parse-only.
+test tutorial/096_projIndexData: accepted by parse-only.
+test tutorial/097_projIndexData2: accepted by parse-only.
+test tutorial/100_ruleKbad: accepted by parse-only.
+test tutorial/101_ruleKAcc: accepted by parse-only.
+test tutorial/105_proofIrrelevanceBad: accepted by parse-only.
+test tutorial/111_indexedUnitEta: accepted by parse-only.
+test tutorial/113_indexedStructEta: accepted by parse-only.
+test tutorial/116_funEtaBad: accepted by parse-only.
+test tutorial/117_reflOccLeft: accepted by parse-only.
+test tutorial/118_reflOccInIndex: accepted by parse-only.
+test tutorial/125_accRecNoEta: accepted by parse-only.
+test tutorial/136_misnamed_rec_user: accepted by parse-only.
+test tutorial/137_dup_rec_def2: accepted by parse-only.
+test tutorial/140_falseFromUnsafe: accepted by parse-only.
+test tutorial/141_falseFromPartial: accepted by parse-only.
+
+Regression tests in bugs/, with the Lean issue or pull request numbers their descriptions cite:
+test bugs/constlevels (expect reject, exported with Lean 4.29.1; cites #10577): Regression test for undefined behavior in `lazy_delta_reduction_step` in the official kernel
+test bugs/ctor-num-fields (expect reject, exported with Lean 4.34.1; cites none): Proof of False via trusted `numFields` on a constructor.
+test bugs/k-rec-conv (expect reject, exported with Lean 4.34.1; cites none): Bogus proof that tests for incorrectly implemented K-like reduction.
+test bugs/large-elim-param (expect reject, exported with Lean 4.29.1; cites none): Proof of False via incorrect large elimination restriction.
+test bugs/large-elim-prop-bool (expect reject, exported with Lean 4.34.1; cites none): Proof of `False` by allowing a `Prop` inductive to have the same recursor
+test bugs/level-imax-leq (expect reject, exported with Lean 4.29.1; cites none): Proof of False via incorrect universe level comparison for `imax`.
+test bugs/level-imax-normalization (expect reject, exported with Lean 4.29.1; cites none): Proof of False via incorrect universe level normalization for `imax`.
+test bugs/nat-rec-k-lie (expect reject, exported with Lean 4.29.1; cites none): Proof of False via trusted `k` on `Nat.rec`.
+test bugs/nat-rec-rules (expect reject, exported with Lean 4.29.1; cites none): Proof of False via incorrect recursor rule validation.
+test bugs/nested-unused-param (expect reject, exported with Lean 4.34.1; cites none): Checks that the parameters of a nested inductive application are type-checked
+test bugs/orphan-rec (expect reject, exported with Lean 4.29.1; cites none): Proof of `False` from a recursor that claims not to belong to any inductive
+test bugs/proj-non-structure (expect reject, exported with Lean 4.34.1; cites none): `Bad` has two constructors, so projections should not be allowed.
+test bugs/proj-of-imax-prop (expect reject, exported with Lean 4.34.1; cites #14613): A closed proof of `False`, with no axioms, via a data projection out of a
+test bugs/proj-of-stuck-prop (expect reject, exported with Lean 4.34.1; cites #14806, #14807): Proof of `False` by projecting the `Bool` field out of a proposition, exploiting
+test bugs/proj-of-subst-prop (expect reject, exported with Lean 4.34.1; cites #14807): Proof of `False` by projecting the `Bool` field out of a proposition, reached by
+test bugs/rec-k-lie (expect reject, exported with Lean 4.34.1; cites none): False theorem via trusted `k` on a recursor.
+test bugs/rec-missing-ih (expect reject, exported with Lean 4.29.1; cites #14806): Proof of `False` from a generated recursor whose reduction rule drops the
+test bugs/rec-of-subst-prop (expect reject, exported with Lean 4.34.1; cites #14807, #14847): Proof of `False` from a `Prop` that carries a `Type` field, recovered through

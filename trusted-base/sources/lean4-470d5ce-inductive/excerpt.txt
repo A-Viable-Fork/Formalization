@@ -1,0 +1,18 @@
+  established later, by `get_params` and the parameter check in `check_constructors`.
+
+   Later phases inspect the constructor types modulo `whnf`, which can erase an occurrence (as in
+   `(fun _ => Unit) (T Nat)`), and the parametric arguments of a nested occurrence are dropped from
+   the auxiliary declaration altogether, so a non-uniform occurrence could escape checking there.
+   Reduction never creates an occurrence of a datatype being declared, since those are not yet in the
+   environment, so checking the syntactic occurrences here covers all of them. */
+static void check_uniform_ind_occs(
+
+[...]
+
+ly in the
+   temporary environment used to eliminate nested inductives. A declaration naming one is reaching into
+   that environment, where it can be given a type it does not have once the nested types are restored. */
+static void check_no_nested_aux(environment const & env, name const & n, expr const & e) {
+    /* `proj` is included because its structure name is resolved too: the kernel rewrites nested
+       occurrences in the constructor to the auxiliary type, so a projection naming that type matches
+       without the d

@@ -1,0 +1,62 @@
+// Role: ledger of Lean kernel and runtime bugs bearing on soundness, keyed to trusted-base nodes.
+// Contract: exports BUGS. Checked and rendered by scripts/check.mjs.
+// Fields: id; refs (Lean issues and PRs); cls (soundness, runtime-soundness, hardening, non-soundness);
+//   node; what; fixed (version, as the sources state it); caught (which checkers rejected the exploit,
+//   as the sources state it); pinned (receipt showing the fix in the source at the pinned commit, or null);
+//   receipts.
+"use strict";
+
+const BUGS = [
+  { id: "BUG-14576", refs: ["#14576", "#14577", "#14582"], cls: "soundness", node: "TB-K-INDUCTIVE",
+    what: "Phantom parameters of a nested occurrence vanished from the auxiliary type and escaped type checking.",
+    fixed: "patch releases the week of 2026-07-27 (version not stated in the source)",
+    caught: "Current nanoda checks the spot; the exploit passed a week-old nanoda through a separate projection bug. lean4lean shared the bug.",
+    pinned: "K062", receipts: ["K001", "K002", "K003", "K005", "K006", "K009"] },
+  { id: "CVE-2026-72711", refs: ["#14484", "#14498"], cls: "soundness", node: "TB-K-ENV",
+    what: "add_opaque skipped the closure check; a cached type for a discarded local of type False was reused for an unbound variable.",
+    fixed: "4.32.2",
+    caught: "Not stated in the advisory. #print axioms was clean on the exploit.",
+    pinned: "K061", receipts: ["K046", "K047", "K048", "K049"] },
+  { id: "BUG-14613", refs: ["#14613"], cls: "soundness", node: "TB-K-PROP",
+    what: "Sorts were recognized as Prop only syntactically, not up to universe normalization.",
+    fixed: "4.33.1", caught: "nanoda and ind-models rejected the exploit.",
+    pinned: "K058", receipts: ["K025", "K015"] },
+  { id: "BUG-14616", refs: ["#14616"], cls: "soundness", node: "TB-K-INDUCTIVE",
+    what: "Declarations could name the kernel's _nested auxiliary types.",
+    fixed: "4.33.1", caught: "nanoda and ind-models rejected the exploit.",
+    pinned: "K063", receipts: ["K026", "K015"] },
+  { id: "BUG-14806", refs: ["#14806"], cls: "soundness", node: "TB-K-DEFEQ",
+    what: "is_def_eq caching depended on argument order.",
+    fixed: "4.33.1", caught: "nanoda and ind-models rejected the exploits.",
+    pinned: "K059", receipts: ["K027", "K015", "K074"] },
+  { id: "BUG-14807", refs: ["#14807", "#14843"], cls: "soundness", node: "TB-K-PROP",
+    what: "is_prop did not require a sort.",
+    fixed: "4.33.1", caught: "nanoda ACCEPTED the exploit. ind-models rejected it; lean4lean never had the bug.",
+    pinned: "K057", receipts: ["K016", "K017", "K015", "K074"] },
+  { id: "BUG-14838", refs: ["#14838"], cls: "runtime-soundness", node: "TB-RUNTIME",
+    what: "A reference count overflowed, corrupting a kernel object; used to prove False.",
+    fixed: "4.33.1", caught: "nanoda and any checker outside the Lean runtime.",
+    pinned: "K064", receipts: ["K013", "K028", "K018", "K015"] },
+  { id: "BUG-14833", refs: ["#14833"], cls: "runtime-soundness", node: "TB-RUNTIME",
+    what: "Linux release binaries linked GMP 6.1.2, whose known bug was used to prove False.",
+    fixed: "4.33.1 (build requires GMP 6.3.0)", caught: "nanoda and any checker outside the Lean runtime.",
+    pinned: "K065", receipts: ["K014", "K029", "K018", "K015"] },
+  { id: "BUG-14849", refs: ["#14849"], cls: "hardening", node: "TB-K-NAT",
+    what: "Kernel Nat numerals were unbounded; a multi-gigabyte numeral exploited another GMP 6.1.2 bug.",
+    fixed: "after #14833 (version not stated)", caught: "n/a (hardening)",
+    pinned: "K060", receipts: ["K030", "K019"] },
+  { id: "BUG-14607", refs: ["#14607"], cls: "non-soundness", node: "TB-OLEAN",
+    what: "Missing check_no_metavar_no_fvar checks in inductive.cpp.",
+    fixed: "4.33.1", caught: "Caught at export.", pinned: null, receipts: ["K031"] },
+  { id: "BUG-14608", refs: ["#14608"], cls: "non-soundness", node: "TB-K-ENV",
+    what: "Universe parameters of mutual definitions were not checked.",
+    fixed: "4.33.1", caught: "n/a", pinned: null, receipts: ["K032"] },
+  { id: "BUG-14609", refs: ["#14609"], cls: "non-soundness", node: "TB-OLEAN",
+    what: "Exported stubs of partial definitions were not marked unsafe.",
+    fixed: "4.33.1", caught: "Caught at export.", pinned: null, receipts: ["K033"] },
+  { id: "BUG-14615", refs: ["#14615"], cls: "non-soundness", node: "TB-K-INDUCTIVE",
+    what: "A valid inductive declaration was rejected (completeness, not soundness).",
+    fixed: "4.33.1", caught: "n/a", pinned: null, receipts: ["K034"] },
+];
+
+module.exports = { BUGS };

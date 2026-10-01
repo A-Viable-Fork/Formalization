@@ -1,0 +1,12 @@
+ion(SAVE_INFO "SAVE_INFO" ON)
+option(MMAP "MMAP" ON)
+option(RUNTIME_STATS "RUNTIME_STATS" OFF)
+option(BSYMBOLIC "Link with -Bsymbolic to reduce call overhead in shared libraries (Linux)" ON)
+option(USE_GMP "USE_GMP" ON)
+# GMP versions before 6.3.0 contain bugs that can make Lean produce unsound results.
+# When ON, build against whatever GMP is available even if it is older than 6.3.0.
+option(FORCE_GMP "Build against the available GMP even if older than the required 6.3.0" OFF)
+option(USE_MIMALLOC "use mimalloc" ON)
+set(LEAN_MI_SECURE 0 CACHE STRING "Configure mimalloc memory safety mitigations (https://github.com/microsoft/mimalloc/blob/v2.2.7/include/mimalloc/types.h#L56-L60)")
+
+# developmen

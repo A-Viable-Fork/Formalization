@@ -1,0 +1,20 @@
+{
+  "source_id": "demoura-2026-08-01-postmortem-14576",
+  "original": {
+    "url": "https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/",
+    "sha256": "2108faa2a77ea503974d17583d0b1a83719447760038216431c24e03db61547a",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+      "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+      "method": "scripts/html2text.py (tooltips, navigation, scripts and styles dropped; block elements as line breaks; spaces and blank lines collapsed); windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Postmortem for kernel soundness bug #14576 (L. de Moura, 2026-08-01). Original: https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/, sha256 2108faa2a77ea503974d17583d0b1a83719447760038216431c24e03db61547a."
+    },
+    {
+      "path": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt-2.txt",
+      "sha256": "87459cb7e50ffa5c094378cad016e8d4d39c419bbce871d35a99699d4359ec54",
+      "method": "scripts/html2text.py (tooltips, navigation, scripts and styles dropped; block elements as line breaks; spaces and blank lines collapsed); windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Postmortem for kernel soundness bug #14576 (L. de Moura, 2026-08-01). Original: https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/, sha256 2108faa2a77ea503974d17583d0b1a83719447760038216431c24e03db61547a."
+    }
+  ]
+}

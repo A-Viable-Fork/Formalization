@@ -1,0 +1,15 @@
+{
+  "source_id": "carneiro-lean4lean-2403.14064",
+  "original": {
+    "url": "https://arxiv.org/pdf/2403.14064",
+    "sha256": "6c252ceb01b82a5fa93b91a79ef3e48217afc948197a3da8ca9f1f121d73e2ed",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+      "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+      "method": "pypdf PdfReader.extract_text per page, '=====PAGE n' markers, the extractor's word separator replaced by one space, runs of spaces and tabs collapsed; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. M. Carneiro, 'Lean4Lean: Verifying a Typechecker for Lean, in Lean', arXiv:2403.14064. Original: https://arxiv.org/pdf/2403.14064, sha256 6c252ceb01b82a5fa93b91a79ef3e48217afc948197a3da8ca9f1f121d73e2ed."
+    }
+  ]
+}

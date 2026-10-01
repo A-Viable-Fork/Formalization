@@ -1,0 +1,17 @@
+{
+  "source_id": "lean-kernel-arena-2026-10-01",
+  "original": {
+    "url": "https://arena.lean-lang.org/results.json",
+    "sha256": "f02ab0418805e4e87c7e5bc503f2a0ac730441fd717d7ec5b1a6b036f90cf669",
+    "committed": false,
+    "arena_revision": "66c354d695968cd4e43dea7d75bb5d9cd9760064",
+    "timestamp": "2026-10-01 16:39:50 UTC"
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+      "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+      "method": "scripts/arena-summary.py: per-checker counts by expected outcome (declined, timeout and error pooled), the list of invalid tests some checker accepted, and the bugs/ regression tests with cited Lean issue numbers. Deterministic in the original bytes."
+    }
+  ]
+}

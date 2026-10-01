@@ -1,0 +1,768 @@
+// Role: receipts for the trusted-base map. Each binds a quote at UTF-16 offsets in a hashed landed source.
+// Contract: exports RECEIPTS. Written by scripts/receipt.mjs; checked by scripts/check.mjs.
+"use strict";
+
+const RECEIPTS = [
+  {
+    "id": "K001",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 220,
+    "end": 321,
+    "quote": "It is not a valid proof because it exploits a bug in the kernel's handling of nested inductive types.",
+    "note": "#14576 surfaced as an AI-assisted sorry-free 'disproof' of Collatz."
+  },
+  {
+    "id": "K002",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 745,
+    "end": 823,
+    "quote": "they disappear from the generated auxiliary type and thus escape type checking",
+    "note": "Mechanism of #14576: phantom parameters of a nested occurrence escape checking."
+  },
+  {
+    "id": "K003",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 922,
+    "end": 1033,
+    "quote": "The bug is only reachable through metaprogramming, by sending the inductive declaration to the kernel directly.",
+    "note": "Reachability: the frontend would have caught it."
+  },
+  {
+    "id": "K004",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 1100,
+    "end": 1164,
+    "quote": "This is an implementation bug, not a hole in Lean's meta-theory.",
+    "note": "FRO classification of #14576."
+  },
+  {
+    "id": "K005",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 1613,
+    "end": 1777,
+    "quote": "checking with an independent kernel still works, since it required two distinct bugs in two implementations, but users who rely on it need current versions of both.",
+    "note": "The exploit needed a kernel bug and an unrelated, already-fixed nanoda bug."
+  },
+  {
+    "id": "K006",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 1778,
+    "end": 1894,
+    "quote": "lean4lean is affected by the kernel bug, since its handling of inductives is a port of the reference implementation.",
+    "note": "Correlated failure: a port shares the reference kernel's bugs."
+  },
+  {
+    "id": "K007",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 2059,
+    "end": 2118,
+    "quote": "the proof of consistency does not cover inductive types yet",
+    "note": "lean4lean verification status as of 2026-08-01."
+  },
+  {
+    "id": "K008",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 2463,
+    "end": 2581,
+    "quote": "The elaborator is untrusted by design. Soundness cannot depend on an untrusted component refusing to build a bad term.",
+    "note": "Design principle: only the kernel is trusted."
+  },
+  {
+    "id": "K009",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 3030,
+    "end": 3149,
+    "quote": "A follow-up PR (#14582) makes the kernel check that the parameters of a nested occurrence actually behave as parameters",
+    "note": "Structural fix following #14577."
+  },
+  {
+    "id": "K010",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt.txt",
+    "sha256": "437395f69e16229cb9d8d080d7089a98f6ed754fe801f68a5bd8408b8ab491d7",
+    "start": 3588,
+    "end": 3630,
+    "quote": "comparator.live now runs nanoda by default",
+    "note": "Comparator's default second checker."
+  },
+  {
+    "id": "K011",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 220,
+    "end": 341,
+    "quote": "lake build does not protect users from adversarial proofs that try, for example, to corrupt memory using Lean extensions.",
+    "note": "lake build is not an adversarial check."
+  },
+  {
+    "id": "K012",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 536,
+    "end": 607,
+    "quote": "We consider AI-generated proofs a potential source of malicious proofs.",
+    "note": "FRO threat model; applies to everything this repository produces."
+  },
+  {
+    "id": "K013",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 1261,
+    "end": 1387,
+    "quote": "it found a way to overflow the reference counter of a Lean object used by the kernel, corrupt the memory, and then prove False",
+    "note": "Runtime exploit 1 (fixed by #14838)."
+  },
+  {
+    "id": "K014",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 1417,
+    "end": 1533,
+    "quote": "the official Lean distribution for Linux was not using the latest GMP v6.3.0, but v6.1.2, which contains a known bug",
+    "note": "Runtime exploit 2 (fixed by #14833)."
+  },
+  {
+    "id": "K015",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 1587,
+    "end": 1689,
+    "quote": "On August 21, we released Lean v4.33.1 with bug fixes for all issues found during the kernel bug hunt.",
+    "note": "Fix version for the hunt."
+  },
+  {
+    "id": "K016",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 2515,
+    "end": 2653,
+    "quote": "These two PRs fix the implementation of the function that decides whether a type is a proposition. The bogus proof was accepted by nanoda.",
+    "note": "#14807/#14843: the one hunt bug nanoda also accepted."
+  },
+  {
+    "id": "K017",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 2654,
+    "end": 2824,
+    "quote": "lean4lean mirrors the implementation of the main kernel, but it does not have this bug, since its isProp already used ensureSortCore. ind-models rejected the bogus proof.",
+    "note": "Which checkers caught #14807."
+  },
+  {
+    "id": "K018",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 3033,
+    "end": 3136,
+    "quote": "Both bogus proofs are rejected by nanoda, and any other external checker not based on the Lean runtime.",
+    "note": "Runtime bugs are caught by checkers outside the Lean runtime."
+  },
+  {
+    "id": "K019",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 4956,
+    "end": 5052,
+    "quote": "We could not rule out the possibility that there are other, similar exploits based on GMP 6.3.0.",
+    "note": "Residual risk in arbitrary-precision arithmetic."
+  },
+  {
+    "id": "K020",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 5367,
+    "end": 5503,
+    "quote": "Starting with Lean v4.35.0, we will include the command lake check. This command will export and recheck the project using lean4checker.",
+    "note": "lake check from v4.35.0."
+  },
+  {
+    "id": "K021",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 5781,
+    "end": 5891,
+    "quote": "The command lake check --paranoid will export and recheck the project using all kernels distributed with Lean.",
+    "note": "Paranoid mode."
+  },
+  {
+    "id": "K022",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 6340,
+    "end": 6425,
+    "quote": "The soundness bugs in this area were implementation mistakes, not gaps in the theory.",
+    "note": "ind-models derives inductives from first principles."
+  },
+  {
+    "id": "K023",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 6874,
+    "end": 6954,
+    "quote": "verified kernels implemented in Lean are not immune to bugs in the Lean runtime.",
+    "note": "A verified kernel still runs on the runtime."
+  },
+  {
+    "id": "K024",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 1056,
+    "end": 1125,
+    "quote": "None of the groups using publicly available models reported any bugs.",
+    "note": "Hunt coverage note."
+  },
+  {
+    "id": "K025",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 2038,
+    "end": 2157,
+    "quote": "#14613: fix: recognize sorts as Prop up to universe normalization. Both nanoda and ind-models rejected the bogus proof.",
+    "note": "Ledger: #14613."
+  },
+  {
+    "id": "K026",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 2160,
+    "end": 2289,
+    "quote": "#14616 fix: reject declarations naming the kernel's _nested auxiliary types. Both nanoda and ind-models rejected the bogus proof.",
+    "note": "Ledger: #14616."
+  },
+  {
+    "id": "K027",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 2292,
+    "end": 2406,
+    "quote": "#14806 fix: make kernel is_def_eq caching order-independent. Both nanoda and ind-models rejected the bogus proofs.",
+    "note": "Ledger: #14806."
+  },
+  {
+    "id": "K028",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 3139,
+    "end": 3203,
+    "quote": "#14838 fix: freeze objects when their reference count overflows.",
+    "note": "Ledger: #14838 (runtime)."
+  },
+  {
+    "id": "K029",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 3477,
+    "end": 3507,
+    "quote": "#14833 fix: require GMP 6.3.0.",
+    "note": "Ledger: #14833 (runtime, build)."
+  },
+  {
+    "id": "K030",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 4441,
+    "end": 4507,
+    "quote": "#14849 fix: bound the size of Nat numerals computed by the kernel.",
+    "note": "Ledger: #14849 (hardening)."
+  },
+  {
+    "id": "K031",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 3902,
+    "end": 4028,
+    "quote": "#14607 fix: missing check_no_metavar_no_fvar checks at inductive.cpp. This one was caught when we tried to export the exploit.",
+    "note": "Ledger: #14607 (caught by export)."
+  },
+  {
+    "id": "K032",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 4031,
+    "end": 4131,
+    "quote": "#14608 fix: check universe parameters in mutual definitions. This is a bug, but not a soundness bug.",
+    "note": "Ledger: #14608."
+  },
+  {
+    "id": "K033",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 4134,
+    "end": 4261,
+    "quote": "#14609 fix: mark exported stubs of partial definitions as unsafe. This one was also caught when we tried to export the exploit.",
+    "note": "Ledger: #14609 (caught by export)."
+  },
+  {
+    "id": "K034",
+    "source": "demoura-2026-08-24-postmortem-bug-hunt",
+    "file": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+    "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+    "start": 4264,
+    "end": 4373,
+    "quote": "#14615 fix: decide inductive predicates up to universe normalization. This is a bug, but not a soundness bug.",
+    "note": "Ledger: #14615 (completeness)."
+  },
+  {
+    "id": "K035",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 220,
+    "end": 279,
+    "quote": "This includes un-reviewed AI-generated proofs and programs.",
+    "note": "AI-generated proofs fall under 'malicious' in the manual's threat model."
+  },
+  {
+    "id": "K036",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 729,
+    "end": 818,
+    "quote": "check that it reports only the built-in axioms propext, Classical.choice, and Quot.sound.",
+    "note": "Axiom audit standard."
+  },
+  {
+    "id": "K037",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 1112,
+    "end": 1195,
+    "quote": "If axioms with _native in their names are reported, then native evaluation is used.",
+    "note": "Native computation is visible in #print axioms."
+  },
+  {
+    "id": "K038",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 1646,
+    "end": 1703,
+    "quote": "It trusts that the .olean files are structurally correct.",
+    "note": "lean4checker's residual trust."
+  },
+  {
+    "id": "K039",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 2154,
+    "end": 2422,
+    "quote": "Outside the sandbox and out of the reach of possibly malicious code, it validates the exported format, replays the proofs using both Lean's kernel and/or an external checker and also ensures that the proved theorem statements match those in the trusted challenge file.",
+    "note": "What comparator does."
+  },
+  {
+    "id": "K040",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 2874,
+    "end": 2930,
+    "quote": "The plumbing provided by the comparator tool is correct.",
+    "note": "Gold standard residual 2."
+  },
+  {
+    "id": "K041",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 2933,
+    "end": 2974,
+    "quote": "The sandbox used by comparator is secure.",
+    "note": "Gold standard residual 3."
+  },
+  {
+    "id": "K042",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 2977,
+    "end": 3058,
+    "quote": "There is no implementation bug affecting all of the used checkers simultaneously.",
+    "note": "Gold standard residual 4: the independence assumption."
+  },
+  {
+    "id": "K043",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 3061,
+    "end": 3158,
+    "quote": "No human error or misleading presentation of the theorem statement in the trusted challenge file.",
+    "note": "Gold standard residual 5: statement fidelity."
+  },
+  {
+    "id": "K044",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 3607,
+    "end": 3726,
+    "quote": "External checkers (lean4checker, comparator) cannot check such proofs, as they do not have access to the Lean compiler.",
+    "note": "Native computation is outside external checking."
+  },
+  {
+    "id": "K045",
+    "source": "lean-reference-validating-proofs-4.35.0-rc3",
+    "file": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+    "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+    "start": 3965,
+    "end": 4038,
+    "quote": "The Lean.trustCompiler machinery was removed from Lean in version 4.35.0.",
+    "note": "Native computation now introduces per-computation axioms."
+  },
+  {
+    "id": "K046",
+    "source": "vulncheck-cve-2026-72711",
+    "file": "trusted-base/sources/vulncheck-cve-2026-72711/excerpt.txt",
+    "sha256": "429a08c9a2f5fcab2e242991ca730470a124032b8d7a5934542c71a9b13a30eb",
+    "start": 220,
+    "end": 329,
+    "quote": "environment::add_opaque omits the check_no_metavar_no_fvar call that the definition and theorem paths perform",
+    "note": "Root cause."
+  },
+  {
+    "id": "K047",
+    "source": "vulncheck-cve-2026-72711",
+    "file": "trusted-base/sources/vulncheck-cve-2026-72711/excerpt.txt",
+    "sha256": "429a08c9a2f5fcab2e242991ca730470a124032b8d7a5934542c71a9b13a30eb",
+    "start": 755,
+    "end": 845,
+    "quote": "The cache lookup answers before the branch that would test membership of the local context",
+    "note": "Mechanism: inference cache answers first."
+  },
+  {
+    "id": "K048",
+    "source": "vulncheck-cve-2026-72711",
+    "file": "trusted-base/sources/vulncheck-cve-2026-72711/excerpt.txt",
+    "sha256": "429a08c9a2f5fcab2e242991ca730470a124032b8d7a5934542c71a9b13a30eb",
+    "start": 965,
+    "end": 1199,
+    "quote": "The declaration is accepted through the ordinary checked path at maximum kernel checking, without sorry, unsafeCast, debug.skipKernelTC, addDeclWithoutChecking, foreign code or a modified .olean file, and the result carries no axioms.",
+    "note": "#print axioms is clean on this exploit."
+  },
+  {
+    "id": "K049",
+    "source": "vulncheck-cve-2026-72711",
+    "file": "trusted-base/sources/vulncheck-cve-2026-72711/excerpt.txt",
+    "sha256": "429a08c9a2f5fcab2e242991ca730470a124032b8d7a5934542c71a9b13a30eb",
+    "start": 1200,
+    "end": 1252,
+    "quote": "Fixed in 4.32.2 by adding the missing closure check.",
+    "note": "Fix version."
+  },
+  {
+    "id": "K050",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 220,
+    "end": 359,
+    "quote": "showed the consistency\nof Lean with respect to ZFC with𝑛 inaccessible cardinals for\nall𝑛<𝜔, so the soundness story seemed fairly strong.",
+    "note": "Carneiro's thesis: consistency relative to ZFC plus inaccessibles."
+  },
+  {
+    "id": "K051",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 808,
+    "end": 965,
+    "quote": "nested inductive types and𝜂 for structures significantly im-\npact the theory, and as a result the soundness proof from [6]\nis no longer directly applicable.",
+    "note": "Lean 4 features outside the thesis proof."
+  },
+  {
+    "id": "K052",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 2467,
+    "end": 2587,
+    "quote": "the proof has an error in one of the technical lemmas,\nand it remains to be seen if it is possible to salvage the proof.",
+    "note": "Unique typing and definitional inversion downgraded to conjectures."
+  },
+  {
+    "id": "K053",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 3037,
+    "end": 3160,
+    "quote": "The proof\nof soundness is not impacted because there are alternative\nroutes to construct the model that avoid unique typing",
+    "note": "Consistency survives the error."
+  },
+  {
+    "id": "K054",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 1968,
+    "end": 1997,
+    "quote": "Conjecture 2.7( IsDefEq.uniq)",
+    "note": "Unique typing, open."
+  },
+  {
+    "id": "K055",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 1414,
+    "end": 1519,
+    "quote": "verification of some representative functions\nfrom the typechecker. The remainder is left as future work.",
+    "note": "Scope of the verification."
+  },
+  {
+    "id": "K056",
+    "source": "carneiro-lean4lean-2403.14064",
+    "file": "trusted-base/sources/carneiro-lean4lean-2403.14064/excerpt.txt",
+    "sha256": "a79b47f415a3b092f6b95d5eb26a1e824e54d908386dc25055d4b5b4108dcebf",
+    "start": 3609,
+    "end": 3735,
+    "quote": "we plan to formalize more of [6], including\nin particular the proof of relative consistency given a large\ncardinal assumption.",
+    "note": "Relative consistency not yet formalized."
+  },
+  {
+    "id": "K057",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt.txt",
+    "sha256": "4f9d9c5d5f4e420ae0082014221bdbebffd44d95f1a2ec7cf91ef216c7147085",
+    "start": 748,
+    "end": 833,
+    "quote": "bool type_checker::is_prop(expr const & e) {\n    expr s = ensure_sort(infer_type(e));",
+    "note": "#14807 present: is_prop requires a sort."
+  },
+  {
+    "id": "K058",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt.txt",
+    "sha256": "4f9d9c5d5f4e420ae0082014221bdbebffd44d95f1a2ec7cf91ef216c7147085",
+    "start": 1122,
+    "end": 1163,
+    "quote": "return normalizes_to_zero(sort_level(s));",
+    "note": "#14613 present: Prop up to universe normalization."
+  },
+  {
+    "id": "K059",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt.txt",
+    "sha256": "4f9d9c5d5f4e420ae0082014221bdbebffd44d95f1a2ec7cf91ef216c7147085",
+    "start": 1612,
+    "end": 1809,
+    "quote": "void type_checker::cache_success(expr const & t, expr const & s) {\n    if (hash(t) <= hash(s))\n        m_st->m_success.insert(mk_pair(t, s));\n    else\n        m_st->m_success.insert(mk_pair(s, t));",
+    "note": "#14806 present: success cache keyed in a canonical order."
+  },
+  {
+    "id": "K060",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt.txt",
+    "sha256": "4f9d9c5d5f4e420ae0082014221bdbebffd44d95f1a2ec7cf91ef216c7147085",
+    "start": 220,
+    "end": 299,
+    "quote": "Upper bound (in bytes) on the numerals the kernel computes while reducing `Nat`",
+    "note": "#14849 present: bounded Nat numerals."
+  },
+  {
+    "id": "K061",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt.txt",
+    "sha256": "bec4204cdf5b201b2dcafed83287eb374f640905576e91cb2332acb3359bedc8",
+    "start": 220,
+    "end": 588,
+    "quote": "environment environment::add_opaque(declaration const & d, bool check) const {\n    scoped_diagnostics diag(*this, check);\n    opaque_val const & v = d.to_opaque_val();\n    if (check) {\n        type_checker checker(*this, diag.get());\n        check_constant_val(*this, v.to_constant_val(), checker);\n        check_no_metavar_no_fvar(*this, v.get_name(), v.get_value());",
+    "note": "CVE-2026-72711 fix present: add_opaque checks closure."
+  },
+  {
+    "id": "K062",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt",
+    "sha256": "a72f7c8f452b397e37102e9da53a3088c6d0781cf4d7a79c1ee16abf37ffc5ac",
+    "start": 220,
+    "end": 382,
+    "quote": "the parametric arguments of a nested occurrence are dropped from\n   the auxiliary declaration altogether, so a non-uniform occurrence could escape checking there.",
+    "note": "#14582 present: uniform occurrence check, motivated by #14576."
+  },
+  {
+    "id": "K063",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt",
+    "sha256": "a72f7c8f452b397e37102e9da53a3088c6d0781cf4d7a79c1ee16abf37ffc5ac",
+    "start": 831,
+    "end": 921,
+    "quote": "static void check_no_nested_aux(environment const & env, name const & n, expr const & e) {",
+    "note": "#14616 present: reserved _nested prefix."
+  },
+  {
+    "id": "K064",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt.txt",
+    "sha256": "4f44861a0042806280eac5977600526f3a14210c03f050d0f0c314718e2babb2",
+    "start": 220,
+    "end": 321,
+    "quote": "Once in the\nsticky range the object is frozen: it is never freed and its count is no longer adjusted.",
+    "note": "#14838 present: sticky reference counts."
+  },
+  {
+    "id": "K065",
+    "source": "lean4-470d5ce-src-cmake",
+    "file": "trusted-base/sources/lean4-470d5ce-src-cmake/excerpt.txt",
+    "sha256": "5a9e32f98dd780d84cf1c91fcbdf3a101ea9956a7719c7b4d1910044a85c2fc5",
+    "start": 220,
+    "end": 304,
+    "quote": "# GMP versions before 6.3.0 contain bugs that can make Lean produce unsound results.",
+    "note": "#14833 present in the build: GMP 6.3.0 required."
+  },
+  {
+    "id": "K066",
+    "source": "lean4-470d5ce-src-cmake",
+    "file": "trusted-base/sources/lean4-470d5ce-src-cmake/excerpt.txt",
+    "sha256": "5a9e32f98dd780d84cf1c91fcbdf3a101ea9956a7719c7b4d1910044a85c2fc5",
+    "start": 388,
+    "end": 481,
+    "quote": "option(FORCE_GMP \"Build against the available GMP even if older than the required 6.3.0\" OFF)",
+    "note": "An opt-out exists; the binary's GMP is not verified here."
+  },
+  {
+    "id": "K067",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 0,
+    "end": 112,
+    "quote": "Lean Kernel Arena results, revision 66c354d695968cd4e43dea7d75bb5d9cd9760064, generated 2026-10-01 16:39:50 UTC.",
+    "note": "Round snapshot: arena revision and time."
+  },
+  {
+    "id": "K068",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 113,
+    "end": 159,
+    "quote": "Tests: 221 (accept 132, either 18, reject 71).",
+    "note": "Suite size."
+  },
+  {
+    "id": "K069",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 3848,
+    "end": 4019,
+    "quote": "checker official (version v4.34.1, official distribution): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.",
+    "note": "Official kernel v4.34.1: no wrong answers."
+  },
+  {
+    "id": "K070",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 3663,
+    "end": 3847,
+    "quote": "checker nanoda (version 4c544ed, https://github.com/ammkrn/nanoda_lib): invalid 71 rejected / 0 wrongly accepted; valid 130 accepted / 0 wrongly rejected; declined, timeout or error 2.",
+    "note": "nanoda: no wrong answers; declines 2."
+  },
+  {
+    "id": "K071",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 1350,
+    "end": 1550,
+    "quote": "checker ind-models (version 86caadd, https://github.com/nomeata/lean-inductive-models): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.",
+    "note": "ind-models: no wrong answers."
+  },
+  {
+    "id": "K072",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 2115,
+    "end": 2310,
+    "quote": "checker lean4lean (version arena (bce3448), https://github.com/digama0/lean4lean): invalid 71 rejected / 0 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.",
+    "note": "lean4lean: no wrong answers."
+  },
+  {
+    "id": "K073",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 4206,
+    "end": 4379,
+    "quote": "checker parse-only (version v4.34.1, official distribution): invalid 6 rejected / 65 wrongly accepted; valid 132 accepted / 0 wrongly rejected; declined, timeout or error 0.",
+    "note": "Baseline that checks nothing: the 65 it accepts are the suite's discriminating invalid tests."
+  },
+  {
+    "id": "K074",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 10992,
+    "end": 11167,
+    "quote": "test bugs/proj-of-stuck-prop (expect reject, exported with Lean 4.34.1; cites #14806, #14807): Proof of `False` by projecting the `Bool` field out of a proposition, exploiting",
+    "note": "Regression test for #14806/#14807."
+  },
+  {
+    "id": "K075",
+    "source": "lean-kernel-arena-2026-10-01",
+    "file": "trusted-base/sources/lean-kernel-arena-2026-10-01/summary.txt",
+    "sha256": "d578d1055b1c05492d7e51d29b6732e67bd1f6253b22e1d9dd7d314735f868e3",
+    "start": 10364,
+    "end": 10527,
+    "quote": "test bugs/nested-unused-param (expect reject, exported with Lean 4.34.1; cites none): Checks that the parameters of a nested inductive application are type-checked",
+    "note": "Regression test for #14576's class."
+  },
+  {
+    "id": "K076",
+    "source": "demoura-2026-08-01-postmortem-14576",
+    "file": "trusted-base/sources/demoura-2026-08-01-postmortem-14576/excerpt-2.txt",
+    "sha256": "87459cb7e50ffa5c094378cad016e8d4d39c419bbce871d35a99699d4359ec54",
+    "start": 220,
+    "end": 279,
+    "quote": "These bugs are also only reachable through metaprogramming.",
+    "note": "The hunt's kernel bugs, like #14576, needed direct kernel submission."
+  }
+];
+
+module.exports = { RECEIPTS };

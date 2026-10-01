@@ -1,0 +1,603 @@
+{
+ "repository": "https://github.com/leanprover/lean4",
+ "tag": "v4.35.0-rc3",
+ "commit": "470d5ce1400764999581fd26d5d72b00d990b0f4",
+ "method": "git ls-tree -r at the commit over src/kernel, src/runtime and src/include/lean/lean.h; lines counted as newline bytes.",
+ "files": [
+  {
+   "path": "src/include/lean/lean.h",
+   "blob": "32f869d2740de59bd52b1e4108904d1a1fad1aa1",
+   "lines": 3590
+  },
+  {
+   "path": "src/kernel/CMakeLists.txt",
+   "blob": "9f2bee50f565a6a067da24e88bf19410be45a8c9",
+   "lines": 20
+  },
+  {
+   "path": "src/kernel/abstract.cpp",
+   "blob": "65c13cb02371abba9069eaa747838f8693f18155",
+   "lines": 78
+  },
+  {
+   "path": "src/kernel/abstract.h",
+   "blob": "34138c7da6894363afbf123da47257ecec2bfa1a",
+   "lines": 17
+  },
+  {
+   "path": "src/kernel/declaration.cpp",
+   "blob": "492d3942c88be03c4dc4aa7808b2c0c19884dab2",
+   "lines": 326
+  },
+  {
+   "path": "src/kernel/declaration.h",
+   "blob": "09d98501fa7a4f599c1149294c62f7662cc98512",
+   "lines": 500
+  },
+  {
+   "path": "src/kernel/environment.cpp",
+   "blob": "04f78f9b5e41d0f8808fa64507e872eb97537cf1",
+   "lines": 315
+  },
+  {
+   "path": "src/kernel/environment.h",
+   "blob": "a0bed6203f9f7a6aa657446df47ae0224928f443",
+   "lines": 112
+  },
+  {
+   "path": "src/kernel/expr.cpp",
+   "blob": "f87e72aaee16620a4cef5ef324a8fe78496e2dc2",
+   "lines": 538
+  },
+  {
+   "path": "src/kernel/expr.h",
+   "blob": "ea5ce81a4b58792930899f737b01517dc777c387",
+   "lines": 390
+  },
+  {
+   "path": "src/kernel/expr_cache.cpp",
+   "blob": "9a13c1afe28d8bc57be515ca514fbd0b59c85dfd",
+   "lines": 33
+  },
+  {
+   "path": "src/kernel/expr_cache.h",
+   "blob": "e42aa18f7296601531bbe23b0e07005afae33643",
+   "lines": 31
+  },
+  {
+   "path": "src/kernel/expr_eq_fn.cpp",
+   "blob": "fc157a34de8f9d76d3bb0a436862eee8f2daf67b",
+   "lines": 137
+  },
+  {
+   "path": "src/kernel/expr_eq_fn.h",
+   "blob": "83a09a14bc775e8906e1a2ed5e370b4fb6ee4475",
+   "lines": 29
+  },
+  {
+   "path": "src/kernel/expr_maps.h",
+   "blob": "5c2ff78c24fe95c4124820332bcbe6b4abbfdb72",
+   "lines": 26
+  },
+  {
+   "path": "src/kernel/expr_sets.h",
+   "blob": "2e3ae3df4673d8c32225636231410ebe02e88811",
+   "lines": 16
+  },
+  {
+   "path": "src/kernel/find_fn.h",
+   "blob": "4a7a08d6ff67eedec9a0932c3412e1385b92399f",
+   "lines": 27
+  },
+  {
+   "path": "src/kernel/for_each_fn.cpp",
+   "blob": "ac4efaaa15449918e227b2d1008d32c6976b8498",
+   "lines": 225
+  },
+  {
+   "path": "src/kernel/for_each_fn.h",
+   "blob": "534c41139c0a17a86e8b87ad6a8f6826af1527fd",
+   "lines": 30
+  },
+  {
+   "path": "src/kernel/inductive.cpp",
+   "blob": "438f92d3f6df654dbd6bb1a131fd5a15997620e6",
+   "lines": 1417
+  },
+  {
+   "path": "src/kernel/inductive.h",
+   "blob": "2be0f9c87a0754c422d2a65bf1ff29ebded1cc08",
+   "lines": 147
+  },
+  {
+   "path": "src/kernel/init_module.cpp",
+   "blob": "39ebd81de16aaad0e2657e2d8d592d218e2770bc",
+   "lines": 42
+  },
+  {
+   "path": "src/kernel/init_module.h",
+   "blob": "c7f1bffa59f2905b3eada0f55926acef43ddddf3",
+   "lines": 13
+  },
+  {
+   "path": "src/kernel/instantiate.cpp",
+   "blob": "b845eda9129cc689925e9fd198d19f45f5e3ced8",
+   "lines": 266
+  },
+  {
+   "path": "src/kernel/instantiate.h",
+   "blob": "7ef2bd67ab2fa335e87bfa0a1e7fbb38bcf52b01",
+   "lines": 45
+  },
+  {
+   "path": "src/kernel/kernel_exception.h",
+   "blob": "243b53635fda16fda1cd1a5eadb64c3e58d033a3",
+   "lines": 218
+  },
+  {
+   "path": "src/kernel/level.cpp",
+   "blob": "8171e16706f550a0cea4fa198671a7bd5d12329f",
+   "lines": 567
+  },
+  {
+   "path": "src/kernel/level.h",
+   "blob": "bc551a636252394de13a963151a4f78608555317",
+   "lines": 211
+  },
+  {
+   "path": "src/kernel/local_ctx.cpp",
+   "blob": "3d2d0305cbaa032eedcc1b6848970d2e0a457bd0",
+   "lines": 140
+  },
+  {
+   "path": "src/kernel/local_ctx.h",
+   "blob": "614339d9e826c75d53c442d6e2eca7be2793da2e",
+   "lines": 106
+  },
+  {
+   "path": "src/kernel/quot.cpp",
+   "blob": "51d399d391cfb16a03071c24696c3f4ec68c98aa",
+   "lines": 123
+  },
+  {
+   "path": "src/kernel/quot.h",
+   "blob": "ddfd269ff97b40095c270260a5aeeb3d6b35cb17",
+   "lines": 99
+  },
+  {
+   "path": "src/kernel/replace_fn.cpp",
+   "blob": "08e6b17d85cd0079bbc1d6a2372fc8d723800088",
+   "lines": 155
+  },
+  {
+   "path": "src/kernel/replace_fn.h",
+   "blob": "ed2d8f9d39a023acee83d5ca2637313926b1c2c0",
+   "lines": 26
+  },
+  {
+   "path": "src/kernel/trace.cpp",
+   "blob": "4a1c4f65a3405c30aec7a74ed7578bc5e15288e3",
+   "lines": 61
+  },
+  {
+   "path": "src/kernel/trace.h",
+   "blob": "50fc5176c5cd6eb308f6f8e471b1aa2c316b7939",
+   "lines": 48
+  },
+  {
+   "path": "src/kernel/type_checker.cpp",
+   "blob": "a735a6e42febcc94b45808cbcf30afa4e4af1ca2",
+   "lines": 1330
+  },
+  {
+   "path": "src/kernel/type_checker.h",
+   "blob": "0625c7cddc20df3667129c28fffd11bd76c35497",
+   "lines": 184
+  },
+  {
+   "path": "src/runtime/CMakeLists.txt",
+   "blob": "10819279e27910d662a03284c4e263ee9654bf30",
+   "lines": 144
+  },
+  {
+   "path": "src/runtime/alloc.cpp",
+   "blob": "18f5e20b90a4daefd856c84210acd839a1077816",
+   "lines": 49
+  },
+  {
+   "path": "src/runtime/alloc.h",
+   "blob": "489bae7d60484cf09de1f07cb3b716e568bd49e9",
+   "lines": 21
+  },
+  {
+   "path": "src/runtime/alloc_tls.h",
+   "blob": "9b956b24292819b1fa7975bf527d447053b5a13e",
+   "lines": 45
+  },
+  {
+   "path": "src/runtime/allocprof.cpp",
+   "blob": "7eeedf3df220103a2f37072ff74c55026b7581b0",
+   "lines": 47
+  },
+  {
+   "path": "src/runtime/allocprof.h",
+   "blob": "5de1ca798aec4bd7d106842dd51f2cf48070c083",
+   "lines": 29
+  },
+  {
+   "path": "src/runtime/apply.cpp",
+   "blob": "4fa46faf7a724e55048421693de6c7b98ae70b36",
+   "lines": 934
+  },
+  {
+   "path": "src/runtime/apply.h",
+   "blob": "7b297951b7c7c806e6f8340a46d66ae0ee8f097e",
+   "lines": 11
+  },
+  {
+   "path": "src/runtime/array_ref.h",
+   "blob": "a7c2ede465c4c6ab234638378b98099018d03379",
+   "lines": 66
+  },
+  {
+   "path": "src/runtime/buffer.h",
+   "blob": "f5b137061ac3ff631a98b06e39991c82875de4b5",
+   "lines": 209
+  },
+  {
+   "path": "src/runtime/byteslice.cpp",
+   "blob": "824aca093eaebe898d5986cb3341761f3e6b021e",
+   "lines": 38
+  },
+  {
+   "path": "src/runtime/byteslice.h",
+   "blob": "63796cc7470c569bf14ad9b137956be34cc2739a",
+   "lines": 8
+  },
+  {
+   "path": "src/runtime/compact.cpp",
+   "blob": "73c9a4e18798496bc764cdb7e9899021eed3e4b3",
+   "lines": 688
+  },
+  {
+   "path": "src/runtime/compact.h",
+   "blob": "ce4720983673f3b69a9f962aeee0b4e0723a2c3a",
+   "lines": 148
+  },
+  {
+   "path": "src/runtime/debug.cpp",
+   "blob": "ecd5da1bfc6c2c9e196e49be5fa31bf53f8069bd",
+   "lines": 148
+  },
+  {
+   "path": "src/runtime/debug.h",
+   "blob": "1ddc06445c3a12b728e5ec3675fca9cd9d468bc4",
+   "lines": 53
+  },
+  {
+   "path": "src/runtime/exception.cpp",
+   "blob": "aad6836ebfdc9f4a68bd751a301db4dbab12a5cc",
+   "lines": 32
+  },
+  {
+   "path": "src/runtime/exception.h",
+   "blob": "0004494591da4a03e63b41ec5eb65e5ffadd7e2a",
+   "lines": 68
+  },
+  {
+   "path": "src/runtime/flet.h",
+   "blob": "f73cd082d74db98539fc4b1f5dcd1e70ef98b9e1",
+   "lines": 33
+  },
+  {
+   "path": "src/runtime/hash.cpp",
+   "blob": "526411ac184d7cb4b56ee6f8f205366df3607d5e",
+   "lines": 61
+  },
+  {
+   "path": "src/runtime/hash.h",
+   "blob": "105ec6ca67d3ed18b0e64dffd8a96a256697490e",
+   "lines": 26
+  },
+  {
+   "path": "src/runtime/init_module.cpp",
+   "blob": "0c778bcd7fe2f00e55419f419448178e5d42c9f8",
+   "lines": 49
+  },
+  {
+   "path": "src/runtime/init_module.h",
+   "blob": "bb80d361bf2b2697569bb872bd0fd26ab6b06d15",
+   "lines": 13
+  },
+  {
+   "path": "src/runtime/int.h",
+   "blob": "0f130be69380a9afc89316aa834c4310784fe768",
+   "lines": 37
+  },
+  {
+   "path": "src/runtime/interrupt.cpp",
+   "blob": "4cc6fac15430cca1177bacd01565eb7b6285efed",
+   "lines": 130
+  },
+  {
+   "path": "src/runtime/interrupt.h",
+   "blob": "3f8b4859042fac4c877d6e48f38a0b74c48ed9df",
+   "lines": 98
+  },
+  {
+   "path": "src/runtime/io.cpp",
+   "blob": "422e31c831d40b9e45899a9b73280c9bf0e5f50b",
+   "lines": 1672
+  },
+  {
+   "path": "src/runtime/io.h",
+   "blob": "c701226c20c5e5eb8980601107e9df00997da8a8",
+   "lines": 23
+  },
+  {
+   "path": "src/runtime/libuv.cpp",
+   "blob": "656e53dbed19436bc4b95cde0e04609165e0b355",
+   "lines": 52
+  },
+  {
+   "path": "src/runtime/libuv.h",
+   "blob": "87fbcabc30499391c53f59227a481978c7f56c86",
+   "lines": 32
+  },
+  {
+   "path": "src/runtime/list_ref.h",
+   "blob": "709c75c93709506a844b558805a030e286f06374",
+   "lines": 257
+  },
+  {
+   "path": "src/runtime/memory.cpp",
+   "blob": "0a723690f3bed9f1bf56229bc9f6238522ea3c59",
+   "lines": 163
+  },
+  {
+   "path": "src/runtime/memory.h",
+   "blob": "e2d775f5946dcaa4f3115515633c10cb5022dc94",
+   "lines": 18
+  },
+  {
+   "path": "src/runtime/mimalloc.cpp",
+   "blob": "9a4d944d71115ef0c58e3227081338261369e286",
+   "lines": 52
+  },
+  {
+   "path": "src/runtime/mpn.cpp",
+   "blob": "8cb8e5e4aa16905c9c9cbd8e65610618188b619c",
+   "lines": 356
+  },
+  {
+   "path": "src/runtime/mpn.h",
+   "blob": "90869f853849eb8f3e28777e838c05feeb45ca88",
+   "lines": 48
+  },
+  {
+   "path": "src/runtime/mpz.cpp",
+   "blob": "2be140587801289aee116169dfd63f0e68e287d5",
+   "lines": 1113
+  },
+  {
+   "path": "src/runtime/mpz.h",
+   "blob": "d3c33305ae3c488a381da9d76779d6d64a835673",
+   "lines": 310
+  },
+  {
+   "path": "src/runtime/mutex.cpp",
+   "blob": "1ddaa410a5fe2a3d24e66410302ebdbf465e478f",
+   "lines": 158
+  },
+  {
+   "path": "src/runtime/mutex.h",
+   "blob": "779f1e9815fd010c75cc2092d9220920fc19f76e",
+   "lines": 12
+  },
+  {
+   "path": "src/runtime/object.cpp",
+   "blob": "9ed90394aef37e09135ddb1382bb70bf84d5086a",
+   "lines": 3023
+  },
+  {
+   "path": "src/runtime/object.h",
+   "blob": "b0d57f5e70daf70ac7fcb64ab367c70578c4a8a2",
+   "lines": 492
+  },
+  {
+   "path": "src/runtime/object_ref.cpp",
+   "blob": "a889b22859f13cff49e7716aff93c8ef7618dd2c",
+   "lines": 17
+  },
+  {
+   "path": "src/runtime/object_ref.h",
+   "blob": "6b712ff4d6604dc55bb85142528df8b0371ab522",
+   "lines": 225
+  },
+  {
+   "path": "src/runtime/openssl.cpp",
+   "blob": "105678cf2b203160bdaec89cefe9fc93d8734bda",
+   "lines": 39
+  },
+  {
+   "path": "src/runtime/openssl.h",
+   "blob": "b7d091941f35735975a570e272760adf5c8cdc81",
+   "lines": 8
+  },
+  {
+   "path": "src/runtime/option_ref.h",
+   "blob": "1e6472260a9b17d7c1b0971ef50dbb5618bd3210",
+   "lines": 60
+  },
+  {
+   "path": "src/runtime/optional.h",
+   "blob": "6fe10a0505aa317a668c18fccbfa88ab680af8c6",
+   "lines": 18
+  },
+  {
+   "path": "src/runtime/pair_ref.h",
+   "blob": "7ee83acc414939e17b4282306955cd6e1d8c6ec0",
+   "lines": 39
+  },
+  {
+   "path": "src/runtime/platform.cpp",
+   "blob": "4dc48e4d95fcc24cfc560280c3c643a122336e14",
+   "lines": 93
+  },
+  {
+   "path": "src/runtime/platform.h",
+   "blob": "9ce2488ab9be6788e2739774e9baed420f267571",
+   "lines": 12
+  },
+  {
+   "path": "src/runtime/process.cpp",
+   "blob": "2bf04e4e02ac3970a2036b1492b967771a4396d6",
+   "lines": 593
+  },
+  {
+   "path": "src/runtime/process.h",
+   "blob": "d18b3452bc823ff2bac42addaff269715e65933d",
+   "lines": 12
+  },
+  {
+   "path": "src/runtime/sharecommon.cpp",
+   "blob": "84f0efa76f0a3f8d38f6989aeedba0b1f3ffe1fc",
+   "lines": 478
+  },
+  {
+   "path": "src/runtime/sharecommon.h",
+   "blob": "643a13b37cc769d8d8d3d585670e00fbfac5c078",
+   "lines": 70
+  },
+  {
+   "path": "src/runtime/sstream.h",
+   "blob": "6d5c6a6cc5d28248bfdef7a4afb5ecc7947528c8",
+   "lines": 19
+  },
+  {
+   "path": "src/runtime/stack_overflow.cpp",
+   "blob": "73cb51c426d11aadd0961380887cbade8feef893",
+   "lines": 123
+  },
+  {
+   "path": "src/runtime/stack_overflow.h",
+   "blob": "1d09d6a80e50624c6b0f61638490faa394fedfd0",
+   "lines": 25
+  },
+  {
+   "path": "src/runtime/stackinfo.cpp",
+   "blob": "486556526aec6bcaabc92c582ec68d9e826408f9",
+   "lines": 136
+  },
+  {
+   "path": "src/runtime/stackinfo.h",
+   "blob": "0181a530d28a79beb16e703217b9889be1f7ac86",
+   "lines": 33
+  },
+  {
+   "path": "src/runtime/string_ref.h",
+   "blob": "059478ad7ab2958754472b2828b13f5846d638cc",
+   "lines": 40
+  },
+  {
+   "path": "src/runtime/thread.cpp",
+   "blob": "19bc81212c438206a3e0be08028c62aedc8e5e40",
+   "lines": 263
+  },
+  {
+   "path": "src/runtime/thread.h",
+   "blob": "71513b13ed1f8a13508c14147b8870bdfaebfb38",
+   "lines": 272
+  },
+  {
+   "path": "src/runtime/utf8.cpp",
+   "blob": "8762aea80c01d8145e47691bdaf2d8aefd881018",
+   "lines": 329
+  },
+  {
+   "path": "src/runtime/utf8.h",
+   "blob": "401ae3ae15064a2293dbead56191fd9e7ec51b67",
+   "lines": 60
+  },
+  {
+   "path": "src/runtime/uv/dns.cpp",
+   "blob": "0df7902a0c5c878ea1f6dba165436eadd095bd7f",
+   "lines": 196
+  },
+  {
+   "path": "src/runtime/uv/dns.h",
+   "blob": "7fe2f596287fed0de038a780ff30c8dc6d692161",
+   "lines": 25
+  },
+  {
+   "path": "src/runtime/uv/event_loop.cpp",
+   "blob": "f39848bb5a20abe7339c8ecea04eaada55e0185c",
+   "lines": 155
+  },
+  {
+   "path": "src/runtime/uv/event_loop.h",
+   "blob": "a44700b4cd347cda95e9938482b896534b372703",
+   "lines": 54
+  },
+  {
+   "path": "src/runtime/uv/net_addr.cpp",
+   "blob": "80fb63396017d6ff871f859d1e975560fc6b09f4",
+   "lines": 301
+  },
+  {
+   "path": "src/runtime/uv/net_addr.h",
+   "blob": "c6ac0aa9354862ff9b4b10eb4a21819acf7ca9c6",
+   "lines": 44
+  },
+  {
+   "path": "src/runtime/uv/signal.cpp",
+   "blob": "6ea7a4f8e1ccf92df66043513713f406db89f0ff",
+   "lines": 328
+  },
+  {
+   "path": "src/runtime/uv/signal.h",
+   "blob": "f899f6aadd1e8792b1804878f1e2904463a0e656",
+   "lines": 56
+  },
+  {
+   "path": "src/runtime/uv/system.cpp",
+   "blob": "f81561e1bb46f4e3b1f5555f282e180752bc7909",
+   "lines": 750
+  },
+  {
+   "path": "src/runtime/uv/system.h",
+   "blob": "8ef8f82c323aeb3f8f50eb82cf8943dfab477fa4",
+   "lines": 44
+  },
+  {
+   "path": "src/runtime/uv/tcp.cpp",
+   "blob": "451160ae3aeba27ecd40c48592eeb56e0386094a",
+   "lines": 856
+  },
+  {
+   "path": "src/runtime/uv/tcp.h",
+   "blob": "97ee95e900470bd2fe5101dfdbb808446a467fe8",
+   "lines": 65
+  },
+  {
+   "path": "src/runtime/uv/timer.cpp",
+   "blob": "e7df467ed9d9880aa67febd09a3e85bc87692f0f",
+   "lines": 331
+  },
+  {
+   "path": "src/runtime/uv/timer.h",
+   "blob": "b2fc3c64a02ce4cec6fe65e4118ab01cd5755f30",
+   "lines": 58
+  },
+  {
+   "path": "src/runtime/uv/udp.cpp",
+   "blob": "23718a82d9a67c3a70fe47db698bfc866a4680d6",
+   "lines": 670
+  },
+  {
+   "path": "src/runtime/uv/udp.h",
+   "blob": "4c2f46b970c66d875a0196da8600c25f566da647",
+   "lines": 61
+  }
+ ]
+}

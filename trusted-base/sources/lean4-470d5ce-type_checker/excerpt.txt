@@ -1,0 +1,59 @@
+/quot.h"
+#include "kernel/inductive.h"
+
+namespace lean {
+static name * g_kernel_fresh = nullptr;
+static expr * g_dont_care    = nullptr;
+static name * g_bool_true    = nullptr;
+static name * g_eager_reduce = nullptr;
+/* Upper bound (in bytes) on the numerals the kernel computes while reducing `Nat`
+   literals (see `reduce_nat`). Protects the kernel from spending unbounded memory
+   and time evaluating giant numerals. Configurable via the `LEAN_NAT_MAX_SIZE`
+   environment variable. */
+static size_t g_nat_max_size
+
+[...]
+
+r const & e, expr const & s) {
+    return ensure_sort_core(e, s);
+}
+
+expr type_checker::ensure_pi(expr const & e, expr const & s) {
+    return ensure_pi_core(e, s);
+}
+
+/** \brief Return true iff \c e is a proposition */
+bool type_checker::is_prop(expr const & e) {
+    expr s = ensure_sort(infer_type(e));
+    // The level must be tested for zero up to normalization: `imax 1 0` denotes `Prop` without
+    // being syntactically `zero`. Comparing `s` against `Prop` syntactically instead would let
+    // `infer_proj` extract non-proof data out of a proof, contradicting proof irrelevance.
+    return normalizes_to_zero(sort_level(s));
+}
+
+/** \brief Apply normalizer extensions to \c e.
+    If `cheap == true`, then we don't perform delta-reduction when reducing major premise. */
+optional<expr> type_checker::reduce_recursor(expr const & e, bool cheap_re
+
+[...]
+
+s, t)) != m_st->m_success.end();
+    } else {
+        return
+            m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end() ||
+            m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();
+    }
+}
+
+void type_checker::cache_success(expr const & t, expr const & s) {
+    if (hash(t) <= hash(s))
+        m_st->m_success.insert(mk_pair(t, s));
+    else
+        m_st->m_success.insert(mk_pair(s, t));
+}
+
+/**
+\brief Return `some e'` if `e` is of the form `s.<idx> ...` where `s.<idx>` represents a projection,
+and `e` can be reduced using `whnf_core`.
+*/
+optional<expr> type_checker::try_unfold_proj_app(expr const & e) {

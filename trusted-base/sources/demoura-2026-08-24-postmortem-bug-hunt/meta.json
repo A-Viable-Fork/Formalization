@@ -1,0 +1,15 @@
+{
+  "source_id": "demoura-2026-08-24-postmortem-bug-hunt",
+  "original": {
+    "url": "https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/",
+    "sha256": "ac18e545f6707997fccb3b24ac8c5f787cbcb24cdf297bd4ff6197bae61a2e44",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/demoura-2026-08-24-postmortem-bug-hunt/excerpt.txt",
+      "sha256": "cae79a7217bea785fba1e8f94a5e675733dd7a33958be7c1273145a6bd264866",
+      "method": "scripts/html2text.py (tooltips, navigation, scripts and styles dropped; block elements as line breaks; spaces and blank lines collapsed); windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Postmortem for the kernel soundness bug hunt (L. de Moura, 2026-08-24). Original: https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/, sha256 ac18e545f6707997fccb3b24ac8c5f787cbcb24cdf297bd4ff6197bae61a2e44."
+    }
+  ]
+}

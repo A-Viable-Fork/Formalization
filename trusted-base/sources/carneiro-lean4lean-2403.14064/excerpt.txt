@@ -1,0 +1,94 @@
+ons that
+it would not suffer from the same troubles. These hopes
+were broadly upheld: for the entire release history of Lean 3,
+there were no soundness bugs reported against the kernel
+(written in C++), and Carneiro [6] showed the consistency
+of Lean with respect to ZFC with𝑛 inaccessible cardinals for
+all𝑛<𝜔, so the soundness story seemed fairly strong.
+But times move on, and Lean 4 now exists as an (almost)
+ground-up rewrite of Lean with most components now writ-
+ten in Lean itself. The kernel was one of the few components
+that was not rewritten, but it was extended w
+
+[...]
+
+port was the external checkers: the whole
+metaprogramming infrastructure was redesigned so old ex-
+ternal checkers are no longer applicable to Lean 4. While
+most of the new features can be treated as mere abbreviations,
+nested inductive types and𝜂 for structures significantly im-
+pact the theory, and as a result the soundness proof from [6]
+is no longer directly applicable. (But see [27], which covers
+some of these modifications.)
+We interpret this as a cautionary tale: It is not sufficient to
+see a prior system and hope to do better through sheer force
+of will. We are all human, and mista
+
+[...]
+
+to the MetaRocq project [ 23,
+24], and amounts to a formalization of [ 6]. Our principal
+contributions here are a definition of the typing judgment,
+some regularity theorems we can prove and others we can
+state, and the verification of some representative functions
+from the typechecker. The remainder is left as future work.
+In this paper, we will avoid making value judgments about
+Lean or Rocq and their respective theories. These systems
+came to be what they are now as a result of complex historical
+factors, and we seek only to validate th
+
+[...]
+
+, there are more structural properties of the
+typing judgment we need beyond the results in the previous
+section. Many of these are close relatives of each other and
+can be proved from other conjectures in this section.
+Conjecture 2.7( IsDefEq.uniq).If Γ⊢𝑒 :𝛼 and Γ⊢𝑒 : 𝛽,
+thenΓ⊢𝛼≡𝛽:U ℓ for someℓ.
+Unique typing has a major simplifying effect on the theory.
+Here are some consequences (with proofs omitted, but they
+are simple algebraic consequences of earlier lemmas):
+
+[...]
+
+𝑥 : 𝛼. 𝛽) ≡ (∀𝑥:
+𝛼′. 𝛽′)thenΓ⊢𝛼≡𝛼 ′ andΓ,𝑥:𝛼⊢𝛽≡𝛽 ′.9
+3.(IsDefEqU.sort_forallE_inv)Γ⊢U ℓ .(∀𝑥:𝛼. 𝛽).
+The reason Conjecture 2.7 and Conjecture 2.9 have been
+downgraded from theorems in [6] to conjectures here is be-
+cause the proof has an error in one of the technical lemmas,
+and it remains to be seen if it is possible to salvage the proof.
+More precisely, the proof constructs a stratification ⊢𝑖 of
+the typing judgment in order to break the mutual induction
+between typing and definitional equality, but this stratifi-
+cation does not and cannot respect subs
+
+[...]
+
+, but more work is needed to determine how to structure
+the proof by induction. In [17], Lennon-Bertrand explores
+some of the landscape of proof approaches that could be
+applied here, based on similar work for MetaRocq. The proof
+of soundness is not impacted because there are alternative
+routes to construct the model that avoid unique typing (also
+described in [6]), but these conjectures are necessary in at
+least some form in order to prove the correctness of the
+typechecker (see section 3).
+Another class of conjectured theorems concerns the “in-
+vertibilit
+
+[...]
+
+e
+type system, we can verify properties of the checker and
+use these results to increase confidence in the production
+kernel. Already, this process has revealed subtle issues and
+motivated fixes upstream.
+Looking ahead, we plan to formalize more of [6], including
+in particular the proof of relative consistency given a large
+cardinal assumption. By continuing the verification effort,
+we hope to discover more potential bugs in the production
+kernel. In the long term, we hope that this work will lead to
+a fully verified, self-hosted Lean kernel.
+Acknowledgments
+I

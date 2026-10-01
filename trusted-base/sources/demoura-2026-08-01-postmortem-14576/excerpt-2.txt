@@ -1,0 +1,7 @@
+ing them.
+
+ Daniel Selsam at OpenAI assisted the Lean FRO with an AI specialized in cybersecurity, and found other programming mistakes in the Lean kernel. All of them have been fixed. All of them were caught by nanoda. These bugs are also only reachable through metaprogramming. PRs: #14607, #14608, #14609, #14613, #14615, #14616.
+
+ We have also hardened kernel invariants. PRs: #14621, #14631, #14632.
+
+ comparator.live now runs nanoda by default, and nanoda is tracked daily so lean-eval and com

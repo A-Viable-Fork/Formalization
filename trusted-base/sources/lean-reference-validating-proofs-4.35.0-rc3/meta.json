@@ -1,0 +1,15 @@
+{
+  "source_id": "lean-reference-validating-proofs-4.35.0-rc3",
+  "original": {
+    "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/",
+    "sha256": "caf41e83685282b083b8addb2ef6811ae14494ec06676e3b20157881a23e9694",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean-reference-validating-proofs-4.35.0-rc3/excerpt.txt",
+      "sha256": "46855526e9d7236fec5d92486136e978023e35f5f389f5a884421e61df2be2be",
+      "method": "scripts/html2text.py (tooltips, navigation, scripts and styles dropped; block elements as line breaks; spaces and blank lines collapsed); windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean Reference Manual, 'Validating a Lean Proof' (the 'latest' page links the 4.35.0-rc3 manual). Original: https://lean-lang.org/doc/reference/latest/ValidatingProofs/, sha256 caf41e83685282b083b8addb2ef6811ae14494ec06676e3b20157881a23e9694."
+    }
+  ]
+}

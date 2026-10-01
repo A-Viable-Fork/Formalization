@@ -1,0 +1,8 @@
+Resolving dependencies
+⚠ [2/3] Replayed Smoke
+warning: Smoke.lean:2:8: declaration uses `sorry`
+Building and exporting
+Running Lean default kernel on solution
+error: Axiom 'sorryAx' is not permitted; it is used by 'smoke_sorry'
+Lean default kernel accepts the solution
+Uses axioms: Classical.choice, propext, Quot.sound, sorryAx
