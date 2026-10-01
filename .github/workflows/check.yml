@@ -40,6 +40,12 @@ jobs:
           fi
       - name: Property test of the is_geq mirror (must report 0 violations)
         run: lake env lean tests/LevelGeqProp.lean | tee prop.log && grep -q "violations 0" prop.log
+      - name: Differential test of the is_geq mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/LevelGeqDiff.lean | tee diff.log && grep -q "is_geq disagreements 0" diff.log
+      - name: Level-equivalence gap still present (update the assertion if it closes)
+        run: |
+          lake env lean tests/LevelEquivGap.lean | tee gap.log
+          grep -q "gapMaxImax rejected" gap.log && grep -q "gapImaxMax rejected" gap.log && grep -q "controlMaxMax accepted" gap.log
       - name: lake check --paranoid
         run: lake check --paranoid
       - name: Negative controls

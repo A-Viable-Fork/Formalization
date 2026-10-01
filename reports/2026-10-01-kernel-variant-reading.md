@@ -75,6 +75,14 @@ The proofs use only the standard axioms.
 
 **Finding.** The sort is load-bearing for soundness. With the sort replaced by the identity, `tests/LevelGeqProp.lean` finds 1,821 violations; `max 3 (max 1 u)` normalizes to `max 1 u`. `normalize` keeps only the last leading explicit universe (K090), and that is the largest only on sorted input. The comparator's order laws are therefore part of the kernel's soundness argument, not just a precondition for `std::sort`.
 
+**Mirror against the compiled kernel.** `tests/LevelGeqDiff.lean` sends 1,611 random declarations of the form `inductive T.{u0,u1,u2} (X : Sort F) : Sort R | mk : X → T X` straight to the kernel, without the elaborator. For each, acceptance turns on `is_geq(R, F)` for the constructor field. The mirror agrees on every declaration that reached that check: 630 accepted and 896 rejected as "too big". This tests the mirror's faithfulness; it does not prove it.
+
+**Second finding: level equivalence is incomplete.** The other 85 declarations were rejected earlier, all with an application type mismatch. The cause is in `is_equivalent`, which compares normal forms structurally (K094). `normalize`'s `imax` case returns `mk_imax`'s result without re-normalizing it (K095). So `imax u 3` normalizes to `max u 3`, while `max u 3` normalizes to `max 3 u`, and the kernel cannot identify the two even though they are equal under every assignment.
+
+`tests/LevelEquivGap.lean` shows this on the pinned toolchain: both conversions between `Sort (imax u 3)` and `Sort (max u 3)` are rejected, and the `max`/`max` control is accepted. The mirror reproduces both normal forms exactly.
+
+This rejects valid terms, so it is incompleteness, not unsoundness. It is reachable only by building terms directly, because the elaborator simplifies `imax u 3` first. I have not checked whether it is already reported upstream; filing it is outward-facing and waits for the owner's go-ahead.
+
 **Still to do:**
 - `check_uniform_ind_occs` and nested-inductive elimination (the #14576 and #14582 site), read against ind-models, which constructs the same objects independently.
 - A differential harness running the C++ predicates against the Lean mirrors.
