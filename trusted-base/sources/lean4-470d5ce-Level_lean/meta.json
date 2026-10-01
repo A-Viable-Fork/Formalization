@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-Level_lean",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Level.lean",
+    "sha256": "560a7b5fde58937f69e9cf85b96d33f0aafcac2a9aec64776347de5e611d1303",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt.txt",
+      "sha256": "2813d828c054505d6b70700997e1f7ebd860c2d41e53e74d25a6ce680348537d",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean-side level definitions. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Level.lean, sha256 560a7b5fde58937f69e9cf85b96d33f0aafcac2a9aec64776347de5e611d1303."
+    }
+  ]
+}

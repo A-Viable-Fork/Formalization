@@ -16,7 +16,8 @@ This follows the disclosure practice proposed in Tao's ICM 2026 essay (arXiv:260
 |---|---|---|
 | receipts | quote found exactly once at recorded offsets in a hashed excerpt; excerpt hash recorded in `meta.json` with the original's URL and hash | `scripts/check.mjs` |
 | trusted-base map | every node and bug cites existing receipts; every receipt is cited; source pins match `lean-toolchain` | `scripts/check.mjs --check` |
-| Lean results (planned) | `lake check --paranoid`; `lake comparator --paranoid` against a challenge file written before the proof; only `propext`, `Quot.sound`, `Classical.choice` permitted | CI (not yet built); smoke test in `reports/2026-10-01-pipeline-smoke.md` |
+| Lean results | `lake check --paranoid` (six kernels) on the closed library; sorry inventory over both libraries; only `propext`, `Quot.sound`, `Classical.choice` permitted. Results stated against a challenge file are also judged with `lake comparator --paranoid` | `.github/workflows/check.yml` |
+| the pipeline itself | seven negative controls that must fail or pass as expected | `tests/negative/run.sh`, in CI |
 
 Native computation (`native_decide`, `bv_decide`) is not used: external checkers cannot check it (TRUSTED-BASE.md, TB-AXIOMS).
 

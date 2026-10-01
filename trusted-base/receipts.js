@@ -762,6 +762,106 @@ const RECEIPTS = [
     "end": 279,
     "quote": "These bugs are also only reachable through metaprogramming.",
     "note": "The hunt's kernel bugs, like #14576, needed direct kernel submission."
+  },
+  {
+    "id": "K077",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt.txt",
+    "sha256": "88a764856b95a3b7573740c72a705f9ffe0352140e70d2e1d69e7b59458d808c",
+    "start": 220,
+    "end": 589,
+    "quote": "bool is_not_zero(level const & l) {\n    switch (kind(l)) {\n    case level_kind::Zero: case level_kind::Param: case level_kind::MVar:\n        return false;\n    case level_kind::Succ:\n        return true;\n    case level_kind::Max:\n        return is_not_zero(max_lhs(l)) || is_not_zero(max_rhs(l));\n    case level_kind::IMax:\n        return is_not_zero(imax_rhs(l));\n    }",
+    "note": "is_not_zero, mirrored as Formalization.Kernel.Level.isNotZero."
+  },
+  {
+    "id": "K078",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt.txt",
+    "sha256": "88a764856b95a3b7573740c72a705f9ffe0352140e70d2e1d69e7b59458d808c",
+    "start": 635,
+    "end": 1114,
+    "quote": "bool normalizes_to_zero(level const & l) {\n    switch (kind(l)) {\n    case level_kind::Zero:\n        return true;\n    case level_kind::Param: case level_kind::MVar: case level_kind::Succ:\n        return false;\n    case level_kind::Max:\n        return normalizes_to_zero(max_lhs(l)) && normalizes_to_zero(max_rhs(l));\n    case level_kind::IMax:\n        // `mk_imax` returns its right argument whenever that argument is `zero`.\n        return normalizes_to_zero(imax_rhs(l));\n    }",
+    "note": "normalizes_to_zero, mirrored as Formalization.Kernel.Level.normalizesToZero."
+  },
+  {
+    "id": "K079",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt.txt",
+    "sha256": "2813d828c054505d6b70700997e1f7ebd860c2d41e53e74d25a6ce680348537d",
+    "start": 220,
+    "end": 288,
+    "quote": "def Nat.imax (n m : Nat) : Nat :=\n  if m = 0 then 0 else Nat.max n m",
+    "note": "Semantics of imax used by the Lean model."
+  },
+  {
+    "id": "K080",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-2.txt",
+    "sha256": "936f2c174c43691bd76e0f1bed729837efed0edd896ebc19fa173714999cf51c",
+    "start": 764,
+    "end": 892,
+    "quote": "auto it = m_st->m_infer_type[infer_only].find(e);\n    if (it != m_st->m_infer_type[infer_only].end())\n        return it->second;",
+    "note": "The inference cache answers before the switch that reaches infer_fvar's context check: the CVE-2026-72711 shape, still present by design."
+  },
+  {
+    "id": "K081",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-2.txt",
+    "sha256": "936f2c174c43691bd76e0f1bed729837efed0edd896ebc19fa173714999cf51c",
+    "start": 220,
+    "end": 315,
+    "quote": "type_checker::state::state(environment const & env):\n    m_env(env), m_ngen(*g_kernel_fresh) {}",
+    "note": "Every checker state starts the same fresh-name sequence (_kernel_fresh), so fresh names are predictable."
+  },
+  {
+    "id": "K082",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt.txt",
+    "sha256": "3f1857e4241e41424b256a5e97569671945f45e63c1d9f65266731b98fc97d7f",
+    "start": 220,
+    "end": 476,
+    "quote": "Since kernel expressions contain no\n           metavariables and free variables are globally unique with fixed types, the result of\n           `is_def_eq` is a function of its two arguments, so both results can be cached and shared\n           across calls.",
+    "note": "The invariant every kernel cache relies on."
+  },
+  {
+    "id": "K083",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-2.txt",
+    "sha256": "713fc6945f4ad088363ce8ec94bc7c7ca4a5c8c47adba0fb003036f789a9b030",
+    "start": 220,
+    "end": 392,
+    "quote": "type_checker checker(new_env, diag.get(), safety);\n        for (definition_val const & v : vs) {\n            check_no_metavar_no_fvar(new_env, v.get_name(), v.get_value());",
+    "note": "add_mutual shares one checker and its caches across the block; each value is checked for free variables before it is checked."
+  },
+  {
+    "id": "K084",
+    "source": "lean4-pr14498-commit-981f633",
+    "file": "trusted-base/sources/lean4-pr14498-commit-981f633/excerpt.txt",
+    "sha256": "89a54fc6b4cceeca87d3df7f6de1f5585ded2429f4eb09ef0897e726b2b6f7fd",
+    "start": 220,
+    "end": 359,
+    "quote": "by first seeding the kernel's type checker cache for a free\nvariable, and then refering to that free variable from the body of an\n`opaque`.",
+    "note": "CVE-2026-72711 mechanism in the fix author's words."
+  },
+  {
+    "id": "K085",
+    "source": "lean4-pr14498-commit-981f633",
+    "file": "trusted-base/sources/lean4-pr14498-commit-981f633/excerpt.txt",
+    "sha256": "89a54fc6b4cceeca87d3df7f6de1f5585ded2429f4eb09ef0897e726b2b6f7fd",
+    "start": 388,
+    "end": 462,
+    "quote": "Because the export format used by comparator [cannot even express an\nfvar]",
+    "note": "The gold standard was not exposed: exported terms cannot contain free variables."
+  },
+  {
+    "id": "K086",
+    "source": "lean4-pr14498-commit-981f633",
+    "file": "trusted-base/sources/lean4-pr14498-commit-981f633/excerpt.txt",
+    "sha256": "89a54fc6b4cceeca87d3df7f6de1f5585ded2429f4eb09ef0897e726b2b6f7fd",
+    "start": 809,
+    "end": 885,
+    "quote": "This bug can only be exploited by meta programs running in the same\nprocess.",
+    "note": "Reachability of CVE-2026-72711."
   }
 ];
 

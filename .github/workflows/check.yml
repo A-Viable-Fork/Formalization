@@ -1,0 +1,49 @@
+# Gold-standard checks on every push (CONTRACT.md; TRUSTED-BASE.md, TB-PIPELINE).
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  map:
+    name: trusted-base map
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check.mjs --check
+
+  lean:
+    name: lean (build, sorry inventory, lake check --paranoid, negative controls)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and bubblewrap
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces, which bwrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / true
+      - name: Build both libraries
+        run: lake build Formalization Blueprint
+      - name: Sorry inventory (closed library must have none)
+        run: |
+          lake env lean scripts/sorries.lean | tee sorries.jsonl
+          if grep -q '"library": "Formalization"' sorries.jsonl; then
+            echo "non-standard axiom in the closed library"; exit 1
+          fi
+      - name: lake check --paranoid
+        run: lake check --paranoid
+      - name: Negative controls
+        run: tests/negative/run.sh "$RUNNER_TEMP/neg"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sorries
+          path: sorries.jsonl

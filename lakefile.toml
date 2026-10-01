@@ -1,0 +1,11 @@
+name = "formalization"
+# Only the closed library is a default target: `lake check` must pass on it (CONTRACT.md, Floors).
+defaultTargets = ["Formalization"]
+
+[[lean_lib]]
+name = "Formalization"
+
+# Stated-but-owed results. Built and type-checked; its sorries are liabilities listed by
+# scripts/sorries.lean, never part of `lake check`.
+[[lean_lib]]
+name = "Blueprint"

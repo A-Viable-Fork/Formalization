@@ -4,7 +4,7 @@
 //   its offsets; a node or bug citing an unknown receipt, node or status; a parent cycle; a receipt
 //   cited nowhere; a pinned receipt whose source is not the pinned commit; an inventory that does not
 //   name the pinned commit.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -32,12 +32,22 @@ for (const r of RECEIPTS) {
   if (sha !== r.sha256 || !meta.files.some((f) => f.path === r.file && f.sha256 === sha)) err.push(`${r.id}: hash mismatch for ${r.file}`);
   if (text.slice(r.start, r.end) !== r.quote) err.push(`${r.id}: quote not at offsets`);
 }
+// Closed-library theorem names, for nodes marked proved. CI's lake check establishes that they compile
+// with only the standard axioms; this check establishes that the cited names exist there.
+const leanFiles = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? leanFiles(p) : p.endsWith(".lean") ? [p] : []; });
+const closed = [join(ROOT, "Formalization.lean"), ...leanFiles(join(ROOT, "Formalization"))].map((f) => readFileSync(f, "utf8")).join("\n");
 const N = new Map(NODES.map((n) => [n.id, n]));
 const cited = new Set();
 for (const n of NODES) {
   if (!STATUSES.includes(n.status)) err.push(`${n.id}: unknown status ${n.status}`);
   if (n.parent !== null && !N.has(n.parent)) err.push(`${n.id}: unknown parent ${n.parent}`);
   for (const k of n.receipts) { if (!R.has(k)) err.push(`${n.id}: unknown receipt ${k}`); cited.add(k); }
+  if (n.status === "proved" && !(n.lean?.length)) err.push(`${n.id}: proved without Lean theorems`);
+  for (const t of n.lean ?? []) {
+    const ns = t.split("."), last = ns.pop();
+    if (!new RegExp(`theorem\\s+${last}\\b`).test(closed) || !closed.includes(`namespace ${ns.join(".")}`))
+      err.push(`${n.id}: Lean theorem ${t} not found in the closed library`);
+  }
   const seen = new Set([n.id]);
   for (let p = n.parent; p; p = N.get(p)?.parent) { if (seen.has(p)) { err.push(`${n.id}: parent cycle`); break; } seen.add(p); }
 }
@@ -66,6 +76,7 @@ const walk = (n, depth) => {
   out.push(`${"#".repeat(Math.min(3 + depth, 6))} ${n.id}: ${n.title}`, "",
     `**Status:** ${n.status}. **Claim:** ${n.claim}`, "", n.residual, "",
     `Receipts: ${n.receipts.map(q).join(", ")}.`, "");
+  if (n.lean?.length) out.push(`Lean: ${n.lean.map((t) => "`" + t + "`").join(", ")}.`, "");
   const bs = BUGS.filter((b) => b.node === n.id);
   if (bs.length) out.push(`Bugs: ${bs.map((b) => b.id).join(", ")}.`, "");
   for (const c of kids(n.id)) walk(c, depth + 1);

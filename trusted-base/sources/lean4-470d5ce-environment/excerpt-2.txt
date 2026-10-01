@@ -1,0 +1,16 @@
+}
+    }
+    /* Add declarations */
+    environment new_env = *this;
+    for (definition_val const & v : vs) {
+        new_env.add_core(constant_info(v));
+    }
+    /* Check actual definitions */
+    if (check) {
+        type_checker checker(new_env, diag.get(), safety);
+        for (definition_val const & v : vs) {
+            check_no_metavar_no_fvar(new_env, v.get_name(), v.get_value());
+            expr val_type = checker.check(v.get_value(), v.get_lparams());
+            if (!checker.is_def_eq(val_type, v.get_type()))
+                throw definition_type_mismatch_exception(new_env, d, val_type);
+    

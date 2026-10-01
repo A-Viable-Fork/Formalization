@@ -1,0 +1,6 @@
+/-
+Closed library: every declaration here passes `lake check --paranoid` with only
+propext, Quot.sound and Classical.choice (CONTRACT.md).
+-/
+import Formalization.Basic
+import Formalization.Kernel.Level

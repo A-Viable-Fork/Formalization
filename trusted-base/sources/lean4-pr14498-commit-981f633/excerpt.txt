@@ -1,0 +1,24 @@
+itions and
+theorems, an `opaque` declaration's value must not contain fvars.
+
+This was discovered by Patrick Hulin with the help of GPT-5.6 Sol.
+
+The impact of this bug is that a malicious metaprogram can prove
+`False`, by first seeding the kernel's type checker cache for a free
+variable, and then refering to that free variable from the body of an
+`opaque`. See #14484 for an example.
+
+Because the export format used by comparator [cannot even express an
+fvar](https://github.com/leanprover/lean4export/blob/af5aa64bb914c3c2c781f378088dbd38acf4f804/Export.lean#L160),
+the “[gold standard for validating
+proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/#validating-comparator)”
+is – luckily – not affected. And even it were, users who use comparator
+with multiple checkers would be safe.
+
+This bug can only be exploited by meta programs running in the same
+process. Such malicious meta programs can do nefarious things; this is
+known and unavoidable. So while we have a genuine kernel soundness at
+hand, it does not lead to new attack vectors in practice.
+
+Fixes #14484
+

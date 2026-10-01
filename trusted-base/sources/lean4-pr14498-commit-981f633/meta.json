@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-pr14498-commit-981f633",
+  "original": {
+    "url": "git:https://github.com/leanprover/lean4@981f63370bbed06d8195fbeb46b12605cf65dedd#message",
+    "sha256": "2b2de1a4746e185c862242f5db21d2265ad0c99905b5e69e7761a6601310c3d0",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-pr14498-commit-981f633/excerpt.txt",
+      "sha256": "89a54fc6b4cceeca87d3df7f6de1f5585ded2429f4eb09ef0897e726b2b6f7fd",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Commit message of 981f63370bbed06d8195fbeb46b12605cf65dedd (lean4 PR #14498, the CVE-2026-72711 fix), read with git show -s --format=%B after git fetch origin pull/14498/head. Original: git:https://github.com/leanprover/lean4@981f63370bbed06d8195fbeb46b12605cf65dedd#message, sha256 2b2de1a4746e185c862242f5db21d2265ad0c99905b5e69e7761a6601310c3d0."
+    }
+  ]
+}

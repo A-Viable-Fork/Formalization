@@ -1,0 +1,21 @@
+ublic import Lean.Hygiene
+public import Init.Data.Option.Coe
+import Init.Data.Nat.Internal.Linear
+
+public section
+
+namespace Lean
+
+-- This is intentionally in the `Lean` namespace to avoid polluting the `Nat` namespace.
+def Nat.imax (n m : Nat) : Nat :=
+  if m = 0 then 0 else Nat.max n m
+
+/--
+ Cached hash code, cached results, and other data for `Level`.
+   hash      : 32-bits
+   hasMVar   : 1-bit
+   hasParam  : 1-bit
+   depth     : 24-bits -/
+@[expose] def Level.Data := UInt64
+
+instance : Inhabited Lev

@@ -8,7 +8,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 
 **2. Libraries** (planned). External Lean libraries held by subsumption. They are pinned and imported, then audited for trust surface, definitions and non-degeneracy, and re-checked by our pipeline.
 
-**3. Bridges and blueprints** (planned). Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in one library, which must pass the gold standard. Stated-but-owed results go in another, whose sorries are the ledger's liabilities (CONTRACT.md, Floors).
+**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; its first result proves two kernel universe-level predicates exact (`Formalization/Kernel/Level.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). `Blueprint/` is empty so far.
 
 **4. Ledger** (planned). The claim statuses of CONTRACT.md for every node, generated from the libraries and the receipts.
 
@@ -26,6 +26,8 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `scripts/land-source.py spec.json` | fetches a PDF, HTML page or text file, hashes it, writes an excerpt around each quote, emits a receipt spec |
 | `scripts/receipt.mjs spec.json` | appends receipts at exact offsets in landed excerpts |
 | `scripts/arena-summary.py results.json id` | derives a deterministic summary of a Lean Kernel Arena round |
-| `scripts/check.mjs [--check]` | verifies receipts, nodes, bugs and pins; renders `TRUSTED-BASE.md` |
+| `scripts/check.mjs [--check]` | verifies receipts, nodes, bugs and pins, and that every proved node names theorems in the closed library; renders `TRUSTED-BASE.md` |
+| `scripts/sorries.lean` | lists every declaration in either library that uses an axiom beyond the standard three |
+| `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
-Run `node scripts/check.mjs --check` before every commit.
+Run `node scripts/check.mjs --check` before every commit. CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls on every push.

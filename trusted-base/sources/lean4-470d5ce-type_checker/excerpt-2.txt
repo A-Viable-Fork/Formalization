@@ -1,0 +1,32 @@
+    = nullptr;
+static expr * g_nat_land     = nullptr;
+static expr * g_nat_lor      = nullptr;
+static expr * g_nat_xor      = nullptr;
+static expr * g_nat_shiftLeft  = nullptr;
+static expr * g_nat_shiftRight = nullptr;
+
+type_checker::state::state(environment const & env):
+    m_env(env), m_ngen(*g_kernel_fresh) {}
+
+/** \brief Make sure \c e "is" a sort, and return the corresponding sort.
+    If \c e is not a sort, then the whnf procedure is invoked.
+
+    \remark \c s is used to extract position (line number information) when an
+ 
+
+[...]
+
+ion(env(), "type checker does not support loose bound variables, replace them with free variables before invoking it");
+
+    scope_rec_depth guard;
+    check_system("type checker", /* do_check_interrupted */ true);
+
+    auto it = m_st->m_infer_type[infer_only].find(e);
+    if (it != m_st->m_infer_type[infer_only].end())
+        return it->second;
+
+    expr r;
+    switch (e.kind()) {
+    case expr_kind::Lit:      r = infer_lit(e); break;
+    case expr_kind::MData:    r = infer_type_core(mdata_expr(e), infer_only); break;
+    case expr_kind::Proj:     r = infer_pr
