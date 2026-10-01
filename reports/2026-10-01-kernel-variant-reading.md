@@ -62,15 +62,18 @@ The semantics of `imax` follow Lean's own `Nat.imax` (K079). The hard step is th
 
 ## Next
 
-**Started: `is_geq`.** This is the universe comparison that gates constructor-field universes in `inductive.cpp`. It is staged in `Blueprint/Kernel/LevelGeq.lean`, which mirrors `mk_max`, `mk_imax`, `is_norm_lt`, `normalize` and `is_geq_core`. The mirror has two modelling choices:
+**Done: `is_geq` is sound.** This is the universe comparison that gates constructor-field universes in `inductive.cpp` (K093). It was staged in the blueprint with five floors and is now closed in `Formalization/Kernel/LevelGeq.lean`, which mirrors `mk_max`, `mk_imax`, `is_norm_lt`, `normalize` and `is_geq_core`. Two modelling choices:
 - `std::sort` is abstracted as any sort meeting its postcondition;
-- the mutual recursion takes fuel, and running out answers `false`, which is the safe answer.
+- the mutual recursion takes fuel and answers `false` when it runs out, which is the safe answer.
 
-Termination of the `normLt` and `normalize` mirrors is proved. Five floors remain: `normLt` irreflexive, transitive and total up to equality; `normalize` preserves meaning; `isGeq` is sound.
+The proved statements:
+- `is_norm_lt` is a strict total order, so `std::sort` is well defined on it. Rather than case analysis, the proof shows `normLt` is exactly lexicographic order on a prefix-free encoding of levels and inherits the order laws.
+- `normalize` preserves meaning under any such sort.
+- `is_geq` is sound: true implies the inequality under every assignment.
 
-`tests/LevelGeqProp.lean` checks both statements on 4,000 random level pairs, each under 48 assignments over three parameters. It found no violation, and `isGeq` answered true on 1,247 pairs.
+The proofs use only the standard axioms.
 
-**Finding.** The sort is load-bearing for soundness. With the sort replaced by the identity, the same test finds 1,821 violations; `max 3 (max 1 u)` normalizes to `max 1 u`. `normalize` keeps only the last of the leading explicit universes, which is correct only if they arrive in ascending order. `is_geq` is therefore sound only if `is_norm_lt` is a strict weak order. `std::sort` needs the same property, since an invalid comparator is undefined behavior. Floor 1 is the proof of that property.
+**Finding.** The sort is load-bearing for soundness. With the sort replaced by the identity, `tests/LevelGeqProp.lean` finds 1,821 violations; `max 3 (max 1 u)` normalizes to `max 1 u`. `normalize` keeps only the last leading explicit universe (K090), and that is the largest only on sorted input. The comparator's order laws are therefore part of the kernel's soundness argument, not just a precondition for `std::sort`.
 
 **Still to do:**
 - `check_uniform_ind_occs` and nested-inductive elimination (the #14576 and #14582 site), read against ind-models, which constructs the same objects independently.

@@ -1,11 +1,11 @@
 /-
-Property test for the `is_geq` mirror (Blueprint/Kernel/LevelGeq.lean). Not a proof: random levels
+Property test for the `is_geq` mirror (Formalization/Kernel/LevelGeq.lean). Not a proof: random levels
 over three parameters, random assignments, checking the two floor statements on samples. Run:
 `lake env lean tests/LevelGeqProp.lean`.
 -/
-import Blueprint
+import Formalization
 open Formalization.Kernel.Level (Level eval)
-open Blueprint.Kernel.LevelGeq
+open Formalization.Kernel.LevelGeq
 
 /-- Insertion sort by `normLt`: one sort meeting `SortSpec` if `normLt` is a strict total order. -/
 def isort (xs : List Level) : List Level :=

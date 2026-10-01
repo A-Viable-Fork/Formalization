@@ -1,0 +1,108 @@
+nullptr;
+static level * g_level_one  = nullptr;
+level const & mk_level_zero() { return *g_level_zero; }
+level const & mk_level_one() { return *g_level_one; }
+bool is_one(level const & l) { return l == mk_level_one(); }
+
+level mk_imax(level const & l1, level const & l2) {
+    if (is_not_zero(l2))
+        return mk_max(l1, l2);
+    else if (is_zero(l2))
+        return l2;  // imax u 0 = 0  for any u
+    else if (is_zero(l1) || is_one(l1))
+        return l2;  // imax 0 u = imax 1 u = u  for any u
+    else if (l1 == l2)
+        return l1;  // im
+
+[...]
+
+ut;
+}
+
+// A total order on level expressions that has the following properties
+//  - succ(l) is an immediate successor of l.
+//  - zero is the minimal element.
+// This total order is used in the normalization procedure.
+static bool is_norm_lt(level const & a, level const & b) {
+    if (is_eqp(a, b)) return false;
+    auto p1 = to_offset(a);
+    auto p2 = to_offset(b);
+    level const & l1 = p1.first;
+    level const & l2 = p2.first;
+    if (l1 != l2) {
+        if (kind(l1) != kind(l2)) return 
+
+[...]
+
+ond);
+    }
+    case level_kind::Max: {
+        buffer<level> todo;
+        buffer<level> args;
+        push_max_args(r, todo);
+        for (level const & a : todo)
+            push_max_args(normalize(a), args);
+        std::sort(args.begin(), args.end(), is_norm_lt);
+        buffer<level> & rargs = todo;
+        rargs.clear();
+        unsigned i = 0;
+        if (is_explicit(args[i])) {
+            // find max explicit univierse
+            while (i+1 < args.size() && is_explicit(args[i+1]))
+                i++;
+            lean_assert(is_explicit(args[i]));
+            unsigned k = to_offset(args[i]).second;
+            // an explicit universe k is subsumed by succ^k(l)
+            unsigned j = i+1;
+            for (; j < args.size(); j++) {
+                if (to_offset(args[j]).second >= k)
+                    break;
+            }
+            if (j < args.size()) {
+                //
+
+[...]
+
+rargs);
+    }}
+    lean_unreachable(); // LCOV_EXCL_LINE
+}
+
+bool is_equivalent(level const & lhs, level const & rhs) {
+    check_system("level constraints");
+    return lhs == rhs || normalize(lhs) == normalize(rhs);
+}
+
+bool is_geq_core(level l1, level l2) {
+    if (l1 == l2 || is_zero(l2))
+        return true;
+    if (is_max(l2))
+        return is_geq(l1, max_lhs(l2)) && is_geq(l1, max_rhs(l2));
+    if (is_max(l1) && (is_geq(max_lhs(l1), l2) || is_geq(max_rhs(l1), l2)))
+        return true;
+    if (is_imax(l2))
+        return
+
+[...]
+
+ = to_offset(l2);
+    if (p1.first == p2.first || is_zero(p2.first))
+        return p1.second >= p2.second;
+    if (p1.second == p2.second && p1.second > 0)
+        return is_geq(p1.first, p2.first);
+    return false;
+}
+bool is_geq(level const & l1, level const & l2) {
+    return is_geq_core(normalize(l1), normalize(l2));
+}
+levels lparams_to_levels(names const & ps) {
+    buffer<level> ls;
+    for (auto const & p : ps)
+        ls.push_back(mk_univ_param(p));
+    return levels(ls);
+}
+
+level::level():level(*g_level_zero) {
+}
+
+void initialize

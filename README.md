@@ -8,7 +8,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 
 **2. Libraries** (planned). External Lean libraries held by subsumption. They are pinned and imported, then audited for trust surface, definitions and non-degeneracy, and re-checked by our pipeline.
 
-**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; its first result proves two kernel universe-level predicates exact (`Formalization/Kernel/Level.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). `Blueprint/` is empty so far.
+**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; it holds proofs that two kernel universe-level predicates are exact (`Formalization/Kernel/Level.lean`) and that the kernel's universe comparison `is_geq` is sound (`Formalization/Kernel/LevelGeq.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). The `is_geq` proof went through the blueprint as five floors and moved to the closed library when the last was paid; `Blueprint/` is empty again.
 
 **4. Ledger** (planned). The claim statuses of CONTRACT.md for every node, generated from the libraries and the receipts.
 

@@ -62,9 +62,17 @@ const NODES = [
     id: "TB-K-LEVEL", parent: "TB-K-PROP", status: "proved",
     title: "Level-zero predicates are exact",
     claim: "normalizes_to_zero decides 'zero under every assignment' and is_not_zero decides 'nonzero under every assignment', exactly.",
-    residual: "Proved for a Lean mirror of the two C++ functions (Formalization/Kernel/Level.lean), against the imax semantics of Lean's own Nat.imax. The proof covers the mirror, not the C++: that the mirror matches the C++ rests on reading the receipted source, and the C++ still runs on the runtime. Every Prop decision in the kernel goes through normalizes_to_zero (is_prop, inductive.cpp, the structure-eta helper in inductive.h), so the 2026 Prop bugs were in what reached these predicates, not in the predicates. Next on this path: is_geq, which gates universe constraints on constructor fields (inductive.cpp). It is staged in Blueprint/Kernel/LevelGeq.lean with five floors: is_norm_lt is a strict total order (three floors), normalize preserves meaning, and is_geq is sound. A property test (tests/LevelGeqProp.lean) finds no violation on 4000 random pairs. The same test with the sort removed finds 1821 violations; for example, max 3 (max 1 u) normalizes to max 1 u. So is_norm_lt being a valid order is a soundness condition, and std::sort also needs it to avoid undefined behavior.",
+    residual: "Proved for a Lean mirror of the two C++ functions (Formalization/Kernel/Level.lean), against the imax semantics of Lean's own Nat.imax. The proof covers the mirror, not the C++: that the mirror matches the C++ rests on reading the receipted source, and the C++ still runs on the runtime. Every Prop decision in the kernel goes through normalizes_to_zero (is_prop, inductive.cpp, the structure-eta helper in inductive.h), so the 2026 Prop bugs were in what reached these predicates, not in the predicates. The next predicate on this path, is_geq, is proved sound in TB-K-LEVELGEQ.",
     receipts: ["K077", "K078", "K079", "K058"],
     lean: ["Formalization.Kernel.Level.normalizesToZero_iff", "Formalization.Kernel.Level.isNotZero_iff"],
+  },
+  {
+    id: "TB-K-LEVELGEQ", parent: "TB-K-INDUCTIVE", status: "proved",
+    title: "Universe comparison is_geq is sound",
+    claim: "If is_geq(l1, l2) answers true, then l1 is at least l2 under every assignment of universe parameters. It gates the universe of every constructor field of an inductive type.",
+    residual: "Proved for a Lean mirror (Formalization/Kernel/LevelGeq.lean) of is_geq, is_geq_core, normalize, is_norm_lt, mk_max and mk_imax. There are three parts. is_norm_lt is a strict total order, so std::sort is well defined on it. normalize preserves meaning for any sort meeting std::sort's postcondition. is_geq is sound. Sortedness is load-bearing: normalize keeps only the last leading explicit universe, and with the sort removed a property test finds 1821 violations (max 3 (max 1 u) becomes max 1 u). Modelling: std::sort is abstracted by its postcondition; the mutual recursion takes fuel and answers false when it runs out, which covers every terminating run; parameter names are Nat, standing in for name::operator<. The proof covers the mirror; faithfulness to the C++ rests on reading the receipted source, and a differential test against the compiled kernel is not yet written.",
+    receipts: ["K087", "K088", "K089", "K090", "K091", "K092", "K093"],
+    lean: ["Formalization.Kernel.LevelGeq.normLt_irrefl", "Formalization.Kernel.LevelGeq.normLt_trans", "Formalization.Kernel.LevelGeq.normLt_total", "Formalization.Kernel.LevelGeq.eval_normalize", "Formalization.Kernel.LevelGeq.isGeq_sound"],
   },
   {
     id: "TB-K-DEFEQ", parent: "TB-KERNEL", status: "redundant",

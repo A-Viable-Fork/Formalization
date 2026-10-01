@@ -862,6 +862,76 @@ const RECEIPTS = [
     "end": 885,
     "quote": "This bug can only be exploited by meta programs running in the same\nprocess.",
     "note": "Reachability of CVE-2026-72711."
+  },
+  {
+    "id": "K087",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 2191,
+    "end": 2283,
+    "quote": "bool is_geq_core(level l1, level l2) {\n    if (l1 == l2 || is_zero(l2))\n        return true;",
+    "note": "is_geq_core, mirrored as isGeq.isGeqCore."
+  },
+  {
+    "id": "K088",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 2732,
+    "end": 2837,
+    "quote": "bool is_geq(level const & l1, level const & l2) {\n    return is_geq_core(normalize(l1), normalize(l2));\n}",
+    "note": "is_geq normalizes both sides first."
+  },
+  {
+    "id": "K089",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 1283,
+    "end": 1331,
+    "quote": "std::sort(args.begin(), args.end(), is_norm_lt);",
+    "note": "normalize sorts with is_norm_lt; std::sort needs a strict weak order."
+  },
+  {
+    "id": "K090",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 1692,
+    "end": 1742,
+    "quote": "// an explicit universe k is subsumed by succ^k(l)",
+    "note": "The explicit-universe step whose soundness depends on sorted input."
+  },
+  {
+    "id": "K091",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 776,
+    "end": 834,
+    "quote": "static bool is_norm_lt(level const & a, level const & b) {",
+    "note": "is_norm_lt, mirrored as normLt."
+  },
+  {
+    "id": "K092",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-2.txt",
+    "sha256": "53bcfbda9d0a9a4ef4552e37a58a38cebed6277fb110e9f61216c45937469b19",
+    "start": 220,
+    "end": 327,
+    "quote": "level mk_imax(level const & l1, level const & l2) {\n    if (is_not_zero(l2))\n        return mk_max(l1, l2);",
+    "note": "mk_imax, mirrored as mkImax."
+  },
+  {
+    "id": "K093",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-2.txt",
+    "sha256": "325a1a3f3ffb17d5e376b8307139ad8446706d9cc131b1e6e1f4ddf2e679b921",
+    "start": 220,
+    "end": 305,
+    "quote": "if (!(is_geq(m_result_level, sort_level(s)) || normalizes_to_zero(m_result_level))) {",
+    "note": "is_geq gates the universe of each constructor field."
   }
 ];
 

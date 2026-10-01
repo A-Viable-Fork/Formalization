@@ -38,6 +38,8 @@ jobs:
           if grep -q '"library": "Formalization"' sorries.jsonl; then
             echo "non-standard axiom in the closed library"; exit 1
           fi
+      - name: Property test of the is_geq mirror (must report 0 violations)
+        run: lake env lean tests/LevelGeqProp.lean | tee prop.log && grep -q "violations 0" prop.log
       - name: lake check --paranoid
         run: lake check --paranoid
       - name: Negative controls

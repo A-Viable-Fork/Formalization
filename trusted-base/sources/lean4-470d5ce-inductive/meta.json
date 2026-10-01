@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt",
       "sha256": "a72f7c8f452b397e37102e9da53a3088c6d0781cf4d7a79c1ee16abf37ffc5ac",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, the commit the installed toolchain reports. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-2.txt",
+      "sha256": "325a1a3f3ffb17d5e376b8307139ad8446706d9cc131b1e6e1f4ddf2e679b921",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types (second excerpt). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
     }
   ]
 }
