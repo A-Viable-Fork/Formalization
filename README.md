@@ -8,7 +8,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 
 **2. Libraries** (planned). External Lean libraries held by subsumption. They are pinned and imported, then audited for trust surface, definitions and non-degeneracy, and re-checked by our pipeline.
 
-**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; it holds proofs that two kernel universe-level predicates are exact (`Formalization/Kernel/Level.lean`) and that the kernel's universe comparison `is_geq` is sound (`Formalization/Kernel/LevelGeq.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). The `is_geq` proof went through the blueprint as five floors and moved to the closed library when the last was paid; `Blueprint/` is empty again.
+**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; it holds proofs that two kernel universe-level predicates are exact (`Formalization/Kernel/Level.lean`) that the kernel's universe comparison `is_geq` is sound (`Formalization/Kernel/LevelGeq.lean`), and that level normalization and `is_equivalent` are sound (`Formalization/Kernel/LevelNormalize.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). The `is_geq` proof went through the blueprint as five floors and moved to the closed library when the last was paid; `Blueprint/` is empty again.
 
 **4. Ledger** (planned). The claim statuses of CONTRACT.md for every node, generated from the libraries and the receipts.
 
@@ -30,6 +30,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `scripts/sorries.lean` | lists every declaration in either library that uses an axiom beyond the standard three |
 | `scripts/kernel-trace/` | gdb tracers for an export replay through the official kernel: level-function arguments and branches (stratification), entry counts for 36 kernel functions, rule outcomes at function exit, and GMP call attribution (feature profile) |
 | `scripts/gmp-version.py` | identifies the GMP linked into the installed toolchain by matching its code against the shipped archive, checks sticky reference counts, and flags bundled kernels on an older runtime (`con-leche`) |
+| `tests/LevelNormalizeDiff.lean` | differential test of the `is_equivalent` mirror against the compiled kernel, through direct `Sort` conversions |
 | `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |

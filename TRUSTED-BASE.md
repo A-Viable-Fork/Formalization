@@ -8,7 +8,7 @@ Statuses: **proved** (a machine-checked proof covers it), **redundant** (indepen
 
 | Status | Nodes |
 |---|---|
-| proved | 2 |
+| proved | 3 |
 | redundant | 7 |
 | receipted | 6 |
 | assumed | 1 |
@@ -110,9 +110,19 @@ Bugs: BUG-14806.
 
 **Status:** open. **Claim:** Sort l1 and Sort l2 are definitionally equal whenever l1 and l2 are equal under every assignment.
 
-False at the pin, in the safe direction. is_equivalent compares normal forms structurally. normalize's imax case returns mk_imax's result without re-normalizing it, so imax u 3 normalizes to max u 3 while max u 3 normalizes to max 3 u. The kernel therefore rejects conversions between Sort (imax u 3) and Sort (max u 3), as tests/LevelEquivGap.lean shows on the pinned toolchain. This is incompleteness (a valid term rejected), not unsoundness, and the elaborator simplifies imax u 3 before the kernel sees it, so only directly built terms reach it. Found by the is_geq differential test (tests/LevelGeqDiff.lean), where it caused all 85 early rejections. Verified real (reports/2026-10-01-level-equivalence-gap.md): the two levels agree under every assignment; the kernel's own is_geq and the elaborator's Level.isEquiv both treat them as equal; and on a one-declaration export lean4lean, nanoda, con-leche and con-ron all accept the term, which only the official kernel rejects (default and paranoid). Already reported upstream as leanprover/lean4#12747 (open, P-low, no fix as of master e70fdc7, where the code is unchanged); that issue page is read but not receipted, since github.com is blocked here for unattached repositories. No filing needed.
+False at the pin, in the safe direction. is_equivalent compares normal forms structurally. normalize's imax case returns mk_imax's result without re-normalizing it, so imax u 3 normalizes to max u 3 while max u 3 normalizes to max 3 u. The kernel therefore rejects conversions between Sort (imax u 3) and Sort (max u 3), as tests/LevelEquivGap.lean shows on the pinned toolchain. This is incompleteness (a valid term rejected), not unsoundness, and the elaborator simplifies imax u 3 before the kernel sees it, so only directly built terms reach it. Found by the is_geq differential test (tests/LevelGeqDiff.lean), where it caused all 85 early rejections. Verified real (reports/2026-10-01-level-equivalence-gap.md): the two levels agree under every assignment; the kernel's own is_geq and the elaborator's Level.isEquiv both treat them as equal; and on a one-declaration export lean4lean, nanoda, con-leche and con-ron all accept the term, which only the official kernel rejects (default and paranoid). Already reported upstream as leanprover/lean4#12747 (open, P-low, no fix as of master e70fdc7, where the code is unchanged); that issue page is read but not receipted, since github.com is blocked here for unattached repositories. No filing needed. The family is wider than imax u k: the is_equivalent differential test (tests/LevelNormalizeDiff.lean) finds 58 of 2014 pairs equal on every assignment of 0..3 that both the kernel and the mirror reject, all containing imax and all traced to this case; imax (u+1) (max u1 1 1) keeps a redundant 1, and an offset can stay outside a max instead of being pushed in. The opposite direction holds: is_equivalent is sound (TB-K-LEVELNORM).
 
 Receipts: K094, K095, K096, K097, K079.
+
+###### TB-K-LEVELNORM: Level normalization and is_equivalent are sound
+
+**Status:** proved. **Claim:** If is_equivalent(l1, l2) answers true, l1 and l2 are equal under every assignment of universe parameters; normalize preserves meaning.
+
+Proved for a Lean mirror (Formalization/Kernel/LevelNormalize.lean, on the normalize mirror of LevelGeq.lean). normalize preserves meaning for every level and assignment, and is_equivalent is sound. std::sort is abstracted by its postcondition, and the abstraction is closed: an insertion sort meets it, and every sort that meets it gives the same normal form, because sorted permutations under the strict total order is_norm_lt are unique. So the mirror computes the kernel's normal form whatever std::sort returns. Level equality is structural, as the C++ operator== is. Parameter names are Nat; metavariables are omitted. Faithfulness is tested, not proved: tests/LevelNormalizeDiff.lean (in CI) sends 2014 conversions Sort B =?= Sort A straight to the compiled kernel; the mirror agrees on all of them (1480 accepted), and no accepted pair differs on any assignment of 0..3. The converse is false (TB-K-LEVELEQ): 58 pairs equal on every small assignment were rejected by both, all through normalize's imax case. The proof avoids omega (tests/KernelExposure.lean). Report: reports/2026-10-02-normalize-soundness.md.
+
+Receipts: K094, K089, K090.
+
+Lean: `Formalization.Kernel.LevelNormalize.isort_spec`, `Formalization.Kernel.LevelNormalize.normalize_sort_indep`, `Formalization.Kernel.LevelNormalize.eval_normalizeK`, `Formalization.Kernel.LevelNormalize.isEquivalent_sound`, `Formalization.Kernel.LevelNormalize.isEquivalentK_sound`.
 
 ##### TB-K-ENV: Declaration paths: definitions, theorems, opaques, axioms
 
@@ -190,7 +200,7 @@ Receipts: K055, K007, K023.
 
 **Status:** redundant. **Claim:** Every theorem published here passes the gold standard: comparator against a trusted challenge file, with external checkers, plus lake check --paranoid and the axiom audit.
 
-Built and green on GitHub: runs 1 to 4 (commits 424cb5d, f40ce58, 86bc383, add983d) all passed. On every push CI runs the map check, both library builds, the sorry inventory (the closed library must have none), the is_geq property and differential tests, the differential test of normalizes_to_zero and is_not_zero (tests/LevelPredDiff.lean), the kernel-exposure guard (tests/KernelExposure.lean), the level-equivalence gap assertion, lake check --paranoid over six kernels, and seven negative controls (a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator rejected). Redundant, not proved: the controls test the pipeline, not the kernels, and the comparator sandbox remains an assumption (TB-COMPARATOR). One known false-negative path: a term containing a raw imax u k with k a nonzero literal would fail the official kernel and so fail paranoid (TB-K-LEVELEQ; the failure is conservative).
+Built and green on GitHub: runs 1 to 4 (commits 424cb5d, f40ce58, 86bc383, add983d) all passed. On every push CI runs the map check, both library builds, the sorry inventory (the closed library must have none), the is_geq property and differential tests, the differential test of normalizes_to_zero and is_not_zero (tests/LevelPredDiff.lean), the differential test of is_equivalent (tests/LevelNormalizeDiff.lean), the kernel-exposure guard (tests/KernelExposure.lean), the level-equivalence gap assertion, lake check --paranoid over six kernels, and seven negative controls (a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator rejected). Redundant, not proved: the controls test the pipeline, not the kernels, and the comparator sandbox remains an assumption (TB-COMPARATOR). One known false-negative path: a term containing a raw imax u k with k a nonzero literal would fail the official kernel and so fail paranoid (TB-K-LEVELEQ; the failure is conservative).
 
 Receipts: K020, K021, K039.
 
