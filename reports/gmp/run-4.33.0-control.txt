@@ -1,0 +1,12 @@
+toolchain: <lean-4.33.0-linux>
+GMP linkage: static (needed: ld-linux-x86-64.so.2, libInit_shared.so, libc.so.6, libdl.so.2, libleanshared.so, libleanshared_1.so, libleanshared_2.so, libm.so.6, libpthread.so.0, librt.so.1)
+shipped archive: <lean-4.33.0-linux>/lib/libgmp.a, __gmp_version 6.1.2
+GMP functions in libleanshared.so: 420 compared, 420 match, 0 differ, 0 not in archive
+matched code: 220027 bytes compared, 10744 relocation bytes masked
+control ~/.elan/toolchains/leanprover--lean4---v4.35.0-rc3/lib/libgmp.a (GMP 6.3.0): 305 match, 86 differ, 29 not in archive -> distinguishes
+sticky reference counts in libleanshared.so (lean_inc_ref_huge_n exported): False
+drop adjusted a sticky count: -1610612736 -> -1610612735
+header has no sticky single-threaded range
+rc-test FAIL (built with toolchain leanc)
+GMP version in libleanshared.so: 6.1.2 (required >= 6.3.0)
+exit=1

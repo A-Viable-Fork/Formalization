@@ -1,0 +1,20 @@
+# sha256 of release tarballs as downloaded from the official release URLs (2026-10-02)
+1526de16c0496f16b46a168f26c990af4e3796505273c3342fec17d72d763997  lean-4.35.0-rc3-linux.tar.zst
+4b3fb03c29a1e0a253fb1d11f9bae3725f19a0dc6fc09b3ea16d2c9df3349e2c  lean-4.33.0-linux.tar.zst (control)
+# installed toolchain ~/.elan/toolchains/leanprover--lean4---v4.35.0-rc3 equals the extracted tarball:
+# 17931 files and links, every one identical; sha256 of the sorted listing below:
+e60724c5cef1eb55f838ddafb1d0ce488ab60ab0e9fca31741f618056dd10ddc  manifest(lean-4.35.0-rc3-linux)
+# key files
+bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38  bin/lean
+9e36e955a251b1313c8eb5b7fa101282d51df109d34d8bb7c1cfdf51985aba29  bin/leanchecker
+00034357f65aa93e49b710f7671960518459d91e052797532545adaae1275286  bin/leanchecker-paranoid
+baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97  bin/lean4lean
+a6380d68b4fb364189821dd4692569c11536de0a1e3aaefea06028c0d67bb193  bin/con-leche
+4e5616d94374cae37324dad2594f6230c2bb2297240249fc78ff508f3bc5acef  bin/con-ron
+8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8  bin/nanoda_bin
+2a8e5aed7cac5181a0c2a9f87d87915e039b851f57738a2feefd7cb1e2840e21  lib/lean/libleanshared.so
+bffcfd512134bff3b4931eef6c5944d54fcdf791abd6bfd66b53a7e9a5135c66  lib/lean/libleanrt.a
+e104f4f49980de8dc81f407ea0a28719ddedeb1da62f27fc6404a31c4587cf8b  lib/libgmp.a
+# control v4.33.0
+f2a36d5e56b936afc07bdbea18542de0bce6a9977ebc325915272c300d992d42  4.33.0/lib/lean/libleanshared.so
+7883a20369b35b0b3012c30a408c07ab03eab0dc912061a93d4caa809c91410c  4.33.0/lib/libgmp.a

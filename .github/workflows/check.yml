@@ -32,6 +32,8 @@ jobs:
           bwrap --ro-bind / / true
       - name: Build both libraries
         run: lake build Formalization Blueprint
+      - name: GMP and sticky reference counts in the toolchain binaries (con-leche is known to carry GMP 6.1.2 and a pre-fix runtime)
+        run: python3 scripts/gmp-version.py --rc-test --known-old con-leche
       - name: Sorry inventory (closed library must have none)
         run: |
           lake env lean scripts/sorries.lean | tee sorries.jsonl
