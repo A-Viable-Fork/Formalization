@@ -1,0 +1,21 @@
+1978	lean::lean_del_core_other | 	other
+2967	lean_big_int_to_nat | 	other
+8901	lean_big_size_t_to_int | 	other
+93	lean_cstr_to_nat | 	startup
+1978	lean_int_big_lt | 	other
+12857	lean_int_big_mul | 	other
+18	lean_int_big_neg | 	startup
+22	lean_int_big_sub | 	startup
+8	lean_nat_big_shiftr | 	startup
+11780	lean_nat_gcd | std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_op<lean_object* 	kernel
+396	lean_nat_pow | 	startup
+39	lean_nat_pow | lean::type_checker::reduce_pow	kernel
+72	lean_nat_shiftl | 	startup
+34	lean_uint64_once_cold | 	startup
+66	lean_usize_once_cold | 	startup
+# other: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_big_size_t_to_int <- l_Lean_Json_Parser_num <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- lean_apply_1 <- l_Std_Internal_Parsec_String_Parser_run___redArg <- l___private_LeanExport_Parse_0__LeanExport_Parse_parseItem
+# other: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_big_size_t_to_int <- l_Lean_Json_Parser_num <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- lean_apply_1 <- l_Std_Internal_Parsec_String_Parser_run___redArg <- l___private_LeanExport_Parse_0__LeanExport_Parse_parseItem
+# other: __gmpz_mul_2exp <- lean::mpz::mpz(unsigned long) <- lean_big_size_t_to_int <- l_Lean_Json_Parser_num <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- lean_apply_1 <- l_Std_Internal_Parsec_String_Parser_run___redArg <- l___private_LeanExport_Parse_0__LeanExport_Parse_parseItem
+# kernel: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+# kernel: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+# kernel: __gmpz_mul_2exp <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)

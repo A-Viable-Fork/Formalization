@@ -1,0 +1,66 @@
+1	__gmpn_add_n	startup
+1	__gmpn_add_n_x86_64	startup
+13	__gmpn_bc_set_str	startup
+533	__gmpn_copyi_x86_64	kernel
+4945	__gmpn_copyi_x86_64	other
+38	__gmpn_copyi_x86_64	startup
+3	__gmpn_cpuid	startup
+1	__gmpn_cpuvec_init	startup
+1	__gmpn_div_q	startup
+2	__gmpn_divrem_1_x86_64	startup
+127	__gmpn_gcd_1	kernel
+127	__gmpn_gcd_11_x86_64	kernel
+2	__gmpn_invert_limb	other
+3	__gmpn_lshift_x86_64	kernel
+32	__gmpn_lshift_x86_64	startup
+1	__gmpn_mul_1_init	startup
+989	__gmpn_mul_1_x86_64	other
+2	__gmpn_mul_1_x86_64	startup
+7	__gmpn_rshift_x86_64	startup
+13	__gmpn_set_str	startup
+1	__gmpn_tdiv_qr	startup
+1323	__gmpz_add	kernel
+989	__gmpz_add	other
+39	__gmpz_add	startup
+12	__gmpz_cfdiv_r_2exp	startup
+3309	__gmpz_clear	kernel
+6923	__gmpz_clear	other
+160	__gmpz_clear	startup
+3956	__gmpz_cmp_si	other
+6	__gmpz_cmp_si	startup
+6	__gmpz_fdiv_q_2exp	startup
+12	__gmpz_fdiv_r_2exp	startup
+660	__gmpz_gcd	kernel
+663	__gmpz_init	kernel
+57	__gmpz_init	startup
+4945	__gmpz_init_set	other
+25	__gmpz_init_set	startup
+13	__gmpz_init_set_str	startup
+2646	__gmpz_init_set_ui	kernel
+1978	__gmpz_init_set_ui	other
+78	__gmpz_init_set_ui	startup
+1323	__gmpz_mul_2exp	kernel
+989	__gmpz_mul_2exp	other
+45	__gmpz_mul_2exp	startup
+989	__gmpz_mul_si	other
+3	__gmpz_n_pow_ui	kernel
+28	__gmpz_n_pow_ui	startup
+3	__gmpz_pow_ui	kernel
+30	__gmpz_pow_ui	startup
+1099	__gmpz_realloc	kernel
+1978	__gmpz_realloc	other
+108	__gmpz_realloc	startup
+1	__gmpz_set	startup
+13	__gmpz_set_str	startup
+1	__gmpz_set_ui	startup
+2	__gmpz_sub_ui	startup
+2	__gmpz_swap	startup
+1	__gmpz_tdiv_q	startup
+1	__gmpz_tdiv_q_2exp	startup
+1	__gmpz_tdiv_r	startup
+# other: __gmpn_invert_limb <- __gmpn_divrem_1_x86_64 <- 
+# other: __gmpn_invert_limb <- __gmpn_divrem_1_x86_64 <- 
+# other: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_big_size_t_to_int <- l_Lean_Json_Parser_num <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- l_Lean_Json_Parser_objectCore <- l_Lean_Json_Parser_anyCore <- lean_apply_1 <- l_Std_Internal_Parsec_String_Parser_run___redArg <- l___private_LeanExport_Parse_0__LeanExport_Parse_parseItem
+# kernel: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+# kernel: __gmpz_init_set_ui <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+# kernel: __gmpz_mul_2exp <- lean::mpz::mpz(unsigned long) <- lean_nat_pow <- lean::type_checker::reduce_pow(lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- std::__1::optional<lean::expr> lean::type_checker::reduce_bin_nat_pred<bool (lean_object*, lean_object*)>(bool ( const&)(lean_object*, lean_object*), lean::expr const&) <- lean::type_checker::reduce_nat(lean::expr const&) <- lean::type_checker::whnf(lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&) <- lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)

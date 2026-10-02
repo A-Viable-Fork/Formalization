@@ -1,0 +1,16 @@
+2041	Nat literal arithmetic	none
+46	Nat literal arithmetic	some
+2	Nat offset defeq	false
+85	Nat offset defeq	true
+2146	Nat offset defeq	undef
+24	function eta	false
+372	projection reduction	none
+390	projection reduction	some
+1	proof irrelevance	true
+1001	proof irrelevance	undef
+6425	recursor/quotient reduction	none
+478	recursor/quotient reduction	some
+24	string literal expansion	undef
+24	structure eta	false
+12	unit-like eta	false
+4	zeta of let-bound locals	some

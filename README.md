@@ -28,7 +28,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `scripts/arena-summary.py results.json id` | derives a deterministic summary of a Lean Kernel Arena round |
 | `scripts/check.mjs [--check]` | verifies receipts, nodes, bugs and pins, and that every proved node names theorems in the closed library; renders `TRUSTED-BASE.md` |
 | `scripts/sorries.lean` | lists every declaration in either library that uses an axiom beyond the standard three |
-| `scripts/kernel-trace/` | gdb tracer for the kernel's level functions during an export replay, and a classifier for the branches each call takes (stratification) |
+| `scripts/kernel-trace/` | gdb tracers for an export replay through the official kernel: level-function arguments and branches (stratification), entry counts for 36 kernel functions, rule outcomes at function exit, and GMP call attribution (feature profile) |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
 Run `node scripts/check.mjs --check` before every commit. CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls on every push.

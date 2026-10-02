@@ -48,14 +48,14 @@ const NODES = [
     id: "TB-K-INDUCTIVE", parent: "TB-KERNEL", status: "redundant",
     title: "Inductive types: nested, mutual, auxiliary declarations",
     claim: "inductive.cpp admits only inductive declarations with a model.",
-    residual: "The densest bug site: #14576, #14582, #14616, #14607, #14615. Nested occurrences are compiled to auxiliary types and restored, and both bugs here lived in that translation. ind-models checks this layer independently by constructing models.",
+    residual: "The densest bug site: #14576, #14582, #14616, #14607, #14615. Nested occurrences are compiled to auxiliary types and restored, and both bugs here lived in that translation. ind-models checks this layer independently by constructing models. In the closed proofs' closure the only nested inductive is Lean.Syntax. It is reached only because omega's proofs use LawfulGetElem, whose auto-param field mentions Syntax, so the nested-inductive code enters these proofs' trust through one declaration. Acc is the only reflexive inductive.",
     receipts: ["K001", "K002", "K062", "K063", "K022"],
   },
   {
     id: "TB-K-PROP", parent: "TB-KERNEL", status: "redundant",
     title: "Propositions, sorts, universe normalization",
     claim: "is_prop decides propositionhood up to universe normalization and only on sorts.",
-    residual: "#14613 and #14807 both broke proof irrelevance by misjudging what is a Prop. #14807 is the one hunt bug nanoda also accepted.",
+    residual: "#14613 and #14807 both broke proof irrelevance by misjudging what is a Prop. #14807 is the one hunt bug nanoda also accepted. In the feature profile, proof irrelevance made 21 positive decisions in the first 6128 of its 33047 calls: in the trusted base of the closed proofs, but rarely.",
     receipts: ["K057", "K058", "K016", "K017"],
   },
   {
@@ -78,7 +78,7 @@ const NODES = [
     id: "TB-K-DEFEQ", parent: "TB-KERNEL", status: "redundant",
     title: "Definitional equality, reduction, caches",
     claim: "is_def_eq and whnf agree with the typing judgment, and their caches do not change answers.",
-    residual: "Two exploits went through caches: #14806 (order-dependent success cache) and CVE-2026-72711 (inference cache answering before a context check). Every kernel cache (two inference caches, whnf_core, whnf, the definitional-equality success and failure sets, unfold) is sound only under one invariant: free variables are globally unique with fixed types. The inference cache still answers before the context check, and fresh names are predictable (every checker starts the same _kernel_fresh sequence). Both are safe only because every declaration path rejects free variables before checking (TB-K-ENV). That precondition is the load-bearing line, and it is enforced at the entry points rather than in the checker. Reading: reports/2026-10-01-kernel-variant-reading.md.",
+    residual: "Two exploits went through caches: #14806 (order-dependent success cache) and CVE-2026-72711 (inference cache answering before a context check). Every kernel cache (two inference caches, whnf_core, whnf, the definitional-equality success and failure sets, unfold) is sound only under one invariant: free variables are globally unique with fixed types. The inference cache still answers before the context check, and fresh names are predictable (every checker starts the same _kernel_fresh sequence). Both are safe only because every declaration path rejects free variables before checking (TB-K-ENV). That precondition is the load-bearing line, and it is enforced at the entry points rather than in the checker. Reading: reports/2026-10-01-kernel-variant-reading.md. Feature profile of the closed proofs (reports/2026-10-02-kernel-feature-profile.md): structure eta (398 tries) and unit-like eta (199) made no positive decision, function eta made 9 of 412, projection reduction succeeds about half the time, and the caches hold 300k entries. Trust in these proofs rests on delta, projections and the caches, not on the eta rules.",
     receipts: ["K059", "K027", "K047", "K082", "K080", "K081"],
   },
   {
@@ -99,14 +99,14 @@ const NODES = [
     id: "TB-K-NAT", parent: "TB-KERNEL", status: "receipted",
     title: "Nat and String literal extensions",
     claim: "Kernel arithmetic on literals agrees with the unary definitions.",
-    residual: "Computed by GMP, outside the type theory. Numerals are now bounded (#14849) to stay where GMP is well exercised; the FRO cannot rule out other GMP 6.3.0 exploits. A verified arithmetic package is planned, not shipped.",
+    residual: "Computed by GMP, outside the type theory. Numerals are now bounded (#14849) to stay where GMP is well exercised; the FRO cannot rule out other GMP 6.3.0 exploits. A verified arithmetic package is planned, not shipped. In the feature profile, string-literal expansion never decided (398 tries) and Nat.shiftLeft never ran. Nat literal arithmetic and offset definitional equality decide a few percent of their calls. No literal in the closed proofs' closure reaches 2^63, but the kernel still enters GMP 11819 times: Nat.gcd on literals (11780, from omega) and Nat.pow 2 32 (39).",
     receipts: ["K060", "K030", "K019"],
   },
   {
     id: "TB-RUNTIME", parent: "TB-ROOT", status: "open",
     title: "Runtime: reference counting, memory, GMP",
     claim: "The runtime the kernel runs on does not corrupt the kernel's state.",
-    residual: "Two proofs of False went through the runtime: reference-count overflow (#14838) and GMP 6.1.2 (#14833). Both fixes are present at the pin (sticky counts; the build requires GMP 6.3.0 unless FORCE_GMP is set). Open: the installed binary does not expose its GMP version, so the build requirement is receipted but the binary is not checked. Checkers outside the Lean runtime (nanoda) catch this class.",
+    residual: "Two proofs of False went through the runtime: reference-count overflow (#14838) and GMP 6.1.2 (#14833). Both fixes are present at the pin (sticky counts; the build requires GMP 6.3.0 unless FORCE_GMP is set). Open: the installed binary does not expose its GMP version, so the build requirement is receipted but the binary is not checked. Checkers outside the Lean runtime (nanoda) catch this class. GMP is in the closed proofs' trusted base: 11819 kernel-side GMP calls, all on the small-number path (Nat.gcd and 2^32), plus 28683 in export parsing and 757 at startup (reports/2026-10-02-kernel-feature-profile.md).",
     receipts: ["K013", "K014", "K028", "K029", "K064", "K065", "K066", "K018", "K023"],
   },
   {
