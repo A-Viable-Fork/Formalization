@@ -56,21 +56,49 @@ def isNotZero : Level → Bool
   | .max a b => isNotZero a || isNotZero b
   | .imax _ b => isNotZero b
 
+/-! Order facts about `Nat.max`, proved without `omega`: `omega` brings `Nat.gcd` on literals
+(evaluated by the kernel through GMP) and the nested-inductive module (through `Lean.Syntax`) into
+a proof's kernel trusted base (reports/2026-10-02-kernel-feature-profile.md). -/
+
+theorem le_nmax_left (a b : Nat) : a ≤ Nat.max a b := by
+  show a ≤ max a b; rw [Nat.max_def]; split
+  · assumption
+  · exact Nat.le_refl a
+
+theorem le_nmax_right (a b : Nat) : b ≤ Nat.max a b := by
+  show b ≤ max a b; rw [Nat.max_def]; split
+  · exact Nat.le_refl b
+  · rename_i h; exact Nat.le_of_lt (Nat.lt_of_not_le h)
+
+theorem nmax_le {a b c : Nat} (ha : a ≤ c) (hb : b ≤ c) : Nat.max a b ≤ c := by
+  show max a b ≤ c; rw [Nat.max_def]; split
+  · exact hb
+  · exact ha
+
+theorem nmax_eq_zero {a b : Nat} : Nat.max a b = 0 ↔ a = 0 ∧ b = 0 :=
+  ⟨fun h => ⟨Nat.eq_zero_of_le_zero (h ▸ le_nmax_left a b),
+             Nat.eq_zero_of_le_zero (h ▸ le_nmax_right a b)⟩,
+   fun ⟨ha, hb⟩ => by subst ha; subst hb; rfl⟩
+
 /-- `eval` is monotone in the assignment. -/
 theorem eval_mono {σ τ : Nat → Nat} (h : ∀ n, σ n ≤ τ n) : ∀ l, eval σ l ≤ eval τ l
   | .zero => Nat.le_refl _
   | .succ l => Nat.succ_le_succ (eval_mono h l)
   | .param n => h n
-  | .max a b => by
-      have ha := eval_mono h a
-      have hb := eval_mono h b
-      simp only [eval, Nat.max_def]
-      split <;> split <;> omega
+  | .max a b =>
+      nmax_le (Nat.le_trans (eval_mono h a) (le_nmax_left _ _))
+        (Nat.le_trans (eval_mono h b) (le_nmax_right _ _))
   | .imax a b => by
       have ha := eval_mono h a
       have hb := eval_mono h b
-      simp only [eval, Nat.max_def]
-      split <;> split <;> (try split) <;> (try split) <;> omega
+      simp only [eval]
+      by_cases hτ : eval τ b = 0
+      · have hσ : eval σ b = 0 := Nat.eq_zero_of_le_zero (hτ ▸ hb)
+        rw [hσ, hτ]; exact Nat.le_refl _
+      · simp only [hτ, ite_false]
+        split
+        · exact Nat.zero_le _
+        · exact nmax_le (Nat.le_trans ha (le_nmax_left _ _)) (Nat.le_trans hb (le_nmax_right _ _))
 
 /-- The all-zero assignment is below every assignment. -/
 theorem eval_zero_le (σ : Nat → Nat) (l : Level) : eval (fun _ => 0) l ≤ eval σ l :=
@@ -86,26 +114,24 @@ theorem normalizesToZero_iff : ∀ l, normalizesToZero l = true ↔ ∀ σ, eval
   | .max a b => by
       have iha := normalizesToZero_iff a
       have ihb := normalizesToZero_iff b
-      simp only [normalizesToZero, Bool.and_eq_true, iha, ihb, eval, Nat.max_def]
+      simp only [normalizesToZero, Bool.and_eq_true, iha, ihb, eval]
       constructor
       · intro ⟨ha, hb⟩ σ
-        have := ha σ; have := hb σ
-        split <;> omega
+        exact nmax_eq_zero.2 ⟨ha σ, hb σ⟩
       · intro h
-        constructor
-        · intro σ; have := h σ; split at this <;> omega
-        · intro σ; have := h σ; split at this <;> omega
+        exact ⟨fun σ => (nmax_eq_zero.1 (h σ)).1, fun σ => (nmax_eq_zero.1 (h σ)).2⟩
   | .imax a b => by
       have ihb := normalizesToZero_iff b
-      simp only [normalizesToZero, ihb, eval, Nat.max_def]
+      simp only [normalizesToZero, ihb, eval]
       constructor
       · intro hb σ
         simp [hb σ]
       · intro h σ
         have := h σ
-        split at this
-        · assumption
-        · split at this <;> omega
+        by_cases hb : eval σ b = 0
+        · exact hb
+        · simp only [hb, ite_false] at this
+          exact absurd (nmax_eq_zero.1 this).2 hb
 
 theorem isNotZero_iff : ∀ l, isNotZero l = true ↔ ∀ σ, eval σ l ≠ 0
   | .zero => by simp [isNotZero, eval]
@@ -117,12 +143,12 @@ theorem isNotZero_iff : ∀ l, isNotZero l = true ↔ ∀ σ, eval σ l ≠ 0
   | .max a b => by
       have iha := isNotZero_iff a
       have ihb := isNotZero_iff b
-      simp only [isNotZero, Bool.or_eq_true, iha, ihb, eval, Nat.max_def]
+      simp only [isNotZero, Bool.or_eq_true, iha, ihb, eval]
       constructor
-      · intro h σ
+      · intro h σ hm
         cases h with
-        | inl ha => have := ha σ; split <;> omega
-        | inr hb => have := hb σ; split <;> omega
+        | inl ha => exact ha σ (nmax_eq_zero.1 hm).1
+        | inr hb => exact hb σ (nmax_eq_zero.1 hm).2
       · intro h
         -- Neither side always nonzero: both vanish somewhere, hence at the all-zero assignment.
         apply Classical.byContradiction
@@ -133,18 +159,16 @@ theorem isNotZero_iff : ∀ l, isNotZero l = true ↔ ∀ σ, eval σ l ≠ 0
           Classical.byContradiction fun hc => hna fun σ he => hc ⟨σ, he⟩
         have ⟨σb, hσb⟩ : ∃ σ, eval σ b = 0 :=
           Classical.byContradiction fun hc => hnb fun σ he => hc ⟨σ, he⟩
-        have za := eval_zero_le σa a
-        have zb := eval_zero_le σb b
-        have := h (fun _ => 0)
-        split at this <;> omega
+        have za := Nat.eq_zero_of_le_zero (hσa ▸ eval_zero_le σa a)
+        have zb := Nat.eq_zero_of_le_zero (hσb ▸ eval_zero_le σb b)
+        exact h (fun _ => 0) (nmax_eq_zero.2 ⟨za, zb⟩)
   | .imax a b => by
       have ihb := isNotZero_iff b
-      simp only [isNotZero, ihb, eval, Nat.max_def]
+      simp only [isNotZero, ihb, eval]
       constructor
-      · intro hb σ
-        have := hb σ
-        simp only [this, ite_false]
-        split <;> omega
+      · intro hb σ hm
+        simp only [hb σ, ite_false] at hm
+        exact hb σ (nmax_eq_zero.1 hm).2
       · intro h σ hb
         exact h σ (by simp [hb])
 

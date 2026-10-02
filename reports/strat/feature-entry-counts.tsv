@@ -31,6 +31,6 @@
 91	lean::add_inductive_fn::is_reflexive
 91	lean::add_inductive_fn::init_K_target
 3	lean::type_checker::reduce_pow
-1	lean::elim_nested_inductive_result::restore_nested
+14	lean::elim_nested_inductive_result::restore_nested
 0	lean::type_checker::reduce_shiftLeft
 0	lean::type_checker::eta_expand

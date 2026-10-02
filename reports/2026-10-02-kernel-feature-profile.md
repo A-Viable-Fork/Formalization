@@ -34,7 +34,7 @@ The same closure as the pilot was replayed through `leanchecker --from-export` u
 
 All 91 inductive declarations in the closure pass through the full inductive module: positivity (194 checks), K-target detection, and the reflexivity check.
 
-**Nested inductives.** Exactly **one** nested inductive is in the closure, `Lean.Syntax` (nested through `Array Syntax`), and one nested restoration ran. It is there because `omega`'s proofs use `LawfulGetElem`, whose auto-param field type is `autoParam`, and `autoParam`'s type mentions `Syntax`. So the nested-inductive machinery, the site of #14576, #14582 and #14616, enters these proofs' trusted base only through one declaration that our mathematics never uses as data. The path is `dedup_go_spec._proof_1_42 → Lean.Omega.LinearCombo.coordinate_eval_1 → Lean.Omega.IntList.get_cons_zero → List.instLawfulGetElemNatLtLength → LawfulGetElem.mk → autoParam → Lean.Syntax`.
+**Nested inductives.** Exactly **one** nested inductive is in the closure, `Lean.Syntax` (nested through `Array Syntax`); nested restoration ran 14 times for it. (An earlier version of this report said once; the parser had read the wrong hit count. See `2026-10-02-omega-free-test.md`.) It is there because `omega`'s proofs use `LawfulGetElem`, whose auto-param field type is `autoParam`, and `autoParam`'s type mentions `Syntax`. So the nested-inductive machinery, the site of #14576, #14582 and #14616, enters these proofs' trusted base only through one declaration that our mathematics never uses as data. The path is `dedup_go_spec._proof_1_42 → Lean.Omega.LinearCombo.coordinate_eval_1 → Lean.Omega.IntList.get_cons_zero → List.instLawfulGetElemNatLtLength → LawfulGetElem.mk → autoParam → Lean.Syntax`.
 
 **Reflexive inductives.** `Acc` is the only reflexive inductive in the closure.
 
@@ -56,7 +56,7 @@ GMP is the library whose 6.1.2 bug was exploited in the August hunt (#14833). It
 
 ## Something actionable
 
-Proof style determines kernel exposure. Much of the narrow-but-present trust comes from one tactic: `omega` brings in `Nat.gcd` on literals (GMP) and, through `LawfulGetElem`'s auto-param, the nested-inductive module. Avoiding `omega` in a proof would plausibly remove both from its trusted base. That would need checking by re-running this profile; I have not checked it.
+Proof style determines kernel exposure. Much of the narrow-but-present trust comes from one tactic: `omega` brings in `Nat.gcd` on literals (GMP) and, through `LawfulGetElem`'s auto-param, the nested-inductive module. Avoiding `omega` in a proof removes both from its trusted base. `2026-10-02-omega-free-test.md` checks this on `Level.lean`: without `omega`, its proofs need no kernel GMP call, no nested restoration and no reflexive inductive.
 
 This is the start of a per-proof kernel-feature budget: a published theorem could carry, next to its axiom list, the list of kernel rules that made positive decisions while checking it.
 

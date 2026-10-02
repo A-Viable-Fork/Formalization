@@ -60,7 +60,7 @@ Receipts: K003, K076, K004, K048, K024, K069.
 
 **Status:** redundant. **Claim:** inductive.cpp admits only inductive declarations with a model.
 
-The densest bug site: #14576, #14582, #14616, #14607, #14615. Nested occurrences are compiled to auxiliary types and restored, and both bugs here lived in that translation. ind-models checks this layer independently by constructing models. In the closed proofs' closure the only nested inductive is Lean.Syntax. It is reached only because omega's proofs use LawfulGetElem, whose auto-param field mentions Syntax, so the nested-inductive code enters these proofs' trust through one declaration. Acc is the only reflexive inductive.
+The densest bug site: #14576, #14582, #14616, #14607, #14615. Nested occurrences are compiled to auxiliary types and restored, and both bugs here lived in that translation. ind-models checks this layer independently by constructing models. In the closed proofs' closure the only nested inductive is Lean.Syntax. It is reached only because omega's proofs use LawfulGetElem, whose auto-param field mentions Syntax, so the nested-inductive code enters these proofs' trust through one declaration (14 restorations). Acc is the only reflexive inductive. Proof style controls this exposure: rewritten without omega, the Level.lean proofs' closure has no nested and no reflexive inductive, and the kernel runs no nested restoration while checking them (reports/2026-10-02-omega-free-test.md; guarded in CI by tests/KernelExposure.lean).
 
 Receipts: K001, K002, K062, K063, K022.
 
@@ -90,7 +90,7 @@ Bugs: BUG-14613, BUG-14807.
 
 **Status:** proved. **Claim:** normalizes_to_zero decides 'zero under every assignment' and is_not_zero decides 'nonzero under every assignment', exactly.
 
-Proved for a Lean mirror of the two C++ functions (Formalization/Kernel/Level.lean), against the imax semantics of Lean's own Nat.imax. The proof covers the mirror, not the C++: that the mirror matches the C++ rests on reading the receipted source, and the C++ still runs on the runtime. Every Prop decision in the kernel goes through normalizes_to_zero (is_prop, inductive.cpp, the structure-eta helper in inductive.h), so the 2026 Prop bugs were in what reached these predicates, not in the predicates. The next predicate on this path, is_geq, is proved sound in TB-K-LEVELGEQ. Stratification (reports/2026-10-02-stratification-pilot.md): replaying the closure of every closed-library proof through the official kernel under trace, normalizes_to_zero answered true only on a literal zero (1396 of 35860 calls). The non-syntactic case behind #14613 never arose, so the proof of the hard direction was checked without using it.
+Proved for a Lean mirror of the two C++ functions (Formalization/Kernel/Level.lean), against the imax semantics of Lean's own Nat.imax. The proof covers the mirror, not the C++: that the mirror matches the C++ rests on reading the receipted source, and the C++ still runs on the runtime. Every Prop decision in the kernel goes through normalizes_to_zero (is_prop, inductive.cpp, the structure-eta helper in inductive.h), so the 2026 Prop bugs were in what reached these predicates, not in the predicates. The next predicate on this path, is_geq, is proved sound in TB-K-LEVELGEQ. Stratification (reports/2026-10-02-stratification-pilot.md): replaying the closure of every closed-library proof through the official kernel under trace, normalizes_to_zero answered true only on a literal zero (1396 of 35860 calls). The non-syntactic case behind #14613 never arose, so the proof of the hard direction was checked without using it. The proofs avoid omega, so their kernel trust excludes GMP and the nested-inductive module (reports/2026-10-02-omega-free-test.md).
 
 Receipts: K077, K078, K079, K058, K102.
 
@@ -128,7 +128,7 @@ Bugs: CVE-2026-72711, BUG-14608.
 
 **Status:** receipted. **Claim:** Kernel arithmetic on literals agrees with the unary definitions.
 
-Computed by GMP, outside the type theory. Numerals are now bounded (#14849) to stay where GMP is well exercised; the FRO cannot rule out other GMP 6.3.0 exploits. A verified arithmetic package is planned, not shipped. In the feature profile, string-literal expansion never decided (398 tries) and Nat.shiftLeft never ran. Nat literal arithmetic and offset definitional equality decide a few percent of their calls. No literal in the closed proofs' closure reaches 2^63, but the kernel still enters GMP 11819 times: Nat.gcd on literals (11780, from omega) and Nat.pow 2 32 (39).
+Computed by GMP, outside the type theory. Numerals are now bounded (#14849) to stay where GMP is well exercised; the FRO cannot rule out other GMP 6.3.0 exploits. A verified arithmetic package is planned, not shipped. In the feature profile, string-literal expansion never decided (398 tries) and Nat.shiftLeft never ran. Nat literal arithmetic and offset definitional equality decide a few percent of their calls. No literal in the closed proofs' closure reaches 2^63, but the kernel still enters GMP 11819 times: Nat.gcd on literals (11780, from omega) and Nat.pow 2 32 (39, also from omega's closure). Without omega, the Level.lean proofs need no kernel GMP call at all (reports/2026-10-02-omega-free-test.md).
 
 Receipts: K060, K030, K019.
 
@@ -138,7 +138,7 @@ Bugs: BUG-14849.
 
 **Status:** open. **Claim:** The runtime the kernel runs on does not corrupt the kernel's state.
 
-Two proofs of False went through the runtime: reference-count overflow (#14838) and GMP 6.1.2 (#14833). Both fixes are present at the pin (sticky counts; the build requires GMP 6.3.0 unless FORCE_GMP is set). Open: the installed binary does not expose its GMP version, so the build requirement is receipted but the binary is not checked. Checkers outside the Lean runtime (nanoda) catch this class. GMP is in the closed proofs' trusted base: 11819 kernel-side GMP calls, all on the small-number path (Nat.gcd and 2^32), plus 28683 in export parsing and 757 at startup (reports/2026-10-02-kernel-feature-profile.md).
+Two proofs of False went through the runtime: reference-count overflow (#14838) and GMP 6.1.2 (#14833). Both fixes are present at the pin (sticky counts; the build requires GMP 6.3.0 unless FORCE_GMP is set). Open: the installed binary does not expose its GMP version, so the build requirement is receipted but the binary is not checked. Checkers outside the Lean runtime (nanoda) catch this class. GMP is in the closed proofs' trusted base: 11819 kernel-side GMP calls, all on the small-number path (Nat.gcd and 2^32), plus 28683 in export parsing and 757 at startup (reports/2026-10-02-kernel-feature-profile.md). The kernel-side calls all come from omega; the Level.lean proofs, rewritten without it, need none (reports/2026-10-02-omega-free-test.md).
 
 Receipts: K013, K014, K028, K029, K064, K065, K066, K018, K023.
 
