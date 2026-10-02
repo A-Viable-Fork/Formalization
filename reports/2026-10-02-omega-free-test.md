@@ -53,4 +53,48 @@ Both exports were replayed through `leanchecker --from-export` under gdb with th
 
 ## Limits
 
-This covers one file. `LevelGeq.lean` still uses `omega` 41 times, so the closed library as a whole still has both exposures. Of the 38 closed theorems whose closure contained `Lean.Omega`, 4 were in `Level.lean` and are now clean; the other 34 are all in `LevelGeq`. Core-library lemmas proved with `omega` are reached silently, as the `Grind` instance showed. The guard catches regressions only for the names it lists.
+As first written, this covered one file, and `LevelGeq.lean` still used `omega` 41 times. The addendum below extends the result to the whole closed library. Core-library lemmas proved with `omega` are reached silently, as the `Grind` instance showed. The guard catches regressions only for the names it lists.
+
+## Addendum, 2026-10-02: the whole closed library
+
+`LevelGeq.lean` is now written without `omega` too. The statements are unchanged, and the axioms are still the standard three. The rewrite used three kinds of change.
+
+- **Arithmetic.** Most of the 41 calls closed facts about `max` after a case split. They are replaced by core `max` lemmas that are themselves `omega`-free (checked one by one), plus a small tactic, `mx_le`, that splits a `max` on the left and descends into a `max` on the right. `Nat.max_self` is the one core lemma here whose closure reaches `Lean.Syntax`, so it is proved locally as `nmax_self`. Size bounds for termination come from six small lemmas about `sizeOf`.
+- **A hidden entry: automatic termination proofs.** `isGeq` and `isGeqCore` are mutually recursive, and with no termination hint Lean proved termination itself, with a tactic that calls `omega`. Those six theorems stayed exposed after every explicit `omega` was gone. They now carry the measure `2 * fuel` (plus one for `isGeqCore`), and its decrease is proved directly.
+- **A hidden entry: `simp`.** Three `simp` calls reached `Lean.Grind.instIsPreorderNat`, the same instance as in `Level.lean`. They are now explicit.
+
+`tests/KernelExposure.lean` now covers the whole closed library: 153 theorems, 0 exposed. All existing tests give the numbers they gave before:
+- the property test: 4,000 pairs, 0 violations;
+- the `is_geq` differential: 630 accepted and 85 rejected early, 0 disagreements;
+- the predicate differential: 0 disagreements;
+- the gap test: both gap cases are still rejected.
+
+So the definitions behave identically.
+
+**Closure of the same 140 theorems as the feature profile** (`closed-new.ndjson`; hash in `exports.sha256`):
+
+| | with `omega` | without |
+|---|---|---|
+| declarations | 2,492 | 1,520 |
+| inductive types | 91 | 58 |
+| `Lean.Omega.*` | 166 | 0 |
+| `Lean.Syntax`, `LawfulGetElem`, `Nat.gcd` | present | absent |
+| `Acc` | present | **present** |
+
+`Acc` stays for a legitimate reason. `normLt`, `normalize`, `normLt_iff` and `isGeq` are defined by well-founded recursion, which is built on `Acc`. The reflexive-inductive check therefore remains in the library's trusted base. Making those definitions structural would remove it; that is not attempted here.
+
+**Kernel replay** (`omega-free-full-entry-counts.tsv`, `gmp-full-new.tsv`):
+
+| | with `omega` | without |
+|---|---|---|
+| GMP calls from the kernel | 11,819 | **0** |
+| nested-inductive restoration | 14 | **0** |
+| `Nat.pow` on literals | 3 | **0** |
+| `Nat` literal reduction (`reduce_nat`) | 244,627 | 16,624 |
+| `whnf_core` entries | 1,292,787 | 221,835 |
+| proof-irrelevance tries | 33,047 | 9,371 |
+| GMP calls from export parsing | 28,683 | 19,430 |
+
+**Verdict: confirmed for the closed library.** Checking every closed theorem now needs no kernel GMP arithmetic and no nested-inductive restoration. Those are the sites of the 2026 GMP exploit (#14833) and of the nested-inductive bugs (#14576, #14582, #14616). Both now sit outside the closed library's trusted base. GMP still runs in the export parser, outside the kernel's judgment.
+
+**Scope.** The claim is about what each closed theorem depends on. `lake check --paranoid` re-checks the whole environment the library is built in: 58,300 declarations, including Lean's core library, which contains `Lean.Syntax`. That run still exercises the nested-inductive code, through core declarations no closed theorem uses. All six kernels accept the rewritten library.

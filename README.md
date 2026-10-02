@@ -29,7 +29,8 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `scripts/check.mjs [--check]` | verifies receipts, nodes, bugs and pins, and that every proved node names theorems in the closed library; renders `TRUSTED-BASE.md` |
 | `scripts/sorries.lean` | lists every declaration in either library that uses an axiom beyond the standard three |
 | `scripts/kernel-trace/` | gdb tracers for an export replay through the official kernel: level-function arguments and branches (stratification), entry counts for 36 kernel functions, rule outcomes at function exit, and GMP call attribution (feature profile) |
-| `tests/KernelExposure.lean` | fails if any theorem in `Formalization.Kernel.Level` regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
+| `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
+| `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
 Run `node scripts/check.mjs --check` before every commit. CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls on every push.

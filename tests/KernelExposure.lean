@@ -1,11 +1,11 @@
 import Lean
 import Formalization
 /-!
-Kernel-exposure guard for the `Prop`-decision proofs (reports/2026-10-02-omega-free-test.md).
+Kernel-exposure guard for the closed library (reports/2026-10-02-omega-free-test.md).
 `omega` puts `Nat.gcd` on literals (evaluated by the kernel through GMP) and the nested-inductive
 module (through `LawfulGetElem`'s auto-param and `Lean.Syntax`) into a proof's kernel trusted base.
-`Formalization/Kernel/Level.lean` is written to avoid both; this fails if any of its theorems'
-dependency closures regains one of them.
+The closed library is written to avoid both, including the automatic termination proofs and the
+core lemmas `simp` can reach; this fails if any theorem's dependency closure regains one of them.
 -/
 open Lean
 
@@ -37,7 +37,7 @@ def forbidden (n : Name) : Bool :=
   let mut bad := 0
   for (c, ci) in env.constants.toList do
     let .thmInfo _ := ci | continue
-    unless (`Formalization.Kernel.Level).isPrefixOf c && !c.isInternal do continue
+    unless (`Formalization).isPrefixOf c && !c.isInternal do continue
     checked := checked + 1
     let hits := (closure env c).toList.filter forbidden
     unless hits.isEmpty do

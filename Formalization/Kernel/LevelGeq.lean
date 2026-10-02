@@ -99,17 +99,65 @@ def maxArgs : Level → List Level
   | .max a b => maxArgs a ++ maxArgs b
   | l => [l]
 
-theorem sizeOf_toOffset_fst (l : Level) : sizeOf (toOffset l).1 ≤ sizeOf l := by
-  induction l <;> simp_all [toOffset] <;> omega
+/-! Arithmetic without `omega`. `omega` brings `Nat.gcd` on literals (evaluated by the kernel
+through GMP) and the nested-inductive module (through `Lean.Syntax`) into a proof's kernel trusted
+base (reports/2026-10-02-omega-free-test.md); the facts below come from core lemmas that do not,
+and tests/KernelExposure.lean checks it. -/
+
+theorem sz_max_l (a b : Level) : sizeOf a < sizeOf (Level.max a b) := by
+  rw [Level.max.sizeOf_spec, Nat.add_comm 1 (sizeOf a)]
+  exact Nat.lt_of_lt_of_le (Nat.lt_add_one _) (Nat.le_add_right _ _)
+
+theorem sz_max_r (a b : Level) : sizeOf b < sizeOf (Level.max a b) := by
+  rw [Level.max.sizeOf_spec, Nat.add_assoc, Nat.add_comm 1, Nat.add_assoc]
+  exact Nat.lt_of_lt_of_le (Nat.lt_add_one _) (Nat.le_add_left _ _)
+
+theorem sz_max_sum (a b : Level) : sizeOf a + sizeOf b < sizeOf (Level.max a b) := by
+  rw [Level.max.sizeOf_spec, Nat.add_assoc, Nat.add_comm 1]
+  exact Nat.lt_add_one _
+
+theorem sz_imax_l (a b : Level) : sizeOf a < sizeOf (Level.imax a b) := by
+  rw [Level.imax.sizeOf_spec, Nat.add_comm 1 (sizeOf a)]
+  exact Nat.lt_of_lt_of_le (Nat.lt_add_one _) (Nat.le_add_right _ _)
+
+theorem sz_imax_r (a b : Level) : sizeOf b < sizeOf (Level.imax a b) := by
+  rw [Level.imax.sizeOf_spec, Nat.add_assoc, Nat.add_comm 1, Nat.add_assoc]
+  exact Nat.lt_of_lt_of_le (Nat.lt_add_one _) (Nat.le_add_left _ _)
+
+theorem sz_imax_sum (a b : Level) : sizeOf a + sizeOf b < sizeOf (Level.imax a b) := by
+  rw [Level.imax.sizeOf_spec, Nat.add_assoc, Nat.add_comm 1]
+  exact Nat.lt_add_one _
+
+theorem nmax_self (a : Nat) : max a a = a := Nat.max_eq_left (Nat.le_refl a)
+
+/-- Closes `x ≤ e` where `e` is built from `max`: splits a `max` on the left, descends into a
+`max` on the right, and finishes with reflexivity, `0 ≤ _`, or a hypothesis. -/
+syntax "mx_le" : tactic
+macro_rules
+  | `(tactic| mx_le) => `(tactic| first
+      | exact Nat.le_refl _
+      | exact Nat.zero_le _
+      | assumption
+      | (refine Nat.max_le.2 ⟨?_, ?_⟩ <;> mx_le)
+      | (refine Nat.le_trans ?_ (Nat.le_max_left _ _); mx_le)
+      | (refine Nat.le_trans ?_ (Nat.le_max_right _ _); mx_le))
+
+/-- Equality of two `max` expressions, by antisymmetry and `mx_le` both ways. -/
+macro "mx_eq" : tactic => `(tactic| (apply Nat.le_antisymm <;> mx_le))
+
+theorem sizeOf_toOffset_fst : ∀ l : Level, sizeOf (toOffset l).1 ≤ sizeOf l
+  | .succ l => Nat.le_trans (sizeOf_toOffset_fst l) (by
+      rw [Level.succ.sizeOf_spec]; exact Nat.le_add_left _ _)
+  | .zero | .param _ | .max .. | .imax .. => Nat.le_refl _
 
 theorem sizeOf_mem_maxArgs {m x : Level} (h : x ∈ maxArgs m) : sizeOf x ≤ sizeOf m := by
   induction m with
   | max a b iha ihb =>
     simp only [maxArgs, List.mem_append] at h
     cases h with
-    | inl h => have := iha h; simp; omega
-    | inr h => have := ihb h; simp; omega
-  | _ => simp_all [maxArgs]
+    | inl h => exact Nat.le_trans (iha h) (Nat.le_of_lt (sz_max_l a b))
+    | inr h => exact Nat.le_trans (ihb h) (Nat.le_of_lt (sz_max_r a b))
+  | _ => simp only [maxArgs, List.mem_singleton] at h; subst h; exact Nat.le_refl _
 
 /-- `is_norm_lt`. The C++ first returns false on pointer equality; the structural comparison below
 gives false on equal arguments anyway. -/
@@ -128,8 +176,11 @@ decreasing_by
   all_goals
     have := sizeOf_toOffset_fst a
     rw [_h1] at this
-    simp at this
-    omega
+    first
+      | exact Nat.lt_of_lt_of_le (sz_max_l _ _) this
+      | exact Nat.lt_of_lt_of_le (sz_max_r _ _) this
+      | exact Nat.lt_of_lt_of_le (sz_imax_l _ _) this
+      | exact Nat.lt_of_lt_of_le (sz_imax_r _ _) this
 
 /-- Explicit-universe subsumption in `normalize`: on a list sorted by `normLt`, keep only the
 last of the leading explicit universes (`m`, the C++ `args[i]`; the largest when sorted), and drop
@@ -169,19 +220,20 @@ decreasing_by
   all_goals
     have hl := sizeOf_toOffset_fst l
     rw [_h] at hl
-    simp at hl
-  · omega
-  · omega
+  · exact Nat.lt_of_lt_of_le (sz_imax_l _ _) hl
+  · exact Nat.lt_of_lt_of_le (sz_imax_r _ _) hl
   · have hx := x.2
     simp only [maxArgs, List.mem_append] at hx
     cases hx with
-    | inl hx => have := sizeOf_mem_maxArgs hx; omega
-    | inr hx => have := sizeOf_mem_maxArgs hx; omega
+    | inl hx => exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_l _ _) hl)
+    | inr hx => exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_r _ _) hl)
 
 /-- `is_geq_core` and `is_geq`, with fuel. -/
 def isGeq (sort : List Level → List Level) : Nat → Level → Level → Bool
   | 0, _, _ => false
   | n + 1, l1, l2 => isGeqCore sort n (normalize sort l1) (normalize sort l2)
+termination_by n _ _ => 2 * n
+decreasing_by exact Nat.lt_succ_self _
 where
   isGeqCore (sort : List Level → List Level) (n : Nat) (l1 l2 : Level) : Bool :=
     if l1 == l2 || l2 == .zero then true
@@ -200,6 +252,8 @@ where
         if p1.1 == p2.1 || p2.1 == .zero then p1.2 ≥ p2.2
         else if p1.2 == p2.2 && p1.2 > 0 then isGeq sort n p1.1 p2.1
         else false
+  termination_by 2 * n + 1
+  decreasing_by all_goals exact Nat.lt_succ_self _
 
 /-- What `std::sort` guarantees for a strict weak order: a permutation in which no later element
 is `normLt` an earlier one. -/
@@ -255,7 +309,7 @@ theorem nlex_trichotomy : ∀ (x y : List Nat), ¬ NLex x y → ¬ NLex y x → 
   | a :: x, b :: y => by
       intro h1 h2
       simp only [nlex_cons_iff, not_or, not_and] at h1 h2
-      have hab : a = b := by omega
+      have hab : a = b := Nat.le_antisymm (Nat.not_lt.1 h2.1) (Nat.not_lt.1 h1.1)
       subst hab
       rw [nlex_trichotomy x y (h1.2 rfl) (h2.2 rfl)]
 
@@ -291,7 +345,7 @@ theorem encAux_toOffset : ∀ (l : Level) (k : Nat),
   | .succ l, k => by
       simp only [encAux, toOffset]
       rw [encAux_toOffset l (k + 1)]
-      congr 1; omega
+      congr 1; exact (Nat.add_right_comm _ 1 k).symm
   | .zero, _ | .param _, _ | .max .., _ | .imax .., _ => by simp [toOffset]
 
 /-- Prefix-freeness and injectivity at once. -/
@@ -410,15 +464,18 @@ theorem normLt_iff (a b : Level) : normLt a b = true ↔ NLex (enc a) (enc b) :=
     | max x1 y1 =>
       cases B with
       | succ m => exact absurd rfl (nb m)
-      | max x2 y2 => exact children x1 y1 x2 y2 (fun ⟨h1, h2⟩ => hAB (by rw [h1, h2])) (by simp at sa; omega)
+      | max x2 y2 => exact children x1 y1 x2 y2 (fun ⟨h1, h2⟩ => hAB (by rw [h1, h2])) (Nat.lt_of_lt_of_le (sz_max_sum _ _) sa)
       | _ => simp only [kindIdx, encB, List.cons_append, List.nil_append]; rw [nlex_cons_iff]; simp
     | imax x1 y1 =>
       cases B with
       | succ m => exact absurd rfl (nb m)
-      | imax x2 y2 => exact children x1 y1 x2 y2 (fun ⟨h1, h2⟩ => hAB (by rw [h1, h2])) (by simp at sa; omega)
+      | imax x2 y2 => exact children x1 y1 x2 y2 (fun ⟨h1, h2⟩ => hAB (by rw [h1, h2])) (Nat.lt_of_lt_of_le (sz_imax_sum _ _) sa)
       | _ => simp only [kindIdx, encB, List.cons_append, List.nil_append]; rw [nlex_cons_iff]; simp
 termination_by sizeOf a
-decreasing_by all_goals (simp_wf; omega)
+decreasing_by
+  all_goals first
+    | exact Nat.lt_of_le_of_lt (Nat.le_add_right _ _) ‹_›
+    | exact Nat.lt_of_le_of_lt (Nat.le_add_left _ _) ‹_›
 
 
 /-! ## Floor 1: `normLt` is a strict total order -/
@@ -445,7 +502,7 @@ theorem normLt_total {a b : Level} : normLt a b = false → normLt b a = false �
 
 theorem eval_mkSuccN (σ : Nat → Nat) (l : Level) : ∀ k, eval σ (mkSuccN l k) = eval σ l + k
   | 0 => rfl
-  | k + 1 => by simp [mkSuccN, eval, eval_mkSuccN σ l k]; omega
+  | k + 1 => by show eval σ (mkSuccN l k) + 1 = _; rw [eval_mkSuccN σ l k]; rfl
 
 theorem eval_toOffset (σ : Nat → Nat) (l : Level) :
     eval σ l = eval σ (toOffset l).1 + (toOffset l).2 := by
@@ -464,20 +521,24 @@ theorem eval_mkMax2 (σ : Nat → Nat) (l1 l2 : Level) :
   · rename_i h
     simp only [Bool.and_eq_true] at h
     rw [eval_explicit σ l1 h.1, eval_explicit σ l2 h.2]
-    split <;> rw [eval_explicit σ _ (by simp [h])] <;> simp only [Nat.max_def] <;> (repeat' split) <;> omega
+    split
+    · rename_i hge
+      rw [eval_explicit σ _ h.1]; exact (Nat.max_eq_left hge).symm
+    · rename_i hlt
+      rw [eval_explicit σ _ h.2]; exact (Nat.max_eq_right (Nat.le_of_lt (Nat.lt_of_not_le hlt))).symm
   split
-  · rename_i h; simp at h; subst h; simp
+  · rename_i h; simp only [beq_iff_eq] at h; subst h; exact (nmax_self _).symm
   split
-  · rename_i h; simp at h; subst h; simp [eval]
+  · rename_i h; simp only [beq_iff_eq] at h; subst h; exact (Nat.zero_max _).symm
   split
-  · rename_i h; simp at h; subst h; simp [eval]
+  · rename_i h; simp only [beq_iff_eq] at h; subst h; exact (Nat.max_zero _).symm
   split
   · rename_i h
     unfold isMaxWith at h
     split at h
     · rename_i a b
       simp at h
-      rcases h with h | h <;> subst h <;> simp only [eval, Nat.max_def] <;> (repeat' split) <;> omega
+      rcases h with h | h <;> subst h <;> simp only [eval] <;> mx_eq
     · simp at h
   split
   · rename_i h
@@ -485,7 +546,7 @@ theorem eval_mkMax2 (σ : Nat → Nat) (l1 l2 : Level) :
     split at h
     · rename_i a b
       simp at h
-      rcases h with h | h <;> subst h <;> simp only [eval, Nat.max_def] <;> (repeat' split) <;> omega
+      rcases h with h | h <;> subst h <;> simp only [eval] <;> mx_eq
     · simp at h
   split
   · rename_i h
@@ -493,7 +554,11 @@ theorem eval_mkMax2 (σ : Nat → Nat) (l1 l2 : Level) :
     have e1 := eval_toOffset σ l1
     have e2 := eval_toOffset σ l2
     rw [h] at e1
-    split <;> simp only [Nat.max_def] <;> (repeat' split) <;> omega
+    split
+    · rename_i hgt
+      exact (Nat.max_eq_left (by rw [e1, e2]; exact Nat.add_le_add_left (Nat.le_of_lt hgt) _)).symm
+    · rename_i hle
+      exact (Nat.max_eq_right (by rw [e1, e2]; exact Nat.add_le_add_left (Nat.not_lt.1 hle) _)).symm
   · rfl
 
 /-- `imax` semantics, as in `eval` and Lean's `Nat.imax`. -/
@@ -511,9 +576,18 @@ theorem eval_mkImax (σ : Nat → Nat) (l1 l2 : Level) :
   split
   · rename_i h
     simp only [Bool.or_eq_true, beq_iff_eq] at h
-    rcases h with h | h <;> subst h <;> simp only [eval, Nat.max_def] <;> (repeat' split) <;> omega
+    by_cases hx : eval σ l2 = 0
+    · simp only [hx, ↓reduceIte]
+    · simp only [hx, ↓reduceIte]
+      refine (Nat.max_eq_right ?_).symm
+      rcases h with h | h <;> subst h
+      · exact Nat.zero_le _
+      · exact Nat.pos_of_ne_zero hx
   split
-  · rename_i h; simp at h; subst h; simp only [Nat.max_def]; (repeat' split) <;> omega
+  · rename_i h; simp only [beq_iff_eq] at h; subst h
+    by_cases hx : eval σ l1 = 0
+    · simp only [hx, ↓reduceIte]
+    · simp only [hx, ↓reduceIte]; exact (nmax_self _).symm
   · rfl
 
 /-- Maximum of the values of a list of levels (0 for the empty list). -/
@@ -547,7 +621,7 @@ theorem listMax_append (σ : Nat → Nat) (xs ys : List Level) :
     listMax σ (xs ++ ys) = Nat.max (listMax σ xs) (listMax σ ys) := by
   induction xs with
   | nil => simp [listMax]
-  | cons x xs ih => simp only [List.cons_append, listMax, ih, Nat.max_def]; (repeat' split) <;> omega
+  | cons x xs ih => simp only [List.cons_append, listMax, ih]; exact (Nat.max_assoc _ _ _).symm
 
 theorem eval_mkMaxList (σ : Nat → Nat) : ∀ xs : List Level, eval σ (mkMaxList xs) = listMax σ xs
   | [] => rfl
@@ -567,7 +641,7 @@ theorem maxArgs_ne_nil : ∀ l : Level, maxArgs l ≠ []
 
 theorem eval_lt_of_same_base (σ : Nat → Nat) {x y : Level} (hb : (toOffset x).1 = (toOffset y).1)
     (ho : (toOffset x).2 ≤ (toOffset y).2) : eval σ x ≤ eval σ y := by
-  rw [eval_toOffset σ x, eval_toOffset σ y, hb]; omega
+  rw [eval_toOffset σ x, eval_toOffset σ y, hb]; exact Nat.add_le_add_left ho _
 
 theorem dedup_go_spec (σ : Nat → Nat) :
     ∀ (cs : List Level) (h : Level) (t : List Level), 
@@ -575,7 +649,7 @@ theorem dedup_go_spec (σ : Nat → Nat) :
   | [], h, t => by
       simp only [dedup.go]
       rw [listMax_perm σ (List.reverse_perm _)]
-      simp [listMax, Nat.max_def]
+      simp only [listMax]; mx_eq
   | c :: cs, h, t => by
       simp only [dedup.go]
       split
@@ -585,19 +659,19 @@ theorem dedup_go_spec (σ : Nat → Nat) :
         · rename_i ho
           rw [List.tail_cons, dedup_go_spec σ cs c t]
           have := eval_lt_of_same_base σ hb (Nat.le_of_lt ho)
-          simp only [listMax, Nat.max_def]; (repeat' split) <;> omega
+          simp only [listMax]; mx_eq
         · rename_i ho
           rw [dedup_go_spec σ cs h t]
-          have := eval_lt_of_same_base σ hb.symm (by omega)
-          simp only [listMax, Nat.max_def]; (repeat' split) <;> omega
+          have := eval_lt_of_same_base σ hb.symm (Nat.not_lt.1 ho)
+          simp only [listMax]; mx_eq
       · rw [dedup_go_spec σ cs c (h :: t)]
-        simp only [listMax, Nat.max_def]; (repeat' split) <;> omega
+        simp only [listMax]; mx_eq
 
 theorem listMax_dedup (σ : Nat → Nat) : ∀ xs : List Level, listMax σ (dedup xs) = listMax σ xs
   | [] => rfl
   | a :: as => by
       rw [dedup, dedup_go_spec]
-      simp [listMax, Nat.max_def]
+      simp only [listMax]; mx_eq
 
 theorem dedup_ne_nil : ∀ {xs : List Level}, xs ≠ [] → dedup xs ≠ []
   | a :: as, _ => by
@@ -639,10 +713,10 @@ theorem off_le_of_not_normLt {x m : Level} (hx : isExplicit x = true) (hm : isEx
   rw [enc_eq m, enc_eq x, toOffset_explicit hx, toOffset_explicit hm] at h'
   simp only [encB, List.cons_append, List.nil_append, nlex_cons_iff, Nat.lt_irrefl, false_or,
     true_and, not_nlex_nil, and_false, or_false] at h'
-  omega
+  exact Nat.not_lt.1 h'
 
 theorem eval_ge_off (σ : Nat → Nat) (x : Level) : (toOffset x).2 ≤ eval σ x := by
-  rw [eval_toOffset σ x]; omega
+  rw [eval_toOffset σ x]; exact Nat.le_add_left _ _
 
 theorem listMax_dropExplicit (σ : Nat → Nat) (args : List Level)
     (hs : args.Pairwise (fun a b => normLt b a = false)) :
@@ -679,11 +753,9 @@ theorem listMax_dropExplicit (σ : Nat → Nat) (args : List Level)
       refine ⟨listMax_eq_of_bounds σ fun M => ⟨fun h y hy => ?_, fun h y hy => h y ((memargs y).2 (Or.inr hy))⟩,
         fun _ => List.ne_nil_of_mem ha⟩
       rcases (memargs y).1 hy with hy | hy
-      · have := dom y hy
-        have := eval_ge_off σ a
-        have := h a ha
-        rw [eval_explicit σ m hm] at *
-        omega
+      · have hy' := dom y hy
+        rw [eval_explicit σ m hm] at hy'
+        exact Nat.le_trans hy' (Nat.le_trans hge (Nat.le_trans (eval_ge_off σ a) (h a ha)))
       · exact h y hy
     · refine ⟨listMax_eq_of_bounds σ fun M => ⟨fun h y hy => ?_, fun h y hy => ?_⟩, fun _ => by simp⟩
       · rcases (memargs y).1 hy with hy | hy
@@ -702,7 +774,7 @@ theorem listMax_map_succ (σ : Nat → Nat) (k : Nat) :
       have := listMax_map_succ σ k (xs := y :: ys) (by simp)
       simp only [List.map_cons, listMax] at this
       rw [this, eval_mkSuccN]
-      simp only [Nat.max_def]; (repeat' split) <;> omega
+      exact Nat.add_max_add_right _ _ _
 
 theorem eval_normalize {sort : List Level → List Level} (hs : SortSpec sort) (σ : Nat → Nat)
     (l : Level) : eval σ (normalize sort l) = eval σ l := by
@@ -712,21 +784,19 @@ theorem eval_normalize {sort : List Level → List Level} (hs : SortSpec sort) (
   split
   · rename_i a b heq
     rw [heq] at hl el
-    simp at hl
-    have sa : sizeOf a < sizeOf l := by omega
-    have sb : sizeOf b < sizeOf l := by omega
+    have sa : sizeOf a < sizeOf l := Nat.lt_of_lt_of_le (sz_imax_l _ _) hl
+    have sb : sizeOf b < sizeOf l := Nat.lt_of_lt_of_le (sz_imax_r _ _) hl
     rw [eval_mkSuccN, eval_mkImax, eval_normalize hs σ a, eval_normalize hs σ b, el]
     simp [eval, imaxN]
   · rename_i a b heq
     rw [heq] at hl el
-    simp at hl
     have ih : ∀ x ∈ maxArgs (.max a b), eval σ (normalize sort x) = eval σ x := by
       intro x hx
       have sx : sizeOf x < sizeOf l := by
         simp only [maxArgs, List.mem_append] at hx
         rcases hx with hx | hx
-        · have := sizeOf_mem_maxArgs hx; omega
-        · have := sizeOf_mem_maxArgs hx; omega
+        · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_l _ _) hl)
+        · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_r _ _) hl)
       exact eval_normalize hs σ x
     -- the flattened, normalized arguments have the same upper bounds as the original ones
     have flat : ∀ M, (∀ y ∈ (maxArgs (.max a b)).attach.flatMap
@@ -758,6 +828,20 @@ theorem eval_normalize {sort : List Level → List Level} (hs : SortSpec sort) (
 termination_by sizeOf l
 decreasing_by all_goals (simp_wf; assumption)
 
+theorem imax_le_of (σ : Nat → Nat) {a b : Level} {x : Nat} (ha : eval σ a ≤ x) (hb : eval σ b ≤ x) :
+    eval σ (.imax a b) ≤ x := by
+  show (if eval σ b = 0 then 0 else Nat.max (eval σ a) (eval σ b)) ≤ x
+  split
+  · exact Nat.zero_le _
+  · exact Nat.max_le.2 ⟨ha, hb⟩
+
+theorem le_imax_of (σ : Nat → Nat) {a b : Level} {x : Nat} (h : x ≤ eval σ b) :
+    x ≤ eval σ (.imax a b) := by
+  show x ≤ if eval σ b = 0 then 0 else Nat.max (eval σ a) (eval σ b)
+  split
+  · rename_i hb; rw [hb] at h; exact h
+  · exact Nat.le_trans h (Nat.le_max_right _ _)
+
 -- Closes the final match of `is_geq_core` (the `imax` cases and the offset comparison), given
 -- `ih` (soundness at lower fuel), `h` (the match evaluated to `true`), `σ`, `l1`, `l2`.
 set_option hygiene false in
@@ -767,23 +851,22 @@ macro "geq_tail" : tactic => `(tactic| (
   split at h
   all_goals first
     | (simp only [Bool.and_eq_true] at h
-       have := ih _ _ h.1 σ; have := ih _ _ h.2 σ
-       simp only [eval, Nat.max_def]; (repeat' split) <;> omega)
-    | (have := ih _ _ h σ
-       simp only [eval, Nat.max_def]; (repeat' split) <;> omega)
+       exact imax_le_of σ (ih _ _ h.1 σ) (ih _ _ h.2 σ))
+    | (exact le_imax_of σ (ih _ _ h σ))
     | (try dsimp only at h
        split at h
        · rename_i hb
          simp only [Bool.or_eq_true, beq_iff_eq] at hb
          simp only [decide_eq_true_eq] at h
          rcases hb with hb | hb
-         · rw [hb] at e1; omega
-         · rw [hb] at e2; simp [eval] at e2; omega
+         · rw [hb] at e1; rw [e1, e2]; exact Nat.add_le_add_left h _
+         · rw [hb] at e2; rw [e1, e2]
+           exact Nat.le_trans (Nat.add_le_add_left h _) (Nat.add_le_add_right (Nat.zero_le _) _)
        · split at h
          · rename_i ho
            have := ih _ _ h σ
            simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at ho
-           omega
+           rw [e1, e2, ho.1]; exact Nat.add_le_add_right this _
          · simp at h)))
 
 /-! ## Floor 3: `is_geq` is sound -/
@@ -798,18 +881,18 @@ theorem isGeqCore_sound {sort : List Level → List Level} (n : Nat)
     simp only [Bool.or_eq_true, beq_iff_eq] at h0
     rcases h0 with h0 | h0
     · subst h0; exact Nat.le_refl _
-    · subst h0; simp [eval]
+    · subst h0; exact Nat.zero_le _
   split at h
   · simp only [Bool.and_eq_true] at h
     have := ih _ _ h.1 σ; have := ih _ _ h.2 σ
-    simp only [eval, Nat.max_def]; split <;> omega
+    simp only [eval]; mx_le
   split at h
   · rename_i a b _
     split at h
     · rename_i hm
       simp only [Bool.or_eq_true] at hm
-      simp only [eval, Nat.max_def]
-      rcases hm with hm | hm <;> have := ih _ _ hm σ <;> split <;> omega
+      simp only [eval]
+      rcases hm with hm | hm <;> have := ih _ _ hm σ <;> mx_le
     · generalize Level.max a b = l1 at h ⊢
       geq_tail
   · simp only [Bool.false_eq_true, ite_false] at h
