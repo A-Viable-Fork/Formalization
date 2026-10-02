@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4lean-8223d22-LevelStd",
+  "original": {
+    "url": "https://raw.githubusercontent.com/digama0/lean4lean/8223d223ed98661882e95d9d6a7126df7097cd76/Lean4Lean/Verify/LevelStd.lean",
+    "sha256": "8aada81455e9c6a88eba0dcce86e30daf34ec9215e26ae4dfc9f396a49b8f57c",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4lean-8223d22-LevelStd/excerpt.txt",
+      "sha256": "602be3c24ea257f6db658f5e73056915d8fdbf40b93160763e3867110a8f570d",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. lean4lean level verification. lean4lean commit 8223d223ed98661882e95d9d6a7126df7097cd76 (2026-08-29). Original: https://raw.githubusercontent.com/digama0/lean4lean/8223d223ed98661882e95d9d6a7126df7097cd76/Lean4Lean/Verify/LevelStd.lean, sha256 8aada81455e9c6a88eba0dcce86e30daf34ec9215e26ae4dfc9f396a49b8f57c."
+    }
+  ]
+}

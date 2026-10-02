@@ -972,6 +972,56 @@ const RECEIPTS = [
     "end": 953,
     "quote": "bool is_equivalent(level const & lhs, level const & rhs) {\n    check_system(\"level constraints\");\n    return lhs == rhs || normalize(lhs) == normalize(rhs);\n}",
     "note": "is_equivalent unchanged on master."
+  },
+  {
+    "id": "K098",
+    "source": "lean4lean-8223d22-LevelStd",
+    "file": "trusted-base/sources/lean4lean-8223d22-LevelStd/excerpt.txt",
+    "sha256": "602be3c24ea257f6db658f5e73056915d8fdbf40b93160763e3867110a8f570d",
+    "start": 220,
+    "end": 299,
+    "quote": "Semantic soundness of the universe-level operations in Lean's standard library.",
+    "note": "Prior art: lean4lean verifies the Lean-side (standard library) level operations, not the C++ kernel's level.cpp."
+  },
+  {
+    "id": "K099",
+    "source": "lean4lean-8223d22-LevelStd",
+    "file": "trusted-base/sources/lean4lean-8223d22-LevelStd/excerpt.txt",
+    "sha256": "602be3c24ea257f6db658f5e73056915d8fdbf40b93160763e3867110a8f570d",
+    "start": 1268,
+    "end": 1350,
+    "quote": "theorem qsort_perm (as : Array Level) : (as.qsort normLt).toList.Perm as.toList :=",
+    "note": "Same proof architecture as ours: the sort is used only through permutation and sortedness."
+  },
+  {
+    "id": "K100",
+    "source": "lean4lean-8223d22-LevelStd",
+    "file": "trusted-base/sources/lean4lean-8223d22-LevelStd/excerpt.txt",
+    "sha256": "602be3c24ea257f6db658f5e73056915d8fdbf40b93160763e3867110a8f570d",
+    "start": 748,
+    "end": 819,
+    "quote": "theorem geqCore_sound (h : geqCore u v) : eval ρ μ v ≤ eval ρ μ u := by",
+    "note": "Prior art: soundness of the standard library's geq core."
+  },
+  {
+    "id": "K101",
+    "source": "lean4lean-8223d22-divergences",
+    "file": "trusted-base/sources/lean4lean-8223d22-divergences/excerpt.txt",
+    "sha256": "ceed125f2b20dd43854363c72bad698d3a6944d789540a4b26ebe526d0cea9d6",
+    "start": 220,
+    "end": 321,
+    "quote": "Lean4lean uses the level operations from Lean's standard library, which differ from the C++ kernel's;",
+    "note": "The standard-library and C++ level operations differ, so verifying one does not verify the other."
+  },
+  {
+    "id": "K102",
+    "source": "lean4lean-8223d22-Level",
+    "file": "trusted-base/sources/lean4lean-8223d22-Level/excerpt.txt",
+    "sha256": "7f07715413d10cadf799a0deded0440f5d7693a0f81def68afe2fcdc6ffaf364",
+    "start": 220,
+    "end": 358,
+    "quote": "in a census of the 522k level comparisons\nperformed while checking Lean+Std+Batteries, 99.8% of the levels reaching them were\n`imax`-free.",
+    "note": "Prior dynamic census of level comparisons (lean4lean's own checker)."
   }
 ];
 

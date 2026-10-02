@@ -1,0 +1,10 @@
+   637	is_not_zero	imax	False
+   998	is_not_zero	max	True
+  3398	is_not_zero	p	False
+  5371	is_not_zero	s	True
+ 15582	is_not_zero	z	False
+     2	normalizes_to_zero	imax	False
+   208	normalizes_to_zero	max	False
+   122	normalizes_to_zero	p	False
+ 34132	normalizes_to_zero	s	False
+  1396	normalizes_to_zero	z	True

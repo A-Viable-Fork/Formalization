@@ -1,0 +1,20 @@
+calls: {'is_not_zero': 25986, 'is_geq': 193, 'normalize': 1102, 'normalizes_to_zero': 35860, 'is_equivalent': 612}
+distinct argument tuples: {'is_not_zero': 426, 'is_geq': 26, 'normalize': 45, 'normalizes_to_zero': 76, 'is_equivalent': 32}
+      7  equiv short-circuit (structurally equal)
+      2  equiv via normalize: False
+     23  equiv via normalize: True
+      7  geq path:fail (nested)
+      4  geq path:fail (top)
+      3  geq path:lhs max (nested)
+      6  geq path:lhs max (top)
+      2  geq path:offset (top)
+      1  geq path:strip succ (nested)
+      6  geq path:trivial (nested)
+     14  geq path:trivial (top)
+      5  geq result False
+     21  geq result True
+    226  n:leaf
+     62  n:max
+     19  n:max explicit subsumed and dropped
+      6  n:max same-base merge
+     27  n:max sort reordered

@@ -1,0 +1,9 @@
+vels arising in practice are almost always built from `zero`, `succ`, `max` and `param`
+alone: `mkLevelIMax'` already discharges `imax _ 0`, `imax _ (_+1)`, `imax a a` and
+`imax ≤1 _` where the kernel builds levels, and in a census of the 522k level comparisons
+performed while checking Lean+Std+Batteries, 99.8% of the levels reaching them were
+`imax`-free.
+
+Such a level's canonical form is flat: its sublevels are `C(∅, K)` and one `V({x}, x, kₓ)`
+per parameter, nothing is ever subsumed (a condition set is `∅` or a singleton, and the `C`
+node carries no variables), and eac

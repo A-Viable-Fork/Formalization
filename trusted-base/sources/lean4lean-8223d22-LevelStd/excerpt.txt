@@ -1,0 +1,46 @@
+n.Theory.VLevel
+import Lean4Lean.Verify.QSort
+import Lean4Lean.Verify.NormLt
+
+open private go in Lean.Level.geq
+open private accMax mkIMaxAux isExplicitSubsumed from Lean.Level
+
+namespace Lean.Level
+
+open Lean4Lean
+
+/-!
+Semantic soundness of the universe-level operations in Lean's standard library.
+`normalize` is an opaque `partial def`, so `Lean4Lean.Verify.Axioms` assumes it
+equals the total copy `Lean.Level.Total.normalize` defined there; the semantic
+behavior of that copy is `eval_normalize` below, which is st
+
+[...]
+
+et.isZero) &&
+      u.getOffset ≥ v.getOffset)
+  termination_by u v => (u, v)
+
+private theorem geqCore_eq_go : geqCore u v = go u v := by
+  fun_induction go with | _ u v
+  cases u <;> cases v <;> simp_all [geqCore, go]
+
+theorem geqCore_sound (h : geqCore u v) : eval ρ μ v ≤ eval ρ μ u := by
+  induction u, v using geqCore.induct with
+    simp only [geqCore, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
+      decide_eq_true_eq] at h
+  | case1 => simp [eval]
+  | case2 _ _ _ ih₂ ih₁ =>
+    rcases h with rfl |
+
+[...]
+
+how Nat.max _ (evalList ρ μ (ls ++ ls₂)) = Nat.max (Nat.max _ (evalList ρ μ ls)) _
+  rw [ih]; simp only [Nat.max_eq_max]; rw [Nat.max_assoc]
+
+/-- `Array.qsort` returns a permutation of its input (`Array.qsort_perm`). -/
+theorem qsort_perm (as : Array Level) : (as.qsort normLt).toList.Perm as.toList :=
+  Array.perm_iff_toList_perm.1 (Array.qsort_perm normLt 0 (as.size - 1) as)
+
+/-- Entries with equal level base come out of `qsort normLt` ordered by offset: a
+consequence of sortedness (`Array.qsort_sorted`), since `nor
