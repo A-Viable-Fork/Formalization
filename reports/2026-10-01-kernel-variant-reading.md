@@ -58,7 +58,7 @@ The one other level predicate on this path is `is_not_zero`, which decides wheth
 
 The semantics of `imax` follow Lean's own `Nat.imax` (K079). The hard step is the `max` case of the second statement. It is proved by monotonicity of evaluation in the assignment, which pushes both sides to the all-zero assignment. The proof uses only the three standard axioms. Its examples include `imax 1 0`, the case #14613 turned on. The 2026 Prop bugs were therefore in what reached these predicates (a missing `ensure_sort`, a syntactic comparison), never in the predicates themselves.
 
-**Scope of the claim.** What is proved is a mirror. That it matches the C++ rests on reading two 12-line functions against their receipts. A differential test against the compiled kernel would close that gap mechanically and is not yet written.
+**Scope of the claim.** What is proved is a mirror. That it matches the C++ rests on reading two 12-line functions against their receipts. A differential test against the compiled kernel would close that gap mechanically. It is now written: see the addendum below.
 
 ## Next
 
@@ -85,4 +85,19 @@ This rejects valid terms, so it is incompleteness, not unsoundness. It is reacha
 
 **Still to do:**
 - `check_uniform_ind_occs` and nested-inductive elimination (the #14576 and #14582 site), read against ind-models, which constructs the same objects independently.
-- A differential harness running the C++ predicates against the Lean mirrors.
+- ~~A differential harness running the C++ predicates against the Lean mirrors.~~ Done 2026-10-02, see the addendum.
+
+## Addendum, 2026-10-02: the two predicates against the compiled kernel
+
+`tests/LevelPredDiff.lean` reads each predicate off a kernel decision it controls, sending declarations without the elaborator:
+- **`normalizes_to_zero`**: a theorem whose type is an axiom `P : Sort L`. `add_theorem` accepts it exactly when `is_prop(P)`, which at the pin is `normalizes_to_zero(L)` (`environment.cpp:201`, `type_checker.cpp:388`).
+- **`is_not_zero`**: an inductive `T : Sort L` with two constructors. Its recursor eliminates into every universe, and so carries one extra universe parameter, exactly when `is_not_zero(L)` (`inductive.cpp:292` and `522`).
+
+The test ran 1,514 levels: 14 hand-picked ones, including `imax 1 0` and the `max` case of `isNotZero_iff`, and 1,500 random ones weighted toward `imax`. The kernel said zero 324 times and not-zero 617 times, and **both mirrors agree with it on every level**.
+
+Negative control: two deliberately wrong mirrors were run through the same harness on 314 levels, and it caught them 58 times.
+- One mirror tested zero syntactically, the shape of the #14613 bug.
+- The other read both sides of `imax`.
+
+This is a test of the mirror's faithfulness, not a proof of it. CI runs it on every push.
+

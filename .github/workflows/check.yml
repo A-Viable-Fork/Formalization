@@ -42,6 +42,8 @@ jobs:
         run: lake env lean tests/LevelGeqProp.lean | tee prop.log && grep -q "violations 0" prop.log
       - name: Differential test of the is_geq mirror against the kernel (must report 0 disagreements)
         run: lake env lean tests/LevelGeqDiff.lean | tee diff.log && grep -q "is_geq disagreements 0" diff.log
+      - name: Differential test of the Prop-decision mirrors against the kernel (must report 0 disagreements)
+        run: lake env lean tests/LevelPredDiff.lean | tee pred.log && grep -q "predicate disagreements 0" pred.log
       - name: Level-equivalence gap still present (update the assertion if it closes)
         run: |
           lake env lean tests/LevelEquivGap.lean | tee gap.log
