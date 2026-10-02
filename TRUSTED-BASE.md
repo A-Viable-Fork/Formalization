@@ -9,10 +9,10 @@ Statuses: **proved** (a machine-checked proof covers it), **redundant** (indepen
 | Status | Nodes |
 |---|---|
 | proved | 2 |
-| redundant | 6 |
+| redundant | 7 |
 | receipted | 6 |
 | assumed | 1 |
-| open | 6 |
+| open | 5 |
 
 ## Nodes
 
@@ -188,9 +188,9 @@ Receipts: K055, K007, K023.
 
 #### TB-PIPELINE: This repository's checking pipeline
 
-**Status:** open. **Claim:** Every theorem published here passes the gold standard: comparator against a trusted challenge file, with external checkers, plus lake check --paranoid and the axiom audit.
+**Status:** redundant. **Claim:** Every theorem published here passes the gold standard: comparator against a trusted challenge file, with external checkers, plus lake check --paranoid and the axiom audit.
 
-Built. CI (.github/workflows/check.yml) runs, on every push: the map check, both library builds, the sorry inventory (the closed library must have none), lake check --paranoid over six kernels, and seven negative controls (tests/negative/run.sh: a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator all rejected). All seven pass locally. Open until CI has run green on GitHub, and because the controls test the pipeline, not the kernels.
+Built and green on GitHub: runs 1 to 4 (commits 424cb5d, f40ce58, 86bc383, add983d) all passed. On every push CI runs the map check, both library builds, the sorry inventory (the closed library must have none), the is_geq property and differential tests, the level-equivalence gap assertion, lake check --paranoid over six kernels, and seven negative controls (a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator rejected). Redundant, not proved: the controls test the pipeline, not the kernels, and the comparator sandbox remains an assumption (TB-COMPARATOR). One known false-negative path: a term containing a raw imax u k with k a nonzero literal would fail the official kernel and so fail paranoid (TB-K-LEVELEQ; the failure is conservative).
 
 Receipts: K020, K021, K039.
 
