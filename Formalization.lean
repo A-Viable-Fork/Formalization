@@ -5,3 +5,4 @@ propext, Quot.sound and Classical.choice (CONTRACT.md).
 import Formalization.Basic
 import Formalization.Kernel.Level
 import Formalization.Kernel.LevelGeq
+import Formalization.Kernel.LevelNormalize
