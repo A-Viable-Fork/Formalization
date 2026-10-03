@@ -1,3 +1,4 @@
+# Output of TrustSurface.lean over `import Mathlib` at 380f2aaf (toolchain v4.35.0-rc3). The 75 Lake.* axiom lines are omitted (Lake build-config axioms).
 constants total: 803196
 modules: 11024
 pkg Std: decls 50973 unsafe 16 partial 317 implemented_by 15 extern 100
