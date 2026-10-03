@@ -35,6 +35,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-4.txt",
       "sha256": "b02ed0bed40210ee5514cc96471d39fad1d208f5df56cf245c1d10d32ea7e6b4",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive declarations: the mutual-universe check. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+      "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types, recursor reduction helpers and recursor rules. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
     }
   ]
 }

@@ -1,0 +1,20 @@
+ using std::swap;
+        lean_assert(idx <= size());
+        push_back(elem);
+        size_t i = size();
+        while (i > idx + 1) {
+            --i;
+            swap(m_buffer[i], m_buffer[i-1]);
+        }
+    }
+
+    void shrink(size_t nsz) {
+        size_t sz = size();
+        lean_assert(nsz <= sz);
+        for (size_t i = nsz; i < sz; i++)
+            pop_back();
+        lean_assert(size() == nsz);
+    }
+};
+
+}
