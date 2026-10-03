@@ -2662,6 +2662,236 @@ const RECEIPTS = [
     "end": 282,
     "quote": "} else if (!is_equivalent(sort_level(type), m_result_level)) {",
     "note": "Mutually inductive types must have equivalent result universes: the second kernel caller of is_equivalent."
+  },
+  {
+    "id": "K330",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2069,
+    "end": 2561,
+    "quote": "expr const & rec_fn   = get_app_fn(e);\n    if (!is_constant(rec_fn)) return none_expr();\n    optional<constant_info> rec_info = env.find(const_name(rec_fn));\n    if (!rec_info || !rec_info->is_recursor()) return none_expr();\n    buffer<expr> rec_args;\n    get_app_args(e, rec_args);\n    recursor_val const & rec_val = rec_info->to_recursor_val();\n    unsigned major_idx           = rec_val.get_major_idx();\n    if (major_idx >= rec_args.size()) return none_expr(); // major premise is missing",
+    "note": "inductive_reduce_rec: a recursor constant at the head, and its major premise at get_major_idx() among the arguments (reduceRec, nth?)."
+  },
+  {
+    "id": "K331",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2608,
+    "end": 2743,
+    "quote": "if (rec_val.is_k()) {\n        major = to_cnstr_when_K(env, rec_val, major, whnf, infer_type, is_def_eq);\n    }\n    major = whnf(major);",
+    "note": "inductive_reduce_rec: the K conversion only when is_k(), then whnf (kStep, prepMajor)."
+  },
+  {
+    "id": "K332",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2748,
+    "end": 3025,
+    "quote": "if (is_nat_lit(major))\n        major = nat_lit_to_constructor(major);\n    else if (is_string_lit(major))\n        major = whnf(string_lit_to_constructor(major));\n    else\n        major = to_cnstr_when_structure(env, rec_val.get_major_induct(), major, whnf, infer_type, is_prop);",
+    "note": "inductive_reduce_rec: a Nat literal to its constructor form, otherwise structure eta; the string-literal branch is not mirrored (prepMajor)."
+  },
+  {
+    "id": "K333",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3030,
+    "end": 3457,
+    "quote": "optional<recursor_rule> rule = get_rec_rule_for(rec_val, major);\n    if (!rule) return none_expr();\n    buffer<expr> major_args;\n    get_app_args(major, major_args);\n    if (rule->get_nfields() > major_args.size()) return none_expr();\n    if (length(const_levels(rec_fn)) != length(rec_info->get_lparams())) return none_expr();\n    expr rhs = instantiate_lparams(rule->get_rhs(), rec_info->get_lparams(), const_levels(rec_fn));",
+    "note": "inductive_reduce_rec: the rule for the major's head, the two guards, and the universe-instantiated right-hand side (reduceRec)."
+  },
+  {
+    "id": "K334",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3544,
+    "end": 3656,
+    "quote": "rhs      = mk_app(rhs, rec_val.get_nparams() + rec_val.get_nmotives() + rec_val.get_nminors(), rec_args.data());",
+    "note": "inductive_reduce_rec: parameters, motives and minor premises from the recursor application (reduceRec, take)."
+  },
+  {
+    "id": "K335",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3835,
+    "end": 4014,
+    "quote": "unsigned nparams = major_args.size() - rule->get_nfields();\n    /* apply fields from major premise */\n    rhs      = mk_app(rhs, rule->get_nfields(), major_args.data() + nparams);",
+    "note": "inductive_reduce_rec: the last nfields arguments of the major, counted from the end (fieldsOf)."
+  },
+  {
+    "id": "K336",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 4019,
+    "end": 4258,
+    "quote": "if (rec_args.size() > major_idx + 1) {\n        /* recursor application has more arguments after major premise */\n        unsigned nextra = rec_args.size() - major_idx - 1;\n        rhs = mk_app(rhs, nextra, rec_args.data() + major_idx + 1);",
+    "note": "inductive_reduce_rec: the arguments after the major premise (appendExtras)."
+  },
+  {
+    "id": "K337",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 220,
+    "end": 426,
+    "quote": "expr app_type    = whnf(infer_type(e));\n    expr const & app_type_I = get_app_fn(app_type);\n    if (!is_constant(app_type_I) || const_name(app_type_I) != rval.get_major_induct()) return e; // type incorrect",
+    "note": "to_cnstr_when_K: the premise's type must be headed by the major inductive (toCnstrWhenK)."
+  },
+  {
+    "id": "K338",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 722,
+    "end": 967,
+    "quote": "optional<expr> new_cnstr_app = mk_nullary_cnstr(env, app_type, rval.get_nparams());\n    if (!new_cnstr_app) return e;\n    expr new_type    = infer_type(*new_cnstr_app);\n    if (!is_def_eq(app_type, new_type)) return e;\n    return *new_cnstr_app;",
+    "note": "to_cnstr_when_K: the nullary constructor replaces the premise only when its type is definitionally equal (toCnstrWhenK, KConv)."
+  },
+  {
+    "id": "K339",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 1416,
+    "end": 1620,
+    "quote": "if (!is_non_rec_structure(env, induct_name) || is_constructor_app(env, e))\n        return e;\n    expr e_type = whnf(infer_type(e));\n    if (!is_constant(get_app_fn(e_type), induct_name))\n        return e;",
+    "note": "to_cnstr_when_structure: only for a non-recursive structure, a premise that is not a constructor application, whose type is headed by the structure (toCnstrWhenStructure, StructEta)."
+  },
+  {
+    "id": "K340",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 220,
+    "end": 300,
+    "quote": "return I_val.get_ncnstrs() == 1 && I_val.get_nindices() == 0 && !I_val.is_rec();",
+    "note": "is_non_rec_structure: one constructor, no index, not recursive (Env.nonRecStruct)."
+  },
+  {
+    "id": "K341",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 749,
+    "end": 840,
+    "quote": "if (is_constructor(env, const_name(fn)))\n            return optional<name>(const_name(fn));",
+    "note": "is_constructor_app: the head is a constructor constant (isConstructorApp)."
+  },
+  {
+    "id": "K342",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 1289,
+    "end": 1480,
+    "quote": "auto cnstr_name = get_first_cnstr(env, d_name);\n    if (!cnstr_name) return none_expr();\n    args.shrink(num_params);\n    return some(mk_app(mk_constant(*cnstr_name, const_levels(d)), args));",
+    "note": "mk_nullary_cnstr: the first constructor at the type's levels, applied to its first num_params arguments (mkNullaryCnstr)."
+  },
+  {
+    "id": "K343",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 1843,
+    "end": 2087,
+    "quote": "args.shrink(ctor_val.get_nparams());\n    expr result = mk_app(mk_constant(*ctor_name, const_levels(I)), args);\n    for (unsigned i = 0; i < ctor_val.get_nfields(); i++) {\n        result = mk_app(result, mk_proj(const_name(I), nat(i), e));\n    }",
+    "note": "expand_eta_struct: the constructor applied to the type's parameters and the projections of e (expandEtaStruct, projs)."
+  },
+  {
+    "id": "K344",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 2308,
+    "end": 2462,
+    "quote": "for (recursor_rule const & rule : rec_val.get_rules()) {\n        if (rule.get_cnstr() == const_name(fn))\n            return optional<recursor_rule>(rule);",
+    "note": "get_rec_rule_for: the first rule whose constructor is the major's head (findRule, FirstRule)."
+  },
+  {
+    "id": "K345",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 2911,
+    "end": 3095,
+    "quote": "expr comp_rhs = mk_lambda(m_params, mk_lambda(Cs, mk_lambda(minors, mk_lambda(b_u, e_app))));\n            rules.push_back(recursor_rule(constructor_name(cnstr), b_u.size(), comp_rhs));",
+    "note": "mk_rec_rules: the right-hand side abstracts parameters, motives, minor premises and the constructor's fields, in that order; nfields is the number of fields."
+  },
+  {
+    "id": "K346",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 3544,
+    "end": 3681,
+    "quote": "m_nparams, m_nindices[d_idx], nmotives, nminors,\n                                                      rules, m_K_target, m_is_unsafe)));",
+    "note": "declare_recursors: the recursor's k flag is m_K_target, set by init_K_target (kStep_gate, TB-K-INDELIM)."
+  },
+  {
+    "id": "K347",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-recreduce.txt",
+    "sha256": "9a30f70c5ad8a3d78a01ebdea1ed648a37f18897b8193cfdf0468c6812bab5b3",
+    "start": 220,
+    "end": 714,
+    "quote": "if (optional<expr> r = inductive_reduce_rec(env(), e,\n                                                [&](expr const & e) { return cheap_rec ? whnf_core(e, cheap_rec, cheap_proj) : whnf(e); },\n                                                [&](expr const & e) { return infer(e); },\n                                                [&](expr const & e1, expr const & e2) { return is_def_eq(e1, e2); },\n                                                [&](expr const & e) { return is_prop(e); })) {",
+    "note": "reduce_recursor: the four oracles inductive_reduce_rec receives (Oracles)."
+  },
+  {
+    "id": "K348",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-recreduce.txt",
+    "sha256": "9a30f70c5ad8a3d78a01ebdea1ed648a37f18897b8193cfdf0468c6812bab5b3",
+    "start": 1163,
+    "end": 1254,
+    "quote": "} else if (f == f0) {\n            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {",
+    "note": "whnf_core: recursor reduction is tried on an application whose head whnf_core leaves unchanged."
+  },
+  {
+    "id": "K349",
+    "source": "lean4-470d5ce-declaration_h",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration_h/excerpt.txt",
+    "sha256": "2847a31e91ee3da8a653eb6e60675ef0f23de029ab74b4276a43c96b47894877",
+    "start": 220,
+    "end": 326,
+    "quote": "unsigned get_major_idx() const { return get_nparams() + get_nmotives() + get_nminors() + get_nindices(); }",
+    "note": "recursor_val::get_major_idx: parameters, motives, minor premises, indices (RecVal.majorIdx)."
+  },
+  {
+    "id": "K350",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt.txt",
+    "sha256": "104d056d0439561faecd863cab39394c2bd1488081bbfd3df839f3d59bc2e956",
+    "start": 220,
+    "end": 300,
+    "quote": "t = &(binding_domain(*t));\n    t = &(get_app_fn(*t));\n    return const_name(*t);",
+    "note": "recursor_val::get_major_induct: the head of the major premise's type in the recursor's type (RecVal.majorInduct)."
+  },
+  {
+    "id": "K351",
+    "source": "lean4-470d5ce-buffer_h",
+    "file": "trusted-base/sources/lean4-470d5ce-buffer_h/excerpt.txt",
+    "sha256": "8b6fd98262fcf30c723130a7dfc91938add394de5c28e1425f43a09f3c4890c3",
+    "start": 220,
+    "end": 371,
+    "quote": "void shrink(size_t nsz) {\n        size_t sz = size();\n        lean_assert(nsz <= sz);\n        for (size_t i = nsz; i < sz; i++)\n            pop_back();",
+    "note": "buffer::shrink: asserts in debug builds and does nothing past the size in release builds, which is List.take (mkNullaryCnstr, expandEtaStruct)."
+  },
+  {
+    "id": "K352",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-recreduce.txt",
+    "sha256": "e62fe4b153e39d6ab6be91237767e2f22b861366583f1ffa534416b22ca0663e",
+    "start": 220,
+    "end": 291,
+    "quote": "for (unsigned i = 0; i < num_args; i++)\n        r = mk_app(r, args[i]);",
+    "note": "mk_app(f, num_args, args): left to right (mkAppN)."
   }
 ];
 
