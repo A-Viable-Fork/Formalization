@@ -177,6 +177,13 @@ def mirrorPairs : Array (KL × KL × Bool × Bool) := Id.run do
     (fun x y => (toS x.1).length + (toS x.2.1).length < (toS y.1).length + (toS y.2.1).length)
   for (R, F, _, _) in small[0:5] do
     IO.println s!"  pin only: {toS R} ≥ {toS F}; pin NFs {toS (pinNF R)} / {toS (pinNF F)}; patched NFs {toS (patNF R)} / {toS (patNF F)}"
+  -- The elaborator's own check, `Lean.Level.geq`, on the pairs where the mirrors differ.
+  let elabGeq (R F : KL) : Bool := (toLean R).geq (toLean F)
+  let pinOnlyElab := (ps.filter (fun (R, F, a, b) => a && !b && elabGeq R F)).size
+  let patOnlyElab := (ps.filter (fun (R, F, a, b) => !a && b && elabGeq R F)).size
+  let elabPin := (ps.filter (fun (R, F, a, _) => elabGeq R F != a)).size
+  let elabPat := (ps.filter (fun (R, F, _, b) => elabGeq R F != b)).size
+  IO.println s!"Lean.Level.geq (elaborator) true on pin-only pairs {pinOnlyElab} of {pinOnly}, on patched-only pairs {patOnlyElab} of {patOnly}; differs from the pin mirror on {elabPin} pairs, from the patched mirror on {elabPat}"
 
 /-! ## 2. Kernel -/
 
