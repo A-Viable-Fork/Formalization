@@ -90,7 +90,15 @@ Also on the additive binary: tests/LevelEquivGap.lean (both gap terms accepted),
 
 ## Lean's test suite
 
-CTEST_RESULTS
+`ctest -j3 -R '^(elab|elab_fail|elab_bench|compile|compile_bench|misc|misc_dir|pkg)/' --timeout 900` in `build/release/stage1`, the subset the earlier report used, 3,754 tests.
+
+| build | passed | failed | time |
+|---|---|---|---|
+| unpatched | 3,751 | 3 | 927 s |
+| first patch | 3,751 | 3 | 1,073 s |
+| additive | 3,751 | 3 | 950 s (other jobs running) |
+
+Per-test JUnit status identical to unpatched on all 3,754. The same 3 environmental failures on all three builds: `elab/async_tcp_server_client.lean`, `elab/async_udp_sockets.lean` (no sockets in the sandbox), `elab/file_not_found.lean` (runs as root). **No new failure.**
 
 ## Library re-check
 
@@ -110,7 +118,7 @@ Exports built by the pinned toolchain, replayed through each binary's `leancheck
 - **Sound: proved** (`isEquivalentAdd_sound`, `isGeqAdd_sound`); 0 unsound acceptances on the binary.
 - **The binary matches the additive mirror: confirmed** on 2,592 equivalence pairs and 65,727 inductives, 0 disagreements.
 - **The middle disjunct is redundant: likely** (12,163 levels, no counterexample), not proved, so it stays.
-- **Lean's tests and the library re-checks are unaffected: CTEST_VERDICT**
+- **Lean's tests and the library re-checks are unaffected: confirmed** for the 3,754 elab, compile, misc and pkg tests (status identical per test), the closed library and Lean core. Untested: lake, server and docparse suites, Mathlib.
 - **The patch costs nothing measurable: plausible, not measured.** The extra work runs only on a failed pinned comparison.
 - **The first patch's 460 `is_geq` gains are worth keeping: open.** Not pursued; would need an offset-aware `is_geq_core` with its own proof.
 
