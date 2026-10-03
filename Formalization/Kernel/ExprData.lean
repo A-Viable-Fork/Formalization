@@ -68,6 +68,7 @@ ignores binder names. Disposition: pre-empted by choice of object; the hash is a
 term that never reads binder names or binder information (`data_erase`).
 -/
 import Formalization.Kernel.Expr
+import Formalization.Kernel.LevelData
 
 namespace Formalization.Kernel.ExprData
 
@@ -988,6 +989,8 @@ theorem dec_self (a : Nat) : 2 * a < 2 * a + 1 := Nat.lt_succ_self _
 
 section Equality
 variable {L : Type} [DecidableEq L]
+-- The order lemmas below do not need decidable levels; the section shares one variable list.
+set_option linter.unusedSectionVars false
 
 /-- `BinderInfo` as its `uint8`. -/
 def BinderInfo.toNat : BinderInfo → Nat
@@ -1791,6 +1794,15 @@ theorem anyFVar_mono {p q : Nat → Bool} (hpq : ∀ x, p x = true → q x = tru
   | mdata e ih | proj _ _ e ih => exact ih
   | bvar | sort | const | lit => intro h; exact h
 
+theorem mem_of_getElem?' {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, l[i]? = some a → a ∈ l
+  | [], _, _, h => by
+      have h0 : (none : Option α) = some _ := h
+      cases h0
+  | b :: l, 0, a, h => by
+      have h' : some b = some a := h
+      cases h'; exact List.Mem.head _
+  | b :: l, i + 1, a, h => List.Mem.tail b (mem_of_getElem?' (l := l) (i := i) h)
+
 /-- After `instantiate_rev` with free variables `ps`, every free variable is old or in `ps`. -/
 theorem anyFVar_instantiateRevFV (p : Nat → Bool) (ps : List Nat) :
     ∀ (e : Expr) (k : Nat), anyFVar p (instantiateRevFV ps e k) = true →
@@ -1805,7 +1817,7 @@ theorem anyFVar_instantiateRevFV (p : Nat → Bool) (ps : List Nat) :
       · split at h
         · split at h
           · rename_i x hx
-            exact Or.inr ⟨x, List.mem_of_getElem? hx, h⟩
+            exact Or.inr ⟨x, mem_of_getElem?' hx, h⟩
           · exact absurd h (by simp [anyFVar])
         · exact absurd h (by simp [anyFVar])
   | fvar x => intro k h; exact Or.inl h
@@ -1847,5 +1859,109 @@ theorem check_instantiateRevFV (C : Ctx Formalization.Kernel.Level.Level) {e : E
     · simp at hp; exact absurd hm hp
 
 end OnExpr
+
+/-! ## With the cached level flags of TB-K-LEVELDATA -/
+
+section WithLevels
+open Formalization.Kernel.LevelData (LevelM occParam)
+
+/-- With the real level flags (Formalization/Kernel/LevelData.lean), the expression flag
+`has_univ_param` is true iff a universe parameter occurs in some level of the term. -/
+theorem hasLevelParam_exact (C : Ctx LevelM) (mix : Nat → Nat → Nat) (hn hm : Nat → Nat)
+    (hp : C.lvlParam = fun l => LevelData.dHasParam (LevelData.data mix hn hm l)) (e : ExprM LevelM) :
+    dHasLevelParam (data C e) = anyLevel occParam e := by
+  rw [hasLevelParam_data, hp]
+  have : (fun l => LevelData.dHasParam (LevelData.data mix hn hm l)) = occParam :=
+    funext (LevelData.hasParam_data mix hn hm)
+  rw [this]
+
+/-- With the real level flags, `has_univ_mvar` is true iff a universe metavariable occurs. -/
+theorem hasLevelMVar_exact (C : Ctx LevelM) (mix : Nat → Nat → Nat) (hn hm : Nat → Nat)
+    (hp : C.lvlMVar = fun l => LevelData.dHasMVar (LevelData.data mix hn hm l)) (e : ExprM LevelM) :
+    dHasLevelMVar (data C e) = anyLevel LevelData.occMVar e := by
+  rw [hasLevelMVar_data, hp]
+  have : (fun l => LevelData.dHasMVar (LevelData.data mix hn hm l)) = LevelData.occMVar :=
+    funext (LevelData.hasMVar_data mix hn hm)
+  rw [this]
+
+end WithLevels
+
+/-! ## Non-degeneracy -/
+
+section Examples
+
+/-- Both values of `has_fvar` occur, and the flag looks under binders. -/
+theorem fvar_examples (C : Ctx Nat) :
+    dHasFVar (data C (.lam [] (.sort 0) (.fvar 3) .default : ExprM Nat)) = true ∧
+    dHasFVar (data C (.lam [] (.sort 0) (.bvar 0) .default : ExprM Nat)) = false := by
+  rw [hasFVar_data, hasFVar_data]; exact ⟨rfl, rfl⟩
+
+/-- A binder closes its variable; a variable that escapes sets the range. -/
+theorem range_examples (C : Ctx Nat) :
+    dRange (data C (.lam [] (.sort 0) (.bvar 0) .default : ExprM Nat)) = 0 ∧
+    dRange (data C (.lam [] (.sort 0) (.bvar 1) .default : ExprM Nat)) = 1 := by
+  rw [range_data C (by simp [Panics, maxRange]), range_data C (by simp [Panics, maxRange])]
+  exact ⟨rfl, rfl⟩
+
+/-- The panic is reachable: `bvar 1048575` cannot be built. -/
+theorem panics_example : Panics (.bvar 1048575 : ExprM Nat) := Nat.lt_succ_self _
+
+/-- A chain of `n` metadata nodes. -/
+def chain : Nat → ExprM Nat
+  | 0 => .bvar 0
+  | n + 1 => .mdata [] (chain n)
+
+theorem sdepth_chain : ∀ n, sdepth (chain n) = n
+  | 0 => rfl
+  | n + 1 => by simp only [chain, sdepth, sdepth_chain n]
+
+/-- The depth is approximate: at 256 nested nodes the cached depth stops at 255. -/
+theorem depth_clamped (C : Ctx Nat) : dDepth (data C (chain 256)) = 255 ∧ sdepth (chain 256) = 256 := by
+  rw [depth_data, sdepth_chain]; exact ⟨rfl, rfl⟩
+
+/-- The closure check rejects a free variable, an expression metavariable and, with a level flag
+that says so, a universe metavariable, and accepts a closed constant. Before the fix,
+`add_opaque` ran no check at all, so the first was accepted on that path. -/
+theorem closure_examples (C : Ctx Nat) (hl : C.lvlMVar 7 = true) :
+    checkNoMVarNoFVar (data C (.fvar 0 : ExprM Nat)) = false ∧
+    checkNoMVarNoFVar (data C (.mvar 0 : ExprM Nat)) = false ∧
+    checkNoMVarNoFVar (data C (.sort 7 : ExprM Nat)) = false ∧
+    checkNoMVarNoFVar (data C (.const ["c"] [] : ExprM Nat)) = true := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp only [checkNoMVarNoFVar, hasFVar_data, hasExprMVar_data, hasLevelMVar_data, occFVar,
+      occMVar, anyLevel, hl, List.any_nil] <;> rfl
+
+/-- Two lambdas that differ only in binder name and binder information. -/
+def lamX : ExprM Nat := .lam ["x"] (.sort 0) (.bvar 0) .default
+def lamY : ExprM Nat := .lam ["y"] (.sort 0) (.bvar 0) .implicit
+
+/-- `is_equal` identifies them and `is_bi_equal` does not, for every admissible oracle. -/
+theorem binder_examples (O : EqOracles Nat) (he : EqpSound O.eqp) (hc : HitSound O.hit)
+    (h0 : HashSound false O.hs) (h1 : HashSound true O.hs) :
+    (eqApply false O [] true lamX lamY).1 = true ∧ (eqApply true O [] true lamX lamY).1 = false := by
+  refine ⟨(isEqual_iff O he h0 hc _ _).2 rfl, ?_⟩
+  cases h : (eqApply true O [] true lamX lamY).1
+  · rfl
+  · have := (isBiEqual_iff O he h1 hc _ _).1 h
+    have h' := congrArg (fun e : ExprM Nat => match e with
+      | .lam _ _ _ bi => bi.toNat | _ => 0) this
+    exact absurd h' (by decide)
+
+/-- A constant hash is admissible: the hash shortcut is an optimisation, never the answer. -/
+theorem constHash_sound (u : Bool) : HashSound u (fun _ : ExprM Nat => 0) := fun _ _ _ => rfl
+
+/-- The cache hypothesis is needed: a cache that hits on a pair it never held makes `apply`
+answer true on different terms. -/
+theorem badCache :
+    let O : EqOracles Nat := ⟨fun _ => 0, fun _ _ => false, fun _ _ => true, fun _ _ _ => true⟩
+    (eqApply true O [] true (.mdata [] (.mdata [] (.bvar 0))) (.mdata [] (.mdata [] (.bvar 1)))).1
+      = true := by
+  intro O
+  rw [eqApply_eq]
+  simp only [O, ExprM.kind, isAtom, eqStep]
+  rw [eqApply_eq]
+  simp [ExprM.kind, isAtom]
+
+end Examples
 
 end Formalization.Kernel.ExprData

@@ -15,3 +15,4 @@ import Formalization.Kernel.NestedGuard
 import Formalization.Kernel.InductiveElim
 import Formalization.Kernel.InductiveUniform
 import Formalization.Kernel.LevelData
+import Formalization.Kernel.ExprData
