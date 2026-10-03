@@ -40,6 +40,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `tests/LevelDataDiff.lean` | differential test of the cached level data word, its accessors and `operator==` against the compiled runtime |
 | `tests/ExprDataDiff.lean` | differential test of the cached term data word, term equality and the closure check against the compiled kernel |
 | `tests/InductiveGateDiff.lean` | differential test of the inductive universe gates (field universe, large elimination, K) against the kernel |
+| `tests/level-patched-kernel.sh <lean>` | runs the #12747 probes, the patched-mirror differential and the `is_geq` comparison against any `lean` binary (a from-source build with the patch; not in CI) |
 | `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/comparator-attacks.sh` | adversarial cases against `lake comparator`: thirteen statement-match attacks rejected or correctly accepted, and the trust-boundary attacks B1 and B2 asserted as accepted, with the `--challenge-from-export` mitigation rejecting B1 |
