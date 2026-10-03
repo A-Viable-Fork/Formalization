@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-declaration",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/declaration.cpp",
+    "sha256": "1d4751c0a2a1e0663cc08dfb00941164c7fb61b16f885c2722cf24422b2ca454",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-declaration/excerpt.txt",
+      "sha256": "104d056d0439561faecd863cab39394c2bd1488081bbfd3df839f3d59bc2e956",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel declarations. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/declaration.cpp, sha256 1d4751c0a2a1e0663cc08dfb00941164c7fb61b16f885c2722cf24422b2ca454."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+onst & e, bool cheap_rec, bool cheap_proj) {
+    if (env().is_quot_initialized()) {
+        if (optional<expr> r = quot_reduce_rec(e, [&](expr const & e) { return whnf(e); })) {
+            return r;
+        }
+    }
+    if (optional<expr> r = inductive_reduce_rec(env(), e,
+                                                [&](expr const & e) { return cheap_rec ? whnf_core(e, cheap_rec, cheap_proj) : whnf(e); },
+                                                [&](expr const & e) { return infer(e); },
+                                                [&](expr const & e1, expr const & e2) { return is_def_eq(e1, e2); },
+                                                [&](expr const & e) { return is_prop(e); })) {
+        return r;
+    }
+    return none_expr();
+}
+
+expr type_checker::whnf_fvar(expr const & e, bool cheap_rec, bool cheap_proj) {
+    if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {
+        if (optional<ex
+
+[...]
+
+      lean_assert(m <= num_args);
+            r = whnf_core(mk_rev_app(instantiate(binding_body(f), m, args.data() + (num_args - m)), num_args - m, args.data()),
+                          cheap_rec, cheap_proj);
+        } else if (f == f0) {
+            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {
+                if (m_diag) {
+                    auto f = get_app_fn(e);
+                    if (is_constant(f))
+                        m_diag->record_unfold(const_name(f));
+                }
+                /* iota-r
