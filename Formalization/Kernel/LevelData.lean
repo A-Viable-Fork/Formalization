@@ -958,4 +958,26 @@ theorem isLtK_strictTotal (useHash : Bool) {eqp : LevelM → LevelM → Bool} (h
 
 end Kernel
 
+/-! Non-degeneracy (CONTRACT.md, Statement fidelity). The hypotheses are satisfiable: a pointer
+test that never answers true is sound, and so is structural equality. The shortcuts are one-way:
+with a constant hash, different levels share a hash and `operator==` still separates them. The
+truncation `(uint32_t) h` is load-bearing: an untruncated hash bit 33 would read as `has_param`.
+`use_hash` changes the order, so the two orders are different strict total orders. On a
+non-explicit level the depth is not the offset, which is why `mk_max` reads it only on explicit
+levels. -/
+
+theorem eqpFalse_sound : EqpSoundM (fun _ _ => false) := fun _ _ h => Bool.noConfusion h
+
+theorem eqpBeq_sound : EqpSoundM (fun a b => a == b) := fun _ _ h => by simpa using h
+
+example : levelEq (fun _ => 0) (fun _ => 0) (fun _ _ => false) (.param 0) (.param 1) = false := rfl
+example : dHasParam (mkData 0 0 false false) = false := rfl
+example : dHasParam (0 + b33) = true := rfl
+example : isLt true (fun l => if l = .param 0 then 5 else 0) (fun _ => 0) (fun _ _ => false)
+    (fun a b => a == b) (.param 0) (.param 1) = false := rfl
+example : isLt false (fun l => if l = .param 0 then 5 else 0) (fun _ => 0) (fun _ _ => false)
+    (fun a b => a == b) (.param 0) (.param 1) = true := rfl
+example : sdepth (ofLevel (.max (.param 0) (.param 1))) = 1 ∧
+    (toOffset (.max (.param 0) (.param 1))).2 = 0 := ⟨rfl, rfl⟩
+
 end Formalization.Kernel.LevelData
