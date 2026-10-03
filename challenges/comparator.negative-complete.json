@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Negative.Complete",
+  "solution_module": "Formalization",
+  "theorem_names": [
+    "Formalization.Kernel.LevelNormalize.isEquivalentK_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
