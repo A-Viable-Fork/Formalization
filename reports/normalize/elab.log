@@ -1,0 +1,38 @@
+reports/normalize/Elab.lean:7:53: error: Type mismatch
+  A → B
+has type
+  Sort (imax (max 1 u) u)
+of sort `Type (imax (max 1 u) u)` but is expected to have type
+  Sort u
+of sort `Type u`
+reports/normalize/Elab.lean:10:82: error: Application type mismatch: The argument
+  A → B
+has type
+  Sort (imax u v)
+of sort `Type (imax u v)` but is expected to have type
+  Sort (max v (imax u v))
+of sort `Type (max v (imax u v))` in the application
+  C (A → B)
+reports/normalize/Elab.lean:13:61: error: Type mismatch
+  A → B
+has type
+  Sort (imax u (max u v))
+of sort `Type (imax u (max u v))` but is expected to have type
+  Sort (max u v)
+of sort `Type (max u v)`
+reports/normalize/Elab.lean:17:4: error: Application type mismatch: The argument
+  A → B → C
+has type
+  Sort (imax u v w)
+of sort `Type (imax u v w)` but is expected to have type
+  Sort (imax (max u v) w)
+of sort `Type (imax (max u v) w)` in the application
+  D (A → B → C)
+reports/normalize/Elab.lean:20:97: error: Application type mismatch: The argument
+  A → B
+has type
+  Sort (imax (u + 1) u)
+of sort `Type (imax (u + 1) u)` but is expected to have type
+  Sort (max 1 (imax (u + 1) u))
+of sort `Type (max 1 (imax (u + 1) u))` in the application
+  optParam (Sort (max 1 (imax (u + 1) u))) (A → B)

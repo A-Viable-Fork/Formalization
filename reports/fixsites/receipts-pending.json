@@ -1,0 +1,135 @@
+[
+ {
+  "id": "K160",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+  "quote": "bool type_checker::failed_before(expr const & t, expr const & s) const {\n    if (hash(t) < hash(s)) {\n        return m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end();\n    } else if (hash(t) > hash(s)) {\n        return m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();\n    } else {\n        return\n            m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end() ||\n            m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();\n    }\n}",
+  "note": "#14806 site, lines 908-918: failure-cache lookup, strict hash order picks one key, a tie tries both. Mirrored as lookup (Formalization/Kernel/DefEqCache.lean)."
+ },
+ {
+  "id": "K161",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+  "quote": "void type_checker::cache_failure(expr const & t, expr const & s) {\n    if (hash(t) <= hash(s))\n        m_st->m_failure.insert(mk_pair(t, s));\n    else\n        m_st->m_failure.insert(mk_pair(s, t));\n}",
+  "note": "#14806 site, lines 920-925: failure-cache store in canonical order. Mirrored as store."
+ },
+ {
+  "id": "K162",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+  "quote": "bool type_checker::succeeded_before(expr const & t, expr const & s) const {\n    if (hash(t) < hash(s)) {\n        return m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end();\n    } else if (hash(t) > hash(s)) {\n        return m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();\n    } else {\n        return\n            m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end() ||\n            m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();\n    }\n}",
+  "note": "#14806 fix, lines 927-937: success-cache lookup, the code the fix added. Mirrored as lookup; its store, lines 939-944, is K059."
+ },
+ {
+  "id": "K163",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+  "quote": "/* Cheap structural check plus the positive `is_def_eq` cache. */\n    if (t == s || succeeded_before(t, s))\n        return l_true;",
+  "note": "#14806 fix, lines 802-804: the quick check answers true on structural equality or a cache hit. Mirrored in defEq."
+ },
+ {
+  "id": "K164",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+  "quote": "bool type_checker::is_def_eq(expr const & t, expr const & s) {\n    bool r = is_def_eq_core(t, s);\n    if (r)\n        cache_success(t, s);\n    return r;\n}",
+  "note": "#14806 fix, lines 1209-1214: every success is cached. Mirrored as defEq."
+ },
+ {
+  "id": "K165",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fixsites.txt",
+  "quote": "typedef lean::unordered_set<expr_pair, expr_pair_hash, expr_pair_eq> expr_pair_set;",
+  "note": "The caches are hash sets of ordered pairs, found by expr_pair_eq; mirrored by their elements (PairSet)."
+ },
+ {
+  "id": "K166",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fixsites.txt",
+  "quote": "We intentionally use plain pair sets (not an equivalence-closure/union-find\n           structure): `is_def_eq` is a sound but incomplete semi-decision procedure and is therefore\n           not transitive, so taking a transitive closure of successful pairs would make its result\n           depend on evaluation order. */",
+  "note": "#14806: the invariant the fix states, proved for the mirror as lookup_storeAll and runDefEq_eq."
+ },
+ {
+  "id": "K167",
+  "source": "lean4-470d5ce-expr_h",
+  "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt.txt",
+  "quote": "struct expr_pair_hash {\n    unsigned operator()(expr_pair const & p) const { return hash(hash(p.first), hash(p.second)); }\n};\nstruct expr_pair_eq {\n    bool operator()(expr_pair const & p1, expr_pair const & p2) const { return p1.first == p2.first && p1.second == p2.second; }\n};",
+  "note": "Pair keys are ordered: equality is componentwise, so (t, s) and (s, t) are different keys. The bucket hash affects only speed."
+ },
+ {
+  "id": "K168",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+  "quote": "if (find(e, [](expr const & e, unsigned) {\n                return (is_constant(e) && is_prefix_of(*g_nested, const_name(e))) ||\n                       (is_proj(e) && is_prefix_of(*g_nested, proj_sname(e)));\n            })) {",
+  "note": "#14616 fix, lines 1226-1229: reject a term with a constant or a projection structure under _nested. Mirrored as checkNoNestedAux (Formalization/Kernel/NestedGuard.lean); its signature line is K063."
+ },
+ {
+  "id": "K169",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+  "quote": "check_no_nested_aux(*this, ind_type.get_name(), ind_type.get_type());\n            for (constructor const & cnstr : ind_type.get_cnstrs()) {\n                check_no_metavar_no_fvar(*this, constructor_name(cnstr), constructor_type(cnstr));\n                check_no_nested_aux(*this, constructor_name(cnstr), constructor_type(cnstr));",
+  "note": "#14616 fix, lines 1241-1244: the guard runs on every type and constructor type before elimination. Mirrored as guardDecl."
+ },
+ {
+  "id": "K170",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+  "quote": "name auxJ_name       = mk_unique_name(*g_nested + J_name);",
+  "note": "Line 1105: auxiliary types are named under _nested."
+ },
+ {
+  "id": "K171",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+  "quote": "name r = n.append_after(m_next_idx);\n            m_next_idx++;\n            if (!m_env.find(r)) return r;",
+  "note": "Lines 1003-1005: auxiliary names are fresh against the environment only, the root of #14616."
+ },
+ {
+  "id": "K172",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+  "quote": "g_nested         = new name(\"_nested\");",
+  "note": "Line 1384: the reserved prefix is the one-component name _nested."
+ },
+ {
+  "id": "K173",
+  "source": "lean4-v4.33.0-equiv_manager",
+  "file": "trusted-base/sources/lean4-v4.33.0-equiv_manager/excerpt.txt",
+  "quote": "if (m_use_hash && hash(a) != hash(b))  return false;\n    if (is_bvar(a) && is_bvar(b))          return bvar_idx(a) == bvar_idx(b);\n    node_ref r1 = find(to_node(a));\n    node_ref r2 = find(to_node(b));\n    if (r1 == r2)\n        return true;",
+  "note": "Pre-fix #14806: is_equiv answers true when the union-find classes coincide, the transitive closure of what was stored. Mirrored as isEquiv; counterexample preFix_closure."
+ },
+ {
+  "id": "K174",
+  "source": "lean4-v4.33.0-equiv_manager",
+  "file": "trusted-base/sources/lean4-v4.33.0-equiv_manager/excerpt.txt",
+  "quote": "void equiv_manager::add_equiv(expr const & e1, expr const & e2) {\n    node_ref r1 = to_node(e1);\n    node_ref r2 = to_node(e2);\n    merge(r1, r2);\n}",
+  "note": "Pre-fix #14806: a stored success merges classes. Mirrored as addEquiv."
+ },
+ {
+  "id": "K175",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+  "quote": "if (m_st->m_eqv_manager.is_equiv(t, s, use_hash))\n        return l_true;",
+  "note": "Pre-fix #14806: the quick check consulted the union-find. Mirrored in defEqPre."
+ },
+ {
+  "id": "K176",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+  "quote": "bool use_hash = true;\n    lbool r = quick_is_def_eq(t, s, use_hash);",
+  "note": "Pre-fix: at entry to is_def_eq_core the union-find answers only on equal hashes (preFix_order uses colliding hashes)."
+ },
+ {
+  "id": "K177",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+  "quote": "bool r = is_def_eq_core(t, s);\n    if (r)\n        m_st->m_eqv_manager.add_equiv(t, s);",
+  "note": "Pre-fix #14806: every success was merged into the union-find."
+ },
+ {
+  "id": "K178",
+  "source": "lean4-v4.32.0-inductive",
+  "file": "trusted-base/sources/lean4-v4.32.0-inductive/excerpt.txt",
+  "quote": "environment environment::add_inductive(declaration const & d) const {\n    elim_nested_inductive_result res = elim_nested_inductive_fn(*this, d)();",
+  "note": "Pre-fix #14616: add_inductive went straight to nested elimination, with no reserved-name guard. Mirrored as guardDeclPre; counterexample preFix_accepts."
+ }
+]

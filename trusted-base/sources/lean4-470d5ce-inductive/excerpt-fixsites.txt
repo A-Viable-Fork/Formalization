@@ -1,0 +1,83 @@
+onst & d):
+        m_env(env), m_d(d), m_ngen(*g_nested_fresh) {
+        m_lvls = lparams_to_levels(inductive_decl(m_d).get_lparams());
+    }
+
+    name mk_unique_name(name const & n) {
+        while (true) {
+            name r = n.append_after(m_next_idx);
+            m_next_idx++;
+            if (!m_env.find(r)) return r;
+        }
+    }
+
+    void throw_ill_formed() {
+        throw kernel_exception(m_env, "invalid nested inductive datatype, ill-formed declaration");
+    }
+
+    expr replace_params(expr const & e, buffer<expr> const & As) 
+
+[...]
+
+(J_name);
+                lean_assert(J_info.is_inductive());
+                expr J               = mk_constant(J_name, I_lvls);
+                expr JAs             = mk_app(J, I_nparams, args.data());
+                name auxJ_name       = mk_unique_name(*g_nested + J_name);
+                expr auxJ_type       = instantiate_lparams(J_info.get_type(), J_info.get_lparams(), I_lvls);
+                auxJ_type            = instantiate_pi_params(auxJ_type, I_nparams, args.data());
+             
+
+[...]
+
+e is resolved too: the kernel rewrites nested
+       occurrences in the constructor to the auxiliary type, so a projection naming that type matches
+       without the declaration ever mentioning it as a constant. */
+    if (find(e, [](expr const & e, unsigned) {
+                return (is_constant(e) && is_prefix_of(*g_nested, const_name(e))) ||
+                       (is_proj(e) && is_prefix_of(*g_nested, proj_sname(e)));
+            })) {
+        throw kernel_exception(env, sstream() << "invalid declaration '" << n
+                               << "', it uses the reserved prefix '" << *g_nested << "'");
+    }
+}
+
+environment environment::add_inductive(de
+
+[...]
+
+larations. */
+    {
+        inductive_decl ind_d(d);
+        for (inductive_type const & ind_type : ind_d.get_types()) {
+            check_no_metavar_no_fvar(*this, ind_type.get_name(), ind_type.get_type());
+            check_no_nested_aux(*this, ind_type.get_name(), ind_type.get_type());
+            for (constructor const & cnstr : ind_type.get_cnstrs()) {
+                check_no_metavar_no_fvar(*this, constructor_name(cnstr), constructor_type(cnstr));
+                check_no_nested_aux(*this, constructor_name(cnstr), constructor_type(cnstr));
+            }
+        }
+    }
+    check_uniform_ind_occs(*this, inductive_decl(d));
+    elim_nested_inductive_result res = elim_nested_inductive_fn(*this, d)();
+    unsigned nnested = res.m_aux2nested.size();
+    scoped
+
+[...]
+
+d i = cs.size();
+    while (i > 0) {
+        i--;
+        r = mk_app(*g_list_cons_char, mk_app(*g_char_of_nat, mk_lit(literal(cs[i]))), r);
+    }
+    return mk_app(*g_string_mk, r);
+}
+
+
+void initialize_inductive() {
+    g_nested         = new name("_nested");
+    mark_persistent(g_nested->raw());
+    g_ind_fresh      = new name("_ind_fresh");
+    mark_persistent(g_ind_fresh->raw());
+    g_nested_fresh   = new name("_nested_fresh");
+    mark_persistent(g_nested_fresh->raw());

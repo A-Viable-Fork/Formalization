@@ -32,6 +32,8 @@ jobs:
           bwrap --ro-bind / / true
       - name: Build both libraries
         run: lake build Formalization Blueprint
+      - name: GMP and sticky reference counts in the toolchain binaries (con-leche is known to carry GMP 6.1.2 and a pre-fix runtime)
+        run: python3 scripts/gmp-version.py --rc-test --known-old con-leche
       - name: Sorry inventory (closed library must have none)
         run: |
           lake env lean scripts/sorries.lean | tee sorries.jsonl
@@ -44,18 +46,100 @@ jobs:
         run: lake env lean tests/LevelGeqDiff.lean | tee diff.log && grep -q "is_geq disagreements 0" diff.log
       - name: Differential test of the Prop-decision mirrors against the kernel (must report 0 disagreements)
         run: lake env lean tests/LevelPredDiff.lean | tee pred.log && grep -q "predicate disagreements 0" pred.log
+      - name: Differential test of the check_no_nested_aux mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/NestedGuardDiff.lean | tee nested.log && grep -q "guard disagreements 0" nested.log
+      - name: Differential test of the is_equivalent mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/LevelNormalizeDiff.lean | tee equiv.log && grep -q "unsound 0, equivalence disagreements 0" equiv.log
+      - name: Differential test of the level instantiate mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/LevelInstDiff.lean | tee inst.log && grep -q "semantic failures 0, instantiate disagreements 0" inst.log
+      - name: Differential test of the cached level data and operator== mirrors (must report 0 disagreements)
+        run: lake env lean tests/LevelDataDiff.lean | tee data.log && grep -q "exactness failures 0, data disagreements 0" data.log && grep -q "operator== disagreements 0" data.log
+      - name: Differential test of the is_prop mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/IsPropDiff.lean | tee isprop.log && grep -q "def control failures 0" isprop.log && grep -q "is_prop disagreements 0" isprop.log
       - name: Level-equivalence gap still present (update the assertion if it closes)
         run: |
           lake env lean tests/LevelEquivGap.lean | tee gap.log
           grep -q "gapMaxImax rejected" gap.log && grep -q "gapImaxMax rejected" gap.log && grep -q "controlMaxMax accepted" gap.log
+      - name: Level-equivalence completeness search, kernel probes and differential (must report 0 failures)
+        run: |
+          lake env lean tests/LevelNormalizeComplete.lean | tee complete.log
+          grep -q "patched failures 0" complete.log && grep -q "probe disagreements 0" complete.log && grep -q "equivalence disagreements 0" complete.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
         run: lake check --paranoid
       - name: Negative controls
         run: tests/negative/run.sh "$RUNNER_TEMP/neg"
+      - name: Comparator attacks (B1 and B2 are asserted ACCEPTED; see reports/2026-10-03-comparator-audit.md)
+        run: tests/negative/comparator-attacks.sh "$RUNNER_TEMP/attacks"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sorries
           path: sorries.jsonl
+
+  # Gold standard on our own theorems (TB-PIPELINE). The challenge export is built on its own
+  # runner from a checkout holding only challenges/ (plus the toolchain pin and the script), so
+  # no solution source, lakefile or .lake can reach it (TB-COMPARATOR, audit B1 and B2).
+  challenge:
+    name: challenge export (challenges/ only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /challenges/
+            /scripts/gold.sh
+            /lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Checkout holds no solution sources
+        run: |
+          test ! -e Formalization && test ! -e Formalization.lean && test ! -e lakefile.toml && test ! -e .lake
+          test ! -e challenges/.lake
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and export the challenges
+        run: scripts/gold.sh export "$RUNNER_TEMP/gold"
+      - id: sums
+        run: echo "sums=$(sha256sum "$RUNNER_TEMP/gold/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: challenge-export
+          path: |
+            ${{ runner.temp }}/gold/*.ndjson
+            ${{ runner.temp }}/gold/*.json
+            ${{ runner.temp }}/gold/SHA256SUMS
+
+  gold:
+    name: lake comparator --challenge-from-export --paranoid, and negative controls
+    needs: challenge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and bubblewrap
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / true
+      - uses: actions/download-artifact@v4
+        with:
+          name: challenge-export
+          path: ${{ runner.temp }}/gold
+      - name: Export is the one the challenge job built
+        run: test "$(sha256sum "$RUNNER_TEMP/gold/SHA256SUMS" | cut -d' ' -f1)" = "${{ needs.challenge.outputs.sums }}"
+      # No lake build outside the sandbox on this runner: comparator builds the project in bwrap.
+      - name: Judge the closed library (accept) and two stronger challenges (reject)
+        run: scripts/gold.sh judge "$RUNNER_TEMP/gold"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-logs
+          path: ${{ runner.temp }}/gold/*.log

@@ -1022,6 +1022,826 @@ const RECEIPTS = [
     "end": 358,
     "quote": "in a census of the 522k level comparisons\nperformed while checking Lean+Std+Batteries, 99.8% of the levels reaching them were\n`imax`-free.",
     "note": "Prior dynamic census of level comparisons (lean4lean's own checker)."
+  },
+  {
+    "id": "K103",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 220,
+    "end": 341,
+    "quote": "\"--ro-bind\", \"/\", \"/\",\n    \"--tmpfs\", \"/home\",\n    \"--tmpfs\", \"/root\",\n    \"--tmpfs\", \"/run/user\",\n    \"--tmpfs\", \"/tmp\",",
+    "note": "Sandbox: host / read-only, home directories and /tmp masked; the rest of the host stays readable."
+  },
+  {
+    "id": "K104",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 790,
+    "end": 851,
+    "quote": "\"--unshare-all\",\n    \"--die-with-parent\",\n    \"--new-session\"",
+    "note": "Sandbox: every namespace unshared, no controlling terminal."
+  },
+  {
+    "id": "K105",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 1994,
+    "end": 2057,
+    "quote": "def forbiddenPaths : Array System.FilePath := #[\"/run\", \"/var\"]",
+    "note": "Build, export and kernels additionally mask /run and /var."
+  },
+  {
+    "id": "K106",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 1300,
+    "end": 1545,
+    "quote": "args := #[\"env\"],\n    envPass := #[\"PATH\", \"LEAN_ABORT_ON_PANIC\"]\n    envOverride := #[(\"LEAN_ABORT_ON_PANIC\", some \"1\")]\n    readablePaths := #[projectDir, ← getLeanPrefix, ← getLakeHome]\n    writablePaths := #[dotLakeDir]\n    tmpfsPaths := #[]",
+    "note": "Dependency resolution for lake comparator (evaluates the project configuration) does not mask /run or /var."
+  },
+  {
+    "id": "K107",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 3890,
+    "end": 3953,
+    "quote": "withSafeBuildAndExport .challenge challengeModule exportTargets",
+    "note": "The challenge is built and exported from the same project directory as the solution."
+  },
+  {
+    "id": "K108",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 3496,
+    "end": 3672,
+    "quote": "IO.ofExcept <| compareAt challenge solution targets definitionNames (← primitiveTargets)\n    IO.ofExcept <| checkAxioms solution theoremNames definitionNames (← getLegalAxioms)",
+    "note": "Verdict: statement match, then axiom closure, both on the parsed exports outside the sandbox."
+  },
+  {
+    "id": "K109",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 2995,
+    "end": 3047,
+    "quote": "result := result <|> (← runBuiltinKernel exportPath)",
+    "note": "Lean's own kernel always runs, after any external or bundled checkers; any rejection fails the verdict."
+  },
+  {
+    "id": "K110",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+    "sha256": "17b7f07af36444d3bcf4726676906a9451eec25cd06fcdef48d8c06692ccefbb",
+    "start": 2506,
+    "end": 2546,
+    "quote": "(\"unpermitted_axiom_hard_error\", false),",
+    "note": "External checkers do not police axioms; comparator does (checkAxioms)."
+  },
+  {
+    "id": "K111",
+    "source": "lean4-470d5ce-lake-check-compare",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+    "sha256": "f78d5919dc6fe8a41020b1f91920331a06986076df650ec37c822fb6308b2d66",
+    "start": 1119,
+    "end": 1240,
+    "quote": "if challengeConst != solutionConst then\n      throw s!\"Challenge and solution theorem statement do not match: '{target}'\"",
+    "note": "Theorem targets: name, universe parameter names and type must be structurally equal."
+  },
+  {
+    "id": "K112",
+    "source": "lean4-470d5ce-lake-check-compare",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+    "sha256": "f78d5919dc6fe8a41020b1f91920331a06986076df650ec37c822fb6308b2d66",
+    "start": 1246,
+    "end": 1306,
+    "quote": "worklist := worklist ++ challengeConst.type.getUsedConstants",
+    "note": "Every constant the challenge statement mentions is queued."
+  },
+  {
+    "id": "K113",
+    "source": "lean4-470d5ce-lake-check-compare",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+    "sha256": "f78d5919dc6fe8a41020b1f91920331a06986076df650ec37c822fb6308b2d66",
+    "start": 220,
+    "end": 376,
+    "quote": "if challengeConst != solutionConst then\n        throw s!\"Const does not match between challenge and target '{target}'\"\n      addRelevantConsts solutionConst",
+    "note": "Each queued constant must be equal in full (values included), and its own constants are queued: the whole transitive closure is matched."
+  },
+  {
+    "id": "K114",
+    "source": "lean4-470d5ce-lake-check-compare",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+    "sha256": "f78d5919dc6fe8a41020b1f91920331a06986076df650ec37c822fb6308b2d66",
+    "start": 562,
+    "end": 670,
+    "quote": "challengeHole.toConstantVal == solutionHole.toConstantVal\n    && challengeHole.safety == solutionHole.safety",
+    "note": "Definition holes: only the signature and safety must match; the body is the solver's."
+  },
+  {
+    "id": "K115",
+    "source": "lean4-470d5ce-lake-check-axioms",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-axioms/excerpt.txt",
+    "sha256": "4e86d216ecc05a6d762e07f4f7bb830e7c1c1b3abfe4f1c0e7ea8f9209f25578",
+    "start": 220,
+    "end": 316,
+    "quote": "if !(← read).legalAxioms.contains info.name then\n        throw s!\"Illegal axiom detected: '{n}'\"",
+    "note": "Any axiom in the closure of a target outside the permitted list rejects."
+  },
+  {
+    "id": "K116",
+    "source": "lean4-470d5ce-lake-check-util",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-util/excerpt.txt",
+    "sha256": "fe867b4cef9311f43ce5fb861ccea94df779572e34133db975fc3d220752f84c",
+    "start": 220,
+    "end": 309,
+    "quote": "if let some val := info.value? (allowOpaque := true) then\n    val.getUsedConstants.forM f",
+    "note": "The closure follows values, opaque ones included."
+  },
+  {
+    "id": "K117",
+    "source": "lean4-470d5ce-leanexport-parse",
+    "file": "trusted-base/sources/lean4-470d5ce-leanexport-parse/excerpt.txt",
+    "sha256": "b747aad5d049a461444c88a94020191d1209d18f46b50f46b16203c0aec3e76a",
+    "start": 220,
+    "end": 258,
+    "quote": "fail s!\"Duplicate declaration: {name}\"",
+    "note": "A constant name may be declared once in an export."
+  },
+  {
+    "id": "K118",
+    "source": "lean4-470d5ce-leanexport-parse",
+    "file": "trusted-base/sources/lean4-470d5ce-leanexport-parse/excerpt.txt",
+    "sha256": "b747aad5d049a461444c88a94020191d1209d18f46b50f46b16203c0aec3e76a",
+    "start": 707,
+    "end": 728,
+    "quote": "return .mdata {} expr",
+    "note": "Metadata contents are dropped on read."
+  },
+  {
+    "id": "K119",
+    "source": "lean4-470d5ce-leanchecker",
+    "file": "trusted-base/sources/lean4-470d5ce-leanchecker/excerpt.txt",
+    "sha256": "d830c7450f5e37fdd70cba5b02f0134f9157f37abbb9018a530b499c4fafd35b",
+    "start": 220,
+    "end": 277,
+    "quote": "let exportEnv ← LeanExport.parseStream (.ofHandle handle)",
+    "note": "leanchecker --from-export reads the export with the same parser as the statement match."
+  },
+  {
+    "id": "K120",
+    "source": "lean4-470d5ce-replay",
+    "file": "trusted-base/sources/lean4-470d5ce-replay/excerpt.txt",
+    "sha256": "0c90fb511dc0ec57010e182234f18f5a2521a54e1932ed6f4c98ea501a86e459",
+    "start": 747,
+    "end": 822,
+    "quote": "if !ci.isUnsafe && !ci.isPartial then\n      remaining := remaining.insert n",
+    "note": "Unsafe and partial constants are skipped, so nothing safe may depend on them."
+  },
+  {
+    "id": "K121",
+    "source": "lean4-470d5ce-replay",
+    "file": "trusted-base/sources/lean4-470d5ce-replay/excerpt.txt",
+    "sha256": "0c90fb511dc0ec57010e182234f18f5a2521a54e1932ed6f4c98ea501a86e459",
+    "start": 220,
+    "end": 298,
+    "quote": "if ! (info == info') then throw <| IO.userError s!\"Invalid constructor {ctor}\"",
+    "note": "Exported constructors must equal the ones the kernel generates."
+  },
+  {
+    "id": "K122",
+    "source": "lean4-470d5ce-lake-help",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+    "sha256": "e8d914d4d7182bab41a87548560df5300a35fc36a08b3232be8f8aef84ccdd1b",
+    "start": 220,
+    "end": 421,
+    "quote": "Establishes that every named theorem in the solution proves the same statement\nas the challenge, uses no axiom outside the permitted list, and is accepted by\nthe kernel.\n\nThe project is untrusted input",
+    "note": "Stated contract and trust model: the whole project is untrusted."
+  },
+  {
+    "id": "K123",
+    "source": "lean4-470d5ce-lake-help",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+    "sha256": "e8d914d4d7182bab41a87548560df5300a35fc36a08b3232be8f8aef84ccdd1b",
+    "start": 1436,
+    "end": 1568,
+    "quote": "The challenge author writes the file and distributes it with the project, so\n  that a solver need only point `lake comparator` at it",
+    "note": "Intended workflow: the challenge ships inside the project the solver controls."
+  },
+  {
+    "id": "K124",
+    "source": "lean4-470d5ce-lake-help",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+    "sha256": "e8d914d4d7182bab41a87548560df5300a35fc36a08b3232be8f8aef84ccdd1b",
+    "start": 870,
+    "end": 987,
+    "quote": "judge this export as the challenge, instead of\n                             building and exporting `challenge_module`",
+    "note": "The option that takes the challenge out of the solver's project."
+  },
+  {
+    "id": "K140",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1716,
+    "end": 1832,
+    "quote": "level instantiate(level const & l, names const & ps, levels const & ls) {\n    lean_assert(length(ps) == length(ls));",
+    "note": "instantiate: equal lengths are asserted, not checked, in release builds."
+  },
+  {
+    "id": "K141",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1890,
+    "end": 1948,
+    "quote": "if (!has_param(l)) {\n                return some_level(l);",
+    "note": "instantiate: a level without parameters is returned as is (the has_param shortcut)."
+  },
+  {
+    "id": "K142",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 2397,
+    "end": 2473,
+    "quote": "if (head(*it1) == id)\n                        return some_level(head(*it2));",
+    "note": "instantiate: the first occurrence of a name in ps wins; the walk stops at the end of either list."
+  },
+  {
+    "id": "K143",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1511,
+    "end": 1712,
+    "quote": "if (is_eqp(level_lhs(l), new_lhs) && is_eqp(level_rhs(l), new_rhs))\n        return l;\n    else if (is_max(l))\n        return mk_max(new_lhs, new_rhs);\n    else\n        return mk_imax(new_lhs, new_rhs);",
+    "note": "update_max: the old node if both children are pointer-equal, else rebuilt with the smart constructors."
+  },
+  {
+    "id": "K144",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1329,
+    "end": 1421,
+    "quote": "if (is_eqp(succ_of(l), new_arg))\n        return l;\n    else\n        return mk_succ(new_arg);",
+    "note": "update_succ: the old node if the child is pointer-equal."
+  },
+  {
+    "id": "K145",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 823,
+    "end": 880,
+    "quote": "optional<level> r = m_f(l);\n    if (r)\n        return *r;",
+    "note": "replace_level_fn: the callback answer stops the descent."
+  },
+  {
+    "id": "K146",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 220,
+    "end": 374,
+    "quote": "level mk_max(level const & l1, level const & l2)  {\n    if (is_explicit(l1) && is_explicit(l2)) {\n        return get_depth(l1) >= get_depth(l2) ? l1 : l2;",
+    "note": "mk_max, the binary smart constructor instantiate rebuilds with."
+  },
+  {
+    "id": "K147",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 397,
+    "end": 467,
+    "quote": "return some_expr(update_sort(e, instantiate(sort_level(e), lps, ls)));",
+    "note": "instantiate_lparams: every Sort level goes through level instantiate."
+  },
+  {
+    "id": "K148",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 220,
+    "end": 343,
+    "quote": "return some_expr(update_constant(e, map_reuse(const_levels(e), [&](level const & l) { return instantiate(l, lps, ls); })));",
+    "note": "instantiate_lparams: every constant level list goes through level instantiate."
+  },
+  {
+    "id": "K149",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 687,
+    "end": 760,
+    "quote": "lean_internal_panic(\"#universes mismatch at instantiateTypeLevelParams\");",
+    "note": "instantiate_type_lparams: a length mismatch panics."
+  },
+  {
+    "id": "K150",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 912,
+    "end": 1047,
+    "quote": "if (length(ps) != length(ls))\n        throw kernel_exception(env(), sstream() << \"incorrect number of universe levels parameters for '\"",
+    "note": "infer_constant: the level count is checked before instantiation."
+  },
+  {
+    "id": "K151",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 1496,
+    "end": 1538,
+    "quote": "return instantiate_type_lparams(info, ls);",
+    "note": "infer_constant: the type of a constant instance is its instantiated type."
+  },
+  {
+    "id": "K152",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 220,
+    "end": 463,
+    "quote": "expr type_checker::ensure_sort_core(expr e, expr const & s) {\n    if (is_sort(e))\n        return e;\n    auto new_e = whnf(e);\n    if (is_sort(new_e)) {\n        return new_e;\n    } else {\n        throw type_expected_exception(env(), m_lctx, s);",
+    "note": "ensure_sort: a sort, else the whnf if a sort, else an exception."
+  },
+  {
+    "id": "K153",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 2468,
+    "end": 2620,
+    "quote": "Comparing `s` against `Prop` syntactically instead would let\n    // `infer_proj` extract non-proof data out of a proof, contradicting proof irrelevance.",
+    "note": "is_prop: the source names the false-negative direction as the danger."
+  },
+  {
+    "id": "K154",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 1987,
+    "end": 2019,
+    "quote": "if (is_prop_type && !is_prop(r))",
+    "note": "infer_proj: a projection out of a proof must be a proof; a false negative on is_prop(type) skips this."
+  },
+  {
+    "id": "K155",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 3069,
+    "end": 3147,
+    "quote": "expr t_type = infer_type(t);\n    if (!is_prop(t_type))\n        return l_undef;",
+    "note": "is_def_eq_proof_irrel: proof irrelevance applies only when is_prop answers true."
+  },
+  {
+    "id": "K156",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 220,
+    "end": 262,
+    "quote": "<< \"duplicate universe level parameter: '\"",
+    "note": "check_duplicated_univ_params: a declaration with a repeated universe parameter is rejected."
+  },
+  {
+    "id": "K157",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 597,
+    "end": 773,
+    "quote": "check_duplicated_univ_params(env, v.get_lparams());\n    check_no_metavar_no_fvar(env, v.get_name(), v.get_type());\n    expr sort = checker.check(v.get_type(), v.get_lparams());",
+    "note": "check_constant_val: every declaration path checks for duplicate universe parameters."
+  },
+  {
+    "id": "K158",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 1222,
+    "end": 1320,
+    "quote": "if (!checker.is_prop(type))\n            throw theorem_type_is_not_prop(*this, v.get_name(), type);",
+    "note": "add_theorem: a theorem type must be a proposition."
+  },
+  {
+    "id": "K159",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt.txt",
+    "sha256": "c9d4f20fab5c296d772fda3380c83da62520cceacb91c1a61171cd292507fe8d",
+    "start": 220,
+    "end": 304,
+    "quote": "if (is_prop(e_type))\n        return e;\n    return expand_eta_struct(env, e_type, e);",
+    "note": "to_cnstr_when_structure: structure eta is skipped on propositions, through the shared is_prop (#14843)."
+  },
+  {
+    "id": "K160",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+    "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+    "start": 799,
+    "end": 1276,
+    "quote": "bool type_checker::failed_before(expr const & t, expr const & s) const {\n    if (hash(t) < hash(s)) {\n        return m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end();\n    } else if (hash(t) > hash(s)) {\n        return m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();\n    } else {\n        return\n            m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end() ||\n            m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();\n    }\n}",
+    "note": "#14806 site, lines 908-918: failure-cache lookup, strict hash order picks one key, a tie tries both. Mirrored as lookup (Formalization/Kernel/DefEqCache.lean)."
+  },
+  {
+    "id": "K161",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+    "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+    "start": 1278,
+    "end": 1477,
+    "quote": "void type_checker::cache_failure(expr const & t, expr const & s) {\n    if (hash(t) <= hash(s))\n        m_st->m_failure.insert(mk_pair(t, s));\n    else\n        m_st->m_failure.insert(mk_pair(s, t));\n}",
+    "note": "#14806 site, lines 920-925: failure-cache store in canonical order. Mirrored as store."
+  },
+  {
+    "id": "K162",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+    "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+    "start": 1479,
+    "end": 1959,
+    "quote": "bool type_checker::succeeded_before(expr const & t, expr const & s) const {\n    if (hash(t) < hash(s)) {\n        return m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end();\n    } else if (hash(t) > hash(s)) {\n        return m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();\n    } else {\n        return\n            m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end() ||\n            m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();\n    }\n}",
+    "note": "#14806 fix, lines 927-937: success-cache lookup, the code the fix added. Mirrored as lookup; its store, lines 939-944, is K059."
+  },
+  {
+    "id": "K163",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+    "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+    "start": 220,
+    "end": 350,
+    "quote": "/* Cheap structural check plus the positive `is_def_eq` cache. */\n    if (t == s || succeeded_before(t, s))\n        return l_true;",
+    "note": "#14806 fix, lines 802-804: the quick check answers true on structural equality or a cache hit. Mirrored in defEq."
+  },
+  {
+    "id": "K164",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+    "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+    "start": 2408,
+    "end": 2561,
+    "quote": "bool type_checker::is_def_eq(expr const & t, expr const & s) {\n    bool r = is_def_eq_core(t, s);\n    if (r)\n        cache_success(t, s);\n    return r;\n}",
+    "note": "#14806 fix, lines 1209-1214: every success is cached. Mirrored as defEq."
+  },
+  {
+    "id": "K165",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fixsites.txt",
+    "sha256": "d78bdcf82d763db79a181b13953e47e7a28bf3bf1d10a8ae4e3735df6170dc20",
+    "start": 220,
+    "end": 303,
+    "quote": "typedef lean::unordered_set<expr_pair, expr_pair_hash, expr_pair_eq> expr_pair_set;",
+    "note": "The caches are hash sets of ordered pairs, found by expr_pair_eq; mirrored by their elements (PairSet)."
+  },
+  {
+    "id": "K166",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fixsites.txt",
+    "sha256": "d78bdcf82d763db79a181b13953e47e7a28bf3bf1d10a8ae4e3735df6170dc20",
+    "start": 752,
+    "end": 1071,
+    "quote": "We intentionally use plain pair sets (not an equivalence-closure/union-find\n           structure): `is_def_eq` is a sound but incomplete semi-decision procedure and is therefore\n           not transitive, so taking a transitive closure of successful pairs would make its result\n           depend on evaluation order. */",
+    "note": "#14806: the invariant the fix states, proved for the mirror as lookup_storeAll and runDefEq_eq."
+  },
+  {
+    "id": "K167",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt.txt",
+    "sha256": "d0526a3567f4a1818813dec245823c2c6dbcdddb8f8fbdea16f47d7efaa8d632",
+    "start": 220,
+    "end": 499,
+    "quote": "struct expr_pair_hash {\n    unsigned operator()(expr_pair const & p) const { return hash(hash(p.first), hash(p.second)); }\n};\nstruct expr_pair_eq {\n    bool operator()(expr_pair const & p1, expr_pair const & p2) const { return p1.first == p2.first && p1.second == p2.second; }\n};",
+    "note": "Pair keys are ordered: equality is componentwise, so (t, s) and (s, t) are different keys. The bucket hash affects only speed."
+  },
+  {
+    "id": "K168",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+    "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
+    "start": 1280,
+    "end": 1504,
+    "quote": "if (find(e, [](expr const & e, unsigned) {\n                return (is_constant(e) && is_prefix_of(*g_nested, const_name(e))) ||\n                       (is_proj(e) && is_prefix_of(*g_nested, proj_sname(e)));\n            })) {",
+    "note": "#14616 fix, lines 1226-1229: reject a term with a constant or a projection structure under _nested. Mirrored as checkNoNestedAux (Formalization/Kernel/NestedGuard.lean); its signature line is K063."
+  },
+  {
+    "id": "K169",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+    "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
+    "start": 1953,
+    "end": 2285,
+    "quote": "check_no_nested_aux(*this, ind_type.get_name(), ind_type.get_type());\n            for (constructor const & cnstr : ind_type.get_cnstrs()) {\n                check_no_metavar_no_fvar(*this, constructor_name(cnstr), constructor_type(cnstr));\n                check_no_nested_aux(*this, constructor_name(cnstr), constructor_type(cnstr));",
+    "note": "#14616 fix, lines 1241-1244: the guard runs on every type and constructor type before elimination. Mirrored as guardDecl."
+  },
+  {
+    "id": "K170",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+    "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
+    "start": 773,
+    "end": 831,
+    "quote": "name auxJ_name       = mk_unique_name(*g_nested + J_name);",
+    "note": "Line 1105: auxiliary types are named under _nested."
+  },
+  {
+    "id": "K171",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+    "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
+    "start": 220,
+    "end": 324,
+    "quote": "name r = n.append_after(m_next_idx);\n            m_next_idx++;\n            if (!m_env.find(r)) return r;",
+    "note": "Lines 1003-1005: auxiliary names are fresh against the environment only, the root of #14616."
+  },
+  {
+    "id": "K172",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
+    "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
+    "start": 2734,
+    "end": 2773,
+    "quote": "g_nested         = new name(\"_nested\");",
+    "note": "Line 1384: the reserved prefix is the one-component name _nested."
+  },
+  {
+    "id": "K173",
+    "source": "lean4-v4.33.0-equiv_manager",
+    "file": "trusted-base/sources/lean4-v4.33.0-equiv_manager/excerpt.txt",
+    "sha256": "b5697c8091472f5a3145f637986a45ba9fec29f443951cb4f2777b6aa6fccaeb",
+    "start": 220,
+    "end": 461,
+    "quote": "if (m_use_hash && hash(a) != hash(b))  return false;\n    if (is_bvar(a) && is_bvar(b))          return bvar_idx(a) == bvar_idx(b);\n    node_ref r1 = find(to_node(a));\n    node_ref r2 = find(to_node(b));\n    if (r1 == r2)\n        return true;",
+    "note": "Pre-fix #14806: is_equiv answers true when the union-find classes coincide, the transitive closure of what was stored. Mirrored as isEquiv; counterexample preFix_closure."
+  },
+  {
+    "id": "K174",
+    "source": "lean4-v4.33.0-equiv_manager",
+    "file": "trusted-base/sources/lean4-v4.33.0-equiv_manager/excerpt.txt",
+    "sha256": "b5697c8091472f5a3145f637986a45ba9fec29f443951cb4f2777b6aa6fccaeb",
+    "start": 910,
+    "end": 1058,
+    "quote": "void equiv_manager::add_equiv(expr const & e1, expr const & e2) {\n    node_ref r1 = to_node(e1);\n    node_ref r2 = to_node(e2);\n    merge(r1, r2);\n}",
+    "note": "Pre-fix #14806: a stored success merges classes. Mirrored as addEquiv."
+  },
+  {
+    "id": "K175",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+    "sha256": "3a2baaa5fd36a65b1e9229210cae76f0e1c2d8c198bed570c4d1b438bcda0fed",
+    "start": 220,
+    "end": 292,
+    "quote": "if (m_st->m_eqv_manager.is_equiv(t, s, use_hash))\n        return l_true;",
+    "note": "Pre-fix #14806: the quick check consulted the union-find. Mirrored in defEqPre."
+  },
+  {
+    "id": "K176",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+    "sha256": "3a2baaa5fd36a65b1e9229210cae76f0e1c2d8c198bed570c4d1b438bcda0fed",
+    "start": 741,
+    "end": 809,
+    "quote": "bool use_hash = true;\n    lbool r = quick_is_def_eq(t, s, use_hash);",
+    "note": "Pre-fix: at entry to is_def_eq_core the union-find answers only on equal hashes (preFix_order uses colliding hashes)."
+  },
+  {
+    "id": "K177",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
+    "sha256": "3a2baaa5fd36a65b1e9229210cae76f0e1c2d8c198bed570c4d1b438bcda0fed",
+    "start": 1258,
+    "end": 1344,
+    "quote": "bool r = is_def_eq_core(t, s);\n    if (r)\n        m_st->m_eqv_manager.add_equiv(t, s);",
+    "note": "Pre-fix #14806: every success was merged into the union-find."
+  },
+  {
+    "id": "K178",
+    "source": "lean4-v4.32.0-inductive",
+    "file": "trusted-base/sources/lean4-v4.32.0-inductive/excerpt.txt",
+    "sha256": "3b90faa10faf67cbe62e55f2265338f1b745da241db1aed674e75f67c39a4313",
+    "start": 220,
+    "end": 366,
+    "quote": "environment environment::add_inductive(declaration const & d) const {\n    elim_nested_inductive_result res = elim_nested_inductive_fn(*this, d)();",
+    "note": "Pre-fix #14616: add_inductive went straight to nested elimination, with no reserved-name guard. Mirrored as guardDeclPre; counterexample preFix_accepts."
+  },
+  {
+    "id": "K200",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 220,
+    "end": 415,
+    "quote": "extern \"C\" unsigned lean_level_hash(obj_arg l);\nextern \"C\" unsigned lean_level_depth(obj_arg l);\nextern \"C\" uint8 lean_level_has_mvar(obj_arg l);\nextern \"C\" uint8 lean_level_has_param(obj_arg l);",
+    "note": "level.cpp 21-24: the four cached fields are read through functions exported from Lean, not computed in C++."
+  },
+  {
+    "id": "K201",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 864,
+    "end": 1175,
+    "quote": "unsigned level::hash() const { return lean_level_hash(to_obj_arg()); }\nunsigned get_depth(level const & l) { return lean_level_depth(l.to_obj_arg()); }\nbool has_param(level const & l) { return lean_level_has_param(l.to_obj_arg()); }\nbool has_mvar(level const & l) { return lean_level_has_mvar(l.to_obj_arg()); }",
+    "note": "level.cpp 39-42: hash, get_depth, has_param and has_mvar read the cached field. Mirrored as hashK, depthK, dHasParam, dHasMVar (Formalization/Kernel/LevelData.lean)."
+  },
+  {
+    "id": "K202",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 1177,
+    "end": 1637,
+    "quote": "extern \"C\" LEAN_EXPORT uint64_t lean_level_mk_data (uint64_t h, object * depth, uint8_t hasMVar, uint8_t hasParam) {\n    if (!is_scalar(depth))\n        lean_internal_panic(\"universe level depth is too big\");\n    size_t d = unbox(depth);\n    if (d > 16777215)\n        lean_internal_panic(\"universe level depth is too big\");\n    uint32_t h1 = h;\n    return ((uint64_t) h1) + (((uint64_t) hasMVar) << 32) + (((uint64_t) hasParam) << 33) + (((uint64_t)d) << 40);\n}",
+    "note": "level.cpp 44-52: packing of the cached word, with the depth panic. Mirrored as mkData and maxDepth; proved lossless (dHash_mkData, dHasMVar_mkData, dHasParam_mkData, dDepth_mkData) and within 64 bits (mkData_lt)."
+  },
+  {
+    "id": "K203",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2535,
+    "end": 2719,
+    "quote": "bool operator==(level const & l1, level const & l2) {\n    if (kind(l1) != kind(l2)) return false;\n    if (hash(l1) != hash(l2)) return false;\n    if (is_eqp(l1, l2))       return true;",
+    "note": "level.cpp 125-128: operator== shortcuts on kind, cached hash and pointer equality. Mirrored as levelEq; proved structural equality (levelEq_iff)."
+  },
+  {
+    "id": "K204",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2892,
+    "end": 3050,
+    "quote": "case level_kind::Max: case level_kind::IMax: case level_kind::Succ:\n        if (get_depth(l1) != get_depth(l2))\n            return false;\n        break;\n    }",
+    "note": "level.cpp 134-138: operator== depth shortcut before the children are compared."
+  },
+  {
+    "id": "K205",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 3199,
+    "end": 3418,
+    "quote": "case level_kind::Max: case level_kind::IMax:\n        return\n            level_lhs(l1) == level_lhs(l2) &&\n            level_rhs(l1) == level_rhs(l2);\n    case level_kind::Succ:\n        return succ_of(l1) == succ_of(l2);",
+    "note": "level.cpp 142-147: operator== recursion on the children."
+  },
+  {
+    "id": "K206",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 3609,
+    "end": 3732,
+    "quote": "extern \"C\" LEAN_EXPORT uint8 lean_level_eq(object * l1, object * l2) {\n    return TO_REF(level, l1) == TO_REF(level, l2);\n}",
+    "note": "level.cpp 156-158: operator== is exported as lean_level_eq, which Lean's Level.beq binds; the FFI path of tests/LevelDataDiff.lean."
+  },
+  {
+    "id": "K207",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 4181,
+    "end": 4693,
+    "quote": "bool is_lt(level const & a, level const & b, bool use_hash) {\n    if (is_eqp(a, b))              return false;\n    unsigned da = get_depth(a);\n    unsigned db = get_depth(b);\n    if (da < db)                   return true;\n    if (da > db)                   return false;\n    if (kind(a) != kind(b))        return kind(a) < kind(b);\n    if (use_hash) {\n        if (hash(a) < hash(b))         return true;\n        if (hash(a) > hash(b))         return false;\n    }\n    if (a == b)                    return false;",
+    "note": "level.cpp 189-200: is_lt compares pointer, depth, kind and (with use_hash) hash before the structure. Mirrored as isLt; proved a strict total order (isLt_irrefl, isLt_trans, isLt_total)."
+  },
+  {
+    "id": "K208",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 4887,
+    "end": 5197,
+    "quote": "case level_kind::Max: case level_kind::IMax:\n        if (level_lhs(a) != level_lhs(b))\n            return is_lt(level_lhs(a), level_lhs(b), use_hash);\n        else\n            return is_lt(level_rhs(a), level_rhs(b), use_hash);\n    case level_kind::Succ:\n        return is_lt(succ_of(a), succ_of(b), use_hash);",
+    "note": "level.cpp 206-212: is_lt recursion on the children, left first."
+  },
+  {
+    "id": "K209",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 5249,
+    "end": 5543,
+    "quote": "bool is_lt(levels const & as, levels const & bs, bool use_hash) {\n    if (is_nil(as))\n        return !is_nil(bs);\n    if (is_nil(bs))\n        return false;\n    if (car(as) == car(bs))\n        return is_lt(cdr(as), cdr(bs), use_hash);\n    else\n        return is_lt(car(as), car(bs), use_hash);\n}",
+    "note": "level.cpp 217-226: is_lt on lists of levels. Mirrored as isLtList; proved a strict total order."
+  },
+  {
+    "id": "K210",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2086,
+    "end": 2146,
+    "quote": "bool is_one(level const & l) { return l == mk_level_one(); }",
+    "note": "level.cpp 110: is_one, used by mk_imax, is operator== against succ zero. Mirrored in mkImaxC."
+  },
+  {
+    "id": "K211",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 220,
+    "end": 290,
+    "quote": "def Level.Data.hash (c : Level.Data) : UInt64 :=\n  c.toUInt32.toUInt64",
+    "note": "Level.lean 34-35: the cached hash is the low 32 bits. Mirrored as dHash."
+  },
+  {
+    "id": "K212",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 355,
+    "end": 604,
+    "quote": "def Level.Data.depth (c : Level.Data) : UInt32 :=\n  (c.shiftRight 40).toUInt32\n\ndef Level.Data.hasMVar (c : Level.Data) : Bool :=\n  ((c.shiftRight 32).land 1) == 1\n\ndef Level.Data.hasParam (c : Level.Data) : Bool :=\n  ((c.shiftRight 33).land 1) == 1",
+    "note": "Level.lean 40-47: depth from bit 40, hasMVar at bit 32, hasParam at bit 33. Mirrored as dDepth, dHasMVar, dHasParam."
+  },
+  {
+    "id": "K213",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 606,
+    "end": 736,
+    "quote": "@[extern \"lean_level_mk_data\"]\nopaque Level.mkData (h : UInt64) (depth : Nat := 0) (hasMVar hasParam : Bool := false) : Level.Data",
+    "note": "Level.lean 49-50: the packing is the C++ lean_level_mk_data (K202)."
+  },
+  {
+    "id": "K214",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 1185,
+    "end": 1935,
+    "quote": "@[computed_field] data : Level → Data\n    | .zero => mkData 2221 0 false false\n    | .mvar mvarId => mkData (mixHash 2237 <| hash mvarId) 0 true false\n    | .param name => mkData (mixHash 2239 <| hash name) 0 false true\n    | .succ u => mkData (mixHash 2243 <| u.data.hash) (u.data.depth.toNat + 1) u.data.hasMVar u.data.hasParam\n    | .max u v => mkData (mixHash 2251 <| mixHash (u.data.hash) (v.data.hash)) (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)\n       (u.data.hasMVar || v.data.hasMVar) (u.data.hasParam || v.data.hasParam)\n    | .imax u v => mkData (mixHash 2267 <| mixHash (u.data.hash) (v.data.hash)) (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)\n       (u.data.hasMVar || v.data.hasMVar) (u.data.hasParam || v.data.hasParam)",
+    "note": "Level.lean 98-106: the computed field, set by every constructor. Mirrored as data; flags proved exact (hasParam_data, hasMVar_data), depth exact below the panic bound (depth_data, panics_iff)."
+  },
+  {
+    "id": "K215",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 2240,
+    "end": 2538,
+    "quote": "@[export lean_level_hash] def hashEx (u : Level) : UInt32 := hash u |>.toUInt32\n@[export lean_level_has_mvar] def hasMVarEx : Level → Bool := hasMVar\n@[export lean_level_has_param] def hasParamEx : Level → Bool := hasParam\n@[export lean_level_depth] def depthEx (u : Level) : UInt32 := u.data.depth",
+    "note": "Level.lean 126-129: the accessors the C++ declares extern (K200)."
+  },
+  {
+    "id": "K216",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 2987,
+    "end": 3144,
+    "quote": "@[export lean_level_mk_zero] def mkLevelZeroEx : Unit → Level := fun _ => .zero\n@[export lean_level_mk_succ] def mkLevelSuccEx : Level → Level := mkLevelSucc",
+    "note": "Level.lean 156-157: the C++ builds levels through the Lean constructors, so every kernel level carries the computed field."
+  },
+  {
+    "id": "K217",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 3593,
+    "end": 3676,
+    "quote": "@[extern \"lean_level_eq\"]\nprotected opaque beq (a : @& Level) (b : @& Level) : Bool",
+    "note": "Level.lean 255-256: Level.beq is the C++ operator== (K206)."
+  },
+  {
+    "id": "K218",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 220,
+    "end": 281,
+    "quote": "enum class level_kind { Zero, Succ, Max, IMax, Param, MVar };",
+    "note": "level.h 31: the kind order used by operator== and is_lt. Mirrored as kindM."
+  },
+  {
+    "id": "K219",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 730,
+    "end": 817,
+    "quote": "friend bool is_eqp(level const & l1, level const & l2) { return l1.raw() == l2.raw(); }",
+    "note": "level.h 51: pointer equality, an oracle in the mirrors (EqpSoundM)."
+  },
+  {
+    "id": "K220",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 1266,
+    "end": 1612,
+    "quote": "/** \\brief An arbitrary (monotonic) total order on universe level terms. */\nbool is_lt(level const & l1, level const & l2, bool use_hash);\nbool is_lt(levels const & as, levels const & bs, bool use_hash);\nstruct level_quick_cmp { int operator()(level const & l1, level const & l2) const { return is_lt(l1, l2, true) ? -1 : (l1 == l2 ? 0 : 1); } };",
+    "note": "level.h 157-161: is_lt is declared a total order; no function in src/kernel calls it or level_quick_cmp at the pin."
   }
 ];
 

@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-lake-help",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/CLI/Help.lean",
+    "sha256": "82e09cc8d8318305b0ba239d740f8650b5435c2f9e8a91b4a58fff7a0b19f6dd",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+      "sha256": "e8d914d4d7182bab41a87548560df5300a35fc36a08b3232be8f8aef84ccdd1b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. lake help comparator. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4; byte-identical to the copy shipped in the installed toolchain. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/CLI/Help.lean, sha256 82e09cc8d8318305b0ba239d740f8650b5435c2f9e8a91b4a58fff7a0b19f6dd."
+    }
+  ]
+}

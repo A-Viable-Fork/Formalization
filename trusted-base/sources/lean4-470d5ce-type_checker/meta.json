@@ -15,6 +15,16 @@
       "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-2.txt",
       "sha256": "936f2c174c43691bd76e0f1bed729837efed0edd896ebc19fa173714999cf51c",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (second excerpt). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+      "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (third excerpt: infer_constant, ensure_sort and the callers of is_prop). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fixsites.txt",
+      "sha256": "7dcfeeba82228d82e4c0b9ec75ba713a106ae171000c01b77aae8d35ebe35da4",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (third excerpt): the definitional-equality cache keys after #14806. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
     }
   ]
 }

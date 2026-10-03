@@ -1,0 +1,42 @@
+->second;
+    node_ref r = mk_node();
+    m_to_node.insert(mk_pair(e, r));
+    return r;
+}
+
+bool equiv_manager::is_equiv_core(expr const & a, expr const & b) {
+    if (is_eqp(a, b))                      return true;
+    if (m_use_hash && hash(a) != hash(b))  return false;
+    if (is_bvar(a) && is_bvar(b))          return bvar_idx(a) == bvar_idx(b);
+    node_ref r1 = find(to_node(a));
+    node_ref r2 = find(to_node(b));
+    if (r1 == r2)
+        return true;
+    // fall back to structural equality
+    if (a.kind() != b.kind())
+        return false;
+    check_system("expression equivalence test");
+    bool result = false;
+    switch (a.kind()) {
+    case expr_kind::BVar:
+   
+
+[...]
+
+  }
+    if (result)
+        merge(r1, r2);
+    return result;
+}
+
+bool equiv_manager::is_equiv(expr const & a, expr const & b, bool use_hash) {
+    flet<bool> set(m_use_hash, use_hash);
+    return is_equiv_core(a, b);
+}
+
+void equiv_manager::add_equiv(expr const & e1, expr const & e2) {
+    node_ref r1 = to_node(e1);
+    node_ref r2 = to_node(e2);
+    merge(r1, r2);
+}
+}

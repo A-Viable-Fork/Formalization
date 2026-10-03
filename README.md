@@ -6,9 +6,9 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 
 **1. Trusted base** (`trusted-base/`, rendered to `TRUSTED-BASE.md`). Everything a Lean theorem here relies on, from the logic's consistency down to the runtime and the build pipeline. Each part has a status, the receipts behind it, and what it still assumes. A bug ledger records the kernel and runtime bugs in the two 2026 FRO postmortems and CVE-2026-72711, which checkers caught each, and the line at the pinned commit showing its fix. Everything else sits on this layer, so it comes first.
 
-**2. Libraries** (planned). External Lean libraries held by subsumption. They are pinned and imported, then audited for trust surface, definitions and non-degeneracy, and re-checked by our pipeline.
+**2. Libraries** (planned; scoped in `reports/2026-10-03-layer2-scoping.md`: Mathlib at the map's pin 380f2aa first, in a library target of its own so its `Lean.Syntax` closure stays out of `Formalization/Kernel/`). External Lean libraries held by subsumption. They are pinned and imported, then audited for trust surface, definitions and non-degeneracy, and re-checked by our pipeline.
 
-**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; it holds proofs that two kernel universe-level predicates are exact (`Formalization/Kernel/Level.lean`) and that the kernel's universe comparison `is_geq` is sound (`Formalization/Kernel/LevelGeq.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). The `is_geq` proof went through the blueprint as five floors and moved to the closed library when the last was paid; `Blueprint/` is empty again.
+**3. Bridges and blueprints.** Decompositions of the map's results and of the papers behind them, compiled layer by layer. Closed results go in `Formalization/`, the default target, which must pass `lake check --paranoid`; it holds proofs that two kernel universe-level predicates are exact (`Formalization/Kernel/Level.lean`), that the kernel's universe comparison `is_geq` is sound (`Formalization/Kernel/LevelGeq.lean`), that level normalization and `is_equivalent` are sound (`Formalization/Kernel/LevelNormalize.lean`), that universe instantiation preserves meaning (`Formalization/Kernel/LevelInst.lean`), that `is_prop` is exact given inference and `whnf` (`Formalization/Kernel/IsProp.lean`), that cached level data is exact and level equality structural (`LevelData.lean`), and that the #14806 and #14616 fixes do what they claim (`DefEqCache.lean`, `NestedGuard.lean`, over the term mirror `Expr.lean`). Stated-but-owed results go in `Blueprint/`, whose sorries `scripts/sorries.lean` lists as the ledger's liabilities (CONTRACT.md, Floors). The `is_geq` proof went through the blueprint as five floors and moved to the closed library when the last was paid. The completeness of level equivalence went the same way and now sits in the closed library (`Formalization/Kernel/LevelEquivDecide.lean`). It holds mirrors of three checks in `inductive.cpp` (`Blueprint/Kernel/Inductive*.lean`), two proved and one owed.
 
 **4. Ledger** (planned). The claim statuses of CONTRACT.md for every node, generated from the libraries and the receipts.
 
@@ -17,6 +17,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 - `CONTRACT.md`: what each status means, the crux record, statement fidelity, subsumption and sublation, accountability.
 - `DISCLOSURE.md`: tools and computational resources.
 - `TRUSTED-BASE.md`: generated; do not edit.
+- `OUTBOUND.md`: findings that may go upstream, held until signed off.
 - `reports/`: dated reports, starting with the pipeline smoke test.
 
 ## Scripts
@@ -27,10 +28,20 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `scripts/receipt.mjs spec.json` | appends receipts at exact offsets in landed excerpts |
 | `scripts/arena-summary.py results.json id` | derives a deterministic summary of a Lean Kernel Arena round |
 | `scripts/check.mjs [--check]` | verifies receipts, nodes, bugs and pins, and that every proved node names theorems in the closed library; renders `TRUSTED-BASE.md` |
+| `scripts/coverage.py [--check] [--trace]` | regenerates `trusted-base/coverage.json`, the per-function kernel coverage map and ranked proof targets (`reports/2026-10-03-kernel-coverage.md`); `--trace` re-profiles the closed library under callgrind |
 | `scripts/sorries.lean` | lists every declaration in either library that uses an axiom beyond the standard three |
 | `scripts/kernel-trace/` | gdb tracers for an export replay through the official kernel: level-function arguments and branches (stratification), entry counts for 36 kernel functions, rule outcomes at function exit, and GMP call attribution (feature profile) |
+| `scripts/gmp-version.py` | identifies the GMP linked into the installed toolchain by matching its code against the shipped archive, checks sticky reference counts, and flags bundled kernels on an older runtime (`con-leche`) |
+| `tests/LevelNormalizeDiff.lean` | differential test of the `is_equivalent` mirror against the compiled kernel, through direct `Sort` conversions |
+| `tests/LevelNormalizeComplete.lean` | searches level pairs exhaustively for equal-but-rejected cases against a semantic oracle, probes each counterexample class in the compiled kernel, and checks the proposed `normalize` patch |
+| `tests/LevelInstDiff.lean` | differential test of the universe-instantiation mirror against the kernel's inferred types of constant instances |
+| `tests/IsPropDiff.lean` | differential test of the `is_prop` mirror, run on the kernel's own inference and `whnf`, against theorem acceptance and proof irrelevance |
+| `tests/NestedGuardDiff.lean` | differential test of the `check_no_nested_aux` mirror against the kernel's reserved-prefix rejections |
+| `tests/LevelDataDiff.lean` | differential test of the cached level data word, its accessors and `operator==` against the compiled runtime |
 | `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
+| `tests/negative/comparator-attacks.sh` | adversarial cases against `lake comparator`: thirteen statement-match attacks rejected or correctly accepted, and the trust-boundary attacks B1 and B2 asserted as accepted, with the `--challenge-from-export` mitigation rejecting B1 |
+| `scripts/gold.sh [export\|judge] [dir]` | the gold standard on our own theorems: exports the hand-written challenges in `challenges/` from an isolated copy, then runs `lake comparator --challenge-from-export --paranoid` against the closed library, plus two stronger challenges that must be rejected (CI jobs `challenge` and `gold`) |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
 Run `node scripts/check.mjs --check` before every commit. CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls on every push.

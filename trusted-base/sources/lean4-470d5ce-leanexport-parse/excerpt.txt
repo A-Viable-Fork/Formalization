@@ -1,0 +1,32 @@
+M Unit := do
+  modify fun s => { s with recursorRuleMap := s.recursorRuleMap.insert ridx r }
+
+@[inline]
+def addConst (name : Lean.Name) (d : Lean.ConstantInfo) : M Unit := do
+  if (← get).constMap.contains name then
+    fail s!"Duplicate declaration: {name}"
+  modify fun s => {
+    s with
+      constMap := s.constMap.insert name d
+      constOrder := s.constOrder.push name
+    }
+
+@[inline]
+def parseJsonObj (line : String) : M (Std.TreeMap.Raw String Json) := do
+  let .ok (.
+
+[...]
+
+"expr"]? | fail s!"Expr.mdata invalid"
+  let some (.obj _dataObj) := data["data"]? | fail s!"Expr.mdata invalid"
+  let expr ← getExpr exprIdx
+
+  -- TODO: Unclear how to perfectly recover with the current output format
+  return .mdata {} expr
+
+def getNameList (idxs : Array Json) : M (List Name) := do
+  idxs.toList.mapM fun idx => do
+    let (.num (idx : Nat)) := idx | fail s!"failed to convert to name idx"
+    getName idx
+
+def parseAxiomInfo (data : Std.Tree

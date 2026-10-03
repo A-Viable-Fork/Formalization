@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt.txt",
       "sha256": "3f1857e4241e41424b256a5e97569671945f45e63c1d9f65266731b98fc97d7f",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker header. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.h, sha256 251e5910586972445d0ebd317a056e27d8f124515f19ae7865560526fa7935b0."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fixsites.txt",
+      "sha256": "d78bdcf82d763db79a181b13953e47e7a28bf3bf1d10a8ae4e3735df6170dc20",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker header (second excerpt): the cache sets and the rationale the #14806 fix records. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.h, sha256 251e5910586972445d0ebd317a056e27d8f124515f19ae7865560526fa7935b0."
     }
   ]
 }

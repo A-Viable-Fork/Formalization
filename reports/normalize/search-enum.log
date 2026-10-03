@@ -1,0 +1,42 @@
+[exhaustive size≤11] np=1: levels 722366, semantic classes 155
+  pin: incomplete classes 113 (≥2 imax-free normal forms 43, exactly one 1), non-idempotent levels 80161
+  B: incomplete classes 79 (≥2 imax-free normal forms 0, exactly one 20), non-idempotent levels 114
+  A: incomplete classes 79 (≥2 imax-free normal forms 0, exactly one 20), non-idempotent levels 0
+  pin classes closed by patch B 34, closed only by patch A 0
+  pin: ordered pairs of distinct normal forms 1039378, identified by is_geq both ways 330320
+  B: ordered pairs of distinct normal forms 96912, identified by is_geq both ways 1266
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max 3 (imax u0 (imax u0+1 u0))): true false
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max (imax u0+1 u0) (max u0 2)+1): false true
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max 2 (imax 2 u0))+1: false false
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max u0 2)+1: false true
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max 3 (imax (imax u0+1 u0) u0)): true false
+    is_geq misses: (max 3 (imax u0+1 u0)) vs (max 2 (imax (max u0 1) u0))+1: false false
+  A: ordered pairs of distinct normal forms 95016, identified by is_geq both ways 1172
+[exhaustive size≤9] np=2: levels 199827, semantic classes 776
+  pin: incomplete classes 558 (≥2 imax-free normal forms 127, exactly one 3), non-idempotent levels 24123
+  B: incomplete classes 307 (≥2 imax-free normal forms 4, exactly one 44), non-idempotent levels 318
+  A: incomplete classes 307 (≥2 imax-free normal forms 0, exactly one 48), non-idempotent levels 0
+  pin classes closed by patch B 251, closed only by patch A 0
+  pin: ordered pairs of distinct normal forms 716652, identified by is_geq both ways 181612
+  B: ordered pairs of distinct normal forms 328636, identified by is_geq both ways 52678
+    is_geq misses: (imax (imax u0+2 u1)+2 u1) vs (imax (max u1 u0+2)+2 u1): false false
+    is_geq misses: (imax (max u1 u0+2)+2 u1) vs (imax (imax u0+2 u1)+2 u1): false false
+    is_geq misses: (imax (imax u1+2 u1)+1 u1)+1 vs (max u1 (imax u1+3 u1))+1: false false
+    is_geq misses: (imax (imax u1+2 u1)+1 u1)+1 vs (imax (imax u1+1 u1)+2 u1)+1: false false
+    is_geq misses: (imax (imax u1+2 u1)+1 u1)+1 vs (max u1 (imax u1+3 u1)+1): false false
+    is_geq misses: (imax (imax u1+2 u1)+1 u1)+1 vs (imax u1 (imax u1+3 u1))+1: false false
+  A: ordered pairs of distinct normal forms 325232, identified by is_geq both ways 52306
+[exhaustive size≤8] np=3: levels 112416, semantic classes 1891
+  pin: incomplete classes 1185 (≥2 imax-free normal forms 257, exactly one 7), non-idempotent levels 14159
+  B: incomplete classes 629 (≥2 imax-free normal forms 13, exactly one 58), non-idempotent levels 312
+  A: incomplete classes 629 (≥2 imax-free normal forms 0, exactly one 71), non-idempotent levels 0
+  pin classes closed by patch B 556, closed only by patch A 0
+  pin: ordered pairs of distinct normal forms 284142, identified by is_geq both ways 57612
+  B: ordered pairs of distinct normal forms 148076, identified by is_geq both ways 6882
+    is_geq misses: (imax u2 (imax u1+1 u1))+1 vs (imax (max u2 u1+1) u1)+1: false false
+    is_geq misses: (imax u2 (imax u1+1 u1))+1 vs (imax u1+1 (imax u2 u1))+1: false false
+    is_geq misses: (imax (max u2 u1+1) u1)+1 vs (imax u2 (imax u1+1 u1))+1: false false
+    is_geq misses: (imax (max u2 u1+1) u1)+1 vs (imax u1+1 (imax u2 u1))+1: false false
+    is_geq misses: (imax u1+1 (imax u2 u1))+1 vs (imax u2 (imax u1+1 u1))+1: false false
+    is_geq misses: (imax u1+1 (imax u2 u1))+1 vs (imax (max u2 u1+1) u1)+1: false false
+  A: ordered pairs of distinct normal forms 145410, identified by is_geq both ways 6480

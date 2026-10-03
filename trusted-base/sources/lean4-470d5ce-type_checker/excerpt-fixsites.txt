@@ -1,0 +1,96 @@
+1), tail(ls2));
+    } else {
+        return false;
+    }
+}
+
+/** \brief This is an auxiliary method for is_def_eq. It handles the "easy cases". */
+lbool type_checker::quick_is_def_eq(expr const & t, expr const & s) {
+    /* Cheap structural check plus the positive `is_def_eq` cache. */
+    if (t == s || succeeded_before(t, s))
+        return l_true;
+    if (t.kind() == s.kind()) {
+        switch (t.kind()) {
+        case expr_kind::Lambda: case expr_kind::Pi:
+            return to_lbool(is_def_eq_binding(t, s));
+        case expr_kind::Sort:
+            return to_l
+
+[...]
+
+// Proof irrelevance support for Prop (aka Type.{0})
+    expr t_type = infer_type(t);
+    if (!is_prop(t_type))
+        return l_undef;
+    expr s_type = infer_type(s);
+    return to_lbool(is_def_eq(t_type, s_type));
+}
+
+bool type_checker::failed_before(expr const & t, expr const & s) const {
+    if (hash(t) < hash(s)) {
+        return m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end();
+    } else if (hash(t) > hash(s)) {
+        return m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();
+    } else {
+        return
+            m_st->m_failure.find(mk_pair(t, s)) != m_st->m_failure.end() ||
+            m_st->m_failure.find(mk_pair(s, t)) != m_st->m_failure.end();
+    }
+}
+
+void type_checker::cache_failure(expr const & t, expr const & s) {
+    if (hash(t) <= hash(s))
+        m_st->m_failure.insert(mk_pair(t, s));
+    else
+        m_st->m_failure.insert(mk_pair(s, t));
+}
+
+bool type_checker::succeeded_before(expr const & t, expr const & s) const {
+    if (hash(t) < hash(s)) {
+        return m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end();
+    } else if (hash(t) > hash(s)) {
+        return m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();
+    } else {
+        return
+            m_st->m_success.find(mk_pair(t, s)) != m_st->m_success.end() ||
+            m_st->m_success.find(mk_pair(s, t)) != m_st->m_success.end();
+    }
+}
+
+void type_checker::cache_success(expr const & t, expr const & s) {
+    if (hash(t) <= hash(s))
+        m_st->m_success.insert(mk_pair(t, s));
+    else
+        m_st->m_success.insert(mk_pair(s, t));
+}
+
+/**
+\brief Return
+
+[...]
+
+f (try_eta_struct(t_n, s_n))
+        return true;
+
+    r = try_string_lit_expansion(t_n, s_n);
+    if (r != l_undef) return r == l_true;
+
+    if (is_def_eq_unit_like(t_n, s_n))
+        return true;
+
+    return false;
+}
+
+bool type_checker::is_def_eq(expr const & t, expr const & s) {
+    bool r = is_def_eq_core(t, s);
+    if (r)
+        cache_success(t, s);
+    return r;
+}
+
+expr type_checker::eta_expand(expr const & e) {
+    buffer<expr> fvars;
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    expr it = e;
+    while (is_lambda(it)) {
+        expr d = instantiate_rev(binding_domain(it), f
