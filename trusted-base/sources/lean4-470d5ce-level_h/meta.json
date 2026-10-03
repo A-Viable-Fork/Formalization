@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
       "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel universe level header. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/level.h, sha256 c8bd15369a7defcde87a5e0b750ab46512c28ce0a4de30f9be3eff8e3069c483."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+      "sha256": "6e194f100feec426794daca7d8c76e5e11263c5ec26098b30c0f352c2a4e9da3",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel universe level header: the contracts of normalize, is_geq_core and normalizes_to_zero. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/level.h, sha256 c8bd15369a7defcde87a5e0b750ab46512c28ce0a4de30f9be3eff8e3069c483."
     }
   ]
 }

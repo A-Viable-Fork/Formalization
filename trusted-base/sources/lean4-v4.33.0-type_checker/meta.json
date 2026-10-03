@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt.txt",
       "sha256": "3a2baaa5fd36a65b1e9229210cae76f0e1c2d8c198bed570c4d1b438bcda0fed",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Pre-fix type checker for #14806: type_checker.cpp at Lean 4 tag v4.33.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17. Original: https://raw.githubusercontent.com/leanprover/lean4/d8b18978322de05a8f3dba51ef03cf5461676c17/src/kernel/type_checker.cpp, sha256 e996524515626fea05fdfd998e48fec8955881b94528a7bee2f678e526602b2c."
+    },
+    {
+      "path": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+      "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Pre-fix type checker for #14849: type_checker.cpp at Lean 4 tag v4.33.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17. Original: https://raw.githubusercontent.com/leanprover/lean4/d8b18978322de05a8f3dba51ef03cf5461676c17/src/kernel/type_checker.cpp, sha256 e996524515626fea05fdfd998e48fec8955881b94528a7bee2f678e526602b2c."
     }
   ]
 }

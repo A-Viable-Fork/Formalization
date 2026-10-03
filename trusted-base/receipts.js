@@ -2132,6 +2132,766 @@ const RECEIPTS = [
     "end": 430,
     "quote": "bool ok = args.size() == nparams && offset >= nparams && const_levels(fn) == lvls;\n                    for (unsigned i = 0; ok && i < nparams; i++)\n                        ok = is_bvar(args[i], offset - 1 - i);",
     "note": "inductive.cpp 153-155: the uniform-parameter test, mirrored with isBVarAt as is_bvar(e, i) (Formalization/Kernel/InductiveUniform.lean)."
+  },
+  {
+    "id": "K270",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 220,
+    "end": 282,
+    "quote": "static const size_t LEAN_NAT_MAX_SIZE_DEFAULT = 128*1024*1024;",
+    "note": "type_checker.cpp 36: the default limit M, 128 MiB (NatLit.lean, M)."
+  },
+  {
+    "id": "K271",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 731,
+    "end": 838,
+    "quote": "static void check_nat_size(environment const & env, size_t num_bytes) {\n    if (num_bytes > g_nat_max_size)",
+    "note": "check_nat_size: an exception when the byte count exceeds M (Out.exc)."
+  },
+  {
+    "id": "K272",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 1287,
+    "end": 1426,
+    "quote": "if (count > static_cast<unsigned long>(UINT_MAX))\n        throw kernel_exception(env, sstream() << \"the kernel refused to evaluate `\" << op",
+    "note": "get_count_arg: an exponent or shift above UINT_MAX raises (reducePow, reduceShiftLeft, uintObj)."
+  },
+  {
+    "id": "K273",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 1759,
+    "end": 1886,
+    "quote": "if (is_nat_lit(e))\n        check_nat_size(env(), nat_size_in_bytes(lit_value(e).get_nat()));\n    return lit_type(lit_value(e));",
+    "note": "infer_lit: literals entering the kernel are bounded by M (inferLit; #14849)."
+  },
+  {
+    "id": "K274",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 2335,
+    "end": 2430,
+    "quote": "static inline bool is_nat_lit_ext(expr const & e) { return e == *g_nat_zero || is_nat_lit(e); }",
+    "note": "is_nat_lit_ext: a literal or the constant Nat.zero (litExt)."
+  },
+  {
+    "id": "K275",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 2879,
+    "end": 2908,
+    "quote": "nat r(f(v1.raw(), v2.raw()));",
+    "note": "reduce_bin_nat_op: the runtime primitive on the two literal objects (reduceBin)."
+  },
+  {
+    "id": "K276",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 3119,
+    "end": 3187,
+    "quote": "if (check_size)\n        check_nat_size(env(), nat_size_in_bytes(r));",
+    "note": "reduce_bin_nat_op: the size check after the result is computed, for add, sub and mul only (reduceBin, chk)."
+  },
+  {
+    "id": "K277",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 3636,
+    "end": 3712,
+    "quote": "if (base > nat(1) && k != 0 && nat_size_in_bytes(base) > g_nat_max_size / k)",
+    "note": "reduce_pow: the size guard on the base (reducePow)."
+  },
+  {
+    "id": "K278",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 4161,
+    "end": 4316,
+    "quote": "if (!v.is_zero()) {\n        size_t k = get_count_arg(env(), shift, \"Nat.shiftLeft\");\n        check_nat_size(env(), nat_size_in_bytes(v) + k / 8 + 1);\n    }",
+    "note": "reduce_shiftLeft: the estimate size(v) + k/8 + 1, which undercounts a carry into a new limb by up to 7 bytes (shiftLeft_overshoot)."
+  },
+  {
+    "id": "K279",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 4750,
+    "end": 4836,
+    "quote": "return f(v1.raw(), v2.raw()) ? some_expr(mk_bool_true()) : some_expr(mk_bool_false());",
+    "note": "reduce_bin_nat_pred: Bool.true or Bool.false (reducePred)."
+  },
+  {
+    "id": "K280",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5179,
+    "end": 5251,
+    "quote": "v = v + nat(1);\n            check_nat_size(env(), nat_size_in_bytes(v));",
+    "note": "reduce_nat, Nat.succ: v + 1, then the size check (reduceSucc)."
+  },
+  {
+    "id": "K281",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5442,
+    "end": 5523,
+    "quote": "if (f == *g_nat_add) return reduce_bin_nat_op(nat_add, e, /* check_size */ true);",
+    "note": "reduce_nat: the two-argument dispatch begins with Nat.add (reduceNat2)."
+  },
+  {
+    "id": "K282",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5972,
+    "end": 6045,
+    "quote": "if (f == *g_nat_shiftRight) return reduce_bin_nat_op(lean_nat_shiftr, e);",
+    "note": "reduce_nat: the dispatch ends with Nat.shiftRight, through lean_nat_shiftr, unchecked (reduceShiftr)."
+  },
+  {
+    "id": "K283",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 6494,
+    "end": 6556,
+    "quote": "expr t1 = whnf_core(t);\n        if (auto v = reduce_nat(t1)) {",
+    "note": "whnf: reduce_nat on every whnf_core result, so arguments that whnf to literals count (the whnf oracle)."
+  },
+  {
+    "id": "K284",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 7005,
+    "end": 7158,
+    "quote": "if (is_nat_lit(t)) {\n        nat val = lit_value(t).get_nat();\n        if (!val.is_zero()) {\n            return some_expr(mk_lit(literal(val - nat(1))));",
+    "note": "is_nat_succ: the predecessor of a nonzero literal (isNatSucc)."
+  },
+  {
+    "id": "K285",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 7607,
+    "end": 7680,
+    "quote": "lbool r = is_def_eq_offset(t_n, s_n);\n        if (r != l_undef) return r;",
+    "note": "lazy_delta_reduction: the offset rule runs before reduce_nat, so Nat.succ a = c never reaches the Nat.succ size check (tests/NatLitDiff.lean)."
+  },
+  {
+    "id": "K286",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 8129,
+    "end": 8212,
+    "quote": "g_nat_max_size = read_nat_size_env(\"LEAN_NAT_MAX_SIZE\", LEAN_NAT_MAX_SIZE_DEFAULT);",
+    "note": "initialize_type_checker: M is read from LEAN_NAT_MAX_SIZE once at startup (tests/NatLitDiff.lean runs with 17)."
+  },
+  {
+    "id": "K287",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt",
+    "sha256": "14632e68c086160ce5ed9313ae262c2078a548cdc3779477458a527a6d51f617",
+    "start": 220,
+    "end": 334,
+    "quote": "if (v == 0u)\n        return *g_nat_zero;\n    else\n        return mk_app(*g_nat_succ, mk_lit(literal(v - nat(1))));",
+    "note": "nat_lit_to_constructor: Nat.zero or Nat.succ of the predecessor literal (natLitToConstructor)."
+  },
+  {
+    "id": "K288",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 220,
+    "end": 262,
+    "quote": "#define LEAN_MAX_SMALL_NAT (SIZE_MAX >> 1)",
+    "note": "LEAN_MAX_SMALL_NAT (maxSmall)."
+  },
+  {
+    "id": "K289",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 711,
+    "end": 769,
+    "quote": "return lean_usize_to_nat(lean_unbox(a1) + lean_unbox(a2));",
+    "note": "lean_nat_add fast path: word addition, then lean_usize_to_nat (natAdd)."
+  },
+  {
+    "id": "K290",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 1218,
+    "end": 1289,
+    "quote": "size_t r  = n1*n2;\n        if (r <= LEAN_MAX_SMALL_NAT && r / n1 == n2)",
+    "note": "lean_nat_mul fast path: wrapped product and the overflow test (natMul, mul_wrap_exact)."
+  },
+  {
+    "id": "K291",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 1738,
+    "end": 1789,
+    "quote": "return (lean_object*)((size_t)(a1) & (size_t)(a2));",
+    "note": "lean_nat_land fast path: & of the tagged words (natLand, land_tagged)."
+  },
+  {
+    "id": "K292",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 2238,
+    "end": 2287,
+    "quote": "return lean_box(lean_unbox(a1) ^ lean_unbox(a2));",
+    "note": "lean_nat_lxor fast path (natXor)."
+  },
+  {
+    "id": "K293",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 2736,
+    "end": 2786,
+    "quote": "size_t r = (s2 < sizeof(size_t)*8) ? s1 >> s2 : 0;",
+    "note": "lean_nat_shiftr fast path: 0 for a shift of at least the word width (natShiftr)."
+  },
+  {
+    "id": "K294",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 220,
+    "end": 332,
+    "quote": "static inline obj_res mpz_to_nat(mpz const & m) {\n    if (m.is_size_t() && m.get_size_t() <= LEAN_MAX_SMALL_NAT)",
+    "note": "mpz_to_nat: normalizes to a scalar (mpzToNat; canon)."
+  },
+  {
+    "id": "K295",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 781,
+    "end": 922,
+    "quote": "if (mpz_value(a1) < mpz_value(a2))\n            return lean_box(0);\n        else\n            return mpz_to_nat(mpz_value(a1) - mpz_value(a2));",
+    "note": "lean_nat_big_sub on two mpz: mpz_cmp, then mpz_sub (natSub)."
+  },
+  {
+    "id": "K296",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 1371,
+    "end": 1489,
+    "quote": "if (!lean_is_scalar(a2) || lean_unbox(a2) > UINT_MAX) {\n        lean_internal_panic(\"Nat.shiftl exponent is too big\");",
+    "note": "lean_nat_shiftl: a shift above UINT_MAX panics, the pre-fix abort (natShiftl_panic, preFix_abort)."
+  },
+  {
+    "id": "K297",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 1938,
+    "end": 2025,
+    "quote": "if (a.log2() >= s) {\n            lean_internal_panic(\"Nat.shiftr exponent is too big\");",
+    "note": "lean_nat_big_shiftr: the only panic reduce_nat can still reach (reduceNat_abort)."
+  },
+  {
+    "id": "K298",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 2474,
+    "end": 2527,
+    "quote": "return mpz_to_nat(mpz_value(a1).pow(lean_unbox(a2)));",
+    "note": "lean_nat_pow: mpz_pow_ui (natPow)."
+  },
+  {
+    "id": "K299",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 2976,
+    "end": 3029,
+    "quote": "return mpz_to_nat(gcd(mpz_value(a1), mpz_value(a2)));",
+    "note": "lean_nat_gcd: always through mpz_gcd, scalars included (natGcd)."
+  },
+  {
+    "id": "K300",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 3478,
+    "end": 3514,
+    "quote": "return mpz_value(a).size_in_bytes();",
+    "note": "lean_nat_size_in_bytes: mpz_size limbs times the limb size (sizeBytes)."
+  },
+  {
+    "id": "K301",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 220,
+    "end": 320,
+    "quote": "mpz_mul_2exp(tmp.m_val, tmp.m_val, 32);\n    mpz_add(m_val, m_val, tmp.m_val);\n}\n\nmpz::mpz(int64 v) {",
+    "note": "mpz(uint64): mpz_init_set_ui of both halves, mpz_mul_2exp, mpz_add (Gmp.ofU64)."
+  },
+  {
+    "id": "K302",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 769,
+    "end": 812,
+    "quote": "return is_nonneg() && mpz_size(m_val) <= 1;",
+    "note": "is_size_t: at most one limb (mpzToNat)."
+  },
+  {
+    "id": "K303",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 1261,
+    "end": 1312,
+    "quote": "return static_cast<size_t>(mpz_getlimbn(m_val, 0));",
+    "note": "get_size_t: mpz_getlimbn (Gmp.limb0)."
+  },
+  {
+    "id": "K304",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 1686,
+    "end": 1719,
+    "quote": "return mpz_cmp(a.m_val, b.m_val);",
+    "note": "cmp: mpz_cmp (Gmp.cmp)."
+  },
+  {
+    "id": "K305",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2168,
+    "end": 2257,
+    "quote": "mpz & mpz::operator/=(mpz const & o) { mpz_tdiv_q(m_val, m_val, o.m_val); return *this; }",
+    "note": "division: mpz_tdiv_q (Gmp.tdivQ)."
+  },
+  {
+    "id": "K306",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2343,
+    "end": 2432,
+    "quote": "mpz & mpz::operator%=(mpz const & o) { mpz_tdiv_r(m_val, m_val, o.m_val); return *this; }",
+    "note": "remainder: mpz_tdiv_r (Gmp.tdivR)."
+  },
+  {
+    "id": "K307",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2488,
+    "end": 2520,
+    "quote": "mpz_pow_ui(r.m_val, m_val, exp);",
+    "note": "pow: mpz_pow_ui (Gmp.powUi)."
+  },
+  {
+    "id": "K308",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2765,
+    "end": 2801,
+    "quote": "size_t r = mpz_sizeinbase(m_val, 2);",
+    "note": "log2: mpz_sizeinbase(·, 2) - 1 (mpzLog2)."
+  },
+  {
+    "id": "K309",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2887,
+    "end": 2930,
+    "quote": "return mpz_size(m_val) * sizeof(mp_limb_t);",
+    "note": "size_in_bytes: mpz_size (Gmp.size)."
+  },
+  {
+    "id": "K310",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3169,
+    "end": 3200,
+    "quote": "mpz_xor(m_val, m_val, o.m_val);",
+    "note": "xor: mpz_xor (Gmp.xor); and and or likewise call mpz_and and mpz_ior."
+  },
+  {
+    "id": "K311",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3275,
+    "end": 3309,
+    "quote": "mpz_mul_2exp(a.m_val, b.m_val, k);",
+    "note": "mul2k: mpz_mul_2exp (Gmp.mul2exp)."
+  },
+  {
+    "id": "K312",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3366,
+    "end": 3403,
+    "quote": "mpz_tdiv_q_2exp(a.m_val, b.m_val, k);",
+    "note": "div2k: mpz_tdiv_q_2exp (Gmp.tdivQ2exp)."
+  },
+  {
+    "id": "K313",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3852,
+    "end": 3887,
+    "quote": "mpz_gcd(g.m_val, a.m_val, b.m_val);",
+    "note": "gcd: mpz_gcd (Gmp.gcd)."
+  },
+  {
+    "id": "K314",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 729,
+    "end": 791,
+    "quote": "return some_expr(mk_lit(literal(nat(f(v1.raw(), v2.raw())))));",
+    "note": "v4.33.0 reduce_bin_nat_op: no size check (reduceBinPre)."
+  },
+  {
+    "id": "K315",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 795,
+    "end": 854,
+    "quote": "#define ReducePowMaxExp 1<<24 // TODO: make it configurable",
+    "note": "v4.33.0 reduce_pow: the only bound, on the exponent (reducePowMaxExp)."
+  },
+  {
+    "id": "K316",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 1303,
+    "end": 1375,
+    "quote": "if (f == *g_nat_shiftLeft) return reduce_bin_nat_op(lean_nat_shiftl, e);",
+    "note": "v4.33.0: Nat.shiftLeft straight to lean_nat_shiftl, which panics above UINT_MAX (preFix_unbounded, preFix_abort)."
+  },
+  {
+    "id": "K317",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 220,
+    "end": 280,
+    "quote": "case expr_kind::Lit:      r = lit_type(lit_value(e)); break;",
+    "note": "v4.33.0 infer_type_core: literals unbounded (inferLitPre)."
+  },
+  {
+    "id": "K318",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+    "sha256": "6e194f100feec426794daca7d8c76e5e11263c5ec26098b30c0f352c2a4e9da3",
+    "start": 220,
+    "end": 313,
+    "quote": "/** \\brief Return the given level expression normal form */\nlevel normalize(level const & l);",
+    "note": "normalize is public; the additive #12747 patch keeps it the pinned function and adds normalize_core(l, true) beside it."
+  },
+  {
+    "id": "K319",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+    "sha256": "6e194f100feec426794daca7d8c76e5e11263c5ec26098b30c0f352c2a4e9da3",
+    "start": 528,
+    "end": 623,
+    "quote": "\\remark This function assumes l1 and l2 are normalized */\nbool is_geq_core(level l1, level l2);",
+    "note": "is_geq_core is written against the shape normalize produces; changing normalize changes which pairs it decides (reports/2026-10-03-patch-compiled.md)."
+  },
+  {
+    "id": "K320",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+    "sha256": "6e194f100feec426794daca7d8c76e5e11263c5ec26098b30c0f352c2a4e9da3",
+    "start": 1072,
+    "end": 1160,
+    "quote": "/** \\brief Return true iff \\c normalize(l) is \\c zero, without building the normal form.",
+    "note": "normalizes_to_zero's contract names normalize; the additive patch leaves normalize unchanged, so the contract is untouched."
+  },
+  {
+    "id": "K321",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-4.txt",
+    "sha256": "0afbaf10349d5684b6d70f71bcae14fa47c7764e6b6cf73d276f2ed4d37fe1fe",
+    "start": 220,
+    "end": 319,
+    "quote": "bool type_checker::is_def_eq(level const & l1, level const & l2) {\n    if (is_equivalent(l1, l2)) {",
+    "note": "Level definitional equality is is_equivalent; the additive patch's extra normalizations run only where the pinned test returns false."
+  },
+  {
+    "id": "K322",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-4.txt",
+    "sha256": "b02ed0bed40210ee5514cc96471d39fad1d208f5df56cf245c1d10d32ea7e6b4",
+    "start": 220,
+    "end": 282,
+    "quote": "} else if (!is_equivalent(sort_level(type), m_result_level)) {",
+    "note": "Mutually inductive types must have equivalent result universes: the second kernel caller of is_equivalent."
+  },
+  {
+    "id": "K330",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2069,
+    "end": 2561,
+    "quote": "expr const & rec_fn   = get_app_fn(e);\n    if (!is_constant(rec_fn)) return none_expr();\n    optional<constant_info> rec_info = env.find(const_name(rec_fn));\n    if (!rec_info || !rec_info->is_recursor()) return none_expr();\n    buffer<expr> rec_args;\n    get_app_args(e, rec_args);\n    recursor_val const & rec_val = rec_info->to_recursor_val();\n    unsigned major_idx           = rec_val.get_major_idx();\n    if (major_idx >= rec_args.size()) return none_expr(); // major premise is missing",
+    "note": "inductive_reduce_rec: a recursor constant at the head, and its major premise at get_major_idx() among the arguments (reduceRec, nth?)."
+  },
+  {
+    "id": "K331",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2608,
+    "end": 2743,
+    "quote": "if (rec_val.is_k()) {\n        major = to_cnstr_when_K(env, rec_val, major, whnf, infer_type, is_def_eq);\n    }\n    major = whnf(major);",
+    "note": "inductive_reduce_rec: the K conversion only when is_k(), then whnf (kStep, prepMajor)."
+  },
+  {
+    "id": "K332",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 2748,
+    "end": 3025,
+    "quote": "if (is_nat_lit(major))\n        major = nat_lit_to_constructor(major);\n    else if (is_string_lit(major))\n        major = whnf(string_lit_to_constructor(major));\n    else\n        major = to_cnstr_when_structure(env, rec_val.get_major_induct(), major, whnf, infer_type, is_prop);",
+    "note": "inductive_reduce_rec: a Nat literal to its constructor form, otherwise structure eta; the string-literal branch is not mirrored (prepMajor)."
+  },
+  {
+    "id": "K333",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3030,
+    "end": 3457,
+    "quote": "optional<recursor_rule> rule = get_rec_rule_for(rec_val, major);\n    if (!rule) return none_expr();\n    buffer<expr> major_args;\n    get_app_args(major, major_args);\n    if (rule->get_nfields() > major_args.size()) return none_expr();\n    if (length(const_levels(rec_fn)) != length(rec_info->get_lparams())) return none_expr();\n    expr rhs = instantiate_lparams(rule->get_rhs(), rec_info->get_lparams(), const_levels(rec_fn));",
+    "note": "inductive_reduce_rec: the rule for the major's head, the two guards, and the universe-instantiated right-hand side (reduceRec)."
+  },
+  {
+    "id": "K334",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3544,
+    "end": 3656,
+    "quote": "rhs      = mk_app(rhs, rec_val.get_nparams() + rec_val.get_nmotives() + rec_val.get_nminors(), rec_args.data());",
+    "note": "inductive_reduce_rec: parameters, motives and minor premises from the recursor application (reduceRec, take)."
+  },
+  {
+    "id": "K335",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 3835,
+    "end": 4014,
+    "quote": "unsigned nparams = major_args.size() - rule->get_nfields();\n    /* apply fields from major premise */\n    rhs      = mk_app(rhs, rule->get_nfields(), major_args.data() + nparams);",
+    "note": "inductive_reduce_rec: the last nfields arguments of the major, counted from the end (fieldsOf)."
+  },
+  {
+    "id": "K336",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 4019,
+    "end": 4258,
+    "quote": "if (rec_args.size() > major_idx + 1) {\n        /* recursor application has more arguments after major premise */\n        unsigned nextra = rec_args.size() - major_idx - 1;\n        rhs = mk_app(rhs, nextra, rec_args.data() + major_idx + 1);",
+    "note": "inductive_reduce_rec: the arguments after the major premise (appendExtras)."
+  },
+  {
+    "id": "K337",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 220,
+    "end": 426,
+    "quote": "expr app_type    = whnf(infer_type(e));\n    expr const & app_type_I = get_app_fn(app_type);\n    if (!is_constant(app_type_I) || const_name(app_type_I) != rval.get_major_induct()) return e; // type incorrect",
+    "note": "to_cnstr_when_K: the premise's type must be headed by the major inductive (toCnstrWhenK)."
+  },
+  {
+    "id": "K338",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 722,
+    "end": 967,
+    "quote": "optional<expr> new_cnstr_app = mk_nullary_cnstr(env, app_type, rval.get_nparams());\n    if (!new_cnstr_app) return e;\n    expr new_type    = infer_type(*new_cnstr_app);\n    if (!is_def_eq(app_type, new_type)) return e;\n    return *new_cnstr_app;",
+    "note": "to_cnstr_when_K: the nullary constructor replaces the premise only when its type is definitionally equal (toCnstrWhenK, KConv)."
+  },
+  {
+    "id": "K339",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt",
+    "sha256": "1efcc220690f073cee1cbb43729f604aa2725e5358e5f0c4b1967732008f1590",
+    "start": 1416,
+    "end": 1620,
+    "quote": "if (!is_non_rec_structure(env, induct_name) || is_constructor_app(env, e))\n        return e;\n    expr e_type = whnf(infer_type(e));\n    if (!is_constant(get_app_fn(e_type), induct_name))\n        return e;",
+    "note": "to_cnstr_when_structure: only for a non-recursive structure, a premise that is not a constructor application, whose type is headed by the structure (toCnstrWhenStructure, StructEta)."
+  },
+  {
+    "id": "K340",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 220,
+    "end": 300,
+    "quote": "return I_val.get_ncnstrs() == 1 && I_val.get_nindices() == 0 && !I_val.is_rec();",
+    "note": "is_non_rec_structure: one constructor, no index, not recursive (Env.nonRecStruct)."
+  },
+  {
+    "id": "K341",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 749,
+    "end": 840,
+    "quote": "if (is_constructor(env, const_name(fn)))\n            return optional<name>(const_name(fn));",
+    "note": "is_constructor_app: the head is a constructor constant (isConstructorApp)."
+  },
+  {
+    "id": "K342",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 1289,
+    "end": 1480,
+    "quote": "auto cnstr_name = get_first_cnstr(env, d_name);\n    if (!cnstr_name) return none_expr();\n    args.shrink(num_params);\n    return some(mk_app(mk_constant(*cnstr_name, const_levels(d)), args));",
+    "note": "mk_nullary_cnstr: the first constructor at the type's levels, applied to its first num_params arguments (mkNullaryCnstr)."
+  },
+  {
+    "id": "K343",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 1843,
+    "end": 2087,
+    "quote": "args.shrink(ctor_val.get_nparams());\n    expr result = mk_app(mk_constant(*ctor_name, const_levels(I)), args);\n    for (unsigned i = 0; i < ctor_val.get_nfields(); i++) {\n        result = mk_app(result, mk_proj(const_name(I), nat(i), e));\n    }",
+    "note": "expand_eta_struct: the constructor applied to the type's parameters and the projections of e (expandEtaStruct, projs)."
+  },
+  {
+    "id": "K344",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 2308,
+    "end": 2462,
+    "quote": "for (recursor_rule const & rule : rec_val.get_rules()) {\n        if (rule.get_cnstr() == const_name(fn))\n            return optional<recursor_rule>(rule);",
+    "note": "get_rec_rule_for: the first rule whose constructor is the major's head (findRule, FirstRule)."
+  },
+  {
+    "id": "K345",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 2911,
+    "end": 3095,
+    "quote": "expr comp_rhs = mk_lambda(m_params, mk_lambda(Cs, mk_lambda(minors, mk_lambda(b_u, e_app))));\n            rules.push_back(recursor_rule(constructor_name(cnstr), b_u.size(), comp_rhs));",
+    "note": "mk_rec_rules: the right-hand side abstracts parameters, motives, minor premises and the constructor's fields, in that order; nfields is the number of fields."
+  },
+  {
+    "id": "K346",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt",
+    "sha256": "34b06f8861a68be3beaea5da7f325d38eb091bb2345df9e5370df538ba182604",
+    "start": 3544,
+    "end": 3681,
+    "quote": "m_nparams, m_nindices[d_idx], nmotives, nminors,\n                                                      rules, m_K_target, m_is_unsafe)));",
+    "note": "declare_recursors: the recursor's k flag is m_K_target, set by init_K_target (kStep_gate, TB-K-INDELIM)."
+  },
+  {
+    "id": "K347",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-recreduce.txt",
+    "sha256": "9a30f70c5ad8a3d78a01ebdea1ed648a37f18897b8193cfdf0468c6812bab5b3",
+    "start": 220,
+    "end": 714,
+    "quote": "if (optional<expr> r = inductive_reduce_rec(env(), e,\n                                                [&](expr const & e) { return cheap_rec ? whnf_core(e, cheap_rec, cheap_proj) : whnf(e); },\n                                                [&](expr const & e) { return infer(e); },\n                                                [&](expr const & e1, expr const & e2) { return is_def_eq(e1, e2); },\n                                                [&](expr const & e) { return is_prop(e); })) {",
+    "note": "reduce_recursor: the four oracles inductive_reduce_rec receives (Oracles)."
+  },
+  {
+    "id": "K348",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-recreduce.txt",
+    "sha256": "9a30f70c5ad8a3d78a01ebdea1ed648a37f18897b8193cfdf0468c6812bab5b3",
+    "start": 1163,
+    "end": 1254,
+    "quote": "} else if (f == f0) {\n            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {",
+    "note": "whnf_core: recursor reduction is tried on an application whose head whnf_core leaves unchanged."
+  },
+  {
+    "id": "K349",
+    "source": "lean4-470d5ce-declaration_h",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration_h/excerpt.txt",
+    "sha256": "2847a31e91ee3da8a653eb6e60675ef0f23de029ab74b4276a43c96b47894877",
+    "start": 220,
+    "end": 326,
+    "quote": "unsigned get_major_idx() const { return get_nparams() + get_nmotives() + get_nminors() + get_nindices(); }",
+    "note": "recursor_val::get_major_idx: parameters, motives, minor premises, indices (RecVal.majorIdx)."
+  },
+  {
+    "id": "K350",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt.txt",
+    "sha256": "104d056d0439561faecd863cab39394c2bd1488081bbfd3df839f3d59bc2e956",
+    "start": 220,
+    "end": 300,
+    "quote": "t = &(binding_domain(*t));\n    t = &(get_app_fn(*t));\n    return const_name(*t);",
+    "note": "recursor_val::get_major_induct: the head of the major premise's type in the recursor's type (RecVal.majorInduct)."
+  },
+  {
+    "id": "K351",
+    "source": "lean4-470d5ce-buffer_h",
+    "file": "trusted-base/sources/lean4-470d5ce-buffer_h/excerpt.txt",
+    "sha256": "8b6fd98262fcf30c723130a7dfc91938add394de5c28e1425f43a09f3c4890c3",
+    "start": 220,
+    "end": 371,
+    "quote": "void shrink(size_t nsz) {\n        size_t sz = size();\n        lean_assert(nsz <= sz);\n        for (size_t i = nsz; i < sz; i++)\n            pop_back();",
+    "note": "buffer::shrink: asserts in debug builds and does nothing past the size in release builds, which is List.take (mkNullaryCnstr, expandEtaStruct)."
+  },
+  {
+    "id": "K352",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-recreduce.txt",
+    "sha256": "e62fe4b153e39d6ab6be91237767e2f22b861366583f1ffa534416b22ca0663e",
+    "start": 220,
+    "end": 291,
+    "quote": "for (unsigned i = 0; i < num_args; i++)\n        r = mk_app(r, args[i]);",
+    "note": "mk_app(f, num_args, args): left to right (mkAppN)."
   }
 ];
 

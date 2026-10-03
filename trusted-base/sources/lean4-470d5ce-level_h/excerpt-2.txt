@@ -1,0 +1,37 @@
+onst & l, level const & new_lhs, level const & new_rhs);
+
+/** \brief Return true if lhs and rhs denote the same level.
+    The check is done by normalization. */
+bool is_equivalent(level const & lhs, level const & rhs);
+/** \brief Return the given level expression normal form */
+level normalize(level const & l);
+
+/** \brief If the result is true, then forall assignments \c A that assigns all parameters and metavariables occurring
+    in \c l1 and \l2, we have that the universe level l1[A] is bigger or equal to l2[A].
+
+    \remark This function assumes l1 and l2 are normalized */
+bool is_geq_core(level l1, level l2);
+
+bool is_geq(level const & l1, level const & l2);
+
+bool levels_has_mvar(object * ls);
+bool has_mvar(levels const & ls);
+bool levels_has_param(object * ls);
+bool has_param(levels const & ls);
+
+/** \brief An arbitrary (mo
+
+[...]
+
+:ostream & out, level const & l);
+
+/** \brief If the result is true, then forall assignments \c A that assigns all parameters and metavariables occurring
+    in \c l, l[A] != zero. */
+bool is_not_zero(level const & l);
+
+/** \brief Return true iff \c normalize(l) is \c zero, without building the normal form.
+    Unlike \c is_not_zero, this is a statement about \c l itself rather than about all of its
+    instantiations, so it fails for parameters and metavariables. */
+bool normalizes_to_zero(level const & l);
+
+/** \brief Co

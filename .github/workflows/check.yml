@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install elan and bubblewrap
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           # Ubuntu 24.04 restricts unprivileged user namespaces, which bwrap needs.
@@ -68,6 +68,16 @@ jobs:
         run: |
           lake env lean tests/LevelNormalizeComplete.lean | tee complete.log
           grep -q "patched failures 0" complete.log && grep -q "probe disagreements 0" complete.log && grep -q "equivalence disagreements 0" complete.log
+      - name: Differential test of the Nat literal extension against the kernel, default limit and LEAN_NAT_MAX_SIZE=17 (must report 0 disagreements)
+        run: |
+          lake env lean tests/NatLitDiff.lean | tee natlit.log && grep -q "natlit disagreements 0" natlit.log
+          LEAN_NAT_MAX_SIZE=17 lake env lean tests/NatLitDiff.lean | tee natlit17.log && grep -q "natlit disagreements 0" natlit17.log
+          grep -q "Nat.shiftLeft 170141183460469231731687303715884105728 1) 1 = 170141183460469231731687303715884105728: kernel accept" natlit17.log
+          grep -q "Nat.mul 170141183460469231731687303715884105728 2) 2 = 0: kernel refused" natlit17.log
+      - name: Differential test of the recursor-reduction mirror against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
+          grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
@@ -105,7 +115,7 @@ jobs:
           test ! -e challenges/.lake
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build and export the challenges
         run: scripts/gold.sh export "$RUNNER_TEMP/gold"
@@ -128,7 +138,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install elan and bubblewrap
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0

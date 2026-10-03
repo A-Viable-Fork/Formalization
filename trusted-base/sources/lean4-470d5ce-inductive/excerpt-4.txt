@@ -1,0 +1,13 @@
+ datatype declaration");
+
+            type = tc().ensure_sort(type);
+
+            if (first) {
+                m_result_level = sort_level(type);
+                m_is_not_zero  = is_not_zero(m_result_level);
+            } else if (!is_equivalent(sort_level(type), m_result_level)) {
+                throw kernel_exception(m_env, "mutually inductive types must live in the same universe");
+            }
+
+            m_ind_cnsts.push_back(mk_constant(ind_type.get_name(), m_levels));
+            first =

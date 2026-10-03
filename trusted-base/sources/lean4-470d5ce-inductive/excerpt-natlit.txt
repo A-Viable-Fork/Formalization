@@ -1,0 +1,19 @@
+nullptr;
+static expr * g_list_nil_char  = nullptr;
+static expr * g_char_of_nat    = nullptr;
+
+expr nat_lit_to_constructor(expr const & e) {
+    lean_assert(is_nat_lit(e));
+    nat const & v = lit_value(e).get_nat();
+    if (v == 0u)
+        return *g_nat_zero;
+    else
+        return mk_app(*g_nat_succ, mk_lit(literal(v - nat(1))));
+}
+
+expr string_lit_to_constructor(expr const & e) {
+    lean_assert(is_string_lit(e));
+    string_ref const & s = lit_value(e).get_string();
+    std::vector<unsigned> cs;
+    utf8_decode(s.to_std_string(), cs);
+    expr
