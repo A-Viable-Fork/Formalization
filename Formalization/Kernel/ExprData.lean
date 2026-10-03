@@ -959,4 +959,147 @@ theorem lbr_spec (e : ExprM L) (k : Nat) : (∃ i, k ≤ i ∧ LooseIn i e) ↔ 
 
 end SpecIff
 
+/-! ### Termination measures for `eqApply` and `eqLoop` -/
+
+theorem two_pos : 0 < 2 := Nat.zero_lt_succ 1
+theorem dec_one (a : Nat) : 2 * a < 2 * (a + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self a) two_pos
+theorem dec_l (a b : Nat) : 2 * a < 2 * (a + b + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_of_le (Nat.le_add_right a b)) two_pos
+theorem dec_r (a b : Nat) : 2 * b < 2 * (a + b + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_of_le (Nat.le_add_left b a)) two_pos
+theorem dec_loop (a b : Nat) : 2 * a + 1 < 2 * (a + b + 1) := by
+  rw [Nat.mul_succ, Nat.mul_add]
+  exact Nat.add_lt_add_left (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1)
+    (Nat.le_add_left 2 (2 * b))) (2 * a)
+theorem dec_t3 (a b c : Nat) : 2 * a < 2 * (a + b + c + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_of_le
+    (Nat.le_trans (Nat.le_add_right a b) (Nat.le_add_right _ c))) two_pos
+theorem dec_v3 (a b c : Nat) : 2 * b < 2 * (a + b + c + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_of_le
+    (Nat.le_trans (Nat.le_add_left b a) (Nat.le_add_right _ c))) two_pos
+theorem dec_b3 (a b c : Nat) : 2 * c < 2 * (a + b + c + 1) :=
+  Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_of_le (Nat.le_add_left c _)) two_pos
+theorem dec_lr (a b : Nat) : 2 * b < 2 * (a + b + 1) + 1 := Nat.lt_succ_of_lt (dec_r a b)
+theorem dec_ll (a b : Nat) : 2 * a + 1 < 2 * (a + b + 1) + 1 := Nat.lt_succ_of_lt (dec_loop a b)
+theorem dec_self (a : Nat) : 2 * a < 2 * a + 1 := Nat.lt_succ_self _
+
+/-! ## Structural equality: `expr_eq_fn` -/
+
+section Equality
+variable {L : Type} [DecidableEq L]
+
+/-- `BinderInfo` as its `uint8`. -/
+def BinderInfo.toNat : BinderInfo → Nat
+  | .default => 0 | .implicit => 1 | .strictImplicit => 2 | .instImplicit => 3
+
+/-- `binding_info(a) == binding_info(b)`. -/
+def biEq (a b : BinderInfo) : Bool := a.toNat == b.toNat
+
+/-- `lit_value(a) == lit_value(b)`. -/
+def litEq : Literal → Literal → Bool
+  | .natVal a, .natVal b => a == b
+  | .strVal a, .strVal b => a == b
+  | _, _ => false
+
+theorem biEq_iff : ∀ a b : BinderInfo, biEq a b = true ↔ a = b := by
+  intro a b; cases a <;> cases b <;> simp [biEq, BinderInfo.toNat]
+
+theorem litEq_iff : ∀ a b : Literal, litEq a b = true ↔ a = b := by
+  intro a b; cases a <;> cases b <;> simp [litEq]
+
+/-- The atomic kinds, which `apply` compares without the cache: `BVar, FVar, MVar, Sort, Lit`. -/
+def isAtom : ExprM L → Bool
+  | .bvar _ | .fvar _ | .mvar _ | .sort _ | .lit _ => true
+  | _ => false
+
+/-- The comparison of two atoms of the same kind. -/
+def atomEq : ExprM L → ExprM L → Bool
+  | .bvar i, .bvar j => i == j
+  | .lit u, .lit v => litEq u v
+  | .mvar x, .mvar y => x == y
+  | .fvar x, .fvar y => x == y
+  | .sort l, .sort l' => decide (l = l')
+  | _, _ => false
+
+/-- The pointer-pair cache of `expr_eq_fn`, as the pairs of terms it holds. -/
+abbrev Cache (L : Type) := List (ExprM L × ExprM L)
+
+/-- What `expr_eq_fn` reads besides the terms: the cached hash, pointer equality, `is_shared`
+on both sides, and the cache lookup (`m_cache->find(key) != m_cache->end()`). -/
+structure EqOracles (L : Type) where
+  hs : ExprM L → Nat
+  eqp : ExprM L → ExprM L → Bool
+  shared : ExprM L → ExprM L → Bool
+  hit : Cache L → ExprM L → ExprM L → Bool
+
+mutual
+/-- `expr_eq_fn<CompareBinderInfo>::apply(a, b, root)`, with the cache threaded through. -/
+def eqApply (useBi : Bool) (O : EqOracles L) (c : Cache L) (root : Bool) (a b : ExprM L) :
+    Bool × Cache L :=
+  if O.eqp a b then (true, c)
+  else if O.hs a != O.hs b then (false, c)
+  else if a.kind != b.kind then (false, c)
+  else if isAtom a then (atomEq a b, c)
+  else if !root && O.shared a b && O.hit c a b then (true, c)
+  else
+    let c := if !root && O.shared a b then (a, b) :: c else c
+    match a, b with
+    | .mdata m e, .mdata m' e' =>
+      let p := eqApply useBi O c false e e'
+      (p.1 && decide (m = m'), p.2)
+    | .proj s i e, .proj s' i' e' =>
+      let p := eqApply useBi O c false e e'
+      (p.1 && decide (s = s') && i == i', p.2)
+    | .const n ls, .const n' ls' => (decide (n = n') && decide (ls = ls'), c)
+    | .app f x, .app g y =>
+      let p := eqApply useBi O c false x y
+      if p.1 then eqLoop useBi O p.2 f g else (false, p.2)
+    | .lam n t b bi, .lam n' t' b' bi' =>
+      let p := eqApply useBi O c false t t'
+      if p.1 then
+        let q := eqApply useBi O p.2 false b b'
+        (q.1 && (!useBi || decide (n = n')) && (!useBi || biEq bi bi'), q.2)
+      else (false, p.2)
+    | .forallE n t b bi, .forallE n' t' b' bi' =>
+      let p := eqApply useBi O c false t t'
+      if p.1 then
+        let q := eqApply useBi O p.2 false b b'
+        (q.1 && (!useBi || decide (n = n')) && (!useBi || biEq bi bi'), q.2)
+      else (false, p.2)
+    | .letE n t v b nd, .letE n' t' v' b' nd' =>
+      let p := eqApply useBi O c false t t'
+      if p.1 then
+        let q := eqApply useBi O p.2 false v v'
+        if q.1 then
+          let r := eqApply useBi O q.2 false b b'
+          (r.1 && nd == nd' && (!useBi || decide (n = n')), r.2)
+        else (false, q.2)
+      else (false, p.2)
+    | _, _ => (false, c)
+termination_by 2 * a.size
+decreasing_by
+  all_goals (try simp only [ExprM.size])
+  all_goals first
+    | exact dec_one _ | exact dec_l _ _ | exact dec_r _ _ | exact dec_loop _ _
+    | exact dec_t3 _ _ _ | exact dec_v3 _ _ _ | exact dec_b3 _ _ _
+
+/-- The loop of the `App` case: compare the remaining arguments right to left, then the heads. -/
+def eqLoop (useBi : Bool) (O : EqOracles L) (c : Cache L) (f g : ExprM L) : Bool × Cache L :=
+  match f with
+  | .app f' x' =>
+    match g with
+    | .app g' y' =>
+      let p := eqApply useBi O c false x' y'
+      if p.1 then eqLoop useBi O p.2 f' g' else (false, p.2)
+    | _ => (false, c)
+  | f0 => eqApply useBi O c false f0 g
+termination_by 2 * f.size + 1
+decreasing_by
+  all_goals (try simp only [ExprM.size])
+  all_goals first | exact dec_lr _ _ | exact dec_ll _ _ | exact dec_self _
+end
+
+end Equality
+
 end Formalization.Kernel.ExprData
