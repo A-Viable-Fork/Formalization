@@ -54,6 +54,8 @@ jobs:
         run: lake env lean tests/LevelInstDiff.lean | tee inst.log && grep -q "semantic failures 0, instantiate disagreements 0" inst.log
       - name: Differential test of the cached level data and operator== mirrors (must report 0 disagreements)
         run: lake env lean tests/LevelDataDiff.lean | tee data.log && grep -q "exactness failures 0, data disagreements 0" data.log && grep -q "operator== disagreements 0" data.log
+      - name: Differential test of the cached term data, expr_eq_fn and closure-check mirrors (must report 0 disagreements)
+        run: lake env lean tests/ExprDataDiff.lean | tee exprdata.log && grep -q "data disagreements 0, exactness failures 0" exprdata.log && grep -q "equal true [0-9]*, disagreements 0" exprdata.log && grep -q "closure rejections [0-9]*, disagreements 0" exprdata.log
       - name: Differential test of the is_prop mirror against the kernel (must report 0 disagreements)
         run: lake env lean tests/IsPropDiff.lean | tee isprop.log && grep -q "def control failures 0" isprop.log && grep -q "is_prop disagreements 0" isprop.log
       - name: Level-equivalence gap still present (update the assertion if it closes)
