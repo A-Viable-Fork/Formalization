@@ -1816,8 +1816,8 @@ def refGmp (k : Nat) : Gmp where
   ior := (· ||| ·)
   xor := (· ^^^ ·)
   powUi := (· ^ ·)
-  mul2exp := fun a e => a * 2 ^ e
-  tdivQ2exp := fun a e => a / 2 ^ e
+  mul2exp := fun a e => a <<< e
+  tdivQ2exp := fun a e => a >>> e
   cmp := fun a b => if a < b then .lt else if a = b then .eq else .gt
   sizeinbase2 := fun n => n.log2 + 1
   size := fun n => if n = 0 then 0 else n.log2 / (k + 1) + 1
@@ -1836,9 +1836,10 @@ theorem refGmp_spec (k : Nat) : (refGmp k).Spec k where
   ior a b i := Nat.testBit_or a b i
   xor a b i := Nat.testBit_xor a b i
   powUi _ _ := rfl
-  mul2exp _ _ := rfl
-  tdivQ2exp n e := ⟨n % 2 ^ e, Nat.mod_lt n (Nat.two_pow_pos e),
-    by show n / 2 ^ e * 2 ^ e + n % 2 ^ e = n; rw [Nat.mul_comm]; exact Nat.div_add_mod n _⟩
+  mul2exp a e := Nat.shiftLeft_eq a e
+  tdivQ2exp n e := ⟨n % 2 ^ e, Nat.mod_lt n (Nat.two_pow_pos e), by
+    show n >>> e * 2 ^ e + n % 2 ^ e = n
+    rw [Nat.shiftRight_eq_div_pow, Nat.mul_comm]; exact Nat.div_add_mod n _⟩
   cmpLt a b := by
     show (if a < b then Ordering.lt else if a = b then .eq else .gt) = .lt ↔ a < b
     split
