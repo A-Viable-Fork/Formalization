@@ -268,6 +268,67 @@ UNITS = [
     ('fvar-inference', 'Free-variable inference and its cache',
      'infer_fvar returns the declared type from the local context, and the inference cache entry for a free variable agrees with it (the CVE-2026-72711 shape, K080)',
      [('type_checker.cpp', 'type_checker::infer_fvar')]),
+    ('expr-update', 'Term rebuilding',
+     'each update_* returns the node rebuilt from the new children, and the original node when they are pointer-equal; let_nondep and get_dummy build what they name',
+     [('expr.cpp', n) for n in ('update_mdata', 'update_proj', 'update_app', 'update_binding', 'update_sort', 'update_const', 'update_let',
+                                'let_nondep_core', 'get_dummy', 'is_arrow', 'is_atomic', 'infer_implicit', 'operator<')] + [('expr.h', 'let_nondep')]),
+    ('expr-flags', 'Cached term data',
+     'the cached hash, loose-bvar range, has_fvar, has_mvar and has_univ_param bits computed at construction are exact; check_no_fvar (the CVE-2026-72711 closure check) reads has_fvar',
+     [('expr.cpp', 'lean_expr_mk_data'), ('expr.cpp', 'lean_expr_mk_app_data'), ('expr.h', 'hash'), ('expr.h', 'has_expr_mvar'),
+      ('expr.h', 'has_univ_mvar'), ('expr.h', 'has_fvar'), ('expr.cpp', 'has_expr_metavar_strict')]),
+    ('level-basics', 'Level equality, order and flags',
+     'operator== on levels is structural equality, is_lt is a strict order, and the cached has_param / has_mvar / depth data are exact',
+     [('level.cpp', 'operator=='), ('level.cpp', 'is_lt'), ('level.cpp', 'levels_has_param'), ('level.cpp', 'levels_has_mvar'),
+      ('level.cpp', 'lean_level_mk_data'), ('level.cpp', 'to_explicit'), ('level.cpp', 'lparams_to_levels')]),
+    ('declaration-records', 'Declaration records',
+     'the safety, hints, height and major-premise accessors of declaration records return the stored fields, and unsafety propagates as use_unsafe states',
+     [('declaration.cpp', n) for n in ('recursor_val::get_major_induct', 'declaration::is_unsafe', 'use_unsafe', 'get_max_height', 'mk_definition_val',
+                                        'mk_definition', 'mk_definition_inferring_unsafe', 'constant_info::get_hints', 'constant_info::is_unsafe')]
+     + [('declaration.h', 'constant_info::get_value')]),
+    ('env-lookup', 'Environment lookup',
+     'find and get return the declaration added under a name, and the is_inductive / is_constructor / is_recursor predicates read its kind',
+     [('environment.cpp', 'environment::get'), ('environment.cpp', 'environment::for_each_constant'), ('inductive.cpp', 'is_non_rec_structure'),
+      ('inductive.cpp', 'is_inductive'), ('inductive.cpp', 'is_constructor'), ('inductive.cpp', 'is_recursor'), ('inductive.cpp', 'is_constructor_app'),
+      ('inductive.cpp', 'get_all_inductive_names'), ('inductive.cpp', 'get_first_cnstr')]),
+    ('local-context', 'Local context',
+     'mk_local_decl returns a fresh free variable with the given type, and mk_pi / mk_lambda abstract the given free variables in order',
+     [('local_ctx.cpp', 'local_ctx::mk_local_decl'), ('local_ctx.cpp', 'local_ctx::get_local_decl'), ('local_ctx.cpp', 'local_ctx::get_local'),
+      ('local_ctx.cpp', 'local_ctx::mk_binding'), ('local_ctx.h', 'local_decl::get_value')]),
+    ('traversals', 'Generic traversals',
+     'for_each, for_each_offset, find and the non-recursive replace_fn visit every subterm (with the right binder offset), modulo transparent visit caches',
+     [('for_each_fn.cpp', 'for_each_fn::visited'), ('for_each_fn.cpp', 'for_each_fn::apply_fn'), ('for_each_fn.cpp', 'for_each_fn::apply'),
+      ('for_each_fn.cpp', 'for_each_offset_fn::visited'), ('for_each_fn.cpp', 'for_each_offset_fn::apply'), ('find_fn.h', 'find'),
+      ('replace_fn.cpp', 'replace_fn::save_result'), ('replace_fn.cpp', 'replace_fn::apply'),
+      ('expr_cache.cpp', 'expr_cache::find'), ('expr_cache.cpp', 'expr_cache::insert'), ('expr_cache.cpp', 'expr_cache::clear')]),
+    ('literal-expansion', 'Literal expansion',
+     'Nat and String literals expand to the canonical constructor terms (Nat.succ chains, String.mk of a char list), and string-literal defeq tries only that expansion',
+     [('inductive.cpp', 'nat_lit_to_constructor'), ('inductive.cpp', 'string_lit_to_constructor'),
+      ('type_checker.cpp', 'type_checker::try_string_lit_expansion_core'), ('type_checker.cpp', 'type_checker::try_string_lit_expansion'),
+      ('type_checker.cpp', 'type_checker::infer_lit'), ('type_checker.cpp', 'get_count_arg')]),
+    ('inductive-admission', 'Inductive declaration admission',
+     'add_inductive admits a declaration only if its types, constructors, universe constraints and positivity checks pass, in a mirror with the checker as an oracle (the ind-models specification is the reference)',
+     [('inductive.cpp', 'environment::add_inductive'), ('inductive.cpp', 'add_inductive_fn::operator()'), ('inductive.cpp', 'add_inductive_fn::check_inductive_types'),
+      ('inductive.cpp', 'add_inductive_fn::check_constructors'), ('inductive.cpp', 'add_inductive_fn::declare_inductive_types'),
+      ('inductive.cpp', 'add_inductive_fn::declare_constructors'), ('inductive.cpp', 'add_inductive_fn::is_rec'), ('inductive.cpp', 'add_inductive_fn::is_reflexive'),
+      ('inductive.cpp', 'add_inductive_fn::init_K_target'), ('inductive.cpp', 'add_inductive_fn::mk_local_decl_for'),
+      ('inductive.cpp', 'elim_nested_inductive_fn::mk_unique_name'), ('inductive.cpp', 'elim_nested_inductive_fn::replace_params')]),
+    ('recursor-construction', 'Recursor construction',
+     'the generated recursor type and rules are the standard eliminator of the declared types (the part ind-models checks by building models)',
+     [('inductive.cpp', n) for n in ('add_inductive_fn::get_I_indices', 'add_inductive_fn::mk_rec_infos', 'add_inductive_fn::get_rec_levels',
+                                      'add_inductive_fn::get_rec_lparams', 'add_inductive_fn::collect_Cs', 'add_inductive_fn::collect_minor_premises',
+                                      'add_inductive_fn::mk_rec_rules', 'add_inductive_fn::declare_recursors', 'add_inductive_fn::check_recursors')]),
+    ('inference', 'Type inference',
+     'infer_type returns a type of its argument under the typing judgment, given whnf and is_def_eq as oracles (lean4lean states this judgment)',
+     [('type_checker.cpp', n) for n in ('type_checker::infer_type_core', 'type_checker::infer_constant', 'type_checker::infer_lambda', 'type_checker::infer_pi',
+                                         'type_checker::infer_app', 'type_checker::infer_let', 'type_checker::check', 'type_checker::check_ignore_undefined_universes',
+                                         'type_checker::check_level', 'type_checker::ensure_pi_core')]),
+    ('whnf', 'Weak head normalization',
+     'whnf_core and whnf return a term reachable by beta, zeta, delta, iota and projection steps, and their caches never change an answer',
+     [('type_checker.cpp', n) for n in ('type_checker::whnf_core', 'type_checker::whnf', 'type_checker::whnf_fvar', 'is_let_fvar')]),
+    ('defeq-core', 'Conversion checking',
+     'is_def_eq answers true only for terms equal under the definitional-equality judgment, given every rule as a lemma',
+     [('type_checker.cpp', n) for n in ('type_checker::is_def_eq_core', 'type_checker::quick_is_def_eq', 'type_checker::is_def_eq_binding', 'type_checker::is_def_eq',
+                                         'type_checker::is_def_eq_args', 'type_checker::is_def_eq_app', 'type_checker::is_def_eq_proof_irrel')]),
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -518,7 +579,7 @@ def role(fn):
     last = n.split('::')[-1]
     if re.match(r'(kernel_exception\.h|trace\.(cpp|h))$', f) or DIAG.search(n) or n.startswith('diagnostics') or n.startswith('scoped_diagnostics'):
         return 'diagnostic'
-    if re.match(r'(initialize|finalize)_', last) or last.startswith('~') or last == 'operator=' or 'key_hasher' in n \
+    if re.match(r'(initialize|finalize)_|new_persistent_expr_const$', last) or last.startswith('~') or last == 'operator=' or 'key_hasher' in n \
             or (len(n.split('::')) >= 2 and n.split('::')[-1] == n.split('::')[-2]) or n.endswith('::state::state'):
         return 'infrastructure'
     if n.startswith('lean_'):
@@ -767,7 +828,8 @@ def build(src_dir):
         u['node'] = node; u['nlines'] = L
         u['B_raw'] = bug_raw(bl, node)
         u['E'] = max(r['score_inputs']['exercise'] for r in rs)
-        u['E_imputed'] = all(r['calls'] is None for r in rs)
+        top = max(rs, key=lambda r: (r['score_inputs']['exercise'], r['calls'] is not None))
+        u['E_imputed'] = top['calls'] is None
         u['M'] = sum(MIR[r['mirrorability']] * r['nlines'] for r in rs) / L
         u['S'] = min(1.0, math.sqrt(40.0 / L))
         u['U'] = sum(r['score_inputs']['status_factor'] * r['nlines'] for r in rs) / L

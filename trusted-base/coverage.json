@@ -82,8 +82,8 @@
   "kernel_lines": 8028,
   "lines_in_function_bodies": 5381,
   "functions": 924,
-  "logic_functions": 245,
-  "ranked_units": 139,
+  "logic_functions": 244,
+  "ranked_units": 35,
   "by_status_lines_all_functions": {
    "proved": 226,
    "receipted": 144,
@@ -94,13 +94,13 @@
    "proved": 223,
    "receipted": 141,
    "tested": 169,
-   "untouched": 3357
+   "untouched": 3352
   },
   "by_status_lines_logic_accessor_ffi": {
    "proved": 226,
    "receipted": 142,
    "tested": 169,
-   "untouched": 4154
+   "untouched": 4149
   },
   "by_status_functions": {
    "proved": 14,
@@ -113,8 +113,8 @@
    "accessor": 545,
    "diagnostic": 247,
    "ffi": 256,
-   "infrastructure": 443,
-   "logic": 3890
+   "infrastructure": 448,
+   "logic": 3885
   },
   "by_node_lines": {
    "TB-K-DEFEQ": 792,
@@ -339,272 +339,68 @@
   },
   {
    "rank": 8,
-   "unit": "declaration.cpp:constant_info::is_unsafe:301",
-   "title": "constant_info::is_unsafe",
-   "score": 0.4704,
-   "node": "TB-K-ENV",
+   "unit": "expr-flags",
+   "title": "Cached term data",
+   "score": 0.4429,
+   "node": "TB-KERNEL",
    "members": [
-    "declaration.cpp:constant_info::is_unsafe:301"
+    "expr.cpp:lean_expr_mk_data:105",
+    "expr.cpp:lean_expr_mk_app_data:120",
+    "expr.h:hash:131",
+    "expr.h:has_expr_mvar:138",
+    "expr.h:has_univ_mvar:144",
+    "expr.h:has_fvar:152",
+    "expr.cpp:has_expr_metavar_strict:527"
    ],
-   "lines": 13,
-   "calls_max": 17752,
-   "exercise_imputed": false,
+   "lines": 49,
+   "calls_max": 1040866,
+   "exercise_imputed": true,
    "bugs": [],
    "status_lines": {
-    "untouched": 13
+    "untouched": 49
    },
    "inputs": {
-    "B": 0.0591,
-    "E": 0.6625,
-    "T": 1.0,
+    "B": 0.0,
+    "E": 0.9596,
+    "T": 0.9035,
     "U": 1.0
    },
-   "claim": null
+   "claim": "the cached hash, loose-bvar range, has_fvar, has_mvar and has_univ_param bits computed at construction are exact; check_no_fvar (the CVE-2026-72711 closure check) reads has_fvar"
   },
   {
    "rank": 9,
-   "unit": "declaration.cpp:constant_info::get_hints:294",
-   "title": "constant_info::get_hints",
-   "score": 0.4679,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:constant_info::get_hints:294"
-   ],
-   "lines": 6,
-   "calls_max": 15033,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.6512,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 10,
-   "unit": "expr.h:hash:131",
-   "title": "hash",
-   "score": 0.4581,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.h:hash:131"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.9596,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 11,
-   "unit": "expr.h:let_nondep:263",
-   "title": "let_nondep",
-   "score": 0.4581,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.h:let_nondep:263"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.9596,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 12,
-   "unit": "declaration.cpp:recursor_val::get_major_induct:145",
-   "title": "recursor_val::get_major_induct",
-   "score": 0.4567,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:recursor_val::get_major_induct:145"
-   ],
-   "lines": 10,
-   "calls_max": 7256,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 10
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.6019,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 13,
-   "unit": "expr.cpp:update_app:321",
-   "title": "update_app",
-   "score": 0.4533,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_app:321"
-   ],
-   "lines": 6,
-   "calls_max": 891166,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.9277,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 14,
-   "unit": "level.cpp:operator==:125",
-   "title": "operator==",
-   "score": 0.4519,
+   "unit": "level-basics",
+   "title": "Level equality, order and flags",
+   "score": 0.4408,
    "node": "TB-K-PROP",
    "members": [
-    "level.cpp:operator==:125"
+    "level.cpp:operator==:125",
+    "level.cpp:is_lt:189",
+    "level.cpp:is_lt:217",
+    "level.cpp:levels_has_param:228",
+    "level.cpp:levels_has_mvar:236",
+    "level.cpp:lean_level_mk_data:44",
+    "level.cpp:to_explicit:76",
+    "level.cpp:lparams_to_levels:545"
    ],
-   "lines": 26,
+   "lines": 96,
    "calls_max": 175312,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "tested": 26
+    "tested": 26,
+    "untouched": 70
    },
    "inputs": {
     "B": 0.0909,
     "E": 0.8176,
-    "T": 1.0,
-    "U": 0.85
+    "T": 0.6455,
+    "U": 0.9594
    },
-   "claim": null
+   "claim": "operator== on levels is structural equality, is_lt is a strict order, and the cached has_param / has_mvar / depth data are exact"
   },
   {
-   "rank": 15,
-   "unit": "type_checker.cpp:type_checker::infer_type_core:325",
-   "title": "type_checker::infer_type_core",
-   "score": 0.4456,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_type_core:325"
-   ],
-   "lines": 34,
-   "calls_max": 337445,
-   "exercise_imputed": false,
-   "bugs": [
-    "CVE-2026-72711"
-   ],
-   "status_lines": {
-    "receipted": 34
-   },
-   "inputs": {
-    "B": 0.4545,
-    "E": 0.8619,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 16,
-   "unit": "expr.cpp:get_dummy:133",
-   "title": "get_dummy",
-   "score": 0.4425,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:get_dummy:133"
-   ],
-   "lines": 7,
-   "calls_max": 324943,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.8593,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 17,
-   "unit": "expr.cpp:update_binding:328",
-   "title": "update_binding",
-   "score": 0.4423,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_binding:328"
-   ],
-   "lines": 6,
-   "calls_max": 320469,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.8584,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 18,
-   "unit": "expr.h:has_fvar:152",
-   "title": "has_fvar",
-   "score": 0.434,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.h:has_fvar:152"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.8078,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 19,
+   "rank": 10,
    "unit": "level-instantiate",
    "title": "Universe instantiation",
    "score": 0.4324,
@@ -634,151 +430,7 @@
    "claim": "eval of instantiate(l, ps, ls) under an assignment equals eval of l under the composed assignment, reusing the proved mk_max and mk_imax facts; plus has_param flag exactness"
   },
   {
-   "rank": 20,
-   "unit": "find_fn.h:find:13",
-   "title": "find",
-   "score": 0.4315,
-   "node": "TB-KERNEL",
-   "members": [
-    "find_fn.h:find:13"
-   ],
-   "lines": 14,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 14
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.793,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 21,
-   "unit": "level.cpp:lparams_to_levels:545",
-   "title": "lparams_to_levels",
-   "score": 0.4181,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:lparams_to_levels:545"
-   ],
-   "lines": 6,
-   "calls_max": 237,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.3705,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 22,
-   "unit": "inductive.cpp:get_all_inductive_names:63",
-   "title": "get_all_inductive_names",
-   "score": 0.4179,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:get_all_inductive_names:63"
-   ],
-   "lines": 7,
-   "calls_max": 158,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3432,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 23,
-   "unit": "inductive.cpp:get_all_inductive_names:72",
-   "title": "get_all_inductive_names",
-   "score": 0.4179,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:get_all_inductive_names:72"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3432,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 24,
-   "unit": "expr.cpp:update_const:349",
-   "title": "update_const",
-   "score": 0.4175,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_const:349"
-   ],
-   "lines": 6,
-   "calls_max": 37752,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.7136,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 25,
-   "unit": "expr.cpp:update_sort:342",
-   "title": "update_sort",
-   "score": 0.4152,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_sort:342"
-   ],
-   "lines": 6,
-   "calls_max": 31289,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.7009,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 26,
+   "rank": 11,
    "unit": "declaration-paths",
    "title": "Declaration paths",
    "score": 0.4145,
@@ -820,7 +472,7 @@
    "claim": "every add_* path runs the name, universe-parameter, closure (no fvar, no mvar) and type checks before extending the environment (the CVE-2026-72711 and #14608 class), as a mirror of the check sequence with the checker as an oracle"
   },
   {
-   "rank": 27,
+   "rank": 12,
    "unit": "expr-instantiate-lparams",
    "title": "Universe instantiation in terms",
    "score": 0.4119,
@@ -846,7 +498,7 @@
    "claim": "instantiate_lparams replaces every universe parameter occurrence in a term by the level instantiate gives, and nothing else"
   },
   {
-   "rank": 28,
+   "rank": 13,
    "unit": "app-spine",
    "title": "Application spines",
    "score": 0.4105,
@@ -880,79 +532,40 @@
    "claim": "get_app_fn, get_app_args, get_app_rev_args and mk_app/mk_rev_app are inverse decompositions of an application spine"
   },
   {
-   "rank": 29,
-   "unit": "expr.cpp:update_proj:314",
-   "title": "update_proj",
-   "score": 0.4008,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_proj:314"
-   ],
-   "lines": 6,
-   "calls_max": 10189,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6249,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 30,
-   "unit": "local_ctx.cpp:local_ctx::mk_binding:93",
-   "title": "local_ctx::mk_binding",
-   "score": 0.3936,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "local_ctx.cpp:local_ctx::mk_binding:93"
-   ],
-   "lines": 25,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 25
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.8584,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 31,
-   "unit": "inductive.cpp:is_non_rec_structure:28",
-   "title": "is_non_rec_structure",
-   "score": 0.3925,
+   "rank": 14,
+   "unit": "env-lookup",
+   "title": "Environment lookup",
+   "score": 0.4081,
    "node": "TB-K-INDUCTIVE",
    "members": [
-    "inductive.cpp:is_non_rec_structure:28"
+    "environment.cpp:environment::get:78",
+    "environment.cpp:environment::for_each_constant:303",
+    "inductive.cpp:is_non_rec_structure:28",
+    "inductive.cpp:is_inductive:35",
+    "inductive.cpp:is_constructor:41",
+    "inductive.cpp:is_recursor:47",
+    "inductive.cpp:is_constructor_app:53",
+    "inductive.cpp:get_all_inductive_names:63",
+    "inductive.cpp:get_all_inductive_names:72",
+    "inductive.cpp:get_first_cnstr:80"
    ],
-   "lines": 6,
-   "calls_max": 7414,
+   "lines": 62,
+   "calls_max": 39409,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 6
+    "untouched": 62
    },
    "inputs": {
     "B": 0.1045,
-    "E": 0.6034,
-    "T": 0.5,
+    "E": 0.7165,
+    "T": 0.4793,
     "U": 1.0
    },
-   "claim": null
+   "claim": "find and get return the declaration added under a name, and the is_inductive / is_constructor / is_recursor predicates read its kind"
   },
   {
-   "rank": 32,
+   "rank": 15,
    "unit": "expr-equality",
    "title": "Structural term equality",
    "score": 0.3888,
@@ -980,79 +593,111 @@
    "claim": "expr_eq_fn decides structural equality of terms (with or without binder info), and its pointer-pair cache never changes an answer"
   },
   {
-   "rank": 33,
-   "unit": "environment.cpp:environment::get:78",
-   "title": "environment::get",
-   "score": 0.3825,
-   "node": "TB-K-ENV",
-   "members": [
-    "environment.cpp:environment::get:78"
-   ],
-   "lines": 8,
-   "calls_max": 39409,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 8
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.7165,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 34,
-   "unit": "expr.cpp:operator<:51",
-   "title": "operator<",
-   "score": 0.373,
+   "rank": 16,
+   "unit": "expr-update",
+   "title": "Term rebuilding",
+   "score": 0.3836,
    "node": "TB-KERNEL",
    "members": [
-    "expr.cpp:operator<:51"
+    "expr.cpp:update_mdata:307",
+    "expr.cpp:update_proj:314",
+    "expr.cpp:update_app:321",
+    "expr.cpp:update_binding:328",
+    "expr.cpp:update_binding:335",
+    "expr.cpp:update_sort:342",
+    "expr.cpp:update_const:349",
+    "expr.cpp:update_let:356",
+    "expr.cpp:let_nondep_core:299",
+    "expr.cpp:get_dummy:133",
+    "expr.cpp:is_arrow:284",
+    "expr.cpp:is_atomic:60",
+    "expr.cpp:infer_implicit:480",
+    "expr.cpp:infer_implicit:498",
+    "expr.cpp:operator<:51",
+    "expr.h:let_nondep:263"
    ],
-   "lines": 8,
-   "calls_max": 0,
+   "lines": 116,
+   "calls_max": 891166,
    "exercise_imputed": true,
    "bugs": [],
    "status_lines": {
-    "untouched": 8
+    "untouched": 116
    },
    "inputs": {
     "B": 0.0,
-    "E": 0.4937,
-    "T": 1.0,
+    "E": 0.9596,
+    "T": 0.5872,
     "U": 1.0
    },
-   "claim": null
+   "claim": "each update_* returns the node rebuilt from the new children, and the original node when they are pointer-equal; let_nondep and get_dummy build what they name"
   },
   {
-   "rank": 35,
-   "unit": "expr.cpp:update_let:356",
-   "title": "update_let",
-   "score": 0.373,
+   "rank": 17,
+   "unit": "inference",
+   "title": "Type inference",
+   "score": 0.3768,
    "node": "TB-KERNEL",
    "members": [
-    "expr.cpp:update_let:356"
+    "type_checker.cpp:type_checker::infer_type_core:325",
+    "type_checker.cpp:type_checker::infer_constant:101",
+    "type_checker.cpp:type_checker::infer_lambda:125",
+    "type_checker.cpp:type_checker::infer_pi:144",
+    "type_checker.cpp:type_checker::infer_app:173",
+    "type_checker.cpp:type_checker::infer_let:208",
+    "type_checker.cpp:type_checker::check:364",
+    "type_checker.cpp:type_checker::check_ignore_undefined_universes:369",
+    "type_checker.cpp:type_checker::check_level:85",
+    "type_checker.cpp:type_checker::ensure_pi_core:74"
    ],
-   "lines": 6,
-   "calls_max": 1466,
+   "lines": 180,
+   "calls_max": 337445,
    "exercise_imputed": false,
-   "bugs": [],
+   "bugs": [
+    "CVE-2026-72711"
+   ],
    "status_lines": {
-    "untouched": 6
+    "receipted": 34,
+    "untouched": 146
    },
    "inputs": {
-    "B": 0.0,
-    "E": 0.4937,
-    "T": 1.0,
+    "B": 0.4545,
+    "E": 0.8619,
+    "T": 0.121,
     "U": 1.0
    },
-   "claim": null
+   "claim": "infer_type returns a type of its argument under the typing judgment, given whnf and is_def_eq as oracles (lean4lean states this judgment)"
   },
   {
-   "rank": 36,
+   "rank": 18,
+   "unit": "local-context",
+   "title": "Local context",
+   "score": 0.373,
+   "node": "TB-K-DEFEQ",
+   "members": [
+    "local_ctx.cpp:local_ctx::mk_local_decl:59",
+    "local_ctx.cpp:local_ctx::mk_local_decl:65",
+    "local_ctx.cpp:local_ctx::get_local_decl:75",
+    "local_ctx.cpp:local_ctx::get_local:84",
+    "local_ctx.cpp:local_ctx::mk_binding:93",
+    "local_ctx.h:local_decl::get_value:40"
+   ],
+   "lines": 51,
+   "calls_max": 44362,
+   "exercise_imputed": true,
+   "bugs": [],
+   "status_lines": {
+    "untouched": 51
+   },
+   "inputs": {
+    "B": 0.0455,
+    "E": 0.8584,
+    "T": 0.4254,
+    "U": 1.0
+   },
+   "claim": "mk_local_decl returns a fresh free variable with the given type, and mk_pi / mk_lambda abstract the given free variables in order"
+  },
+  {
+   "rank": 19,
    "unit": "beta",
    "title": "Beta reduction helpers",
    "score": 0.3694,
@@ -1080,79 +725,43 @@
    "claim": "head_beta_reduce and cheap_beta_reduce return a beta-equivalent term (instantiate_rev on the spine)"
   },
   {
-   "rank": 37,
-   "unit": "local_ctx.cpp:local_ctx::get_local_decl:75",
-   "title": "local_ctx::get_local_decl",
-   "score": 0.3637,
-   "node": "TB-K-DEFEQ",
+   "rank": 20,
+   "unit": "declaration-records",
+   "title": "Declaration records",
+   "score": 0.3693,
+   "node": "TB-K-ENV",
    "members": [
-    "local_ctx.cpp:local_ctx::get_local_decl:75"
+    "declaration.cpp:recursor_val::get_major_induct:145",
+    "declaration.cpp:declaration::is_unsafe:160",
+    "declaration.cpp:use_unsafe:173",
+    "declaration.cpp:get_max_height:193",
+    "declaration.cpp:mk_definition_val:206",
+    "declaration.cpp:mk_definition:211",
+    "declaration.cpp:mk_definition:216",
+    "declaration.cpp:mk_definition_inferring_unsafe:237",
+    "declaration.cpp:mk_definition_inferring_unsafe:243",
+    "declaration.cpp:constant_info::get_hints:294",
+    "declaration.cpp:constant_info::is_unsafe:301",
+    "declaration.h:constant_info::get_value:480",
+    "declaration.h:constant_info::get_value:487"
    ],
-   "lines": 8,
-   "calls_max": 18694,
+   "lines": 100,
+   "calls_max": 17752,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 8
+    "untouched": 100
    },
    "inputs": {
-    "B": 0.0455,
-    "E": 0.666,
-    "T": 0.5,
+    "B": 0.0591,
+    "E": 0.6625,
+    "T": 0.4838,
     "U": 1.0
    },
-   "claim": null
+   "claim": "the safety, hints, height and major-premise accessors of declaration records return the stored fields, and unsafety propagates as use_unsafe states"
   },
   {
-   "rank": 38,
-   "unit": "type_checker.cpp:type_checker::try_string_lit_expansion:1113",
-   "title": "type_checker::try_string_lit_expansion",
-   "score": 0.3592,
-   "node": "TB-K-NAT",
-   "members": [
-    "type_checker.cpp:type_checker::try_string_lit_expansion:1113"
-   ],
-   "lines": 5,
-   "calls_max": 181,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0227,
-    "E": 0.3524,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 39,
-   "unit": "expr.cpp:infer_implicit:480",
-   "title": "infer_implicit",
-   "score": 0.355,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:infer_implicit:480"
-   ],
-   "lines": 17,
-   "calls_max": 481,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 17
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.4183,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 40,
+   "rank": 21,
    "unit": "nat-offset",
    "title": "Nat offset equality",
    "score": 0.3532,
@@ -1178,7 +787,7 @@
    "claim": "is_def_eq_offset answers true only when both sides denote the same numeral offset (succ^k t against literal n)"
   },
   {
-   "rank": 41,
+   "rank": 22,
    "unit": "debruijn",
    "title": "De Bruijn operations",
    "score": 0.3532,
@@ -1218,79 +827,7 @@
    "claim": "instantiate, instantiate_rev, abstract, lift and lower satisfy the substitution lemmas (instantiate after abstract is the identity, lifting commutes with instantiation, loose-bvar ranges are exact) for a mirror of replace_rec_fn"
   },
   {
-   "rank": 42,
-   "unit": "type_checker.cpp:is_let_fvar:456",
-   "title": "is_let_fvar",
-   "score": 0.3507,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:is_let_fvar:456"
-   ],
-   "lines": 8,
-   "calls_max": 6237,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 8
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.5917,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 43,
-   "unit": "inductive.cpp:is_constructor_app:53",
-   "title": "is_constructor_app",
-   "score": 0.3455,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:is_constructor_app:53"
-   ],
-   "lines": 8,
-   "calls_max": 339,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 8
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3947,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 44,
-   "unit": "inductive.cpp:add_inductive_fn::get_I_indices:621",
-   "title": "add_inductive_fn::get_I_indices",
-   "score": 0.3451,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::get_I_indices:621"
-   ],
-   "lines": 9,
-   "calls_max": 332,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 9
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3933,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 45,
+   "rank": 23,
    "unit": "nested-elimination",
    "title": "Nested inductive elimination and restoration",
    "score": 0.343,
@@ -1325,31 +862,7 @@
    "claim": "restore_nested after elim_nested_inductive is the identity on the user-visible declarations, and the auxiliary types carry every parameter (the #14576 class)"
   },
   {
-   "rank": 46,
-   "unit": "expr_cache.cpp:expr_cache::find:10",
-   "title": "expr_cache::find",
-   "score": 0.3425,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr_cache.cpp:expr_cache::find:10"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.793,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 47,
+   "rank": 24,
    "unit": "positivity",
    "title": "Strict positivity",
    "score": 0.3337,
@@ -1378,418 +891,36 @@
    "claim": "check_positivity accepts a constructor only if every recursive occurrence is strictly positive, relative to whnf as an oracle"
   },
   {
-   "rank": 48,
-   "unit": "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
-   "title": "add_inductive_fn::collect_minor_premises",
-   "score": 0.3317,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::collect_minor_premises:743"
-   ],
-   "lines": 4,
-   "calls_max": 158,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3432,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 49,
-   "unit": "inductive.cpp:add_inductive_fn::get_rec_levels:720",
-   "title": "add_inductive_fn::get_rec_levels",
-   "score": 0.3317,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::get_rec_levels:720"
-   ],
-   "lines": 6,
-   "calls_max": 158,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3432,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 50,
-   "unit": "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
-   "title": "add_inductive_fn::get_rec_lparams",
-   "score": 0.3317,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::get_rec_lparams:728"
-   ],
-   "lines": 6,
-   "calls_max": 158,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3432,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 51,
-   "unit": "type_checker.cpp:type_checker::infer_constant:101",
-   "title": "type_checker::infer_constant",
-   "score": 0.3264,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_constant:101"
-   ],
-   "lines": 23,
-   "calls_max": 22868,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 23
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6796,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 52,
-   "unit": "inductive.cpp:get_first_cnstr:80",
-   "title": "get_first_cnstr",
-   "score": 0.3235,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:get_first_cnstr:80"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3145,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 53,
-   "unit": "type_checker.cpp:type_checker::check_level:85",
-   "title": "type_checker::check_level",
-   "score": 0.3209,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::check_level:85"
-   ],
-   "lines": 7,
-   "calls_max": 13299,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6429,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 54,
-   "unit": "for_each_fn.cpp:for_each_fn::visited:25",
-   "title": "for_each_fn::visited",
-   "score": 0.3195,
-   "node": "TB-KERNEL",
-   "members": [
-    "for_each_fn.cpp:for_each_fn::visited:25"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6342,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 55,
-   "unit": "for_each_fn.cpp:for_each_offset_fn::visited:101",
-   "title": "for_each_offset_fn::visited",
-   "score": 0.3195,
-   "node": "TB-KERNEL",
-   "members": [
-    "for_each_fn.cpp:for_each_offset_fn::visited:101"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6342,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 56,
-   "unit": "for_each_fn.cpp:for_each_offset_fn::apply:108",
-   "title": "for_each_offset_fn::apply",
-   "score": 0.3182,
-   "node": "TB-KERNEL",
-   "members": [
-    "for_each_fn.cpp:for_each_offset_fn::apply:108"
-   ],
-   "lines": 41,
-   "calls_max": 11696,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 41
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6342,
-    "T": 0.4939,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 57,
-   "unit": "inductive.cpp:add_inductive_fn::collect_Cs:737",
-   "title": "add_inductive_fn::collect_Cs",
-   "score": 0.3182,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::collect_Cs:737"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 58,
-   "unit": "inductive.cpp:add_inductive_fn::init_K_target:594",
-   "title": "add_inductive_fn::init_K_target",
-   "score": 0.3182,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::init_K_target:594"
-   ],
-   "lines": 23,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 23
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 59,
-   "unit": "inductive.cpp:add_inductive_fn::is_rec:308",
-   "title": "add_inductive_fn::is_rec",
-   "score": 0.3182,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::is_rec:308"
-   ],
-   "lines": 22,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 22
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 60,
-   "unit": "inductive.cpp:add_inductive_fn::operator():868",
-   "title": "add_inductive_fn::operator()",
-   "score": 0.3182,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::operator():868"
-   ],
-   "lines": 13,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 13
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 61,
-   "unit": "type_checker.cpp:type_checker::infer_lit:315",
-   "title": "type_checker::infer_lit",
-   "score": 0.3074,
+   "rank": 25,
+   "unit": "literal-expansion",
+   "title": "Literal expansion",
+   "score": 0.3306,
    "node": "TB-K-NAT",
    "members": [
-    "type_checker.cpp:type_checker::infer_lit:315"
+    "inductive.cpp:nat_lit_to_constructor:1359",
+    "inductive.cpp:string_lit_to_constructor:1368",
+    "type_checker.cpp:type_checker::try_string_lit_expansion_core:1106",
+    "type_checker.cpp:type_checker::try_string_lit_expansion:1113",
+    "type_checker.cpp:type_checker::infer_lit:315",
+    "type_checker.cpp:get_count_arg:308"
    ],
-   "lines": 7,
+   "lines": 45,
    "calls_max": 826,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 7
+    "untouched": 45
    },
    "inputs": {
     "B": 0.0227,
     "E": 0.4549,
-    "T": 0.5,
+    "T": 0.6223,
     "U": 1.0
    },
-   "claim": null
+   "claim": "Nat and String literals expand to the canonical constructor terms (Nat.succ chains, String.mk of a char list), and string-literal defeq tries only that expansion"
   },
   {
-   "rank": 62,
-   "unit": "type_checker.cpp:type_checker::check:364",
-   "title": "type_checker::check",
-   "score": 0.3054,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::check:364"
-   ],
-   "lines": 4,
-   "calls_max": 3215,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.5468,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 63,
-   "unit": "inductive.cpp:environment::add_inductive:1235",
-   "title": "environment::add_inductive",
-   "score": 0.3047,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:environment::add_inductive:1235"
-   ],
-   "lines": 116,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [
-    "BUG-14607",
-    "BUG-14616"
-   ],
-   "status_lines": {
-    "untouched": 116
-   },
-   "inputs": {
-    "B": 0.6955,
-    "E": 0.2967,
-    "T": 0.1174,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 64,
-   "unit": "inductive.cpp:nat_lit_to_constructor:1359",
-   "title": "nat_lit_to_constructor",
-   "score": 0.2983,
-   "node": "TB-K-NAT",
-   "members": [
-    "inductive.cpp:nat_lit_to_constructor:1359"
-   ],
-   "lines": 8,
-   "calls_max": 434,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 8
-   },
-   "inputs": {
-    "B": 0.0227,
-    "E": 0.4114,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 65,
+   "rank": 26,
    "unit": "elim-level",
    "title": "Large elimination",
    "score": 0.2908,
@@ -1816,31 +947,46 @@
    "claim": "elim_only_at_universe_zero answers false only for types that may eliminate into every universe (not an inductive predicate, or a syntactic subsingleton)"
   },
   {
-   "rank": 66,
-   "unit": "type_checker.cpp:type_checker::is_def_eq_proof_irrel:899",
-   "title": "type_checker::is_def_eq_proof_irrel",
-   "score": 0.2859,
-   "node": "TB-K-PROP",
+   "rank": 27,
+   "unit": "inductive-admission",
+   "title": "Inductive declaration admission",
+   "score": 0.2835,
+   "node": "TB-K-INDUCTIVE",
    "members": [
-    "type_checker.cpp:type_checker::is_def_eq_proof_irrel:899"
+    "inductive.cpp:environment::add_inductive:1235",
+    "inductive.cpp:add_inductive_fn::operator():868",
+    "inductive.cpp:add_inductive_fn::check_inductive_types:254",
+    "inductive.cpp:add_inductive_fn::check_constructors:456",
+    "inductive.cpp:add_inductive_fn::declare_inductive_types:360",
+    "inductive.cpp:add_inductive_fn::declare_constructors:499",
+    "inductive.cpp:add_inductive_fn::is_rec:308",
+    "inductive.cpp:add_inductive_fn::is_reflexive:337",
+    "inductive.cpp:add_inductive_fn::init_K_target:594",
+    "inductive.cpp:add_inductive_fn::mk_local_decl_for:225",
+    "inductive.cpp:elim_nested_inductive_fn::mk_unique_name:1001",
+    "inductive.cpp:elim_nested_inductive_fn::replace_params:1013"
    ],
-   "lines": 8,
-   "calls_max": 9980,
+   "lines": 336,
+   "calls_max": 161,
    "exercise_imputed": false,
-   "bugs": [],
+   "bugs": [
+    "BUG-14607",
+    "BUG-14616"
+   ],
    "status_lines": {
-    "untouched": 8
+    "tested": 42,
+    "untouched": 294
    },
    "inputs": {
-    "B": 0.0909,
-    "E": 0.6235,
-    "T": 0.2,
-    "U": 1.0
+    "B": 0.6955,
+    "E": 0.3445,
+    "T": 0.0881,
+    "U": 0.9812
    },
-   "claim": null
+   "claim": "add_inductive admits a declaration only if its types, constructors, universe constraints and positivity checks pass, in a mirror with the checker as an oracle (the ind-models specification is the reference)"
   },
   {
-   "rank": 67,
+   "rank": 28,
    "unit": "lazy-delta",
    "title": "Lazy delta unfolding",
    "score": 0.2778,
@@ -1870,369 +1016,68 @@
    "claim": "unfolding by reducibility height only ever replaces a constant by its instantiated value (a refinement of delta, whatever the heuristic chooses)"
   },
   {
-   "rank": 68,
-   "unit": "declaration.cpp:declaration::is_unsafe:160",
-   "title": "declaration::is_unsafe",
-   "score": 0.2773,
-   "node": "TB-K-ENV",
+   "rank": 29,
+   "unit": "traversals",
+   "title": "Generic traversals",
+   "score": 0.2728,
+   "node": "TB-KERNEL",
    "members": [
-    "declaration.cpp:declaration::is_unsafe:160"
+    "for_each_fn.cpp:for_each_fn::visited:25",
+    "for_each_fn.cpp:for_each_fn::apply_fn:32",
+    "for_each_fn.cpp:for_each_fn::apply:41",
+    "for_each_fn.cpp:for_each_offset_fn::visited:101",
+    "for_each_fn.cpp:for_each_offset_fn::apply:108",
+    "find_fn.h:find:13",
+    "replace_fn.cpp:replace_fn::save_result:91",
+    "replace_fn.cpp:replace_fn::apply:97",
+    "expr_cache.cpp:expr_cache::find:10",
+    "expr_cache.cpp:expr_cache::insert:18",
+    "expr_cache.cpp:expr_cache::clear:26"
    ],
-   "lines": 12,
-   "calls_max": 3,
-   "exercise_imputed": false,
+   "lines": 194,
+   "calls_max": 11696,
+   "exercise_imputed": true,
    "bugs": [],
    "status_lines": {
-    "untouched": 12
+    "untouched": 194
    },
    "inputs": {
-    "B": 0.0591,
-    "E": 0.0939,
-    "T": 1.0,
+    "B": 0.0,
+    "E": 0.793,
+    "T": 0.2528,
     "U": 1.0
    },
-   "claim": null
+   "claim": "for_each, for_each_offset, find and the non-recursive replace_fn visit every subterm (with the right binder offset), modulo transparent visit caches"
   },
   {
-   "rank": 69,
-   "unit": "local_ctx.cpp:local_ctx::mk_local_decl:65",
-   "title": "local_ctx::mk_local_decl",
-   "score": 0.275,
+   "rank": 30,
+   "unit": "whnf",
+   "title": "Weak head normalization",
+   "score": 0.2404,
    "node": "TB-K-DEFEQ",
    "members": [
-    "local_ctx.cpp:local_ctx::mk_local_decl:65"
+    "type_checker.cpp:type_checker::whnf_core:468",
+    "type_checker.cpp:type_checker::whnf:706",
+    "type_checker.cpp:type_checker::whnf_fvar:409",
+    "type_checker.cpp:is_let_fvar:456"
    ],
-   "lines": 5,
-   "calls_max": 44362,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.7245,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 70,
-   "unit": "type_checker.cpp:type_checker::whnf:706",
-   "title": "type_checker::whnf",
-   "score": 0.2686,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::whnf:706"
-   ],
-   "lines": 38,
-   "calls_max": 20165,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 38
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.6711,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 71,
-   "unit": "inductive.cpp:add_inductive_fn::check_inductive_types:254",
-   "title": "add_inductive_fn::check_inductive_types",
-   "score": 0.2642,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::check_inductive_types:254"
-   ],
-   "lines": 52,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [
-    "BUG-14607"
-   ],
-   "status_lines": {
-    "untouched": 52
-   },
-   "inputs": {
-    "B": 0.2409,
-    "E": 0.2967,
-    "T": 0.1754,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 72,
-   "unit": "type_checker.cpp:type_checker::is_def_eq_core:1132",
-   "title": "type_checker::is_def_eq_core",
-   "score": 0.2557,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq_core:1132"
-   ],
-   "lines": 76,
-   "calls_max": 151736,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 76
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.8078,
-    "T": 0.1451,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 73,
-   "unit": "type_checker.cpp:type_checker::is_def_eq_app:878",
-   "title": "type_checker::is_def_eq_app",
-   "score": 0.2548,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq_app:878"
-   ],
-   "lines": 18,
-   "calls_max": 4241,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 18
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.5656,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 74,
-   "unit": "type_checker.cpp:type_checker::is_def_eq_binding:752",
-   "title": "type_checker::is_def_eq_binding",
-   "score": 0.2547,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq_binding:752"
-   ],
-   "lines": 28,
-   "calls_max": 4156,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 28
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.5642,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 75,
-   "unit": "type_checker.cpp:type_checker::whnf_core:468",
-   "title": "type_checker::whnf_core",
-   "score": 0.2544,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::whnf_core:468"
-   ],
-   "lines": 84,
+   "lines": 139,
    "calls_max": 237432,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 84
+    "untouched": 139
    },
    "inputs": {
     "B": 0.0455,
     "E": 0.8381,
-    "T": 0.138,
+    "T": 0.1166,
     "U": 1.0
    },
-   "claim": null
+   "claim": "whnf_core and whnf return a term reachable by beta, zeta, delta, iota and projection steps, and their caches never change an answer"
   },
   {
-   "rank": 76,
-   "unit": "type_checker.cpp:type_checker::infer_app:173",
-   "title": "type_checker::infer_app",
-   "score": 0.253,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_app:173"
-   ],
-   "lines": 34,
-   "calls_max": 134816,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 34
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.7998,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 77,
-   "unit": "type_checker.cpp:type_checker::ensure_pi_core:74",
-   "title": "type_checker::ensure_pi_core",
-   "score": 0.2524,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::ensure_pi_core:74"
-   ],
-   "lines": 10,
-   "calls_max": 123135,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 10
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.7936,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 78,
-   "unit": "type_checker.cpp:type_checker::is_def_eq:1209",
-   "title": "type_checker::is_def_eq",
-   "score": 0.2462,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq:1209"
-   ],
-   "lines": 6,
-   "calls_max": 1732,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.505,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 79,
-   "unit": "inductive.cpp:add_inductive_fn::mk_local_decl_for:225",
-   "title": "add_inductive_fn::mk_local_decl_for",
-   "score": 0.2447,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::mk_local_decl_for:225"
-   ],
-   "lines": 4,
-   "calls_max": 161,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3445,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 80,
-   "unit": "type_checker.cpp:type_checker::is_def_eq:789",
-   "title": "type_checker::is_def_eq",
-   "score": 0.2439,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq:789"
-   ],
-   "lines": 11,
-   "calls_max": 1380,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 11
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.4896,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 81,
-   "unit": "type_checker.cpp:type_checker::is_def_eq_args:830",
-   "title": "type_checker::is_def_eq_args",
-   "score": 0.2438,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq_args:830"
-   ],
-   "lines": 9,
-   "calls_max": 1357,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 9
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.4884,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 82,
-   "unit": "type_checker.cpp:type_checker::quick_is_def_eq:802",
-   "title": "type_checker::quick_is_def_eq",
-   "score": 0.2427,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::quick_is_def_eq:802"
-   ],
-   "lines": 25,
-   "calls_max": 172554,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "tested": 25
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.8165,
-    "T": 0.2,
-    "U": 0.85
-   },
-   "claim": null
-  },
-  {
-   "rank": 83,
+   "rank": 31,
    "unit": "projections",
    "title": "Projections",
    "score": 0.236,
@@ -2260,7 +1105,7 @@
    "claim": "reduce_proj returns the field of a constructor application and infer_proj types it by the structure constructor"
   },
   {
-   "rank": 84,
+   "rank": 32,
    "unit": "quotient",
    "title": "Quotient primitives",
    "score": 0.2348,
@@ -2273,7 +1118,7 @@
    ],
    "lines": 137,
    "calls_max": 1,
-   "exercise_imputed": false,
+   "exercise_imputed": true,
    "bugs": [],
    "status_lines": {
     "untouched": 137
@@ -2287,297 +1132,40 @@
    "claim": "add_quot declares exactly the four quotient constants with the expected types, and quot_reduce_rec fires only on Quot.lift/Quot.ind of Quot.mk"
   },
   {
-   "rank": 85,
-   "unit": "inductive.cpp:add_inductive_fn::check_recursors:829",
-   "title": "add_inductive_fn::check_recursors",
-   "score": 0.2344,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::check_recursors:829"
-   ],
-   "lines": 38,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 38
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 86,
-   "unit": "inductive.cpp:add_inductive_fn::declare_constructors:499",
-   "title": "add_inductive_fn::declare_constructors",
-   "score": 0.2344,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::declare_constructors:499"
-   ],
-   "lines": 21,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 21
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 87,
-   "unit": "inductive.cpp:add_inductive_fn::declare_inductive_types:360",
-   "title": "add_inductive_fn::declare_inductive_types",
-   "score": 0.2344,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::declare_inductive_types:360"
-   ],
-   "lines": 16,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 16
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 88,
-   "unit": "inductive.cpp:add_inductive_fn::declare_recursors:795",
-   "title": "add_inductive_fn::declare_recursors",
-   "score": 0.2344,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::declare_recursors:795"
-   ],
-   "lines": 25,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 25
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 89,
-   "unit": "inductive.cpp:add_inductive_fn::is_reflexive:337",
-   "title": "add_inductive_fn::is_reflexive",
-   "score": 0.2344,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::is_reflexive:337"
-   ],
-   "lines": 16,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 16
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 90,
-   "unit": "type_checker.cpp:type_checker::infer_pi:144",
-   "title": "type_checker::infer_pi",
-   "score": 0.2328,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_pi:144"
-   ],
-   "lines": 23,
-   "calls_max": 8346,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 23
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.6114,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 91,
-   "unit": "type_checker.cpp:type_checker::infer_lambda:125",
-   "title": "type_checker::infer_lambda",
-   "score": 0.2328,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_lambda:125"
-   ],
-   "lines": 18,
-   "calls_max": 8302,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 18
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.611,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 92,
-   "unit": "inductive.cpp:add_inductive_fn::check_constructors:456",
-   "title": "add_inductive_fn::check_constructors",
-   "score": 0.2327,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::check_constructors:456"
-   ],
-   "lines": 42,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [
-    "BUG-14607"
-   ],
-   "status_lines": {
-    "tested": 42
-   },
-   "inputs": {
-    "B": 0.2409,
-    "E": 0.2967,
-    "T": 0.1952,
-    "U": 0.85
-   },
-   "claim": null
-  },
-  {
-   "rank": 93,
-   "unit": "local_ctx.cpp:local_ctx::mk_local_decl:59",
-   "title": "local_ctx::mk_local_decl",
-   "score": 0.2299,
+   "rank": 33,
+   "unit": "defeq-core",
+   "title": "Conversion checking",
+   "score": 0.2162,
    "node": "TB-K-DEFEQ",
    "members": [
-    "local_ctx.cpp:local_ctx::mk_local_decl:59"
+    "type_checker.cpp:type_checker::is_def_eq_core:1132",
+    "type_checker.cpp:type_checker::quick_is_def_eq:802",
+    "type_checker.cpp:type_checker::is_def_eq_binding:752",
+    "type_checker.cpp:type_checker::is_def_eq:781",
+    "type_checker.cpp:type_checker::is_def_eq:789",
+    "type_checker.cpp:type_checker::is_def_eq:1209",
+    "type_checker.cpp:type_checker::is_def_eq_args:830",
+    "type_checker.cpp:type_checker::is_def_eq_app:878",
+    "type_checker.cpp:type_checker::is_def_eq_proof_irrel:899"
    ],
-   "lines": 5,
-   "calls_max": 375,
+   "lines": 188,
+   "calls_max": 172554,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 5
+    "tested": 25,
+    "untouched": 163
    },
    "inputs": {
     "B": 0.0455,
-    "E": 0.4015,
-    "T": 0.2,
-    "U": 1.0
+    "E": 0.8165,
+    "T": 0.0923,
+    "U": 0.9801
    },
-   "claim": null
+   "claim": "is_def_eq answers true only for terms equal under the definitional-equality judgment, given every rule as a lemma"
   },
   {
-   "rank": 94,
-   "unit": "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
-   "title": "add_inductive_fn::mk_rec_rules",
-   "score": 0.2299,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::mk_rec_rules:748"
-   ],
-   "lines": 45,
-   "calls_max": 79,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 45
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.1886,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 95,
-   "unit": "type_checker.cpp:type_checker::try_string_lit_expansion_core:1106",
-   "title": "type_checker::try_string_lit_expansion_core",
-   "score": 0.2178,
-   "node": "TB-K-NAT",
-   "members": [
-    "type_checker.cpp:type_checker::try_string_lit_expansion_core:1106"
-   ],
-   "lines": 6,
-   "calls_max": 362,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0227,
-    "E": 0.3991,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 96,
-   "unit": "type_checker.cpp:type_checker::whnf_fvar:409",
-   "title": "type_checker::whnf_fvar",
-   "score": 0.2161,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::whnf_fvar:409"
-   ],
-   "lines": 9,
-   "calls_max": 119,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 9
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.3242,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 97,
+   "rank": 34,
    "unit": "eta-rules",
    "title": "Eta and unit-like rules",
    "score": 0.2131,
@@ -2604,1163 +1192,155 @@
    "claim": "function eta, structure eta and unit-like equality answer true only on the shapes their rules state"
   },
   {
-   "rank": 98,
-   "unit": "type_checker.cpp:new_persistent_expr_const:1260",
-   "title": "new_persistent_expr_const",
-   "score": 0.2115,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:new_persistent_expr_const:1260"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0469,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 99,
-   "unit": "level.cpp:is_lt:189",
-   "title": "is_lt",
-   "score": 0.2087,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:is_lt:189"
-   ],
-   "lines": 27,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 27
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 100,
-   "unit": "level.cpp:is_lt:217",
-   "title": "is_lt",
-   "score": 0.2087,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:is_lt:217"
-   ],
-   "lines": 10,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 10
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 101,
-   "unit": "level.cpp:levels_has_mvar:236",
-   "title": "levels_has_mvar",
-   "score": 0.2087,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:levels_has_mvar:236"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 102,
-   "unit": "level.cpp:levels_has_param:228",
-   "title": "levels_has_param",
-   "score": 0.2087,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:levels_has_param:228"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 103,
-   "unit": "level.cpp:to_explicit:76",
-   "title": "to_explicit",
-   "score": 0.2087,
-   "node": "TB-K-PROP",
-   "members": [
-    "level.cpp:to_explicit:76"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0909,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 104,
-   "unit": "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
-   "title": "add_inductive_fn::mk_rec_infos",
-   "score": 0.2063,
+   "rank": 35,
+   "unit": "recursor-construction",
+   "title": "Recursor construction",
+   "score": 0.2027,
    "node": "TB-K-INDUCTIVE",
    "members": [
-    "inductive.cpp:add_inductive_fn::mk_rec_infos:632"
+    "inductive.cpp:add_inductive_fn::get_I_indices:621",
+    "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
+    "inductive.cpp:add_inductive_fn::get_rec_levels:720",
+    "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
+    "inductive.cpp:add_inductive_fn::collect_Cs:737",
+    "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
+    "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
+    "inductive.cpp:add_inductive_fn::declare_recursors:795",
+    "inductive.cpp:add_inductive_fn::check_recursors:829"
    ],
-   "lines": 86,
-   "calls_max": 79,
+   "lines": 223,
+   "calls_max": 332,
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 86
+    "untouched": 223
    },
    "inputs": {
     "B": 0.1045,
-    "E": 0.2967,
-    "T": 0.1364,
+    "E": 0.3933,
+    "T": 0.1012,
     "U": 1.0
    },
-   "claim": null
-  },
-  {
-   "rank": 105,
-   "unit": "type_checker.cpp:get_count_arg:308",
-   "title": "get_count_arg",
-   "score": 0.2031,
-   "node": "TB-K-NAT",
-   "members": [
-    "type_checker.cpp:get_count_arg:308"
-   ],
-   "lines": 6,
-   "calls_max": 3,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0227,
-    "E": 0.0939,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 106,
-   "unit": "type_checker.cpp:type_checker::infer_let:208",
-   "title": "type_checker::infer_let",
-   "score": 0.2021,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::infer_let:208"
-   ],
-   "lines": 23,
-   "calls_max": 280,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 23
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.3818,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 107,
-   "unit": "declaration.cpp:mk_definition:211",
-   "title": "mk_definition",
-   "score": 0.1971,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:mk_definition:211"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 108,
-   "unit": "declaration.h:constant_info::get_value:480",
-   "title": "constant_info::get_value",
-   "score": 0.1971,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.h:constant_info::get_value:480"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 109,
-   "unit": "local_ctx.h:local_decl::get_value:40",
-   "title": "local_decl::get_value",
-   "score": 0.1917,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "local_ctx.h:local_decl::get_value:40"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 110,
-   "unit": "inductive.cpp:string_lit_to_constructor:1368",
-   "title": "string_lit_to_constructor",
-   "score": 0.1819,
-   "node": "TB-K-NAT",
-   "members": [
-    "inductive.cpp:string_lit_to_constructor:1368"
-   ],
-   "lines": 13,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 13
-   },
-   "inputs": {
-    "B": 0.0227,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 111,
-   "unit": "expr.cpp:has_expr_metavar_strict:527",
-   "title": "has_expr_metavar_strict",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:has_expr_metavar_strict:527"
-   ],
-   "lines": 11,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 11
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 112,
-   "unit": "expr.cpp:is_arrow:284",
-   "title": "is_arrow",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:is_arrow:284"
-   ],
-   "lines": 9,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 9
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 113,
-   "unit": "expr.cpp:is_atomic:60",
-   "title": "is_atomic",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:is_atomic:60"
-   ],
-   "lines": 14,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 14
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 114,
-   "unit": "expr.cpp:let_nondep_core:299",
-   "title": "let_nondep_core",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:let_nondep_core:299"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 115,
-   "unit": "expr.cpp:update_binding:335",
-   "title": "update_binding",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_binding:335"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 116,
-   "unit": "expr.cpp:update_mdata:307",
-   "title": "update_mdata",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.cpp:update_mdata:307"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 117,
-   "unit": "expr.h:has_expr_mvar:138",
-   "title": "has_expr_mvar",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.h:has_expr_mvar:138"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 118,
-   "unit": "expr.h:has_univ_mvar:144",
-   "title": "has_univ_mvar",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr.h:has_univ_mvar:144"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 119,
-   "unit": "for_each_fn.cpp:for_each_fn::apply_fn:32",
-   "title": "for_each_fn::apply_fn",
-   "score": 0.171,
-   "node": "TB-KERNEL",
-   "members": [
-    "for_each_fn.cpp:for_each_fn::apply_fn:32"
-   ],
-   "lines": 8,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 8
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 1.0,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 120,
-   "unit": "inductive.cpp:elim_nested_inductive_fn::replace_params:1013",
-   "title": "elim_nested_inductive_fn::replace_params",
-   "score": 0.1693,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:elim_nested_inductive_fn::replace_params:1013"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 121,
-   "unit": "inductive.cpp:is_constructor:41",
-   "title": "is_constructor",
-   "score": 0.1693,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:is_constructor:41"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 122,
-   "unit": "inductive.cpp:is_inductive:35",
-   "title": "is_inductive",
-   "score": 0.1693,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:is_inductive:35"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 123,
-   "unit": "inductive.cpp:is_recursor:47",
-   "title": "is_recursor",
-   "score": 0.1693,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:is_recursor:47"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 124,
-   "unit": "declaration.cpp:get_max_height:193",
-   "title": "get_max_height",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:get_max_height:193"
-   ],
-   "lines": 12,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 12
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 125,
-   "unit": "declaration.cpp:mk_definition:216",
-   "title": "mk_definition",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:mk_definition:216"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 126,
-   "unit": "declaration.cpp:mk_definition_inferring_unsafe:237",
-   "title": "mk_definition_inferring_unsafe",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:mk_definition_inferring_unsafe:237"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 127,
-   "unit": "declaration.cpp:mk_definition_inferring_unsafe:243",
-   "title": "mk_definition_inferring_unsafe",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:mk_definition_inferring_unsafe:243"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 128,
-   "unit": "declaration.cpp:mk_definition_val:206",
-   "title": "mk_definition_val",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:mk_definition_val:206"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 129,
-   "unit": "declaration.cpp:use_unsafe:173",
-   "title": "use_unsafe",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "declaration.cpp:use_unsafe:173"
-   ],
-   "lines": 16,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 16
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 130,
-   "unit": "environment.cpp:environment::for_each_constant:303",
-   "title": "environment::for_each_constant",
-   "score": 0.1565,
-   "node": "TB-K-ENV",
-   "members": [
-    "environment.cpp:environment::for_each_constant:303"
-   ],
-   "lines": 6,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 6
-   },
-   "inputs": {
-    "B": 0.0591,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 131,
-   "unit": "local_ctx.cpp:local_ctx::get_local:84",
-   "title": "local_ctx::get_local",
-   "score": 0.1522,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "local_ctx.cpp:local_ctx::get_local:84"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 132,
-   "unit": "expr_cache.cpp:expr_cache::clear:26",
-   "title": "expr_cache::clear",
-   "score": 0.1357,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr_cache.cpp:expr_cache::clear:26"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 133,
-   "unit": "expr_cache.cpp:expr_cache::insert:18",
-   "title": "expr_cache::insert",
-   "score": 0.1357,
-   "node": "TB-KERNEL",
-   "members": [
-    "expr_cache.cpp:expr_cache::insert:18"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": true,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 134,
-   "unit": "replace_fn.cpp:replace_fn::save_result:91",
-   "title": "replace_fn::save_result",
-   "score": 0.1357,
-   "node": "TB-KERNEL",
-   "members": [
-    "replace_fn.cpp:replace_fn::save_result:91"
-   ],
-   "lines": 5,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 5
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.5,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 135,
-   "unit": "for_each_fn.cpp:for_each_fn::apply:41",
-   "title": "for_each_fn::apply",
-   "score": 0.1336,
-   "node": "TB-KERNEL",
-   "members": [
-    "for_each_fn.cpp:for_each_fn::apply:41"
-   ],
-   "lines": 44,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 44
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.4767,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 136,
-   "unit": "replace_fn.cpp:replace_fn::apply:97",
-   "title": "replace_fn::apply",
-   "score": 0.1312,
-   "node": "TB-KERNEL",
-   "members": [
-    "replace_fn.cpp:replace_fn::apply:97"
-   ],
-   "lines": 49,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 49
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.4518,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 137,
-   "unit": "inductive.cpp:elim_nested_inductive_fn::mk_unique_name:1001",
-   "title": "elim_nested_inductive_fn::mk_unique_name",
-   "score": 0.1247,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:elim_nested_inductive_fn::mk_unique_name:1001"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.0,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 138,
-   "unit": "type_checker.cpp:type_checker::is_def_eq:781",
-   "title": "type_checker::is_def_eq",
-   "score": 0.1121,
-   "node": "TB-K-DEFEQ",
-   "members": [
-    "type_checker.cpp:type_checker::is_def_eq:781"
-   ],
-   "lines": 7,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 7
-   },
-   "inputs": {
-    "B": 0.0455,
-    "E": 0.0,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
-  },
-  {
-   "rank": 139,
-   "unit": "type_checker.cpp:type_checker::check_ignore_undefined_universes:369",
-   "title": "type_checker::check_ignore_undefined_universes",
-   "score": 0.1,
-   "node": "TB-KERNEL",
-   "members": [
-    "type_checker.cpp:type_checker::check_ignore_undefined_universes:369"
-   ],
-   "lines": 4,
-   "calls_max": 0,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "untouched": 4
-   },
-   "inputs": {
-    "B": 0.0,
-    "E": 0.0,
-    "T": 0.2,
-    "U": 1.0
-   },
-   "claim": null
+   "claim": "the generated recursor type and rules are the standard eliminator of the declared types (the part ind-models checks by building models)"
   }
  ],
  "robustness": {
   "configs": 54,
   "grid": "weights (wB, wE, wT) in {0.5, 1, 2}^3, geometric and additive forms (54 rankings)",
   "top10_jaccard_vs_base": {
-   "min": 0.1111,
-   "median": 0.4286
+   "min": 0.25,
+   "median": 0.5385
   },
   "kendall_tau_top30_vs_base": {
-   "min": 0.0698,
-   "median": 0.445
+   "min": 0.3068,
+   "median": 0.6713
   },
   "base_top10": [
    {
     "unit": "defeq-cache-keys",
     "rank_min": 1,
-    "rank_max": 3,
+    "rank_max": 2,
     "in_top10_of": 54
    },
    {
     "unit": "nested-aux-guard",
     "rank_min": 2,
-    "rank_max": 46,
-    "in_top10_of": 42
+    "rank_max": 26,
+    "in_top10_of": 47
    },
    {
     "unit": "uniform-occs",
     "rank_min": 3,
-    "rank_max": 53,
-    "in_top10_of": 33
+    "rank_max": 27,
+    "in_top10_of": 45
    },
    {
     "unit": "is-prop",
     "rank_min": 1,
-    "rank_max": 61,
-    "in_top10_of": 35
+    "rank_max": 20,
+    "in_top10_of": 48
    },
    {
     "unit": "fvar-inference",
     "rank_min": 3,
-    "rank_max": 50,
-    "in_top10_of": 29
+    "rank_max": 14,
+    "in_top10_of": 47
    },
    {
     "unit": "recursor-reduction",
     "rank_min": 3,
-    "rank_max": 80,
-    "in_top10_of": 25
+    "rank_max": 22,
+    "in_top10_of": 35
    },
    {
     "unit": "nat-literals",
     "rank_min": 6,
-    "rank_max": 54,
-    "in_top10_of": 15
+    "rank_max": 18,
+    "in_top10_of": 20
    },
    {
-    "unit": "declaration.cpp:constant_info::is_unsafe:301",
-    "rank_min": 4,
-    "rank_max": 25,
-    "in_top10_of": 15
-   },
-   {
-    "unit": "declaration.cpp:constant_info::get_hints:294",
-    "rank_min": 5,
-    "rank_max": 27,
-    "in_top10_of": 14
-   },
-   {
-    "unit": "expr.h:hash:131",
+    "unit": "expr-flags",
     "rank_min": 1,
-    "rank_max": 41,
-    "in_top10_of": 39
+    "rank_max": 19,
+    "in_top10_of": 40
+   },
+   {
+    "unit": "level-basics",
+    "rank_min": 7,
+    "rank_max": 17,
+    "in_top10_of": 27
+   },
+   {
+    "unit": "level-instantiate",
+    "rank_min": 9,
+    "rank_max": 18,
+    "in_top10_of": 9
    }
   ],
   "other_units_in_some_top10": [
    {
-    "unit": "expr.h:let_nondep:263",
-    "in_top10_of": 36
+    "unit": "app-spine",
+    "in_top10_of": 34
    },
    {
-    "unit": "expr.cpp:update_app:321",
-    "in_top10_of": 33
-   },
-   {
-    "unit": "expr.cpp:get_dummy:133",
-    "in_top10_of": 28
-   },
-   {
-    "unit": "expr.cpp:update_binding:328",
-    "in_top10_of": 23
-   },
-   {
-    "unit": "expr.h:has_fvar:152",
-    "in_top10_of": 22
-   },
-   {
-    "unit": "type_checker.cpp:type_checker::infer_type_core:325",
-    "in_top10_of": 21
+    "unit": "expr-instantiate-lparams",
+    "in_top10_of": 26
    },
    {
     "unit": "declaration-paths",
-    "in_top10_of": 15
+    "in_top10_of": 23
    },
    {
-    "unit": "find_fn.h:find:13",
+    "unit": "expr-equality",
+    "in_top10_of": 20
+   },
+   {
+    "unit": "inference",
+    "in_top10_of": 19
+   },
+   {
+    "unit": "expr-update",
     "in_top10_of": 13
    },
    {
     "unit": "nested-elimination",
-    "in_top10_of": 10
+    "in_top10_of": 11
    },
    {
-    "unit": "app-spine",
+    "unit": "beta",
     "in_top10_of": 7
    },
    {
-    "unit": "declaration.cpp:recursor_val::get_major_induct:145",
-    "in_top10_of": 6
-   },
-   {
-    "unit": "inductive.cpp:environment::add_inductive:1235",
-    "in_top10_of": 6
-   },
-   {
-    "unit": "expr.cpp:update_const:349",
-    "in_top10_of": 4
-   },
-   {
-    "unit": "expr.cpp:update_sort:342",
-    "in_top10_of": 4
-   },
-   {
-    "unit": "expr-equality",
-    "in_top10_of": 3
-   },
-   {
     "unit": "debruijn",
-    "in_top10_of": 2
+    "in_top10_of": 7
    },
    {
-    "unit": "inductive.cpp:get_all_inductive_names:63",
-    "in_top10_of": 2
+    "unit": "inductive-admission",
+    "in_top10_of": 7
    },
    {
-    "unit": "inductive.cpp:get_all_inductive_names:72",
-    "in_top10_of": 2
-   },
-   {
-    "unit": "level.cpp:lparams_to_levels:545",
-    "in_top10_of": 2
+    "unit": "local-context",
+    "in_top10_of": 1
    }
   ]
  },
@@ -3797,7 +1377,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "abstract.cpp:abstract:34",
@@ -3831,7 +1411,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "abstract.cpp:lean_expr_abstract_core:39",
@@ -4077,7 +1657,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "declaration.cpp:constant_val::constant_val:51",
@@ -4730,8 +2310,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:recursor_val::get_major_induct:145",
-   "rank": 12
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:recursor_val::is_k:157",
@@ -4832,8 +2412,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:declaration::is_unsafe:160",
-   "rank": 68
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:use_unsafe:173",
@@ -4868,8 +2448,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:use_unsafe:173",
-   "rank": 129
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:declaration::declaration:191",
@@ -4942,8 +2522,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:get_max_height:193",
-   "rank": 124
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:mk_definition_val:206",
@@ -4978,8 +2558,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:mk_definition_val:206",
-   "rank": 128
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:mk_definition:211",
@@ -5012,8 +2592,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:mk_definition:211",
-   "rank": 107
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:mk_definition:216",
@@ -5048,8 +2628,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:mk_definition:216",
-   "rank": 125
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:mk_theorem:221",
@@ -5224,8 +2804,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:mk_definition_inferring_unsafe:237",
-   "rank": 126
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:mk_definition_inferring_unsafe:243",
@@ -5260,8 +2840,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:mk_definition_inferring_unsafe:243",
-   "rank": 127
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:inductive_type::inductive_type:250",
@@ -5636,8 +3216,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:constant_info::get_hints:294",
-   "rank": 9
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:constant_info::is_unsafe:301",
@@ -5670,8 +3250,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.cpp:constant_info::is_unsafe:301",
-   "rank": 8
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.cpp:initialize_declaration:315",
@@ -12133,8 +9713,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "declaration.h:constant_info::get_value:480",
-   "rank": 108
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.h:constant_info::get_value:487",
@@ -12168,8 +9748,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": null,
-   "rank": null
+   "unit": "declaration-records",
+   "rank": 20
   },
   {
    "id": "declaration.h:none_constant_info:490",
@@ -12639,8 +10219,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "environment.cpp:environment::get:78",
-   "rank": 33
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "environment.cpp:check_no_metavar:87",
@@ -12680,7 +10260,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:check_no_fvar:92",
@@ -12720,7 +10300,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:check_no_metavar_no_fvar:97",
@@ -12756,7 +10336,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:check_name:102",
@@ -12792,7 +10372,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::check_name:107",
@@ -12864,7 +10444,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::check_duplicated_univ_params:123",
@@ -12937,7 +10517,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:check_constant_val:135",
@@ -12977,7 +10557,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:check_constant_val:140",
@@ -13017,7 +10597,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_core:144",
@@ -13090,7 +10670,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_axiom:152",
@@ -13126,7 +10706,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_definition:160",
@@ -13163,7 +10743,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_theorem:192",
@@ -13200,7 +10780,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_opaque:211",
@@ -13245,7 +10825,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add_mutual:225",
@@ -13290,7 +10870,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:environment::add:271",
@@ -13326,7 +10906,7 @@
     "status_factor": 1.0
    },
    "unit": "declaration-paths",
-   "rank": 26
+   "rank": 11
   },
   {
    "id": "environment.cpp:lean_add_decl:287",
@@ -13435,8 +11015,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "environment.cpp:environment::for_each_constant:303",
-   "rank": 130
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "environment.cpp:initialize_environment:310",
@@ -14206,7 +11786,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 32
+   "rank": 15
   },
   {
    "id": "expr.cpp:operator<:51",
@@ -14240,8 +11820,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:operator<:51",
-   "rank": 34
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:is_atomic:60",
@@ -14274,8 +11854,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:is_atomic:60",
-   "rank": 113
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:binding_info:76",
@@ -14580,8 +12160,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": null,
-   "rank": null
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.cpp:get_approx_depth:117",
@@ -14690,8 +12270,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": null,
-   "rank": null
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.cpp:get_dummy:133",
@@ -14724,7 +12304,7 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:get_dummy:133",
+   "unit": "expr-update",
    "rank": 16
   },
   {
@@ -15035,7 +12615,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:mk_sort:168",
@@ -15307,7 +12887,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:mk_app:205",
@@ -15341,7 +12921,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:mk_app:210",
@@ -15375,7 +12955,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:mk_rev_app:216",
@@ -15409,7 +12989,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:mk_rev_app:226",
@@ -15443,7 +13023,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_app_args:231",
@@ -15477,7 +13057,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_app_args_at_most:242",
@@ -15511,7 +13091,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_app_rev_args:257",
@@ -15545,7 +13125,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_app_fn:266",
@@ -15579,7 +13159,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_app_num_args:274",
@@ -15613,7 +13193,7 @@
     "status_factor": 1.0
    },
    "unit": "app-spine",
-   "rank": 28
+   "rank": 13
   },
   {
    "id": "expr.cpp:is_arrow:284",
@@ -15646,8 +13226,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:is_arrow:284",
-   "rank": 112
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:is_default_var_name:294",
@@ -15714,8 +13294,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:let_nondep_core:299",
-   "rank": 114
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_mdata:307",
@@ -15748,8 +13328,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_mdata:307",
-   "rank": 116
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_proj:314",
@@ -15782,8 +13362,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_proj:314",
-   "rank": 29
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_app:321",
@@ -15816,8 +13396,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_app:321",
-   "rank": 13
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_binding:328",
@@ -15850,8 +13430,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_binding:328",
-   "rank": 17
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_binding:335",
@@ -15884,8 +13464,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_binding:335",
-   "rank": 115
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_sort:342",
@@ -15918,8 +13498,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_sort:342",
-   "rank": 25
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_const:349",
@@ -15952,8 +13532,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_const:349",
-   "rank": 24
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:update_let:356",
@@ -15986,8 +13566,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:update_let:356",
-   "rank": 35
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:consume_type_annotations:365",
@@ -16055,7 +13635,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:has_loose_bvar:389",
@@ -16091,7 +13671,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:lean_expr_has_loose_bvar:411",
@@ -16161,7 +13741,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:lower_loose_bvars:436",
@@ -16195,7 +13775,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:lean_expr_lower_loose_bvars:440",
@@ -16265,7 +13845,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:lift_loose_bvars:465",
@@ -16299,7 +13879,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "expr.cpp:lean_expr_lift_loose_bvars:469",
@@ -16366,8 +13946,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:infer_implicit:480",
-   "rank": 39
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:infer_implicit:498",
@@ -16400,8 +13980,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": null,
-   "rank": null
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.cpp:initialize_expr:505",
@@ -16502,8 +14082,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.cpp:has_expr_metavar_strict:527",
-   "rank": 111
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.h:mk_binder_info:29",
@@ -17939,8 +15519,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.h:hash:131",
-   "rank": 10
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.h:has_expr_mvar:138",
@@ -17977,8 +15557,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.h:has_expr_mvar:138",
-   "rank": 117
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.h:has_univ_mvar:144",
@@ -18015,8 +15595,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.h:has_univ_mvar:144",
-   "rank": 118
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.h:has_mvar:149",
@@ -18087,8 +15667,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.h:has_fvar:152",
-   "rank": 18
+   "unit": "expr-flags",
+   "rank": 8
   },
   {
    "id": "expr.h:expr_hash::operator():160",
@@ -20329,8 +17909,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "expr.h:let_nondep:263",
-   "rank": 11
+   "unit": "expr-update",
+   "rank": 16
   },
   {
    "id": "expr.h:is_shared:269",
@@ -21039,8 +18619,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "expr_cache.cpp:expr_cache::find:10",
-   "rank": 46
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "expr_cache.cpp:expr_cache::insert:18",
@@ -21077,8 +18657,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "expr_cache.cpp:expr_cache::insert:18",
-   "rank": 133
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "expr_cache.cpp:expr_cache::clear:26",
@@ -21118,8 +18698,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "expr_cache.cpp:expr_cache::clear:26",
-   "rank": 132
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "expr_cache.h:expr_cache::expr_cache:25",
@@ -21229,7 +18809,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 32
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:expr_eq_fn::apply:44",
@@ -21265,7 +18845,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 32
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:expr_eq_fn::expr_eq_fn:114",
@@ -21409,7 +18989,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 32
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:is_bi_equal:126",
@@ -21443,7 +19023,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 32
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:lean_expr_eqv:130",
@@ -21761,8 +19341,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "find_fn.h:find:13",
-   "rank": 20
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_fn::visited:25",
@@ -21802,8 +19382,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "for_each_fn.cpp:for_each_fn::visited:25",
-   "rank": 54
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_fn::apply_fn:32",
@@ -21836,8 +19416,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "for_each_fn.cpp:for_each_fn::apply_fn:32",
-   "rank": 119
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_fn::apply:41",
@@ -21873,8 +19453,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "for_each_fn.cpp:for_each_fn::apply:41",
-   "rank": 135
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_fn::for_each_fn:86",
@@ -22058,8 +19638,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "for_each_fn.cpp:for_each_offset_fn::visited:101",
-   "rank": 55
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_offset_fn::apply:108",
@@ -22095,8 +19675,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "for_each_fn.cpp:for_each_offset_fn::apply:108",
-   "rank": 56
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "for_each_fn.cpp:for_each_offset_fn::for_each_offset_fn:150",
@@ -22416,8 +19996,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:is_non_rec_structure:28",
-   "rank": 31
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:is_inductive:35",
@@ -22452,8 +20032,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:is_inductive:35",
-   "rank": 122
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:is_constructor:41",
@@ -22488,8 +20068,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:is_constructor:41",
-   "rank": 121
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:is_recursor:47",
@@ -22524,8 +20104,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:is_recursor:47",
-   "rank": 123
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:is_constructor_app:53",
@@ -22560,8 +20140,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:is_constructor_app:53",
-   "rank": 43
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:get_all_inductive_names:63",
@@ -22594,8 +20174,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:get_all_inductive_names:63",
-   "rank": 22
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:get_all_inductive_names:72",
@@ -22632,8 +20212,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:get_all_inductive_names:72",
-   "rank": 23
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:get_first_cnstr:80",
@@ -22672,8 +20252,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:get_first_cnstr:80",
-   "rank": 52
+   "unit": "env-lookup",
+   "rank": 14
   },
   {
    "id": "inductive.cpp:mk_nullary_cnstr:88",
@@ -23028,8 +20608,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::mk_local_decl_for:225",
-   "rank": 79
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::whnf:230",
@@ -23357,8 +20937,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::check_inductive_types:254",
-   "rank": 71
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_rec:308",
@@ -23393,8 +20973,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::is_rec:308",
-   "rank": 59
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_reflexive:337",
@@ -23430,8 +21010,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::is_reflexive:337",
-   "rank": 89
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_all_inductive_names:355",
@@ -23508,8 +21088,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::declare_inductive_types:360",
-   "rank": 87
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_valid_ind_app:381",
@@ -23545,7 +21125,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_valid_ind_app:403",
@@ -23585,7 +21165,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_ind_occ:412",
@@ -23625,7 +21205,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::has_ind_occ:420",
@@ -23659,7 +21239,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::is_rec_argument:426",
@@ -23696,7 +21276,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::check_positivity:436",
@@ -23735,7 +21315,7 @@
     "status_factor": 1.0
    },
    "unit": "positivity",
-   "rank": 47
+   "rank": 24
   },
   {
    "id": "inductive.cpp:add_inductive_fn::check_constructors:456",
@@ -23787,8 +21367,8 @@
     "mirror_weight": 0.2,
     "status_factor": 0.85
    },
-   "unit": "inductive.cpp:add_inductive_fn::check_constructors:456",
-   "rank": 92
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::declare_constructors:499",
@@ -23825,8 +21405,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::declare_constructors:499",
-   "rank": 86
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::elim_only_at_universe_zero:522",
@@ -23876,7 +21456,7 @@
     "status_factor": 0.85
    },
    "unit": "elim-level",
-   "rank": 65
+   "rank": 26
   },
   {
    "id": "inductive.cpp:add_inductive_fn::init_elim_level:580",
@@ -23918,7 +21498,7 @@
     "status_factor": 0.85
    },
    "unit": "elim-level",
-   "rank": 65
+   "rank": 26
   },
   {
    "id": "inductive.cpp:add_inductive_fn::init_K_target:594",
@@ -23953,8 +21533,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::init_K_target:594",
-   "rank": 58
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_I_indices:621",
@@ -23989,8 +21569,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::get_I_indices:621",
-   "rank": 44
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
@@ -24028,8 +21608,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
-   "rank": 104
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_rec_levels:720",
@@ -24064,8 +21644,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::get_rec_levels:720",
-   "rank": 49
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
@@ -24100,8 +21680,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
-   "rank": 50
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::collect_Cs:737",
@@ -24140,8 +21720,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::collect_Cs:737",
-   "rank": 57
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
@@ -24176,8 +21756,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
-   "rank": 48
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
@@ -24214,8 +21794,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
-   "rank": 94
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::declare_recursors:795",
@@ -24252,8 +21832,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::declare_recursors:795",
-   "rank": 88
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::check_recursors:829",
@@ -24291,8 +21871,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::check_recursors:829",
-   "rank": 85
+   "unit": "recursor-construction",
+   "rank": 35
   },
   {
    "id": "inductive.cpp:add_inductive_fn::operator():868",
@@ -24328,8 +21908,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:add_inductive_fn::operator():868",
-   "rank": 60
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_result::elim_nested_inductive_result:894",
@@ -24404,7 +21984,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_result::restore_constructor_name:916",
@@ -24440,7 +22020,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_result::restore_nested:927",
@@ -24480,7 +22060,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::elim_nested_inductive_fn:996",
@@ -24555,8 +22135,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:elim_nested_inductive_fn::mk_unique_name:1001",
-   "rank": 137
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::throw_ill_formed:1009",
@@ -24632,8 +22212,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:elim_nested_inductive_fn::replace_params:1013",
-   "rank": 120
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::is_nested_inductive_app:1023",
@@ -24670,7 +22250,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::instantiate_pi_params:1057",
@@ -24704,7 +22284,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::replace_if_nested:1066",
@@ -24749,7 +22329,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::replace_all_nested:1134",
@@ -24789,7 +22369,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::get_params:1138",
@@ -24828,7 +22408,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::operator():1148",
@@ -24867,7 +22447,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:mk_aux_rec_name_map:1191",
@@ -24907,7 +22487,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 45
+   "rank": 23
   },
   {
    "id": "inductive.cpp:check_no_nested_aux:1222",
@@ -24999,8 +22579,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:environment::add_inductive:1235",
-   "rank": 63
+   "unit": "inductive-admission",
+   "rank": 27
   },
   {
    "id": "inductive.cpp:nat_lit_to_constructor:1359",
@@ -25035,8 +22615,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:nat_lit_to_constructor:1359",
-   "rank": 64
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "inductive.cpp:string_lit_to_constructor:1368",
@@ -25069,8 +22649,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "inductive.cpp:string_lit_to_constructor:1368",
-   "rank": 110
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "inductive.cpp:initialize_inductive:1383",
@@ -25410,7 +22990,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:instantiate:39",
@@ -25444,7 +23024,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:instantiate:40",
@@ -25478,7 +23058,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:instantiate:41",
@@ -25512,7 +23092,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:instantiate:42",
@@ -25546,7 +23126,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:lean_expr_instantiate1:44",
@@ -25720,7 +23300,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "instantiate.cpp:lean_expr_instantiate_rev_core:120",
@@ -25858,7 +23438,7 @@
     "status_factor": 1.0
    },
    "unit": "beta",
-   "rank": 36
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:apply_beta_rec:168",
@@ -25892,7 +23472,7 @@
     "status_factor": 1.0
    },
    "unit": "beta",
-   "rank": 36
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:apply_beta:195",
@@ -25926,7 +23506,7 @@
     "status_factor": 1.0
    },
    "unit": "beta",
-   "rank": 36
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:head_beta_reduce:200",
@@ -25960,7 +23540,7 @@
     "status_factor": 1.0
    },
    "unit": "beta",
-   "rank": 36
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:cheap_beta_reduce:211",
@@ -25994,7 +23574,7 @@
     "status_factor": 1.0
    },
    "unit": "beta",
-   "rank": 36
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:instantiate_lparams:232",
@@ -26028,7 +23608,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-instantiate-lparams",
-   "rank": 27
+   "rank": 12
   },
   {
    "id": "instantiate.cpp:instantiate_type_lparams:248",
@@ -26062,7 +23642,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-instantiate-lparams",
-   "rank": 27
+   "rank": 12
   },
   {
    "id": "instantiate.cpp:instantiate_value_lparams:256",
@@ -26096,7 +23676,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-instantiate-lparams",
-   "rank": 27
+   "rank": 12
   },
   {
    "id": "instantiate.h:instantiate_rev:23",
@@ -28060,8 +25640,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": null,
-   "rank": null
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:is_explicit:54",
@@ -28166,8 +25746,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:to_explicit:76",
-   "rank": 103
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:mk_max:81",
@@ -28382,8 +25962,8 @@
     "mirror_weight": 1.0,
     "status_factor": 0.85
    },
-   "unit": "level.cpp:operator==:125",
-   "rank": 14
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:lean_level_eqv:152",
@@ -28572,8 +26152,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:is_lt:189",
-   "rank": 99
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:is_lt:217",
@@ -28606,8 +26186,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:is_lt:217",
-   "rank": 100
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:levels_has_param:228",
@@ -28640,8 +26220,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:levels_has_param:228",
-   "rank": 102
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:levels_has_mvar:236",
@@ -28674,8 +26254,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:levels_has_mvar:236",
-   "rank": 101
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:has_param:244",
@@ -28779,7 +26359,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:replace_level_fn::apply:261",
@@ -28815,7 +26395,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:occurs:279",
@@ -28849,7 +26429,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:get_undef_param:289",
@@ -28883,7 +26463,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:update_succ:301",
@@ -28917,7 +26497,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:update_max:308",
@@ -28951,7 +26531,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:instantiate:317",
@@ -28985,7 +26565,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 19
+   "rank": 10
   },
   {
    "id": "level.cpp:print_child:344",
@@ -29464,8 +27044,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "level.cpp:lparams_to_levels:545",
-   "rank": 21
+   "unit": "level-basics",
+   "rank": 9
   },
   {
    "id": "level.cpp:level::level:552",
@@ -31701,8 +29281,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.cpp:local_ctx::mk_local_decl:59",
-   "rank": 93
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.cpp:local_ctx::mk_local_decl:65",
@@ -31739,8 +29319,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.cpp:local_ctx::mk_local_decl:65",
-   "rank": 69
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.cpp:local_ctx::find_local_decl:71",
@@ -31811,8 +29391,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.cpp:local_ctx::get_local_decl:75",
-   "rank": 37
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.cpp:local_ctx::get_local:84",
@@ -31847,8 +29427,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.cpp:local_ctx::get_local:84",
-   "rank": 131
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.cpp:local_ctx::clear:89",
@@ -31924,8 +29504,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.cpp:local_ctx::mk_binding:93",
-   "rank": 30
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.cpp:local_ctx::mk_lambda:119",
@@ -32508,8 +30088,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "local_ctx.h:local_decl::get_value:40",
-   "rank": 109
+   "unit": "local-context",
+   "rank": 18
   },
   {
    "id": "local_ctx.h:local_ctx::local_ctx:54",
@@ -33196,7 +30776,7 @@
     "status_factor": 1.0
    },
    "unit": "quotient",
-   "rank": 84
+   "rank": 32
   },
   {
    "id": "quot.cpp:environment::add_quot:47",
@@ -33234,7 +30814,7 @@
     "status_factor": 1.0
    },
    "unit": "quotient",
-   "rank": 84
+   "rank": 32
   },
   {
    "id": "quot.cpp:initialize_quot:106",
@@ -33412,7 +30992,7 @@
     "status_factor": 1.0
    },
    "unit": "quotient",
-   "rank": 84
+   "rank": 32
   },
   {
    "id": "quot.h:quot_is_stuck:76",
@@ -33449,7 +31029,7 @@
     "status_factor": 1.0
    },
    "unit": "quotient",
-   "rank": 84
+   "rank": 32
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::key_hasher::operator():18",
@@ -33521,7 +31101,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::apply:32",
@@ -33558,7 +31138,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::replace_rec_fn:76",
@@ -33667,7 +31247,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 41
+   "rank": 22
   },
   {
    "id": "replace_fn.cpp:replace_fn::save_result:91",
@@ -33703,8 +31283,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "replace_fn.cpp:replace_fn::save_result:91",
-   "rank": 134
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "replace_fn.cpp:replace_fn::apply:97",
@@ -33740,8 +31320,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "replace_fn.cpp:replace_fn::apply:97",
-   "rank": 136
+   "unit": "traversals",
+   "rank": 29
   },
   {
    "id": "replace_fn.cpp:replace_fn::replace_fn:146",
@@ -34396,8 +31976,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::ensure_pi_core:74",
-   "rank": 77
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::check_level:85",
@@ -34433,8 +32013,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::check_level:85",
-   "rank": 53
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::infer_fvar:93",
@@ -34514,8 +32094,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_constant:101",
-   "rank": 51
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::infer_lambda:125",
@@ -34553,8 +32133,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_lambda:125",
-   "rank": 91
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::infer_pi:144",
@@ -34592,8 +32172,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_pi:144",
-   "rank": 90
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:is_eager_reduce:169",
@@ -34669,8 +32249,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_app:173",
-   "rank": 76
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::infer_let:208",
@@ -34709,8 +32289,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_let:208",
-   "rank": 106
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:to_proj_idx:237",
@@ -34750,7 +32330,7 @@
     "status_factor": 1.0
    },
    "unit": "projections",
-   "rank": 83
+   "rank": 31
   },
   {
    "id": "type_checker.cpp:type_checker::infer_proj:247",
@@ -34789,7 +32369,7 @@
     "status_factor": 1.0
    },
    "unit": "projections",
-   "rank": 83
+   "rank": 31
   },
   {
    "id": "type_checker.cpp:nat_size_in_bytes:294",
@@ -34911,8 +32491,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:get_count_arg:308",
-   "rank": 105
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "type_checker.cpp:type_checker::infer_lit:315",
@@ -34948,8 +32528,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_lit:315",
-   "rank": 61
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "type_checker.cpp:type_checker::infer_type_core:325",
@@ -34994,8 +32574,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::infer_type_core:325",
-   "rank": 15
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::infer_type:360",
@@ -35066,8 +32646,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::check:364",
-   "rank": 62
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::check_ignore_undefined_universes:369",
@@ -35103,8 +32683,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::check_ignore_undefined_universes:369",
-   "rank": 139
+   "unit": "inference",
+   "rank": 17
   },
   {
    "id": "type_checker.cpp:type_checker::ensure_sort:374",
@@ -35306,8 +32886,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::whnf_fvar:409",
-   "rank": 96
+   "unit": "whnf",
+   "rank": 30
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_proj_core:420",
@@ -35344,7 +32924,7 @@
     "status_factor": 1.0
    },
    "unit": "projections",
-   "rank": 83
+   "rank": 31
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_proj:444",
@@ -35380,7 +32960,7 @@
     "status_factor": 1.0
    },
    "unit": "projections",
-   "rank": 83
+   "rank": 31
   },
   {
    "id": "type_checker.cpp:is_let_fvar:456",
@@ -35415,8 +32995,8 @@
     "mirror_weight": 0.5,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:is_let_fvar:456",
-   "rank": 42
+   "unit": "whnf",
+   "rank": 30
   },
   {
    "id": "type_checker.cpp:type_checker::whnf_core:468",
@@ -35453,8 +33033,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::whnf_core:468",
-   "rank": 75
+   "unit": "whnf",
+   "rank": 30
   },
   {
    "id": "type_checker.cpp:type_checker::is_delta:555",
@@ -35490,7 +33070,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:type_checker::unfold_definition_core:565",
@@ -35526,7 +33106,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:type_checker::unfold_definition:589",
@@ -35560,7 +33140,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:is_nat_lit_ext:607",
@@ -35892,8 +33472,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::whnf:706",
-   "rank": 70
+   "unit": "whnf",
+   "rank": 30
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_binding:752",
@@ -35931,8 +33511,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq_binding:752",
-   "rank": 74
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq:781",
@@ -35967,8 +33547,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq:781",
-   "rank": 138
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq:789",
@@ -36003,8 +33583,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq:789",
-   "rank": 80
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::quick_is_def_eq:802",
@@ -36046,8 +33626,8 @@
     "mirror_weight": 0.2,
     "status_factor": 0.85
    },
-   "unit": "type_checker.cpp:type_checker::quick_is_def_eq:802",
-   "rank": 82
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_args:830",
@@ -36082,8 +33662,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq_args:830",
-   "rank": 81
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::try_eta_expansion_core:841",
@@ -36119,7 +33699,7 @@
     "status_factor": 1.0
    },
    "unit": "eta-rules",
-   "rank": 97
+   "rank": 34
   },
   {
    "id": "type_checker.cpp:type_checker::try_eta_struct_core:856",
@@ -36156,7 +33736,7 @@
     "status_factor": 1.0
    },
    "unit": "eta-rules",
-   "rank": 97
+   "rank": 34
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_app:878",
@@ -36191,8 +33771,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq_app:878",
-   "rank": 73
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_proof_irrel:899",
@@ -36227,8 +33807,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq_proof_irrel:899",
-   "rank": 66
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::failed_before:908",
@@ -36434,7 +34014,7 @@
     "status_factor": 1.0
    },
    "unit": "projections",
-   "rank": 83
+   "rank": 31
   },
   {
    "id": "type_checker.cpp:type_checker::lazy_delta_reduction_step:966",
@@ -36471,7 +34051,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:is_nat_zero:1025",
@@ -36511,7 +34091,7 @@
     "status_factor": 1.0
    },
    "unit": "nat-offset",
-   "rank": 40
+   "rank": 21
   },
   {
    "id": "type_checker.cpp:is_nat_succ:1029",
@@ -36547,7 +34127,7 @@
     "status_factor": 1.0
    },
    "unit": "nat-offset",
-   "rank": 40
+   "rank": 21
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_offset:1043",
@@ -36583,7 +34163,7 @@
     "status_factor": 1.0
    },
    "unit": "nat-offset",
-   "rank": 40
+   "rank": 21
   },
   {
    "id": "type_checker.cpp:type_checker::lazy_delta_reduction:1055",
@@ -36620,7 +34200,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:type_checker::lazy_delta_proj_reduction:1084",
@@ -36657,7 +34237,7 @@
     "status_factor": 1.0
    },
    "unit": "lazy-delta",
-   "rank": 67
+   "rank": 28
   },
   {
    "id": "type_checker.cpp:type_checker::try_string_lit_expansion_core:1106",
@@ -36692,8 +34272,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::try_string_lit_expansion_core:1106",
-   "rank": 95
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "type_checker.cpp:type_checker::try_string_lit_expansion:1113",
@@ -36726,8 +34306,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::try_string_lit_expansion:1113",
-   "rank": 38
+   "unit": "literal-expansion",
+   "rank": 25
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_unit_like:1120",
@@ -36764,7 +34344,7 @@
     "status_factor": 1.0
    },
    "unit": "eta-rules",
-   "rank": 97
+   "rank": 34
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_core:1132",
@@ -36800,8 +34380,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq_core:1132",
-   "rank": 72
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq:1209",
@@ -36837,8 +34417,8 @@
     "mirror_weight": 0.2,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:type_checker::is_def_eq:1209",
-   "rank": 78
+   "unit": "defeq-core",
+   "rank": 33
   },
   {
    "id": "type_checker.cpp:type_checker::eta_expand:1216",
@@ -36877,7 +34457,7 @@
     "status_factor": 1.0
    },
    "unit": "eta-rules",
-   "rank": 97
+   "rank": 34
   },
   {
    "id": "type_checker.cpp:type_checker::type_checker:1239",
@@ -37038,7 +34618,7 @@
    ],
    "nlines": 5,
    "node": "TB-KERNEL",
-   "role": "logic",
+   "role": "infrastructure",
    "status": "untouched",
    "proved_by": [],
    "proved_note": null,
@@ -37062,8 +34642,8 @@
     "mirror_weight": 1.0,
     "status_factor": 1.0
    },
-   "unit": "type_checker.cpp:new_persistent_expr_const:1260",
-   "rank": 98
+   "unit": null,
+   "rank": null
   },
   {
    "id": "type_checker.cpp:read_nat_size_env:1268",
