@@ -19,28 +19,18 @@ structure-eta and K instances); it fires only on a major headed by a rule's cons
 through `whnf`, a literal or structure eta (`reduceRec_fires`); the K step runs only on a
 `kTarget` inductive (`kStep_gate`); four wrong mirrors are refuted.
 -/
-
 import Challenges.Kernel.Expr
-
 import Challenges.Kernel.LevelInst
-
 import Challenges.Kernel.InductiveElim
-
 import Challenges.Kernel.NatLit
 
 namespace Formalization.Kernel.RecReduce
 
 open Formalization.Kernel.Level (Level)
-
 open Formalization.Kernel.Expr (Expr Name)
-
-open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN getAppFn_mkAppN getAppArgs_mkAppN
-  mkAppN_append)
-
-open Formalization.Kernel.LevelInst (hasParam instantiateK instT instT_of_hasParam_false)
-
+open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN)
+open Formalization.Kernel.LevelInst (hasParam instantiateK)
 open Formalization.Kernel.NatLit (natLitToConstructor natZeroN natSuccN)
-
 open Formalization.Kernel.InductiveElim (Shape kTarget KTarget kTarget_iff)
 
 /-! ## The environment and the oracles -/
