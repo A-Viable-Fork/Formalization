@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-expr_h",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr.h",
+    "sha256": "9e8e953ce70ed056458659cdaabc96c0d2784e9a2ac5552357df0b9150571260",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt.txt",
+      "sha256": "d0526a3567f4a1818813dec245823c2c6dbcdddb8f8fbdea16f47d7efaa8d632",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel expressions header. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, the commit the installed toolchain reports; git blob ea5ce81a4b58792930899f737b01517dc777c387, matching trusted-base/kernel-inventory.json. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr.h, sha256 9e8e953ce70ed056458659cdaabc96c0d2784e9a2ac5552357df0b9150571260."
+    }
+  ]
+}

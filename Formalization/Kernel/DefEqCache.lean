@@ -2,7 +2,8 @@
 The definitional-equality caches of the Lean 4 kernel, and the #14806 fix.
 
 Source (src/kernel/type_checker.cpp and type_checker.h at 470d5ce, blob hashes matching
-trusted-base/kernel-inventory.json; pending receipts in reports/fixsites/receipts-pending.json).
+trusted-base/kernel-inventory.json; receipt K059 and pending receipts K125 to K132 and, for the
+pre-fix code, K138 to K142, in reports/fixsites/receipts-pending.json).
 `is_def_eq` caches its successes and `lazy_delta_reduction_step` its failed argument comparisons in
 two `expr_pair_set`s, written and read by four functions (type_checker.cpp:908-944):
 
@@ -14,8 +15,8 @@ two `expr_pair_set`s, written and read by four functions (type_checker.cpp:908-9
 `quick_is_def_eq` answers true on `t == s || succeeded_before(t, s)` (line 803), and `is_def_eq`
 calls `cache_success` on every success (line 1211).
 
-The fix (#14806, Lean 4.33.1; ledger BUG-14806: "is_def_eq caching depended on argument order",
-upstream title "make kernel is_def_eq caching order-independent"). Up to 4.33.0 the success cache
+The fix (#14806, Lean 4.33.1; ledger BUG-14806: "is_def_eq caching depended on argument order"; the
+postmortem, K027: "make kernel is_def_eq caching order-independent"). Up to 4.33.0 the success cache
 was an `equiv_manager` (src/kernel/equiv_manager.cpp at v4.33.0): a union-find over terms, where
 `add_equiv(t, s)` merges the classes of `t` and `s` and `is_equiv(a, c)` answers true when their
 classes coincide. A union-find answers the transitive closure of what was stored. `is_def_eq` is a

@@ -1,0 +1,16 @@
+= mk_rec_name(main_name).append_after(next_idx);
+            next_idx++;
+            rec_map.insert(old_rec_names.back(), new_rec_name);
+        }
+        i++;
+    }
+    return mk_pair(names(old_rec_names), rec_map);
+}
+
+environment environment::add_inductive(declaration const & d) const {
+    elim_nested_inductive_result res = elim_nested_inductive_fn(*this, d)();
+    unsigned nnested = res.m_aux2nested.size();
+    scoped_diagnostics diag(*this, true);
+    environment aux_env = add_inductive_fn(*this, diag.get(), inductive_decl(res.m_aux_decl), nnested)();
+    if (!nnested) {
+   

@@ -2,14 +2,16 @@
 The reserved-name guard of `add_inductive`, and the #14616 fix.
 
 Source (src/kernel/inductive.cpp at 470d5ce, blob hash matching trusted-base/kernel-inventory.json;
-receipt K063 and pending receipts in reports/fixsites/receipts-pending.json).
+receipt K063 and pending receipts K133 to K137 and, for the pre-fix code, K143, in
+reports/fixsites/receipts-pending.json).
 `elim_nested_inductive_fn` compiles a nested occurrence `I Ds` to an auxiliary type named
 `mk_unique_name(_nested + J)` (line 1105), which exists only in the temporary environment used to
 check the translated declaration. `mk_unique_name` checks freshness against the environment only,
 so before the fix a declaration could itself name `_nested.List_1` and be given, once the nested
 types were restored, a type it does not have (ledger BUG-14616; receipts K026, K063).
 
-The fix (#14616, in Lean 4.33.0, which also shipped in 4.33.1; absent at v4.32.0) is
+The fix (#14616; present at the v4.33.0 tag and in 4.33.1, the release the ledger names; absent
+at v4.32.0) is
 `check_no_nested_aux` (lines 1222-1233), run on every inductive type's type and every constructor
 type before anything else in `environment::add_inductive` (lines 1236-1247):
 
