@@ -20,6 +20,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-level/excerpt-3.txt",
       "sha256": "1f2fbd95de367ea30fed93a38d21dc056881b1761b4fff17b2f5da18eaeb787b",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel universe levels (third excerpt). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/level.cpp, sha256 7cb927c6fabd9fb843f548443494d3673a08074e26fe32b679e80f4664fc7f25."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+      "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel universe levels (fourth excerpt: instantiate and its rebuild helpers). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/level.cpp, sha256 7cb927c6fabd9fb843f548443494d3673a08074e26fe32b679e80f4664fc7f25."
     }
   ]
 }

@@ -6,6 +6,8 @@ import Formalization.Basic
 import Formalization.Kernel.Level
 import Formalization.Kernel.LevelGeq
 import Formalization.Kernel.LevelNormalize
+import Formalization.Kernel.LevelInst
+import Formalization.Kernel.IsProp
 import Formalization.Kernel.Expr
 import Formalization.Kernel.DefEqCache
 import Formalization.Kernel.NestedGuard

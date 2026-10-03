@@ -15,6 +15,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-2.txt",
       "sha256": "713fc6945f4ad088363ce8ec94bc7c7ca4a5c8c47adba0fb003036f789a9b030",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (second excerpt). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+      "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (third excerpt: universe parameter checks and the theorem check). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
     }
   ]
 }
