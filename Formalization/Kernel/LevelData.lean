@@ -357,4 +357,222 @@ theorem ne_of_depth_ne {a b : LevelM}
 
 end Exact
 
+
+/-! ## `operator==` -/
+
+section Eq
+variable (hs ds : LevelM → Nat) (eqp : LevelM → LevelM → Bool)
+
+/-- `operator==(l1, l2)`: different kinds, then different hashes, answer false; pointer equality
+answers true; then `zero` is equal, names are compared, and for the other kinds different depths
+answer false before the children are compared. `hs` is the cached hash, `ds` the cached depth
+(`get_depth`), `eqp` is `is_eqp`. -/
+def levelEq (a b : LevelM) : Bool :=
+  if kindM a != kindM b then false
+  else if hs a != hs b then false
+  else if eqp a b then true
+  else
+    match a, b with
+    | .zero, .zero => true
+    | .param n, .param m => n == m
+    | .mvar n, .mvar m => n == m
+    | .succ x, .succ y => if ds (.succ x) != ds (.succ y) then false else levelEq x y
+    | .max x1 x2, .max y1 y2 =>
+      if ds (.max x1 x2) != ds (.max y1 y2) then false else levelEq x1 y1 && levelEq x2 y2
+    | .imax x1 x2, .imax y1 y2 =>
+      if ds (.imax x1 x2) != ds (.imax y1 y2) then false else levelEq x1 y1 && levelEq x2 y2
+    | _, _ => false
+termination_by structural a
+
+end Eq
+
+/-- Pointer equality implies structural equality. -/
+def EqpSoundM (eqp : LevelM → LevelM → Bool) : Prop := ∀ a b, eqp a b = true → a = b
+
+theorem levelEq_eq {hs ds : LevelM → Nat} {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) :
+    ∀ a b, levelEq hs ds eqp a b = decide (a = b) := by
+  have ne : ∀ {a b}, a ≠ b → eqp a b = false := fun hab =>
+    Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+  intro a
+  induction a with
+  | zero => intro b; cases b <;> simp [levelEq, kindM]
+  | param n =>
+    intro b; by_cases hab : LevelM.param n = b
+    · subst hab; simp [levelEq]
+    · cases b <;> simp_all [levelEq, kindM, ne hab]
+  | mvar n =>
+    intro b; by_cases hab : LevelM.mvar n = b
+    · subst hab; simp [levelEq]
+    · cases b <;> simp_all [levelEq, kindM, ne hab]
+  | succ x ih =>
+    intro b; by_cases hab : LevelM.succ x = b
+    · subst hab; simp [levelEq, ih]
+    · cases b <;> simp_all [levelEq, kindM, ne hab]
+  | max x1 x2 ih1 ih2 =>
+    intro b; by_cases hab : LevelM.max x1 x2 = b
+    · subst hab; simp [levelEq, ih1, ih2]
+    · cases b <;> simp_all [levelEq, kindM, ne hab]
+      rename_i a _; by_cases h1 : x1 = a <;> simp_all
+  | imax x1 x2 ih1 ih2 =>
+    intro b; by_cases hab : LevelM.imax x1 x2 = b
+    · subst hab; simp [levelEq, ih1, ih2]
+    · cases b <;> simp_all [levelEq, kindM, ne hab]
+      rename_i a _; by_cases h1 : x1 = a <;> simp_all
+
+/-- `operator==` is structural equality, for every hash and depth function and every sound
+pointer test. -/
+theorem levelEq_iff {hs ds : LevelM → Nat} {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp)
+    (a b : LevelM) : levelEq hs ds eqp a b = true ↔ a = b := by
+  rw [levelEq_eq he]; exact decide_eq_true_iff
+
+/-! ## The kernel's instances, and where the earlier files assumed them -/
+
+section Kernel
+variable (mix : Nat → Nat → Nat) (hn hm : Nat → Nat)
+
+/-- `hash(l)`: the cached hash. -/
+def hashK (l : LevelM) : Nat := dHash (data mix hn hm l)
+
+/-- `get_depth(l)`: the cached depth. -/
+def depthK (l : LevelM) : Nat := dDepth (data mix hn hm l)
+
+/-- `operator==` on the cached data. -/
+def eqK (eqp : LevelM → LevelM → Bool) : LevelM → LevelM → Bool :=
+  levelEq (hashK mix hn hm) (depthK mix hn hm) eqp
+
+/-- The kernel's `has_param` on the levels of the earlier files. -/
+def hpK (l : Level) : Bool := dHasParam (data mix hn hm (ofLevel l))
+
+theorem occParam_ofLevel : ∀ l, occParam (ofLevel l) = hasParam l
+  | .zero | .param _ => rfl
+  | .succ l => by simp only [ofLevel, occParam, hasParam, occParam_ofLevel l]
+  | .max a b | .imax a b => by
+      simp only [ofLevel, occParam, hasParam, occParam_ofLevel a, occParam_ofLevel b]
+
+/-- The cached flag is the exact `hasParam` of LevelInst.lean. -/
+theorem hpK_eq : hpK mix hn hm = hasParam :=
+  funext fun l => by rw [hpK, hasParam_data, occParam_ofLevel]
+
+/-- The flag oracle of LevelInst.lean is discharged for the real flag. -/
+theorem hpK_sound : HpSound (hpK mix hn hm) := by
+  rw [hpK_eq]; exact fun _ h => h
+
+/-- The substitution lemma with the kernel's `has_param`: no flag hypothesis. -/
+theorem eval_instantiate_data {eqp : Level → Level → Bool} (he : EqpSound eqp) (σ : Nat → Nat)
+    (ps : List Nat) (ls : List Level) (l : Level) :
+    eval σ (instantiate (hpK mix hn hm) eqp ps ls l) = eval (substAssign σ ps ls) l :=
+  eval_instantiate (hpK_sound mix hn hm) he σ ps ls l
+
+/-- With the kernel's flag, `instantiate` is the mirror with the exact flag. -/
+theorem instantiate_hpK (eqp : Level → Level → Bool) (ps : List Nat) (ls : List Level) :
+    instantiate (hpK mix hn hm) eqp ps ls = instantiate hasParam eqp ps ls := by
+  rw [hpK_eq]
+
+/-- `operator==` with the cached data is structural equality. -/
+theorem eqK_iff {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) (a b : LevelM) :
+    eqK mix hn hm eqp a b = true ↔ a = b :=
+  levelEq_iff he a b
+
+/-- Every `==` on levels in the mirrors of Level.lean, LevelGeq.lean, LevelNormalize.lean and
+LevelInst.lean is the kernel's `operator==`. -/
+theorem eqK_ofLevel {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) (a b : Level) :
+    eqK mix hn hm eqp (ofLevel a) (ofLevel b) = (a == b) := by
+  rw [eqK, levelEq_eq he]
+  by_cases h : a = b
+  · subst h; simp
+  · have h' : ofLevel a ≠ ofLevel b := fun e => h (ofLevel_inj e)
+    simp [h, h']
+
+end Kernel
+
+/-! ## `mk_max` and `mk_imax` as the C++ reads them -/
+
+theorem sdepth_explicit : ∀ l : Level, isExplicit l = true → sdepth (ofLevel l) = (toOffset l).2
+  | .zero, _ => rfl
+  | .succ l, h => by
+      simp only [isExplicit] at h
+      simp only [ofLevel, sdepth, toOffset, sdepth_explicit l h]
+  | .param _, h | .max .., h | .imax .., h => by simp [isExplicit] at h
+
+/-- `is_max(l) && (max_lhs(l) == m || max_rhs(l) == m)`. -/
+def isMaxWithC (eq : Level → Level → Bool) (l m : Level) : Bool :=
+  match l with
+  | .max a b => eq a m || eq b m
+  | _ => false
+
+/-- `mk_max(l1, l2)` as written: `get_depth` on two explicit levels, `operator==`, and `is_zero`
+as a kind test. `mkMax2` (LevelGeq.lean) reads the offset where this reads the depth. -/
+def mkMaxC (dep : Level → Nat) (eq : Level → Level → Bool) (l1 l2 : Level) : Level :=
+  if isExplicit l1 && isExplicit l2 then
+    if dep l1 ≥ dep l2 then l1 else l2
+  else if eq l1 l2 then l1
+  else if kindIdx l1 == 0 then l2
+  else if kindIdx l2 == 0 then l1
+  else if isMaxWithC eq l2 l1 then l2
+  else if isMaxWithC eq l1 l2 then l1
+  else if eq (toOffset l1).1 (toOffset l2).1 then
+    if (toOffset l1).2 > (toOffset l2).2 then l1 else l2
+  else .max l1 l2
+
+/-- `mk_imax(l1, l2)` as written; `is_one(l1)` is `l1 == mk_level_one()`. -/
+def mkImaxC (dep : Level → Nat) (eq : Level → Level → Bool) (l1 l2 : Level) : Level :=
+  if isNotZero l2 then mkMaxC dep eq l1 l2
+  else if kindIdx l2 == 0 then l2
+  else if kindIdx l1 == 0 || eq l1 (.succ .zero) then l2
+  else if eq l1 l2 then l1
+  else .imax l1 l2
+
+theorem kindIdx_zero (l : Level) : (kindIdx l == 0) = (l == .zero) := by cases l <;> rfl
+
+theorem isMaxWithC_eq {eq : Level → Level → Bool} (heq : ∀ a b, eq a b = (a == b)) (l m : Level) :
+    isMaxWithC eq l m = isMaxWith l m := by
+  cases l <;> simp only [isMaxWithC, isMaxWith, heq]
+
+theorem mkMaxC_eq {dep : Level → Nat} {eq : Level → Level → Bool}
+    (heq : ∀ a b, eq a b = (a == b)) {l1 l2 : Level}
+    (h1 : isExplicit l1 = true → dep l1 = (toOffset l1).2)
+    (h2 : isExplicit l2 = true → dep l2 = (toOffset l2).2) :
+    mkMaxC dep eq l1 l2 = mkMax2 l1 l2 := by
+  unfold mkMaxC mkMax2
+  simp only [isMaxWithC_eq heq, kindIdx_zero, heq]
+  by_cases hx : (isExplicit l1 && isExplicit l2) = true
+  · simp only [hx, ↓reduceIte]
+    rw [Bool.and_eq_true] at hx
+    rw [h1 hx.1, h2 hx.2]
+  · simp only [hx, Bool.false_eq_true, ↓reduceIte]
+
+theorem mkImaxC_eq {dep : Level → Nat} {eq : Level → Level → Bool}
+    (heq : ∀ a b, eq a b = (a == b)) {l1 l2 : Level}
+    (h1 : isExplicit l1 = true → dep l1 = (toOffset l1).2)
+    (h2 : isExplicit l2 = true → dep l2 = (toOffset l2).2) :
+    mkImaxC dep eq l1 l2 = mkImax l1 l2 := by
+  unfold mkImaxC mkImax
+  rw [mkMaxC_eq heq h1 h2]
+  simp only [kindIdx_zero, heq]
+
+section Kernel
+variable (mix : Nat → Nat → Nat) (hn hm : Nat → Nat)
+
+theorem depthK_explicit {l : Level} (hd : sdepth (ofLevel l) ≤ maxDepth)
+    (hx : isExplicit l = true) : depthK mix hn hm (ofLevel l) = (toOffset l).2 := by
+  rw [depthK, depth_data mix hn hm _ hd, sdepth_explicit l hx]
+
+/-- The kernel's `mk_max`, on its cached depth and `operator==`, is `mkMax2`. -/
+theorem mkMaxC_kernel {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) {l1 l2 : Level}
+    (h1 : sdepth (ofLevel l1) ≤ maxDepth) (h2 : sdepth (ofLevel l2) ≤ maxDepth) :
+    mkMaxC (fun l => depthK mix hn hm (ofLevel l))
+      (fun a b => eqK mix hn hm eqp (ofLevel a) (ofLevel b)) l1 l2 = mkMax2 l1 l2 :=
+  mkMaxC_eq (eqK_ofLevel mix hn hm he) (depthK_explicit mix hn hm h1)
+    (depthK_explicit mix hn hm h2)
+
+/-- The kernel's `mk_imax` is `mkImax`. -/
+theorem mkImaxC_kernel {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) {l1 l2 : Level}
+    (h1 : sdepth (ofLevel l1) ≤ maxDepth) (h2 : sdepth (ofLevel l2) ≤ maxDepth) :
+    mkImaxC (fun l => depthK mix hn hm (ofLevel l))
+      (fun a b => eqK mix hn hm eqp (ofLevel a) (ofLevel b)) l1 l2 = mkImax l1 l2 :=
+  mkImaxC_eq (eqK_ofLevel mix hn hm he) (depthK_explicit mix hn hm h1)
+    (depthK_explicit mix hn hm h2)
+
+end Kernel
+
 end Formalization.Kernel.LevelData
