@@ -1,5 +1,5 @@
 /-
-Blueprint floor IND-ELIM: the universe gates of inductive.cpp, decided exactly
+Floor IND-ELIM, closed: the universe gates of inductive.cpp, decided exactly
 (src/kernel/inductive.cpp at 470d5ce, sha256 ad549d9a…c7d6; the receipted excerpt is K062/K063's
 source, the functions mirrored here are `elim_only_at_universe_zero`, `init_K_target` and the
 field-universe test in `check_constructors`).
@@ -37,13 +37,13 @@ choice of object. Stating the criterion with "for every assignment" quantifiers 
 exactness theorems of TB-K-LEVEL (`isNotZero_iff`, `normalizesToZero_iff`) carry it entirely; the
 field-universe test uses `isGeq_sound` (TB-K-LEVELGEQ).
 
-Status: no sorry. Ready to move to the closed library with a proved child node of
-TB-K-INDUCTIVE (reports/2026-10-03-inductive-blueprint.md).
+Status: no sorry. Written in the blueprint (reports/2026-10-03-inductive-blueprint.md) and moved
+to the closed library with only its namespace changed (reports/2026-10-03-expr-data.md).
 -/
 import Formalization.Kernel.Level
 import Formalization.Kernel.LevelGeq
 
-namespace Blueprint.Kernel.InductiveElim
+namespace Formalization.Kernel.InductiveElim
 
 open Formalization.Kernel.Level (Level eval normalizesToZero isNotZero normalizesToZero_iff
   isNotZero_iff)
@@ -229,4 +229,4 @@ example : kTarget ⟨.imax one .zero, 1, [⟨[]⟩]⟩ = true := by decide
 
 end Examples
 
-end Blueprint.Kernel.InductiveElim
+end Formalization.Kernel.InductiveElim

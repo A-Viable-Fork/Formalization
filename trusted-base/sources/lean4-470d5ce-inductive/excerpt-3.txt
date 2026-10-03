@@ -1,0 +1,52 @@
+d too. The
+                       parameter application itself is visited as a subterm of `t` and checked below. */
+                    if (args.size() > nparams)
+                        return true;
+                    bool ok = args.size() == nparams && offset >= nparams && const_levels(fn) == lvls;
+                    for (unsigned i = 0; ok && i < nparams; i++)
+                        ok = is_bvar(args[i], offset - 1 - i);
+                    if (!ok)
+                        throw kernel_exception(env, sstream() << "invalid occurrence of datatype '" << const_name(fn)
+                                               << "' being declared: it 
+
+[...]
+
+ing_domain(t));
+                        // the sort is ok IF
+                        //   1- its level is <= inductive datatype level, OR
+                        //   2- is an inductive predicate
+                        if (!(is_geq(m_result_level, sort_level(s)) || normalizes_to_zero(m_result_level))) {
+                            throw kernel_exception(m_env, sstream() << "universe level of type_of(arg #" << (i + 1) << ") "
+                                                   << "of '" << n << "' is too big for the corr
+
+[...]
+
+{
+        if (m_is_not_zero) {
+            /* For every universe parameter assignment, the resultant universe is not 0.
+               So, it is not an inductive predicate */
+            return false;
+        }
+
+        if (m_ind_types.size() > 1) {
+            /* Mutually recursive inductive predicates only eliminate into Prop. */
+            return true;
+        }
+
+        unsigned num_intros = length(m_ind_types[0].get_cnstrs());
+        if (num_intros > 1) {
+            /* We have more than one constructor, then recursor for inductive predicate
+               can only eliminate
+
+[...]
+
+ reduction when
+           it has one intro, the intro has 0 arguments, and it is an inductive predicate.
+           In the following for-loop we check if the intro rule has 0 fields. */
+        m_K_target =
+            m_ind_types.size() == 1 &&              /* It is not a mutual declaration (for simplicity, we don't gain anything by supporting K in mutual declarations. */
+            normalizes_to_zero(m_result_level) &&   /* It is an inductive predicate. */
+            length(m_ind_types[0].get_cnstrs()) == 1; /* Inductive datatype has only one constructor. */
+        if (!m_K_target)
+            return;
+        expr it = constructor_type(head(m_ind_types[0].get_cnstrs()))

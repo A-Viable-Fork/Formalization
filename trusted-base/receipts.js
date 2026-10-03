@@ -1842,6 +1842,296 @@ const RECEIPTS = [
     "end": 1612,
     "quote": "/** \\brief An arbitrary (monotonic) total order on universe level terms. */\nbool is_lt(level const & l1, level const & l2, bool use_hash);\nbool is_lt(levels const & as, levels const & bs, bool use_hash);\nstruct level_quick_cmp { int operator()(level const & l1, level const & l2) const { return is_lt(l1, l2, true) ? -1 : (l1 == l2 ? 0 : 1); } };",
     "note": "level.h 157-161: is_lt is declared a total order; no function in src/kernel calls it or level_quick_cmp at the pin."
+  },
+  {
+    "id": "K230",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 220,
+    "end": 353,
+    "quote": "extern \"C\" uint8 lean_expr_has_fvar(obj_arg e);\nbool has_fvar_core(expr const & e) {\n    return lean_expr_has_fvar(e.to_obj_arg());\n}",
+    "note": "expr.cpp 86-89: the C++ reads has_fvar through a function exported from Lean, not computed in C++ (the assertion in expr.h compares the two)."
+  },
+  {
+    "id": "K231",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 653,
+    "end": 959,
+    "quote": "extern \"C\" uint8 lean_expr_has_level_param(obj_arg e);\nbool has_univ_param(expr const & e) { return lean_expr_has_level_param(e.to_obj_arg()); }\n\nextern \"C\" unsigned lean_expr_loose_bvar_range(object * e);\nunsigned get_loose_bvar_range(expr const & e) { return lean_expr_loose_bvar_range(e.to_obj_arg()); }",
+    "note": "expr.cpp 99-103: has_univ_param and get_loose_bvar_range read the cached field through exports. Mirrored as dHasLevelParam, dRange (Formalization/Kernel/ExprData.lean)."
+  },
+  {
+    "id": "K232",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 1157,
+    "end": 1670,
+    "quote": "if (approxDepth > 255) approxDepth = 255;\n    if (!is_scalar(bvarRange)) lean_internal_panic(\"too many bound variables\");\n    size_t range = unbox(bvarRange);\n    if (range > 1048575) lean_internal_panic(\"too many bound variables\");\n    uint32_t r = range;\n    uint32_t h = hash;\n    return ((uint64_t) h) + (((uint64_t) approxDepth) << 32) + (((uint64_t) hasFVar) << 40)\n    + (((uint64_t) hasExprMVar) << 41) + (((uint64_t) hasLevelMVar) << 42) + (((uint64_t) hasLevelParam) << 43)\n    + (((uint64_t) r) << 44);",
+    "note": "expr.cpp 106-114: lean_expr_mk_data packs the word, clamps the depth and panics on the range. Mirrored as mkData, clamp, maxRange, Panics; proved lossless (dHash_mkData and the rest) and panicking exactly at index 1048575 (panics_iff)."
+  },
+  {
+    "id": "K233",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 1674,
+    "end": 1821,
+    "quote": "inline uint16_t get_approx_depth(uint64_t data) { return (data >> 32) & 255; }\ninline uint32_t get_bvar_range(uint64_t data) { return data >> 44; }",
+    "note": "expr.cpp 117-118: the readers lean_expr_mk_app_data uses. Mirrored as dDepth and dRange."
+  },
+  {
+    "id": "K234",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 1913,
+    "end": 2264,
+    "quote": "uint16_t depth = std::max(get_approx_depth(fData), get_approx_depth(aData)) + 1;\n  if (depth > 255) depth = 255;\n  uint32_t range = std::max(get_bvar_range(fData), get_bvar_range(aData));\n  uint32_t h = hash(fData, aData);\n  return ((fData | aData) & (((uint64_t) 15) << 40)) | ((uint64_t) h) | (((uint64_t) depth) << 32) | (((uint64_t) range) << 44);",
+    "note": "expr.cpp 121-125: lean_expr_mk_app_data combines the children's whole words with | and &. Mirrored as mkAppData; read back by dHash_mkAppData, dHasFVar_mkAppData and the rest."
+  },
+  {
+    "id": "K235",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt.txt",
+    "sha256": "c7434d3836aff93a74572cc2407ac13fa9632088b194167972f446382cec7718",
+    "start": 2713,
+    "end": 2842,
+    "quote": "expr lift_loose_bvars(expr const & e, unsigned s, unsigned d) {\n    if (d == 0 || s >= get_loose_bvar_range(e))\n        return e;",
+    "note": "expr.cpp 448-450: lift_loose_bvars exits early on the cached range. Justified by liftLoose_of_lbr."
+  },
+  {
+    "id": "K236",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-2.txt",
+    "sha256": "f9890a4e05a7530b1792efab5c12dd57512941693a7e730f057b67f7b5407c63",
+    "start": 220,
+    "end": 351,
+    "quote": "inline uint64_t get_data(expr const & e) {\n    return lean_ctor_get_uint64(e.raw(), lean_ctor_num_objs(e.raw())*sizeof(object*));\n}",
+    "note": "expr.h 126-128: get_data reads the stored word of the Lean object, the computed field Expr.data."
+  },
+  {
+    "id": "K237",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-2.txt",
+    "sha256": "f9890a4e05a7530b1792efab5c12dd57512941693a7e730f057b67f7b5407c63",
+    "start": 429,
+    "end": 520,
+    "quote": "inline unsigned hash(expr const & e) {\n    unsigned r = static_cast<unsigned>(get_data(e));",
+    "note": "expr.h 131-132: the hash is the low 32 bits of the word. Mirrored as dHash."
+  },
+  {
+    "id": "K238",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-2.txt",
+    "sha256": "f9890a4e05a7530b1792efab5c12dd57512941693a7e730f057b67f7b5407c63",
+    "start": 1132,
+    "end": 1215,
+    "quote": "inline bool has_fvar(expr const & e) {\n    bool r = ((get_data(e) >> 40) & 1) == 1;",
+    "note": "expr.h 152-153: has_fvar reads bit 40. Mirrored as dHasFVar; exact by hasFVar_data and occFVar_iff."
+  },
+  {
+    "id": "K239",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-2.txt",
+    "sha256": "f9890a4e05a7530b1792efab5c12dd57512941693a7e730f057b67f7b5407c63",
+    "start": 969,
+    "end": 1054,
+    "quote": "inline bool has_mvar(expr const & e) { return has_expr_mvar(e) || has_univ_mvar(e); }",
+    "note": "expr.h 149: has_mvar is the or of bits 41 and 42, the test check_no_metavar uses. Mirrored in checkNoMVarNoFVar."
+  },
+  {
+    "id": "K240",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-2.txt",
+    "sha256": "f9890a4e05a7530b1792efab5c12dd57512941693a7e730f057b67f7b5407c63",
+    "start": 1664,
+    "end": 1747,
+    "quote": "inline bool has_loose_bvars(expr const & e) { return get_loose_bvar_range(e) > 0; }",
+    "note": "expr.h 316: has_loose_bvars is the range test. Exact by lbr_spec and range_data."
+  },
+  {
+    "id": "K241",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 220,
+    "end": 536,
+    "quote": "if (!is_shared(a) || !is_shared(b))\n            return false;\n        if (!m_cache)\n            m_cache = new cache();\n        std::pair<lean_object *, lean_object *> key(a.raw(), b.raw());\n        if (m_cache->find(key) != m_cache->end())\n            return true;\n        m_cache->insert(key);\n        return false;",
+    "note": "expr_eq_fn.cpp 34-42: the pointer-pair cache answers true on any pair seen before, including one still being compared. Mirrored by the oracles shared and hit of EqOracles; sound by the invariant in spec_all."
+  },
+  {
+    "id": "K242",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 619,
+    "end": 756,
+    "quote": "if (is_eqp(a, b))          return true;\n        if (hash(a) != hash(b))    return false;\n        if (a.kind() != b.kind())  return false;",
+    "note": "expr_eq_fn.cpp 45-47: pointer, hash and kind shortcuts. Mirrored in eqApply; hashSound_data shows the hash shortcut only answers false on unequal terms."
+  },
+  {
+    "id": "K243",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 1162,
+    "end": 1230,
+    "quote": "if (!root && check_cache(a, b)) {\n            return true;\n        }",
+    "note": "expr_eq_fn.cpp 56-58: the cache is not consulted at the root, and only for compound kinds."
+  },
+  {
+    "id": "K244",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 1679,
+    "end": 2211,
+    "quote": "case expr_kind::App: {\n            if (!apply(app_arg(a), app_arg(b))) return false;\n            expr const * curr_a = &app_fn(a);\n            expr const * curr_b = &app_fn(b);\n            while (true) {\n                if (!is_app(*curr_a)) break;\n                if (!is_app(*curr_b)) return false;\n                if (!apply(app_arg(*curr_a), app_arg(*curr_b))) return false;\n                curr_a = &app_fn(*curr_a);\n                curr_b = &app_fn(*curr_b);\n            }\n            return apply(*curr_a, *curr_b);\n        }",
+    "note": "expr_eq_fn.cpp 85-97: the application loop. Mirrored as eqLoop."
+  },
+  {
+    "id": "K245",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 2362,
+    "end": 2558,
+    "quote": "apply(binding_body(a), binding_body(b)) &&\n                (!CompareBinderInfo || binding_name(a) == binding_name(b)) &&\n                (!CompareBinderInfo || binding_info(a) == binding_info(b));",
+    "note": "expr_eq_fn.cpp 101-103: binder names and binder information are compared only by is_bi_equal. Proved: isEqual_iff (equality after erase), isBiEqual_iff (equality)."
+  },
+  {
+    "id": "K246",
+    "source": "lean4-470d5ce-expr_eq_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn/excerpt.txt",
+    "sha256": "9cc14cf0c1d523a69762562e8ca2517744aa36ea7578a1d30b51cfa45a26fcd0",
+    "start": 3007,
+    "end": 3145,
+    "quote": "extern \"C\" LEAN_EXPORT uint8 lean_expr_eqv(b_obj_arg a, b_obj_arg b) {\n    return expr_eq_fn<false>()(TO_REF(expr, a), TO_REF(expr, b));\n}",
+    "note": "expr_eq_fn.cpp 130-132: Expr.eqv is is_equal, the entry tests/ExprDataDiff.lean calls."
+  },
+  {
+    "id": "K247",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 220,
+    "end": 288,
+    "quote": "def Expr.Data.hash (c : Expr.Data) : UInt64 :=\n  c.toUInt32.toUInt64",
+    "note": "Expr.lean 137-138: the hash accessor. Mirrored as dHash."
+  },
+  {
+    "id": "K248",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 446,
+    "end": 614,
+    "quote": "def Expr.Data.looseBVarRange (c : Expr.Data) : UInt32 :=\n  (c.shiftRight 44).toUInt32\n\ndef Expr.Data.hasFVar (c : Expr.Data) : Bool :=\n  ((c.shiftRight 40).land 1) == 1",
+    "note": "Expr.lean 146-150: the range and has_fvar accessors. Mirrored as dRange, dHasFVar."
+  },
+  {
+    "id": "K249",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 1063,
+    "end": 1257,
+    "quote": "| .const n lvls => mkData (mixHash 5 <| mixHash (hash n) (hash lvls)) 0 0 false false (lvls.any Level.hasMVar) (lvls.any Level.hasParam)\n    | .bvar idx => mkData (mixHash 7 <| hash idx) (idx+1)",
+    "note": "Expr.lean 473-474: the computed field for constants and bound variables; the level flags come from the cached level flags (TB-K-LEVELDATA). Mirrored as data."
+  },
+  {
+    "id": "K250",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 1706,
+    "end": 1743,
+    "quote": "| .app f a => mkAppData f.data a.data",
+    "note": "Expr.lean 485: applications go through lean_expr_mk_app_data."
+  },
+  {
+    "id": "K251",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 1933,
+    "end": 2227,
+    "quote": "(max t.data.looseBVarRange.toNat (b.data.looseBVarRange.toNat - 1))\n        d\n        (t.data.hasFVar || b.data.hasFVar)\n        (t.data.hasExprMVar || b.data.hasExprMVar)\n        (t.data.hasLevelMVar || b.data.hasLevelMVar)\n        (t.data.hasLevelParam || b.data.hasLevelParam)\n    | .forallE",
+    "note": "Expr.lean 489-495: a binder lowers the body's range by one and ors the flags. Mirrored as data; range exact by range_data."
+  },
+  {
+    "id": "K252",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
+    "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
+    "start": 2676,
+    "end": 2803,
+    "quote": "@[export lean_expr_hash] def hashEx : Expr → UInt64 := hash\n@[export lean_expr_has_fvar] def hasFVarEx : Expr → Bool := hasFVar",
+    "note": "Expr.lean 607-608: the exports the C++ calls (K230)."
+  },
+  {
+    "id": "K253",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-4.txt",
+    "sha256": "f7c572ee57378ea13242c8afa37c9233af3547c6411a3c5b5b0ca5d1b672ed23",
+    "start": 220,
+    "end": 565,
+    "quote": "static void check_no_metavar(environment const & env, name const & n, expr const & e) {\n    if (has_metavar(e))\n        throw declaration_has_metavars_exception(env, n, e);\n}\n\nstatic void check_no_fvar(environment const & env, name const & n, expr const & e) {\n    if (has_fvar(e))\n        throw declaration_has_free_vars_exception(env, n, e);\n}",
+    "note": "environment.cpp 87-95: the closure check the CVE-2026-72711 fix added to add_opaque reads only the cached flags. Mirrored as checkNoMVarNoFVar; exact by checkNoMVarNoFVar_iff; consequence check_instantiateRevFV."
+  },
+  {
+    "id": "K254",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-2.txt",
+    "sha256": "17fdd4bdda987dda595c151b0ce9b944e43fa2b58bb2acd6b9e1fdab7bf85dd5",
+    "start": 220,
+    "end": 364,
+    "quote": "expr instantiate(expr const & a, unsigned s, unsigned n, expr const * subst) {\n    if (s >= get_loose_bvar_range(a) || n == 0)\n        return a;",
+    "note": "instantiate.cpp 15-17: instantiate exits early on the cached range. Justified by instantiate1_of_lbr and instantiateRevFV_of_lbr."
+  },
+  {
+    "id": "K255",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-3.txt",
+    "sha256": "4058ed85461f15c7a94e5ca1f5b57fb095528d62e42ca83339acbd9940c78295",
+    "start": 879,
+    "end": 964,
+    "quote": "if (!(is_geq(m_result_level, sort_level(s)) || normalizes_to_zero(m_result_level))) {",
+    "note": "inductive.cpp 482: the field-universe test. Mirrored as fieldLevelOk (Formalization/Kernel/InductiveElim.lean); sound by fieldLevelOk_sound; agrees with the kernel on 4630 declarations (tests/InductiveGateDiff.lean)."
+  },
+  {
+    "id": "K256",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-3.txt",
+    "sha256": "4058ed85461f15c7a94e5ca1f5b57fb095528d62e42ca83339acbd9940c78295",
+    "start": 1413,
+    "end": 1561,
+    "quote": "if (m_ind_types.size() > 1) {\n            /* Mutually recursive inductive predicates only eliminate into Prop. */\n            return true;\n        }",
+    "note": "inductive.cpp 529-532: elim_only_at_universe_zero refuses large elimination to mutual predicates. Mirrored as elimOnlyAtZero; exact by elimOnlyAtZero_eq_false_iff."
+  },
+  {
+    "id": "K257",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-3.txt",
+    "sha256": "4058ed85461f15c7a94e5ca1f5b57fb095528d62e42ca83339acbd9940c78295",
+    "start": 2010,
+    "end": 2254,
+    "quote": "m_ind_types.size() == 1 &&              /* It is not a mutual declaration (for simplicity, we don't gain anything by supporting K in mutual declarations. */\n            normalizes_to_zero(m_result_level) &&   /* It is an inductive predicate. */",
+    "note": "inductive.cpp 599-600: the K target uses normalizes_to_zero, not the syntactic is_zero (the differential test distinguishes them). Mirrored as kTarget; exact by kTarget_iff."
+  },
+  {
+    "id": "K258",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-3.txt",
+    "sha256": "4058ed85461f15c7a94e5ca1f5b57fb095528d62e42ca83339acbd9940c78295",
+    "start": 220,
+    "end": 430,
+    "quote": "bool ok = args.size() == nparams && offset >= nparams && const_levels(fn) == lvls;\n                    for (unsigned i = 0; ok && i < nparams; i++)\n                        ok = is_bvar(args[i], offset - 1 - i);",
+    "note": "inductive.cpp 153-155: the uniform-parameter test, mirrored with isBVarAt as is_bvar(e, i) (Formalization/Kernel/InductiveUniform.lean)."
   }
 ];
 
