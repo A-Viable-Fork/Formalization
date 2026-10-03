@@ -17,6 +17,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 - `CONTRACT.md`: what each status means, the crux record, statement fidelity, subsumption and sublation, accountability.
 - `DISCLOSURE.md`: tools and computational resources.
 - `TRUSTED-BASE.md`: generated; do not edit.
+- `OUTBOUND.md`: findings that may go upstream, held until signed off.
 - `reports/`: dated reports, starting with the pipeline smoke test.
 
 ## Scripts
