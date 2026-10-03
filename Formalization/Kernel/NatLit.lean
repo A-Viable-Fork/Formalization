@@ -1009,3 +1009,180 @@ theorem natShiftr_canon {x y : Nat} (hfit : x < 2 ^ 2 ^ k) :
       canon_of_lt (Nat.two_pow_pos k)]
 
 end Prims
+
+/-! ## `reduce_nat` agrees with the Prelude -/
+
+section Reduce
+variable {k : Nat} {G : Gmp} {wb M : Nat} {whnf : Expr → Expr}
+
+theorem isConstNamed_const (n : Name) : isConstNamed (.const n []) n = true := by
+  simp [isConstNamed]
+
+theorem eq_const_of_isConstNamed {g : Expr} {n : Name} (h : isConstNamed g n = true) :
+    g = .const n [] := by
+  unfold isConstNamed at h
+  split at h
+  · rename_i m; rw [beq_iff_eq.mp h]
+  · cases h
+
+theorem canon_one (hk : uintMax < 2 ^ k) : canon k 1 = .small 1 :=
+  canon_of_lt (Nat.lt_of_le_of_lt (by decide : 1 ≤ uintMax) hk)
+
+theorem uintObj_eq (hG : G.Spec k) (hk : uintMax < 2 ^ k) : uintObj k G = canon k uintMax :=
+  usizeToNat_eq hG (lt_word_of_lt hk)
+
+theorem isZeroObj_canon (x : Nat) : isZeroObj (canon k x) = decide (x = 0) := by
+  rcases canon_cases k x with ⟨_, ex⟩ | ⟨hx, ex⟩ <;> rw [ex]
+  · cases x <;> rfl
+  · cases x with
+    | zero => exact absurd hx (Nat.not_le.mpr (Nat.two_pow_pos k))
+    | succ x => rfl
+
+variable (k G wb M whnf)
+
+/-- The constants `reduce_nat` handles with two arguments, in the order it tests them. -/
+def natOps : List Name :=
+  [natAddN, natSubN, natMulN, natPowN, natGcdN, natModN, natDivN, natBeqN, natBleN, natLandN,
+   natLorN, natXorN, natShiftLeftN, natShiftRightN]
+
+/-- What unfolding the Prelude definition of the constant `n` on the numerals `x`, `y` yields,
+as a kernel term. -/
+def prelude2 (n : Name) (x y : Nat) : Expr :=
+  if n = natAddN then .lit (Nat.add x y)
+  else if n = natSubN then .lit (Nat.sub x y)
+  else if n = natMulN then .lit (Nat.mul x y)
+  else if n = natPowN then .lit (Nat.pow x y)
+  else if n = natGcdN then .lit (Nat.gcd x y)
+  else if n = natModN then .lit (Nat.mod x y)
+  else if n = natDivN then .lit (Nat.div x y)
+  else if n = natBeqN then boolExpr (Nat.beq x y)
+  else if n = natBleN then boolExpr (Nat.ble x y)
+  else if n = natLandN then .lit (Nat.land x y)
+  else if n = natLorN then .lit (Nat.lor x y)
+  else if n = natXorN then .lit (Nat.xor x y)
+  else if n = natShiftLeftN then .lit (Nat.shiftLeft x y)
+  else .lit (Nat.shiftRight x y)
+
+variable {k G wb M whnf}
+variable {a b : Expr} {x y : Nat} (hG : G.Spec k) (ha : litExt (whnf a) = some x)
+  (hb : litExt (whnf b) = some y)
+include hG ha hb
+
+theorem reduceNat_add : reduceNat k G wb M whnf (.app (.app (.const natAddN []) a) b) =
+    if M < sizeBytes G wb (canon k (Nat.add x y)) then .exc else .val (.lit (Nat.add x y)) := by
+  show reduceBin k G wb M whnf (natAdd k G) true a b = _
+  simp only [reduceBin, ha, hb, natAdd_canon hG, canon_val, Bool.true_and, decide_eq_true_eq]
+
+theorem reduceNat_sub : reduceNat k G wb M whnf (.app (.app (.const natSubN []) a) b) =
+    if M < sizeBytes G wb (canon k (Nat.sub x y)) then .exc else .val (.lit (Nat.sub x y)) := by
+  show reduceBin k G wb M whnf (natSub k G) true a b = _
+  simp only [reduceBin, ha, hb, natSub_canon hG, canon_val, Bool.true_and, decide_eq_true_eq]
+
+theorem reduceNat_mul : reduceNat k G wb M whnf (.app (.app (.const natMulN []) a) b) =
+    if M < sizeBytes G wb (canon k (Nat.mul x y)) then .exc else .val (.lit (Nat.mul x y)) := by
+  show reduceBin k G wb M whnf (natMul k G) true a b = _
+  simp only [reduceBin, ha, hb, natMul_canon hG, canon_val, Bool.true_and, decide_eq_true_eq]
+
+theorem reduceNat_gcd : reduceNat k G wb M whnf (.app (.app (.const natGcdN []) a) b) =
+    .val (.lit (Nat.gcd x y)) := by
+  show reduceBin k G wb M whnf (natGcd k G) false a b = _
+  simp only [reduceBin, ha, hb, natGcd_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_mod : reduceNat k G wb M whnf (.app (.app (.const natModN []) a) b) =
+    .val (.lit (Nat.mod x y)) := by
+  show reduceBin k G wb M whnf (natMod k G) false a b = _
+  simp only [reduceBin, ha, hb, natMod_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_div : reduceNat k G wb M whnf (.app (.app (.const natDivN []) a) b) =
+    .val (.lit (Nat.div x y)) := by
+  show reduceBin k G wb M whnf (natDiv k G) false a b = _
+  simp only [reduceBin, ha, hb, natDiv_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_land : reduceNat k G wb M whnf (.app (.app (.const natLandN []) a) b) =
+    .val (.lit (Nat.land x y)) := by
+  show reduceBin k G wb M whnf (natLand k G) false a b = _
+  simp only [reduceBin, ha, hb, natLand_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_lor : reduceNat k G wb M whnf (.app (.app (.const natLorN []) a) b) =
+    .val (.lit (Nat.lor x y)) := by
+  show reduceBin k G wb M whnf (natLor k G) false a b = _
+  simp only [reduceBin, ha, hb, natLor_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_xor : reduceNat k G wb M whnf (.app (.app (.const natXorN []) a) b) =
+    .val (.lit (Nat.xor x y)) := by
+  show reduceBin k G wb M whnf (natXor k G) false a b = _
+  simp only [reduceBin, ha, hb, natXor_canon hG, canon_val, Bool.false_and, Bool.false_eq_true,
+    ↓reduceIte]
+
+theorem reduceNat_beq : reduceNat k G wb M whnf (.app (.app (.const natBeqN []) a) b) =
+    .val (boolExpr (Nat.beq x y)) := by
+  show reducePred k whnf (natEq G) a b = _
+  simp only [reducePred, ha, hb, natEq_canon hG]
+
+theorem reduceNat_ble : reduceNat k G wb M whnf (.app (.app (.const natBleN []) a) b) =
+    .val (boolExpr (Nat.ble x y)) := by
+  show reducePred k whnf (natLe G) a b = _
+  simp only [reducePred, ha, hb, natLe_canon hG]
+
+theorem reduceNat_pow (hk : uintMax < 2 ^ k) :
+    reduceNat k G wb M whnf (.app (.app (.const natPowN []) a) b) =
+    if uintMax < y then .exc
+    else if 1 < x ∧ y ≠ 0 ∧ M / y < sizeBytes G wb (canon k x) then .exc
+    else .val (.lit (Nat.pow x y)) := by
+  show reducePow k G wb M whnf a b = _
+  simp only [reducePow, ha, hb, uintObj_eq hG hk, natLt_canon hG, ← canon_one hk, canon_val,
+    decide_eq_true_eq, Bool.and_eq_true, and_assoc]
+  split
+  · rfl
+  · rename_i hu
+    split
+    · rfl
+    · rw [natPow_canon hG (Nat.le_of_not_lt hu) hk]; simp only [canon_val]
+
+theorem reduceNat_shiftLeft (hk : uintMax < 2 ^ k) :
+    reduceNat k G wb M whnf (.app (.app (.const natShiftLeftN []) a) b) =
+    if x ≠ 0 ∧ uintMax < y then .exc
+    else if x ≠ 0 ∧ M < sizeBytes G wb (canon k x) + y / 8 + 1 then .exc
+    else .val (.lit (Nat.shiftLeft x y)) := by
+  show reduceShiftLeft k G wb M whnf a b = _
+  simp only [reduceShiftLeft, ha, hb, isZeroObj_canon, uintObj_eq hG hk, natLt_canon hG,
+    canon_val, decide_eq_true_eq]
+  cases Nat.eq_zero_or_pos x with
+  | inl h0 =>
+    subst h0
+    simp only [ne_eq, not_true_eq_false, false_and, ↓reduceIte]
+    rw [runShiftl, natShiftl_canon hG (.inl rfl) hk]; simp only [canon_val]
+  | inr hpos =>
+    have hx0 : x ≠ 0 := Nat.ne_of_gt hpos
+    simp only [hx0, ne_eq, not_false_eq_true, true_and, ↓reduceIte]
+    split
+    · rfl
+    · rename_i hu
+      split
+      · rfl
+      · rw [runShiftl, natShiftl_canon hG (.inr (Nat.le_of_not_lt hu)) hk]; simp only [canon_val]
+
+theorem reduceNat_shiftRight (hfit : x < 2 ^ 2 ^ k) :
+    reduceNat k G wb M whnf (.app (.app (.const natShiftRightN []) a) b) =
+      .val (.lit (Nat.shiftRight x y)) ∨
+    (reduceNat k G wb M whnf (.app (.app (.const natShiftRightN []) a) b) = .abort ∧
+      2 ^ (uintMax + 1) ≤ x) := by
+  show reduceShiftr k G whnf a b = _ ∨ (reduceShiftr k G whnf a b = _ ∧ _)
+  simp only [reduceShiftr, ha, hb]
+  rcases natShiftr_canon hG (y := y) hfit with h | ⟨h, hx⟩
+  · left; rw [h]; simp only [canon_val]
+  · right; rw [h]; exact ⟨rfl, hx⟩
+
+omit hb in
+theorem reduceNat_succ (hk : uintMax < 2 ^ k) :
+    reduceNat k G wb M whnf (.app (.const natSuccN []) a) =
+    if M < sizeBytes G wb (canon k (Nat.succ x)) then .exc else .val (.lit (Nat.succ x)) := by
+  show reduceSucc k G wb M whnf a = _
+  simp only [reduceSucc, ha, ← canon_one hk, natAdd_canon hG, canon_val]
+
+end Reduce
