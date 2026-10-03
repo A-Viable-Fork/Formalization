@@ -130,7 +130,22 @@
     "Formalization.Kernel.ExprData.hasLevelMVar_exact",
     "Formalization.Kernel.ExprData.depth_clamped",
     "Formalization.Kernel.ExprData.binder_examples",
-    "Formalization.Kernel.ExprData.badCache"
+    "Formalization.Kernel.ExprData.badCache",
+    "Formalization.Kernel.LevelAdditive.normalizeFlag_false",
+    "Formalization.Kernel.LevelAdditive.normalizeFlag_true",
+    "Formalization.Kernel.LevelAdditive.isGeqWith_normalize",
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_eq",
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_of_pin",
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_sound",
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_of_pin",
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_of_patched",
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_sound",
+    "Formalization.Kernel.LevelAdditive.complete_imaxNZ_add",
+    "Formalization.Kernel.LevelAdditive.isGeqAddK_of_pin",
+    "Formalization.Kernel.LevelAdditive.isGeqAddK_sound",
+    "Formalization.Kernel.LevelAdditive.isEquivalentAddK_of_pin",
+    "Formalization.Kernel.LevelAdditive.isEquivalentAddK_sound",
+    "Formalization.Kernel.LevelAdditive.complete_imaxNZ_addK"
   ],
   "definition_names": [],
   "permitted_axioms": [
