@@ -1,0 +1,109 @@
+ a sort, and return the corresponding sort.
+    If \c e is not a sort, then the whnf procedure is invoked.
+
+    \remark \c s is used to extract position (line number information) when an
+    error message is produced */
+expr type_checker::ensure_sort_core(expr e, expr const & s) {
+    if (is_sort(e))
+        return e;
+    auto new_e = whnf(e);
+    if (is_sort(new_e)) {
+        return new_e;
+    } else {
+        throw type_expected_exception(env(), m_lctx, s);
+    }
+}
+
+/** \brief Similar to \c ensure_sort, but makes sure \c e "is" a Pi. */
+expr type_checker::ensure_pi_core(expr e, expr const & s) {
+    if (is_pi(e))
+        return e;
+    auto new_e = whnf(e);
+    if (is_pi(ne
+
+[...]
+
+le");
+    }
+}
+
+expr type_checker::infer_constant(expr const & e, bool infer_only) {
+    constant_info info = env().get(const_name(e));
+    auto const & ps = info.get_lparams();
+    auto const & ls = const_levels(e);
+    if (length(ps) != length(ls))
+        throw kernel_exception(env(), sstream() << "incorrect number of universe levels parameters for '"
+                               << const_name(e) << "', #"
+                               << length(ps)  << " expected, #" << length(ls) << " provided");
+    if (!infer_only) {
+        if (info.is_unsafe() && m_definitio
+
+[...]
+
+ation, safe declaration must not contain partial declaration '"
+                                   << const_name(e) << "'");
+        }
+        for (level const & l : ls) {
+            check_level(l);
+        }
+    }
+    return instantiate_type_lparams(info, ls);
+}
+
+expr type_checker::infer_lambda(expr const & _e, bool infer_only) {
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    expr e = _e;
+    while (is_lambda(e)) {
+        expr d    = instantiate_r
+
+[...]
+
+r), mk_proj(I_name, i, proj_expr(e)));
+        } else {
+            r = binding_body(r);
+        }
+    }
+    r = whnf(r);
+    if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);
+    r = binding_domain(r);
+    if (is_prop_type && !is_prop(r))
+        throw invalid_proj_exception(env(), m_lctx, e);
+    return r;
+}
+
+static size_t nat_size_in_bytes(nat const & n) { return lean_nat_size_in_bytes(n.raw()); }
+
+/* Throw a kernel exception when a `Nat` numeral is la
+
+[...]
+
+*/
+bool type_checker::is_prop(expr const & e) {
+    expr s = ensure_sort(infer_type(e));
+    // The level must be tested for zero up to normalization: `imax 1 0` denotes `Prop` without
+    // being syntactically `zero`. Comparing `s` against `Prop` syntactically instead would let
+    // `infer_proj` extract non-proof data out of a proof, contradicting proof irrelevance.
+    return normalizes_to_zero(sort_level(s));
+}
+
+/** \brief Apply normalizer extensions to \c e.
+    If `cheap == true`, then we don't perform delta-reduction when reducing major premise. */
+optional<expr> type_checker:
+
+[...]
+
+s are definitionally equal due to proof irrelevant.
+    Return false otherwise. */
+lbool type_checker::is_def_eq_proof_irrel(expr const & t, expr const & s) {
+    // Proof irrelevance support for Prop (aka Type.{0})
+    expr t_type = infer_type(t);
+    if (!is_prop(t_type))
+        return l_undef;
+    expr s_type = infer_type(s);
+    return to_lbool(is_def_eq(t_type, s_type));
+}
+
+bool type_checker::failed_before(expr const & t, expr const & s) const {
+    if (hash(t) < hash(s)) {
+        return m_st->m_failure.fi

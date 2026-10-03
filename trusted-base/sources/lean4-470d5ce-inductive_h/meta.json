@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-inductive_h",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.h",
+    "sha256": "61bd41532dc7bd3c0632130c3bf718975094be36740cd1189f1885e6656d398a",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt.txt",
+      "sha256": "c9d4f20fab5c296d772fda3380c83da62520cceacb91c1a61171cd292507fe8d",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types, recursor reduction helpers. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.h, sha256 61bd41532dc7bd3c0632130c3bf718975094be36740cd1189f1885e6656d398a."
+    }
+  ]
+}
