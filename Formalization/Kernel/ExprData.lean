@@ -50,8 +50,9 @@ What is proved:
 Scope. Names are lists of strings, free and metavariable ids are `Nat`, a metadata map is a list
 of pairs, and levels are any type `L` with decidable equality; their hashes and the two level
 flags are parameters, so nothing here depends on them. The level flags are exact by
-TB-K-LEVELDATA (Formalization/Kernel/LevelData.lean, `hasParam_data`, `hasMVar_data`), proved on
-a separate branch; combined, the expression level flags are exact occurrence tests. Pointer
+TB-K-LEVELDATA (Formalization/Kernel/LevelData.lean, `hasParam_data`, `hasMVar_data`); combined,
+the expression level flags are exact occurrence tests (`hasLevelParam_exact`,
+`hasLevelMVar_exact`). Pointer
 equality and the pointer-keyed cache of `expr_eq_fn` are oracles constrained only by soundness.
 What is proved is the mirror; its faithfulness rests on reading the source and on
 tests/ExprDataDiff.lean, which compares the packed word, the accessors, `Expr.eqv`,

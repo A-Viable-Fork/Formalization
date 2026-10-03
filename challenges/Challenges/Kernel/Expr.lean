@@ -145,6 +145,15 @@ def anyConst (p : Name → Bool) : Expr → Bool
   | .mdata e | .proj _ _ e => anyConst p e
   | _ => false
 
+/-- Some free variable satisfies `p`. -/
+def anyFVar (p : Nat → Bool) : Expr → Bool
+  | .fvar x => p x
+  | .app f a => anyFVar p f || anyFVar p a
+  | .lam t b | .pi t b => anyFVar p t || anyFVar p b
+  | .letE t v b => anyFVar p t || anyFVar p v || anyFVar p b
+  | .mdata e | .proj _ _ e => anyFVar p e
+  | _ => false
+
 end Expr
 
 end Formalization.Kernel.Expr
