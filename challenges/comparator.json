@@ -13,7 +13,20 @@
     "Formalization.Kernel.LevelNormalize.normalize_sort_indep",
     "Formalization.Kernel.LevelNormalize.eval_normalizeK",
     "Formalization.Kernel.LevelNormalize.isEquivalent_sound",
-    "Formalization.Kernel.LevelNormalize.isEquivalentK_sound"
+    "Formalization.Kernel.LevelNormalize.isEquivalentK_sound",
+    "Formalization.Kernel.DefEqCache.lookup_storeAll",
+    "Formalization.Kernel.DefEqCache.lookup_symm",
+    "Formalization.Kernel.DefEqCache.lookup_storeAll_congr",
+    "Formalization.Kernel.DefEqCache.runDefEq_eq",
+    "Formalization.Kernel.DefEqCache.preFix_closure",
+    "Formalization.Kernel.DefEqCache.preFix_order",
+    "Formalization.Kernel.DefEqCache.fixed_order",
+    "Formalization.Kernel.DefEqCache.exD_symm",
+    "Formalization.Kernel.NestedGuard.checkNoNestedAux_iff",
+    "Formalization.Kernel.NestedGuard.guardDecl_iff",
+    "Formalization.Kernel.NestedGuard.guardDecl_restore_hyp",
+    "Formalization.Kernel.NestedGuard.preFix_accepts",
+    "Formalization.Kernel.NestedGuard.constOnly_misses"
   ],
   "definition_names": [],
   "permitted_axioms": [

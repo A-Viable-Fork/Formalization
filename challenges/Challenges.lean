@@ -18,3 +18,6 @@ A change here is a change to what the repository claims. Review it as such.
 import Challenges.Kernel.Level
 import Challenges.Kernel.LevelGeq
 import Challenges.Kernel.LevelNormalize
+import Challenges.Kernel.Expr
+import Challenges.Kernel.DefEqCache
+import Challenges.Kernel.NestedGuard
