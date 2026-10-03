@@ -37,7 +37,7 @@ What is proved, for every word size `k + 1` with `UINT_MAX < 2 ^ k` (the 64-bit 
   recursion for `land`, `lor`, `xor`).
 * `reduceNat` fires only on `Nat.succ` applied to one argument or on one of the fourteen
   constants applied to two, each argument reducing under `whnf` to a literal or `Nat.zero`
-  (`reduceNat_val`, `reduceNat_exc`, `reduceNat_abort`), and when it returns a term, the term
+  (`reduceNat_fires`), and when it returns a term, the term
   is the literal (or `Bool` constructor) of the Prelude function (`reduceNat_val`). For each
   constant, the outcome is computed exactly (`reduceNat_add` and the rest): a guard can only
   raise an exception, never change a value.
