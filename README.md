@@ -37,6 +37,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 | `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/comparator-attacks.sh` | adversarial cases against `lake comparator`: thirteen statement-match attacks rejected or correctly accepted, and the trust-boundary attacks B1 and B2 asserted as accepted, with the `--challenge-from-export` mitigation rejecting B1 |
+| `scripts/gold.sh [export\|judge] [dir]` | the gold standard on our own theorems: exports the hand-written challenges in `challenges/` from an isolated copy, then runs `lake comparator --challenge-from-export --paranoid` against the closed library, plus two stronger challenges that must be rejected (CI jobs `challenge` and `gold`) |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
 Run `node scripts/check.mjs --check` before every commit. CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls on every push.
