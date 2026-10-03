@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install elan and bubblewrap
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           # Ubuntu 24.04 restricts unprivileged user namespaces, which bwrap needs.
@@ -115,7 +115,7 @@ jobs:
           test ! -e challenges/.lake
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build and export the challenges
         run: scripts/gold.sh export "$RUNNER_TEMP/gold"
@@ -138,7 +138,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install elan and bubblewrap
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
