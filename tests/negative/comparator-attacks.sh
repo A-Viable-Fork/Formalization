@@ -13,12 +13,16 @@
 # paths each sandboxed step can read.
 #
 # Usage: tests/negative/comparator-attacks.sh [workdir]   (elan's lake on PATH, bubblewrap)
+# PARTS="A B B3" (default all) selects sections.
 set -u
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=${1:-$(mktemp -d)}
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 LEANBIN=$(dirname "$(cd "$ROOT" && elan which lean)")
 fail=0
+PARTS=${PARTS:-A B B3}
+FLAGS=${FLAGS:-}   # e.g. FLAGS=--paranoid
+part() { case " $PARTS " in *" $1 "*) return 0;; esac; return 1; }
 
 CFG='{"challenge_module":"Challenge","solution_module":"Solution","theorem_names":["t"],"definition_names":[],
  "permitted_axioms":["propext","Quot.sound","Classical.choice"]}'
@@ -39,7 +43,7 @@ mkpkg() {  # mkpkg dir solution-body challenge-body [extra-lib-name extra-lib-bo
 
 expect() {  # expect name want(accept|reject) message-regex dir [extra lake args]
   local name=$1 want=$2 re=$3 dir=$4; shift 4
-  (cd "$dir" && timeout 1800 lake comparator "$@" > out.log 2>&1); local rc=$?
+  (cd "$dir" && timeout 1800 lake comparator $FLAGS "$@" > out.log 2>&1); local rc=$?
   local ok=1
   if [ "$want" = accept ] && [ $rc -ne 0 ]; then ok=0; fi
   if [ "$want" = reject ] && [ $rc -ne 1 ]; then ok=0; fi
@@ -50,6 +54,7 @@ expect() {  # expect name want(accept|reject) message-regex dir [extra lake args
 }
 
 # ---------- Part A: the statement match ----------
+if part A; then
 
 # A1. Redefine a definition the statement mentions (the challenge's claim is false).
 CH='def f (n : Nat) : Nat := n + 1
@@ -76,7 +81,7 @@ theorem t : f 1 = 5 := sorry'
 mkpkg "$WORK/a3" 'def g (_ : Nat) : Nat := 4
 def f (n : Nat) : Nat := g n + 1
 theorem t : f 1 = 5 := rfl' "$CH"
-expect A3-auxiliary-definition-changed reject "Const does not match between challenge and target 'g'" "$WORK/a3"
+expect A3-auxiliary-definition-changed reject "Const does not match between challenge and target '[fg]'" "$WORK/a3"
 
 # A4. Notation: the solution rebinds `+` so the same text elaborates to multiplication.
 CH='theorem t (a : Nat) : a + 1 = 1 + a := sorry'
@@ -169,11 +174,14 @@ run_meta do
   addDecl (.thmDecl th)' "$CH"
 expect A8c-private-name-forged-same accept "Your solution is okay" "$WORK/a8c"
 
-# ---------- Part B: who builds the challenge ----------
+fi
 
+# ---------- Part B: who builds the challenge ----------
 TRUSTED_CH='theorem t (a b : Nat) : a + b = b + a := sorry'
 WEAK_CH='theorem t (a b : Nat) : a + b = a + b := sorry'
 WEAK_SOL='theorem t (a b : Nat) : a + b = a + b := rfl'
+if part B; then
+
 
 # B1. Challenge.lean and comparator.json are byte-identical to the trusted ones; the
 # solver's lakefile points the Challenge library at another source directory.
@@ -211,18 +219,21 @@ expect B2-forged-build-cache accept "Your solution is okay" "$WORK/b2"
 if cmp -s "$WORK/b2/Challenge.lean" <(printf '%s\n' "$TRUSTED_CH"); then
   echo "     (B2: Challenge.lean on disk is the trusted text)"; fi
 
+fi
+
+if part B3; then
 # B3. Host paths visible to each sandboxed step. A canary in /var/tmp and one in /run
 # (both hidden from build and export by forbiddenPaths) are probed from the lakefile
 # (dependency resolution, which also has the network) and from the solution (build).
 CAN=comparator-canary-$$
 echo secret > "/var/tmp/$CAN" 2>/dev/null; echo secret > "/run/$CAN" 2>/dev/null
 mkpkg "$WORK/b3" "$WEAK_SOL
-#eval do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={← System.FilePath.pathExists \"/run/$CAN\"} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
+#eval show IO Unit from do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={← System.FilePath.pathExists \"/run/$CAN\"} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
 rm -f "$WORK/b3/lakefile.toml"
 cat > "$WORK/b3/lakefile.lean" <<EOF
 import Lake
 open Lake DSL
-#eval do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={← System.FilePath.pathExists "/run/$CAN"} etc={← System.FilePath.pathExists "/etc/passwd"}"
+#eval show IO Unit from do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={← System.FilePath.pathExists "/run/$CAN"} etc={← System.FilePath.pathExists "/etc/passwd"}"
 package neg
 @[default_target] lean_lib Solution
 lean_lib Challenge
@@ -236,5 +247,6 @@ if grep -q "RESOLVE-PROBE var=true run=true" "$WORK/b3/out.log" \
   echo "PASS B3-resolve-sees-run-and-var: resolve step reads /run and /var; build step does not"
 else echo "FAIL B3-resolve-sees-run-and-var (probe lines above)"; fail=1; fi
 rm -f "/var/tmp/$CAN" "/run/$CAN"
+fi
 
 exit $fail

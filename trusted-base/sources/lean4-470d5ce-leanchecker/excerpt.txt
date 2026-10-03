@@ -1,0 +1,9 @@
+t (args : List String) (silent : Bool) : IO UInt32 := do
+  let [exportFile] := args |
+    throw <| IO.userError s!"Exactly one export file expected but got: {args}"
+  IO.FS.withFile exportFile .read fun handle => do
+    let exportEnv ← LeanExport.parseStream (.ofHandle handle)
+    let env ← Lean.mkEmptyEnvironment
+    let mut kernelEnv := env.toKernelEnv
+    let origConstMap := exportEnv.constMap
+    -- Lean's kernel interprets just the addition of `Quot as adding all of these so adding them
