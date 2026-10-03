@@ -14,3 +14,4 @@ import Formalization.Kernel.DefEqCache
 import Formalization.Kernel.NestedGuard
 import Formalization.Kernel.InductiveElim
 import Formalization.Kernel.InductiveUniform
+import Formalization.Kernel.LevelData
