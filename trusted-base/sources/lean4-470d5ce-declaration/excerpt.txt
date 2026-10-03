@@ -1,0 +1,17 @@
+ recursor_val::get_major_induct() const {
+    unsigned int n = get_major_idx();
+    expr const * t = &(to_constant_val().get_type());
+    for (unsigned int i = 0; i < n; i++) {
+        t = &(binding_body(*t));
+    }
+    t = &(binding_domain(*t));
+    t = &(get_app_fn(*t));
+    return const_name(*t);
+}
+
+
+bool recursor_val::is_k() const { return lean_recursor_k(to_obj_arg()); }
+bool recursor_val::is_unsafe() const { return lean_recursor_is_unsafe(to_obj_arg()); }
+
+bool declaration::is_unsafe() const {
+    switch (kin
