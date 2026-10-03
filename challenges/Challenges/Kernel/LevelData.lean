@@ -53,21 +53,6 @@ def b40 : Nat := 1099511627776
 /-- The largest depth `lean_level_mk_data` accepts. -/
 def maxDepth : Nat := 16777215
 
-/-- `1 << 33`. -/
-def b33 : Nat := 8589934592
-/-- `1 << 40`. -/
-def b40 : Nat := 1099511627776
-/-- The largest depth `lean_level_mk_data` accepts. -/
-def maxDepth : Nat := 16777215
-
-/-- `1 << 40`. -/
-def b40 : Nat := 1099511627776
-/-- The largest depth `lean_level_mk_data` accepts. -/
-def maxDepth : Nat := 16777215
-
-/-- The largest depth `lean_level_mk_data` accepts. -/
-def maxDepth : Nat := 16777215
-
 /-- `lean_level_mk_data(h, depth, hasMVar, hasParam)` once its depth check has passed:
 `(uint32_t) h + (hasMVar << 32) + (hasParam << 33) + (depth << 40)`. -/
 def mkData (h d : Nat) (m p : Bool) : Nat :=
@@ -79,21 +64,6 @@ def dHash (c : Nat) : Nat := c % b32
 def dDepth (c : Nat) : Nat := c / b40 % b32
 /-- `Level.Data.hasMVar`: `((c.shiftRight 32).land 1) == 1`. -/
 def dHasMVar (c : Nat) : Bool := c / b32 % 2 == 1
-/-- `Level.Data.hasParam`: `((c.shiftRight 33).land 1) == 1`. -/
-def dHasParam (c : Nat) : Bool := c / b33 % 2 == 1
-
-/-- `Level.Data.depth`: `(c.shiftRight 40).toUInt32`. -/
-def dDepth (c : Nat) : Nat := c / b40 % b32
-/-- `Level.Data.hasMVar`: `((c.shiftRight 32).land 1) == 1`. -/
-def dHasMVar (c : Nat) : Bool := c / b32 % 2 == 1
-/-- `Level.Data.hasParam`: `((c.shiftRight 33).land 1) == 1`. -/
-def dHasParam (c : Nat) : Bool := c / b33 % 2 == 1
-
-/-- `Level.Data.hasMVar`: `((c.shiftRight 32).land 1) == 1`. -/
-def dHasMVar (c : Nat) : Bool := c / b32 % 2 == 1
-/-- `Level.Data.hasParam`: `((c.shiftRight 33).land 1) == 1`. -/
-def dHasParam (c : Nat) : Bool := c / b33 % 2 == 1
-
 /-- `Level.Data.hasParam`: `((c.shiftRight 33).land 1) == 1`. -/
 def dHasParam (c : Nat) : Bool := c / b33 % 2 == 1
 
