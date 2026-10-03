@@ -27,33 +27,30 @@ Proved, for every sort meeting `std::sort`'s postcondition:
   structural check fails. The patched `is_equivalent` alone is not complete: `imax (max u 1) u`
   and `u` are equal with different normal forms (checked below).
 
-Floors, all paid:
+Floors, all paid (stated in Blueprint/Kernel/LevelNormalizeComplete.lean, which this file
+replaces; no statement changed):
 1. `eval_normalizePatched`: the patch preserves meaning.
-2. `decided_canonical`: two equal levels whose imax guards are each never zero or always zero
-   have the same patched normal form. From
-   2a. `canon_of_imaxDecided`: such a level's patched normal form is `mk_max` of a `Canon` list
+2. `imaxFree_canonical`: two equal levels whose patched normal forms are imax-free have the same
+   patched normal form. From
+   2a. `canon_of_imaxFree`: an imax-free patched normal form is `mk_max` of a `Canon` list
        (atoms, strictly sorted, distinct bases, an explicit universe only when it dominates);
    2b. `canon_eq_of_listMax`: a `Canon` list is determined by its max-plus function.
-3. `imaxFree_normalizePatched`: decided guards leave no `imax`; an always-zero level normalizes
-   to `zero`.
-
-Restated from the blueprint (Blueprint/Kernel/LevelNormalizeComplete.lean, now removed): floor 2
-and 2a took "the patched normal form is imax-free" as hypothesis. Both uses supply decided guards,
-and floor 3 turns those into imax-free normal forms, so the hypothesis is now "the guards are
-decided" (`ImaxDecided`), which lets the induction see every subterm's normal form. 2b, both
-headline theorems and every other statement are unchanged.
+3. `imaxFree_normalizePatched`: if every imax guard is never zero or always zero, the patched
+   normal form is imax-free; an always-zero level normalizes to `zero`.
 
 Modelling as in LevelGeq.lean: `std::sort` abstracted by its postcondition (the `K` versions fix
-the insertion sort, which meets it), parameter names `Nat`, metavariables omitted, the mutual
-structure of the C++ mirrored, not compiled. What is proved is the mirror.
+the insertion sort, which meets it), parameter names `Nat`, metavariables omitted. What is
+proved is the mirror; the C++ patch has not been compiled.
 
 Crux record (CONTRACT.md). Hard step: canonicity (floor 2). Disposition: proved. 2a by
-induction with the invariant that every subterm's normal form is a right-nested `max` of a
-canonical list (`maxArgs_mkMaxList_canon`), so the max case only ever sorts atoms, where
-`is_norm_lt` is lexicographic order on (base rank, offset) (`atom_normLt`). 2b by reading off
-each parameter's offset at an assignment that sends it above every offset, and the constant at the
-all-zero assignment. The case split's hard step, that a zero pattern decides every guard, is
-proved by `eval_eq_zero_iff_of_pattern`. No `omega` (tests/KernelExposure.lean).
+induction: when the output is imax-free, so is every argument the max case was given (`dedup`
+keeps a representative of every base, `dropExplicit` drops only explicit universes, `mk_max`
+drops only what another argument covers), so every subterm's normal form is a right-nested
+`max` of a canonical list (`maxArgs_mkMaxList_canon`), and the max case only ever sorts atoms,
+where `is_norm_lt` is lexicographic order on (base rank, offset) (`atom_normLt`). 2b by reading
+off each parameter's offset at an assignment that sends it above every offset, and the constant
+at the all-zero assignment. The case split's hard step, that a zero pattern decides every guard,
+is proved by `eval_eq_zero_iff_of_pattern`. No `omega` (tests/KernelExposure.lean).
 -/
 import Formalization.Kernel.LevelNormalize
 
@@ -509,7 +506,7 @@ theorem base_eq_iff {a b : Level} (ha : isAtom a = true) (hb : isAtom b = true) 
     (toOffset a).1 = (toOffset b).1 ↔ bnum a = bnum b := by
   unfold bnum
   rcases (isAtom_iff a).1 ha with h1 | ⟨i, h1⟩ <;> rcases (isAtom_iff b).1 hb with h2 | ⟨j, h2⟩ <;>
-    simp [h1, h2, -Nat.right_eq_add, Nat.succ_ne_zero, Nat.ne_of_lt (Nat.zero_lt_succ _)]
+    simp [h1, h2, -Nat.right_eq_add, Nat.ne_of_lt (Nat.zero_lt_succ _)]
 
 theorem isExplicit_iff_bnum {a : Level} (ha : isAtom a = true) : isExplicit a = true ↔ bnum a = 0 := by
   rw [isExplicit_iff]; unfold bnum
@@ -924,7 +921,7 @@ theorem canon_eq_of_listMax {xs ys : List Level} (hx : Canon xs) (hy : Canon ys)
   eq_of_strict_sorted hx.sorted hy.sorted fun _ =>
     ⟨canon_mem hx hy h, canon_mem hy hx (fun σ => (h σ).symm)⟩
 
-/-! ## Floor 2a: decided guards give a canonical normal form -/
+/-! ## Helpers for floor 2a -/
 
 theorem canon_singleton {x : Level} (hx : isAtom x = true) : Canon [x] where
   ne := by simp
@@ -950,81 +947,222 @@ theorem canon_imaxTail {sort : List Level → List Level} (hs : SortSpec sort) {
     ∃ xs, Canon xs ∧ maxCore sort (maxArgs m) k = mkMaxList xs :=
   ⟨_, canon_maxCore hs (maxArgs_ne_nil m) ha k, rfl⟩
 
-theorem atoms_maxArgs_mkMax2 {A B : Level} (hA : ∀ y ∈ maxArgs A, isAtom y = true)
-    (hB : ∀ y ∈ maxArgs B, isAtom y = true) : ∀ y ∈ maxArgs (mkMax2 A B), isAtom y = true := by
-  rcases mkMax2_cases A B with h | h | h <;> rw [h]
-  · exact hA
-  · exact hB
-  · intro y hy
-    simp only [maxArgs, List.mem_append] at hy
-    rcases hy with hy | hy
-    · exact hA y hy
-    · exact hB y hy
 
-/-- Floor 2a, paid, for levels whose imax guards are decided: the patched normal form is
-`mk_max` of a canonical list. -/
-theorem canon_of_imaxDecided {sort : List Level → List Level} (hs : SortSpec sort) (l : Level)
-    (h : ImaxDecided l) : ∃ xs, Canon xs ∧ normalizePatched sort l = mkMaxList xs := by
-  rw [normalizePatched]
-  have hl := sizeOf_toOffset_fst l
-  have hd := imaxDecided_toOffset h
+/-! ## Floor 2a: an imax-free patched normal form is canonical -/
+
+theorem imaxFree_of_base {x y : Level} (h : (toOffset x).1 = (toOffset y).1)
+    (hy : imaxFree y = true) : imaxFree x = true := by
+  rw [← imaxFree_toOffset, h, imaxFree_toOffset]; exact hy
+
+theorem imaxFree_of_isExplicit {x : Level} (h : isExplicit x = true) : imaxFree x = true := by
+  rw [← imaxFree_toOffset, (isExplicit_iff x).1 h]; rfl
+
+theorem imaxFree_of_isMaxWith {l m : Level} (h : isMaxWith l m = true) (hl : imaxFree l = true) :
+    imaxFree m = true := by
+  unfold isMaxWith at h
+  split at h
+  · rename_i a b
+    simp only [imaxFree, Bool.and_eq_true] at hl
+    simp only [Bool.or_eq_true, beq_iff_eq] at h
+    rcases h with h | h
+    · exact h ▸ hl.1
+    · exact h ▸ hl.2
+  · exact Bool.noConfusion h
+
+theorem imaxFree_of_mkMax2 {a b : Level} (h : imaxFree (mkMax2 a b) = true) :
+    imaxFree a = true ∧ imaxFree b = true := by
+  unfold mkMax2 at h
+  split at h
+  · rename_i he
+    simp only [Bool.and_eq_true] at he
+    exact ⟨imaxFree_of_isExplicit he.1, imaxFree_of_isExplicit he.2⟩
+  split at h
+  · rename_i he; simp only [beq_iff_eq] at he; subst he; exact ⟨h, h⟩
+  split at h
+  · rename_i he; simp only [beq_iff_eq] at he; subst he; exact ⟨rfl, h⟩
+  split at h
+  · rename_i he; simp only [beq_iff_eq] at he; subst he; exact ⟨h, rfl⟩
+  split at h
+  · rename_i he; exact ⟨imaxFree_of_isMaxWith he h, h⟩
+  split at h
+  · rename_i he; exact ⟨h, imaxFree_of_isMaxWith he h⟩
+  split at h
+  · rename_i he
+    simp only [beq_iff_eq] at he
+    split at h
+    · exact ⟨h, imaxFree_of_base he.symm h⟩
+    · exact ⟨imaxFree_of_base he h, h⟩
+  · simp only [imaxFree, Bool.and_eq_true] at h; exact h
+
+theorem imaxFree_of_mkMaxList : ∀ {xs : List Level}, imaxFree (mkMaxList xs) = true →
+    ∀ x ∈ xs, imaxFree x = true
+  | [], _, x, hx => by simp at hx
+  | [a], h, x, hx => by simp at hx; subst hx; exact h
+  | a :: b :: rest, h, x, hx => by
+      have h' := imaxFree_of_mkMax2 (a := a) (b := mkMaxList (b :: rest)) h
+      rcases List.mem_cons.1 hx with hx | hx
+      · subst hx; exact h'.1
+      · exact imaxFree_of_mkMaxList h'.2 x hx
+
+/-- `dedup` keeps a representative of every base. -/
+theorem dedup_go_cover : ∀ (cs : List Level) (h : Level) (t : List Level),
+    ∀ y ∈ (h :: t) ++ cs, ∃ y' ∈ dedup.go (h :: t) (toOffset h) cs,
+      (toOffset y').1 = (toOffset y).1
+  | [], h, t, y, hy => ⟨y, by
+      simp only [List.append_nil] at hy; simp only [dedup.go, List.mem_reverse]; exact hy, rfl⟩
+  | c :: cs, h, t, y, hy => by
+      simp only [dedup.go]
+      simp only [List.cons_append, List.mem_cons, List.mem_append] at hy
+      split
+      · rename_i heq
+        simp only [beq_iff_eq] at heq
+        split
+        · rcases hy with hy | hy | hy | hy
+          · obtain ⟨y', hy', e⟩ := dedup_go_cover cs c t c (by simp)
+            exact ⟨y', hy', by rw [e, hy, heq]⟩
+          · exact dedup_go_cover cs c t y (by simp [hy])
+          · exact dedup_go_cover cs c t y (by simp [hy])
+          · exact dedup_go_cover cs c t y (by simp [hy])
+        · rcases hy with hy | hy | hy | hy
+          · exact dedup_go_cover cs h t y (by simp [hy])
+          · exact dedup_go_cover cs h t y (by simp [hy])
+          · obtain ⟨y', hy', e⟩ := dedup_go_cover cs h t h (by simp)
+            exact ⟨y', hy', by rw [e, hy, heq]⟩
+          · exact dedup_go_cover cs h t y (by simp [hy])
+      · rcases hy with hy | hy | hy | hy
+        · exact dedup_go_cover cs c (h :: t) y (by simp [hy])
+        · exact dedup_go_cover cs c (h :: t) y (by simp [hy])
+        · exact dedup_go_cover cs c (h :: t) y (by simp [hy])
+        · exact dedup_go_cover cs c (h :: t) y (by simp [hy])
+
+theorem dedup_cover {xs : List Level} {y : Level} (hy : y ∈ xs) :
+    ∃ y' ∈ dedup xs, (toOffset y').1 = (toOffset y).1 := by
+  cases xs with
+  | nil => simp at hy
+  | cons a as => rw [dedup]; exact dedup_go_cover as a [] y (by simpa using hy)
+
+theorem dropExplicit_cover {S : List Level} {y : Level} (hy : y ∈ S) :
+    y ∈ dropExplicit S ∨ isExplicit y = true := by
+  unfold dropExplicit
   split
+  · exact Or.inl hy
+  · dsimp only
+    have hy' : y ∈ S.takeWhile isExplicit ++ S.dropWhile isExplicit := by
+      rw [List.takeWhile_append_dropWhile]; exact hy
+    rcases List.mem_append.1 hy' with hy' | hy'
+    · exact Or.inr (mem_takeWhile_pred hy')
+    · split
+      · exact Or.inl hy'
+      · exact Or.inl (List.mem_cons_of_mem _ hy')
+
+/-- If the max case's output is imax-free, so is every argument it was given. -/
+theorem imaxFree_of_maxCore {sort : List Level → List Level} (hs : SortSpec sort)
+    {args : List Level} {k : Nat} (h : imaxFree (maxCore sort args k) = true) :
+    ∀ y ∈ args, imaxFree y = true := by
+  intro y hy
+  have hL := imaxFree_of_mkMaxList h
+  have hS : y ∈ sort args := (hs args).1.mem_iff.2 hy
+  rcases dropExplicit_cover hS with hD | he
+  · obtain ⟨y', hy', e⟩ := dedup_cover hD
+    have := hL _ (List.mem_map.2 ⟨y', hy', rfl⟩)
+    rw [imaxFree_mkSuccN] at this
+    exact imaxFree_of_base e.symm this
+  · exact imaxFree_of_isExplicit he
+
+theorem imaxFree_iff_maxArgs : ∀ l : Level, imaxFree l = true ↔ ∀ y ∈ maxArgs l, imaxFree y = true
+  | .max a b => by
+      simp only [imaxFree, Bool.and_eq_true, maxArgs, List.mem_append, imaxFree_iff_maxArgs a,
+        imaxFree_iff_maxArgs b]
+      exact ⟨fun ⟨ha, hb⟩ y hy => hy.elim (ha y) (hb y), fun h =>
+        ⟨fun y hy => h y (Or.inl hy), fun y hy => h y (Or.inr hy)⟩⟩
+  | .zero | .param _ | .succ _ | .imax .. => by simp [maxArgs]
+
+theorem mkImax_cases (A B : Level) :
+    mkImax A B = A ∨ mkImax A B = B ∨ mkImax A B = .max A B ∨ mkImax A B = .imax A B := by
+  unfold mkImax
+  split
+  · rcases mkMax2_cases A B with h | h | h <;> simp [h]
+  split
+  · exact Or.inr (Or.inl rfl)
+  split
+  · exact Or.inr (Or.inl rfl)
+  split
+  · exact Or.inl rfl
+  · exact Or.inr (Or.inr (Or.inr rfl))
+
+theorem atoms_of_canon_eq {A : Level} (hA : imaxFree A = true →
+    ∃ xs, Canon xs ∧ A = mkMaxList xs) (hf : imaxFree A = true) :
+    ∀ y ∈ maxArgs A, isAtom y = true := by
+  obtain ⟨xs, cx, ex⟩ := hA hf
+  rw [ex, maxArgs_mkMaxList_canon cx]; exact cx.atoms
+
+/-- Floor 2a, paid. An imax-free patched normal form is `mk_max` of a canonical list, whatever
+the guards. -/
+theorem canon_of_imaxFree {sort : List Level → List Level} (hs : SortSpec sort) {l : Level}
+    (h : imaxFree (normalizePatched sort l) = true) :
+    ∃ xs, Canon xs ∧ normalizePatched sort l = mkMaxList xs := by
+  rw [normalizePatched] at h ⊢
+  have hl := sizeOf_toOffset_fst l
+  split at h
   · rename_i a b heq
-    rw [heq] at hl hd
+    rw [heq] at hl
     have sa : sizeOf a < sizeOf l := Nat.lt_of_lt_of_le (sz_imax_l _ _) hl
     have sb : sizeOf b < sizeOf l := Nat.lt_of_lt_of_le (sz_imax_r _ _) hl
-    obtain ⟨hguard, hda, hdb⟩ := hd
-    obtain ⟨xa, ca, ea⟩ := canon_of_imaxDecided hs a hda
-    obtain ⟨xb, cb, eb⟩ := canon_of_imaxDecided hs b hdb
-    have hA : ∀ y ∈ maxArgs (normalizePatched sort a), isAtom y = true := by
-      rw [ea, maxArgs_mkMaxList_canon ca]; exact ca.atoms
-    have hB : ∀ y ∈ maxArgs (normalizePatched sort b), isAtom y = true := by
-      rw [eb, maxArgs_mkMaxList_canon cb]; exact cb.atoms
-    have hm : ∀ y ∈ maxArgs (mkImax (normalizePatched sort a) (normalizePatched sort b)),
-        isAtom y = true := by
-      rcases hguard with hnz | hz
-      · have hnb : isNotZero (normalizePatched sort b) = true :=
-          (isNotZero_iff _).2 (fun σ => by rw [eval_normalizePatched hs]; exact hnz σ)
-        simp only [mkImax, hnb, ite_true]
-        exact atoms_maxArgs_mkMax2 hA hB
-      · have hb0 := (imaxFree_normalizePatched_aux hs b hdb).2 hz
-        have : mkImax (normalizePatched sort a) (normalizePatched sort b) = .zero := by
-          simp [mkImax, hb0, Formalization.Kernel.Level.isNotZero]
-        rw [this]; simp [maxArgs, isAtom, toOffset]
-    split
+    have iha := fun h => canon_of_imaxFree hs (l := a) h
+    have ihb := fun h => canon_of_imaxFree hs (l := b) h
+    -- every argument of `mk_imax`'s result is an atom once that result is imax-free
+    have key : imaxFree (mkImax (normalizePatched sort a) (normalizePatched sort b)) = true →
+        ∀ y ∈ maxArgs (mkImax (normalizePatched sort a) (normalizePatched sort b)),
+          isAtom y = true := by
+      intro hm
+      rcases mkImax_cases (normalizePatched sort a) (normalizePatched sort b) with e | e | e | e <;>
+        rw [e] at hm ⊢
+      · exact atoms_of_canon_eq iha hm
+      · exact atoms_of_canon_eq ihb hm
+      · simp only [imaxFree, Bool.and_eq_true] at hm
+        intro y hy
+        simp only [maxArgs, List.mem_append] at hy
+        rcases hy with hy | hy
+        · exact atoms_of_canon_eq iha hm.1 y hy
+        · exact atoms_of_canon_eq ihb hm.2 y hy
+      · simp [imaxFree] at hm
+    split at h
     · rename_i m x y hmx
-      rw [hmx] at hm
-      exact canon_imaxTail hs hm _
+      have hall := imaxFree_of_maxCore hs h
+      rw [hmx] at key
+      have := key ((imaxFree_iff_maxArgs _).2 hall)
+      exact canon_imaxTail hs this _
     · rename_i hnm
+      rw [imaxFree_mkSuccN] at h
+      have hat := key h
       have hm1 : maxArgs (mkImax (normalizePatched sort a) (normalizePatched sort b)) =
           [mkImax (normalizePatched sort a) (normalizePatched sort b)] := by
         generalize mkImax (normalizePatched sort a) (normalizePatched sort b) = m at hnm
         cases m with
         | max x y => exact absurd rfl (hnm x y)
         | _ => rfl
-      obtain ⟨xs, cx, ex⟩ := canon_imaxTail hs hm (toOffset l).2
+      obtain ⟨xs, cx, ex⟩ := canon_imaxTail hs hat (toOffset l).2
       rw [hm1, maxCore_singleton hs] at ex
       exact ⟨xs, cx, ex⟩
   · rename_i a b heq
-    rw [heq] at hl hd
-    have ih : ∀ x ∈ maxArgs (.max a b), ∃ xs, Canon xs ∧ normalizePatched sort x = mkMaxList xs := by
-      intro x hx
-      have sx : sizeOf x < sizeOf l := by
-        simp only [maxArgs, List.mem_append] at hx
-        rcases hx with hx | hx
-        · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_l _ _) hl)
-        · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_r _ _) hl)
-      exact canon_of_imaxDecided hs x (imaxDecided_of_mem_maxArgs hd hx)
+    rw [heq] at hl
+    have hall := imaxFree_of_maxCore hs h
     have hF : (maxArgs (.max a b)).attach.flatMap
         (fun x => maxArgs (normalizePatched sort x.1)) ≠ [] := by
       obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ (maxArgs_ne_nil (.max a b))
       obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil _ (maxArgs_ne_nil (normalizePatched sort x))
       exact List.ne_nil_of_mem (List.mem_flatMap.2 ⟨⟨x, hx⟩, List.mem_attach _ _, hy⟩)
     refine ⟨_, canon_maxCore hs hF (fun y hy => ?_) _, rfl⟩
-    obtain ⟨⟨x, hx⟩, _, hy⟩ := List.mem_flatMap.1 hy
-    obtain ⟨xs, cx, ex⟩ := ih x hx
-    rw [ex, maxArgs_mkMaxList_canon cx] at hy
-    exact cx.atoms y hy
+    obtain ⟨⟨x, hx⟩, hxa, hy⟩ := List.mem_flatMap.1 hy
+    have sx : sizeOf x < sizeOf l := by
+      simp only [maxArgs, List.mem_append] at hx
+      rcases hx with hx | hx
+      · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_l _ _) hl)
+      · exact Nat.lt_of_le_of_lt (sizeOf_mem_maxArgs hx) (Nat.lt_of_lt_of_le (sz_max_r _ _) hl)
+    have hfx : imaxFree (normalizePatched sort x) = true :=
+      (imaxFree_iff_maxArgs _).2 fun z hz =>
+        hall z (List.mem_flatMap.2 ⟨⟨x, hx⟩, hxa, hz⟩)
+    exact atoms_of_canon_eq (fun h => canon_of_imaxFree hs (l := x) h) hfx y hy
   · rename_i hni hnm
     have hat : isAtom l = true := by
       rw [isAtom_iff]
@@ -1038,12 +1176,13 @@ theorem canon_of_imaxDecided {sort : List Level → List Level} (hs : SortSpec s
 termination_by sizeOf l
 decreasing_by all_goals (simp_wf; assumption)
 
-/-- Floor 2, restated on decided guards, from 2a and 2b. -/
-theorem decided_canonical {sort : List Level → List Level} (hs : SortSpec sort) {l1 l2 : Level}
-    (h1 : ImaxDecided l1) (h2 : ImaxDecided l2)
+/-- Floor 2, paid, from 2a and 2b. Imax-free patched normal forms are canonical. -/
+theorem imaxFree_canonical {sort : List Level → List Level} (hs : SortSpec sort) {l1 l2 : Level}
+    (h1 : imaxFree (normalizePatched sort l1) = true)
+    (h2 : imaxFree (normalizePatched sort l2) = true)
     (h : ∀ σ, eval σ l1 = eval σ l2) : normalizePatched sort l1 = normalizePatched sort l2 := by
-  obtain ⟨xs, cx, ex⟩ := canon_of_imaxDecided hs l1 h1
-  obtain ⟨ys, cy, ey⟩ := canon_of_imaxDecided hs l2 h2
+  obtain ⟨xs, cx, ex⟩ := canon_of_imaxFree hs h1
+  obtain ⟨ys, cy, ey⟩ := canon_of_imaxFree hs h2
   rw [ex, ey, canon_eq_of_listMax cx cy (fun σ => ?_)]
   rw [← eval_mkMaxList, ← eval_mkMaxList, ← ex, ← ey, eval_normalizePatched hs,
     eval_normalizePatched hs, h]
@@ -1067,7 +1206,8 @@ theorem imaxDecided_of_imaxNZ : ∀ {l : Level}, imaxNZ l = true → ImaxDecided
 theorem complete_imaxNZ {sort : List Level → List Level} (hs : SortSpec sort) {l1 l2 : Level}
     (h1 : imaxNZ l1 = true) (h2 : imaxNZ l2 = true) (h : ∀ σ, eval σ l1 = eval σ l2) :
     isEquivalent (normalizePatched sort) l1 l2 = true := by
-  have e := decided_canonical hs (imaxDecided_of_imaxNZ h1) (imaxDecided_of_imaxNZ h2) h
+  have e := imaxFree_canonical hs (imaxFree_normalizePatched hs (imaxDecided_of_imaxNZ h1))
+    (imaxFree_normalizePatched hs (imaxDecided_of_imaxNZ h2)) h
   simp [isEquivalent, e]
 
 /-- The assignment a zero pattern and an assignment of the remaining parameters induce. -/
@@ -1141,7 +1281,8 @@ theorem equiv_iff_caseSplit {sort : List Level → List Level} (hs : SortSpec so
       ∀ z, normalizePatched sort (substZ z l1) = normalizePatched sort (substZ z l2) := by
   constructor
   · intro h z
-    apply decided_canonical hs (imaxDecided_substZ z l1) (imaxDecided_substZ z l2)
+    apply imaxFree_canonical hs (imaxFree_normalizePatched hs (imaxDecided_substZ z l1))
+      (imaxFree_normalizePatched hs (imaxDecided_substZ z l2))
     intro σ
     rw [eval_substZ, eval_substZ, h]
   · intro h σ
