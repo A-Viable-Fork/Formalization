@@ -778,6 +778,161 @@ theorem kStep_gate {E : Env} {O : Oracles} {rv : RecVal} {m : Expr} (s : Shape)
     (hk : rv.k = kTarget s) (h : kStep E O rv m ≠ m) : KTarget s :=
   (kTarget_iff s).1 (hk ▸ kStep_ne h)
 
+/-! ## Non-degeneracy: wrong mirrors, refuted on concrete recursors -/
+
+/-- `inductive_reduce_rec` with its four arithmetic choices as parameters: the major index, the
+rule lookup, the field selection and the extra arguments. `reduceRec` is the instance the C++
+makes (`reduceRecG_eq`). -/
+def reduceRecG (idx : RecVal → Nat) (ruleFor : RecVal → Expr → Option RecRule)
+    (fields : RecVal → RecRule → List Expr → List Expr)
+    (extras : RecVal → List Expr → Expr → Expr) (E : Env) (O : Oracles) (e : Expr) : Option Expr :=
+  match getAppFn e with
+  | .const n ls =>
+    match E.recursor n with
+    | none => none
+    | some rv =>
+      match nth? (getAppArgs e) (idx rv) with
+      | none => none
+      | some m =>
+        match ruleFor rv (prepMajor E O rv m) with
+        | none => none
+        | some rule =>
+          if (getAppArgs (prepMajor E O rv m)).length < rule.nfields then none
+          else if ls.length = rv.lparams.length then
+            some (extras rv (getAppArgs e)
+              (mkAppN (mkAppN (instLParams rv.lparams ls rule.rhs)
+                  ((getAppArgs e).take (rv.nparams + rv.nmotives + rv.nminors)))
+                (fields rv rule (getAppArgs (prepMajor E O rv m)))))
+          else none
+  | _ => none
+
+theorem reduceRecG_eq (E : Env) (O : Oracles) (e : Expr) :
+    reduceRecG RecVal.majorIdx getRecRuleFor (fun _ r ms => fieldsOf r.nfields ms) appendExtras
+      E O e = reduceRec E O e := rfl
+
+/-- Wrong: the fields read right after the recursor's parameters, which the comment at
+inductive.h 109-111 warns against (nested auxiliary recursors). -/
+def reduceRecRecParams : Env → Oracles → Expr → Option Expr :=
+  reduceRecG RecVal.majorIdx getRecRuleFor (fun rv r ms => (ms.drop rv.nparams).take r.nfields)
+    appendExtras
+
+/-- Wrong by one: the extra arguments start at the major premise. -/
+def reduceRecExtrasOff : Env → Oracles → Expr → Option Expr :=
+  reduceRecG RecVal.majorIdx getRecRuleFor (fun _ r ms => fieldsOf r.nfields ms)
+    (fun rv args r => if rv.majorIdx < args.length then mkAppN r (args.drop rv.majorIdx) else r)
+
+/-- Wrong rule: the first rule, whatever the constructor. -/
+def reduceRecFirstRule : Env → Oracles → Expr → Option Expr :=
+  reduceRecG RecVal.majorIdx (fun rv _ => rv.rules.head?) (fun _ r ms => fieldsOf r.nfields ms)
+    appendExtras
+
+/-- Wrong major index: the indices left out. -/
+def reduceRecNoIndices : Env → Oracles → Expr → Option Expr :=
+  reduceRecG (fun rv => rv.nparams + rv.nmotives + rv.nminors) getRecRuleFor
+    (fun _ r ms => fieldsOf r.nfields ms) appendExtras
+
+/-- `Nat.rec.{u}`: one motive, two minor premises, rules for `Nat.zero` (no field) and
+`Nat.succ` (one). The right-hand sides are markers carrying the level parameter. -/
+def exNatRec : RecVal where
+  lparams := [0]
+  nparams := 0
+  nindices := 0
+  nmotives := 1
+  nminors := 2
+  rules := [⟨natZeroN, 0, .const ["rhsZ"] [.param 0]⟩, ⟨natSuccN, 1, .const ["rhsS"] [.param 0]⟩]
+  k := false
+  majorInduct := ["Nat"]
+
+/-- A nested auxiliary recursor `T.rec_1` (for `inductive T | node : List T → T`): no
+parameters, two motives, three minors, and rules for `List.nil` and `List.cons`, whose
+constructor applications carry `List`'s parameter. -/
+def exAuxRec : RecVal where
+  lparams := []
+  nparams := 0
+  nindices := 0
+  nmotives := 2
+  nminors := 3
+  rules := [⟨["List", "nil"], 0, .const ["rhsNil"] []⟩, ⟨["List", "cons"], 2, .const ["rhsCons"] []⟩]
+  k := false
+  majorInduct := ["List"]
+
+/-- `Vec.rec`: one parameter, one index, one motive, two minors. -/
+def exVecRec : RecVal where
+  lparams := []
+  nparams := 1
+  nindices := 1
+  nmotives := 1
+  nminors := 2
+  rules := [⟨["Vec", "nil"], 0, .const ["rhsVNil"] []⟩, ⟨["Vec", "cons"], 3, .const ["rhsVCons"] []⟩]
+  k := false
+  majorInduct := ["Vec"]
+
+def exEnv : Env where
+  recursor n :=
+    if n = ["Nat", "rec"] then some exNatRec
+    else if n = ["T", "rec_1"] then some exAuxRec
+    else if n = ["Vec", "rec"] then some exVecRec
+    else none
+  isCtor n := decide (n = natZeroN) || decide (n = natSuccN) || decide (n = ["List", "nil"]) ||
+    decide (n = ["List", "cons"]) || decide (n = ["Vec", "nil"]) || decide (n = ["Vec", "cons"])
+  firstCtor _ := none
+  ctorNParams _ := 0
+  ctorNFields _ := 0
+  nonRecStruct _ := false
+
+/-- `whnf` is the identity; no K, no structure. -/
+def exOracles : Oracles where
+  whnf e := e
+  infer _ := .sort .zero
+  isDefEq _ _ := false
+  isProp _ := false
+
+/-- `Nat.rec.{1} motive z s (Nat.succ n) x`. -/
+def exNatApp : Expr :=
+  mkAppN (.const ["Nat", "rec"] [.succ .zero])
+    [.fvar 0, .fvar 1, .fvar 2, .app (.const natSuccN []) (.fvar 3), .fvar 4]
+
+/-- `T.rec_1 m₀ m₁ n₀ n₁ n₂ (List.cons T a l)`. -/
+def exAuxApp : Expr :=
+  mkAppN (.const ["T", "rec_1"] [])
+    [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4,
+      mkAppN (.const ["List", "cons"] [.zero]) [.const ["T"] [], .fvar 7, .fvar 8]]
+
+/-- `Vec.rec α motive nil cons (n + 1) (Vec.cons α n a v)`. -/
+def exVecApp : Expr :=
+  mkAppN (.const ["Vec", "rec"] [])
+    [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4,
+      mkAppN (.const ["Vec", "cons"] []) [.fvar 0, .fvar 5, .fvar 6, .fvar 7]]
+
+/-- The mirror on the three examples: the succ rule at level 1 on the field `n` and the extra
+`x`; the cons rule on `a` and `l`, not on `List`'s parameter; the cons rule on `n`, `a`, `v`. -/
+theorem examples :
+    reduceRec exEnv exOracles exNatApp =
+      some (mkAppN (.const ["rhsS"] [.succ .zero]) [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4]) ∧
+    reduceRec exEnv exOracles exAuxApp =
+      some (mkAppN (.const ["rhsCons"] [])
+        [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4, .fvar 7, .fvar 8]) ∧
+    reduceRec exEnv exOracles exVecApp =
+      some (mkAppN (.const ["rhsVCons"] [])
+        [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 5, .fvar 6, .fvar 7]) := by
+  decide
+
+theorem recParams_refuted :
+    reduceRecRecParams exEnv exOracles exAuxApp ≠ reduceRec exEnv exOracles exAuxApp := by
+  decide
+
+theorem extrasOff_refuted :
+    reduceRecExtrasOff exEnv exOracles exNatApp ≠ reduceRec exEnv exOracles exNatApp := by
+  decide
+
+theorem firstRule_refuted :
+    reduceRecFirstRule exEnv exOracles exNatApp ≠ reduceRec exEnv exOracles exNatApp := by
+  decide
+
+theorem noIndices_refuted :
+    reduceRecNoIndices exEnv exOracles exVecApp ≠ reduceRec exEnv exOracles exVecApp := by
+  decide
+
 /-! ## The `has_param_univ` shortcut -/
 
 theorem map_instantiateK_of_noParam (ps : List Nat) (ls : List Level) :

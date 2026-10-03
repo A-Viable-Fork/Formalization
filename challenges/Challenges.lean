@@ -29,3 +29,4 @@ import Challenges.Kernel.InductiveUniform
 import Challenges.Kernel.LevelData
 import Challenges.Kernel.ExprData
 import Challenges.Kernel.NatLit
+import Challenges.Kernel.RecReduce
