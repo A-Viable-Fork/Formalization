@@ -1100,6 +1100,489 @@ decreasing_by
   all_goals first | exact dec_lr _ _ | exact dec_ll _ _ | exact dec_self _
 end
 
+
+/-- The body of `apply` after its shortcuts, as a separate function to unfold case by case. -/
+def eqStep (useBi : Bool) (O : EqOracles L) (c : Cache L) (a b : ExprM L) : Bool × Cache L :=
+  match a, b with
+  | .mdata m e, .mdata m' e' =>
+    let p := eqApply useBi O c false e e'
+    (p.1 && decide (m = m'), p.2)
+  | .proj s i e, .proj s' i' e' =>
+    let p := eqApply useBi O c false e e'
+    (p.1 && decide (s = s') && i == i', p.2)
+  | .const n ls, .const n' ls' => (decide (n = n') && decide (ls = ls'), c)
+  | .app f x, .app g y =>
+    let p := eqApply useBi O c false x y
+    if p.1 then eqLoop useBi O p.2 f g else (false, p.2)
+  | .lam n t b bi, .lam n' t' b' bi' =>
+    let p := eqApply useBi O c false t t'
+    if p.1 then
+      let q := eqApply useBi O p.2 false b b'
+      (q.1 && (!useBi || decide (n = n')) && (!useBi || biEq bi bi'), q.2)
+    else (false, p.2)
+  | .forallE n t b bi, .forallE n' t' b' bi' =>
+    let p := eqApply useBi O c false t t'
+    if p.1 then
+      let q := eqApply useBi O p.2 false b b'
+      (q.1 && (!useBi || decide (n = n')) && (!useBi || biEq bi bi'), q.2)
+    else (false, p.2)
+  | .letE n t v b nd, .letE n' t' v' b' nd' =>
+    let p := eqApply useBi O c false t t'
+    if p.1 then
+      let q := eqApply useBi O p.2 false v v'
+      if q.1 then
+        let r := eqApply useBi O q.2 false b b'
+        (r.1 && nd == nd' && (!useBi || decide (n = n')), r.2)
+      else (false, q.2)
+    else (false, p.2)
+  | _, _ => (false, c)
+
+theorem eqApply_eq (useBi : Bool) (O : EqOracles L) (c : Cache L) (root : Bool) (a b : ExprM L) :
+    eqApply useBi O c root a b =
+      if O.eqp a b then (true, c)
+      else if O.hs a != O.hs b then (false, c)
+      else if a.kind != b.kind then (false, c)
+      else if isAtom a then (atomEq a b, c)
+      else if !root && O.shared a b && O.hit c a b then (true, c)
+      else eqStep useBi O (if !root && O.shared a b then (a, b) :: c else c) a b := by
+  rw [eqApply]; rfl
+
+theorem eqLoop_app_app (useBi : Bool) (O : EqOracles L) (c : Cache L) (f x g y : ExprM L) :
+    eqLoop useBi O c (.app f x) (.app g y) =
+      let p := eqApply useBi O c false x y
+      if p.1 then eqLoop useBi O p.2 f g else (false, p.2) := by
+  rw [eqLoop]
+
+theorem eqLoop_app_other (useBi : Bool) (O : EqOracles L) (c : Cache L) (f x g : ExprM L)
+    (hg : ∀ g' y', g ≠ .app g' y') : eqLoop useBi O c (.app f x) g = (false, c) := by
+  rw [eqLoop]
+  all_goals first | rfl | exact fun a b h => hg a b h
+
+theorem eqLoop_other (useBi : Bool) (O : EqOracles L) (c : Cache L) (f g : ExprM L)
+    (hf : ∀ f' x', f ≠ .app f' x') : eqLoop useBi O c f g = eqApply useBi O c false f g := by
+  rw [eqLoop]
+  all_goals first | rfl | exact fun a b h => hf a b h
+
+/-! ### The specification: structural equality, with or without binder names and information -/
+
+/-- `useBi = true`: every field equal (`is_bi_equal`). `useBi = false`: binder names, binder
+information and `let` names ignored (`is_equal`); `let`'s `nondep` flag is still compared. -/
+def Same (useBi : Bool) : ExprM L → ExprM L → Prop
+  | .bvar i, .bvar j => i = j
+  | .fvar x, .fvar y => x = y
+  | .mvar x, .mvar y => x = y
+  | .sort l, .sort l' => l = l'
+  | .const n ls, .const n' ls' => n = n' ∧ ls = ls'
+  | .app f x, .app g y => Same useBi f g ∧ Same useBi x y
+  | .lam n t b bi, .lam n' t' b' bi' =>
+      Same useBi t t' ∧ Same useBi b b' ∧ (useBi = true → n = n' ∧ bi = bi')
+  | .forallE n t b bi, .forallE n' t' b' bi' =>
+      Same useBi t t' ∧ Same useBi b b' ∧ (useBi = true → n = n' ∧ bi = bi')
+  | .letE n t v b nd, .letE n' t' v' b' nd' =>
+      Same useBi t t' ∧ Same useBi v v' ∧ Same useBi b b' ∧ nd = nd' ∧ (useBi = true → n = n')
+  | .lit u, .lit v => u = v
+  | .mdata m e, .mdata m' e' => Same useBi e e' ∧ m = m'
+  | .proj s i e, .proj s' i' e' => Same useBi e e' ∧ s = s' ∧ i = i'
+  | _, _ => False
+
+/-- Forget binder names, binder information and `let` names. -/
+def erase : ExprM L → ExprM L
+  | .app f a => .app (erase f) (erase a)
+  | .lam _ t b _ => .lam [] (erase t) (erase b) .default
+  | .forallE _ t b _ => .forallE [] (erase t) (erase b) .default
+  | .letE _ t v b nd => .letE [] (erase t) (erase v) (erase b) nd
+  | .mdata m e => .mdata m (erase e)
+  | .proj s i e => .proj s i (erase e)
+  | e => e
+
+theorem same_refl (u : Bool) : ∀ a : ExprM L, Same u a a := by
+  intro a
+  induction a with
+  | app f x ihf ihx => exact ⟨ihf, ihx⟩
+  | lam _ t b _ iht ihb | forallE _ t b _ iht ihb => exact ⟨iht, ihb, fun _ => ⟨rfl, rfl⟩⟩
+  | letE _ t v b _ iht ihv ihb => exact ⟨iht, ihv, ihb, rfl, fun _ => rfl⟩
+  | mdata _ e ih => exact ⟨ih, rfl⟩
+  | proj _ _ e ih => exact ⟨ih, rfl, rfl⟩
+  | bvar | fvar | mvar | sort | lit => exact rfl
+  | const => exact ⟨rfl, rfl⟩
+
+theorem same_kind {u : Bool} : ∀ {a b : ExprM L}, Same u a b → a.kind = b.kind := by
+  intro a b h
+  cases a <;> cases b <;> first | rfl | exact h.elim
+
+theorem same_true_iff : ∀ a b : ExprM L, Same true a b ↔ a = b := by
+  intro a
+  induction a with
+  | app f x ihf ihx =>
+      intro b; cases b <;> simp [Same, ihf, ihx]
+  | lam _ t b _ iht ihb =>
+      intro b'; cases b' <;> simp [Same, iht, ihb, and_assoc, and_comm, and_left_comm]
+  | forallE _ t b _ iht ihb =>
+      intro b'; cases b' <;> simp [Same, iht, ihb, and_assoc, and_comm, and_left_comm]
+  | letE _ t v b _ iht ihv ihb =>
+      intro b'; cases b' <;> simp [Same, iht, ihv, ihb, and_assoc, and_comm, and_left_comm]
+  | mdata _ e ih => intro b; cases b <;> simp [Same, ih, and_comm]
+  | proj _ _ e ih => intro b; cases b <;> simp [Same, ih, and_assoc, and_comm, and_left_comm]
+  | bvar | fvar | mvar | sort | lit | const => intro b; cases b <;> simp [Same]
+
+theorem same_false_iff : ∀ a b : ExprM L, Same false a b ↔ erase a = erase b := by
+  intro a
+  induction a with
+  | app f x ihf ihx =>
+      intro b; cases b <;> simp [Same, erase, ihf, ihx]
+  | lam _ t b _ iht ihb =>
+      intro b'; cases b' <;> simp [Same, erase, iht, ihb]
+  | forallE _ t b _ iht ihb =>
+      intro b'; cases b' <;> simp [Same, erase, iht, ihb]
+  | letE _ t v b _ iht ihv ihb =>
+      intro b'; cases b' <;> simp [Same, erase, iht, ihv, ihb, and_comm, and_left_comm]
+  | mdata _ e ih => intro b; cases b <;> simp [Same, erase, ih, and_comm]
+  | proj _ _ e ih => intro b; cases b <;> simp [Same, erase, ih, and_assoc, and_comm, and_left_comm]
+  | bvar | fvar | mvar | sort | lit | const => intro b; cases b <;> simp [Same, erase]
+
+theorem same_false_of {u : Bool} {a b : ExprM L} (h : Same u a b) : Same false a b := by
+  cases u
+  · exact h
+  · rw [same_true_iff] at h; rw [h]; exact same_refl false b
+
+/-- The hash never reads binder names, binder information, `let` names or `nondep`. -/
+theorem data_erase (C : Ctx L) : ∀ e : ExprM L, data C (erase e) = data C e := by
+  intro e
+  induction e with
+  | app f x ihf ihx => simp only [erase, data, ihf, ihx]
+  | lam _ t b _ iht ihb | forallE _ t b _ iht ihb => simp only [erase, data, iht, ihb]
+  | letE _ t v b _ iht ihv ihb => simp only [erase, data, iht, ihv, ihb]
+  | mdata _ e ih | proj _ _ e ih => simp only [erase, data, ih]
+  | bvar | fvar | mvar | sort | lit | const => rfl
+
+theorem atomEq_iff (u : Bool) : ∀ {a b : ExprM L}, isAtom a = true → a.kind = b.kind →
+    (atomEq a b = true ↔ Same u a b) := by
+  intro a b ha hk
+  cases a <;> cases b <;> simp_all [isAtom, ExprM.kind, atomEq, Same, litEq_iff]
+
+/-! ### Soundness and completeness of `apply` -/
+
+/-- Pointer equality answers true only on equal terms. -/
+def EqpSound (eqp : ExprM L → ExprM L → Bool) : Prop := ∀ a b, eqp a b = true → a = b
+
+/-- The cache answers true only on a pair it was given. -/
+def HitSound (hit : Cache L → ExprM L → ExprM L → Bool) : Prop :=
+  ∀ c a b, hit c a b = true → (a, b) ∈ c
+
+/-- The hash respects the equality being decided. -/
+def HashSound (u : Bool) (hs : ExprM L → Nat) : Prop := ∀ a b, Same u a b → hs a = hs b
+
+/-- Every cached pair is equal, or larger than the pair being compared (still running). -/
+def Inv (u : Bool) (c : Cache L) (a : ExprM L) : Prop :=
+  ∀ p ∈ c, Same u p.1 p.2 ∨ a.size < p.1.size
+
+/-- What a successful comparison adds to the cache is equal pairs. -/
+def Grow (u : Bool) (c c' : Cache L) : Prop := ∀ p ∈ c', p ∈ c ∨ Same u p.1 p.2
+
+theorem grow_refl (u : Bool) (c : Cache L) : Grow u c c := fun _ h => Or.inl h
+
+theorem grow_trans {u : Bool} {c c' c'' : Cache L} (h1 : Grow u c c') (h2 : Grow u c' c'') :
+    Grow u c c'' := by
+  intro p hp
+  rcases h2 p hp with h | h
+  · exact h1 p h
+  · exact Or.inr h
+
+theorem inv_mono {u : Bool} {c : Cache L} {a a' : ExprM L} (h : Inv u c a)
+    (hs : a'.size ≤ a.size) : Inv u c a' := by
+  intro p hp
+  exact (h p hp).imp id (Nat.lt_of_le_of_lt hs)
+
+theorem inv_grow {u : Bool} {c c' : Cache L} {a : ExprM L} (h : Inv u c a) (hg : Grow u c c') :
+    Inv u c' a := by
+  intro p hp
+  rcases hg p hp with h' | h'
+  · exact h p h'
+  · exact Or.inl h'
+
+/-- The cache after the insertion of `apply`'s own pair, seen from a strict subterm. -/
+theorem inv_ins {u : Bool} {c : Cache L} {a b a' : ExprM L} (h : Inv u c a)
+    (hs : a'.size < a.size) (k : Bool) : Inv u (if k then (a, b) :: c else c) a' := by
+  intro p hp
+  cases k with
+  | false => exact (h p hp).imp id (Nat.lt_trans hs)
+  | true =>
+    rcases List.mem_cons.1 hp with e | hp
+    · rw [e]; exact Or.inr hs
+    · exact (h p hp).imp id (Nat.lt_trans hs)
+
+theorem grow_ins {u : Bool} {c : Cache L} {a b : ExprM L} (h : Same u a b) (k : Bool) :
+    Grow u c (if k then (a, b) :: c else c) := by
+  intro p hp
+  cases k with
+  | false => exact Or.inl hp
+  | true =>
+    rcases List.mem_cons.1 hp with e | hp
+    · rw [e]; exact Or.inr h
+    · exact Or.inl hp
+
+section Spec
+variable (u : Bool) (O : EqOracles L)
+
+/-- `apply` decides `Same` and caches only equal pairs, from any cache satisfying `Inv`. -/
+def ApplySpec (a : ExprM L) : Prop :=
+  ∀ b c root, Inv u c a →
+    ((eqApply u O c root a b).1 = true ↔ Same u a b) ∧
+    ((eqApply u O c root a b).1 = true → Grow u c (eqApply u O c root a b).2)
+
+/-- The application loop decides `Same` on the heads it is given. -/
+def LoopSpec (f : ExprM L) : Prop :=
+  ∀ g c, Inv u c f →
+    ((eqLoop u O c f g).1 = true ↔ Same u f g) ∧
+    ((eqLoop u O c f g).1 = true → Grow u c (eqLoop u O c f g).2)
+
+end Spec
+
+theorem size_pos : ∀ e : ExprM L, 0 < e.size := by
+  intro e; cases e <;> exact Nat.zero_lt_succ _
+
+theorem le_of_size_l {a b n : Nat} (h : a + b + 1 ≤ n + 1) : a ≤ n :=
+  Nat.le_trans (Nat.le_add_right a b) (Nat.le_of_succ_le_succ h)
+theorem le_of_size_r {a b n : Nat} (h : a + b + 1 ≤ n + 1) : b ≤ n :=
+  Nat.le_trans (Nat.le_add_left b a) (Nat.le_of_succ_le_succ h)
+theorem le_of_size_1 {a n : Nat} (h : a + 1 ≤ n + 1) : a ≤ n := Nat.le_of_succ_le_succ h
+theorem le_of_size_t3 {a b c n : Nat} (h : a + b + c + 1 ≤ n + 1) : a ≤ n :=
+  Nat.le_trans (Nat.le_trans (Nat.le_add_right a b) (Nat.le_add_right _ c)) (Nat.le_of_succ_le_succ h)
+theorem le_of_size_v3 {a b c n : Nat} (h : a + b + c + 1 ≤ n + 1) : b ≤ n :=
+  Nat.le_trans (Nat.le_trans (Nat.le_add_left b a) (Nat.le_add_right _ c)) (Nat.le_of_succ_le_succ h)
+theorem le_of_size_b3 {a b c n : Nat} (h : a + b + c + 1 ≤ n + 1) : c ≤ n :=
+  Nat.le_trans (Nat.le_add_left c _) (Nat.le_of_succ_le_succ h)
+
+theorem lt_of_size_l {a b : Nat} : a < a + b + 1 := Nat.lt_succ_of_le (Nat.le_add_right a b)
+theorem lt_of_size_r {a b : Nat} : b < a + b + 1 := Nat.lt_succ_of_le (Nat.le_add_left b a)
+theorem lt_of_size_t3 {a b c : Nat} : a < a + b + c + 1 :=
+  Nat.lt_succ_of_le (Nat.le_trans (Nat.le_add_right a b) (Nat.le_add_right _ c))
+theorem lt_of_size_v3 {a b c : Nat} : b < a + b + c + 1 :=
+  Nat.lt_succ_of_le (Nat.le_trans (Nat.le_add_left b a) (Nat.le_add_right _ c))
+theorem lt_of_size_b3 {a b c : Nat} : c < a + b + c + 1 := Nat.lt_succ_of_le (Nat.le_add_left c _)
+
+theorem binder_bool (u : Bool) {n n' : Name} {bi bi' : BinderInfo} (q : Bool) :
+    (q && (!u || decide (n = n')) && (!u || biEq bi bi')) = true ↔
+      q = true ∧ (u = true → n = n' ∧ bi = bi') := by
+  cases u <;> simp [biEq_iff, and_assoc]
+
+theorem let_bool (u : Bool) {n n' : Name} {nd nd' : Bool} (q : Bool) :
+    (q && nd == nd' && (!u || decide (n = n'))) = true ↔
+      q = true ∧ nd = nd' ∧ (u = true → n = n') := by
+  cases u <;> simp [and_assoc]
+
+theorem bne_false {a b : Nat} (h : ¬ (a != b) = true) : a = b := by
+  simpa using h
+
+theorem inv_nil (u : Bool) (a : ExprM L) : Inv u ([] : Cache L) a := fun _ h => nomatch h
+
+theorem ite_t {α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) :
+    (if c then a else b) = a := by simp [h]
+
+theorem ite_f {α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) :
+    (if c then a else b) = b := by simp [h]
+
+section Main
+variable (u : Bool) (O : EqOracles L) (he : EqpSound O.eqp) (hh : HashSound u O.hs)
+  (hc : HitSound O.hit)
+include he hh hc
+
+theorem spec_all : ∀ (n : Nat) (a : ExprM L), a.size ≤ n → ApplySpec u O a ∧ LoopSpec u O a := by
+  intro n
+  induction n with
+  | zero => intro a h; exact absurd h (Nat.not_le_of_lt (size_pos a))
+  | succ n ih =>
+    intro a ha
+    have hA : ApplySpec u O a := by
+      intro b c root hinv
+      rw [eqApply_eq]
+      by_cases h1 : O.eqp a b = true
+      · rw [ite_t h1]
+        have e := he a b h1
+        subst e
+        exact ⟨iff_of_true rfl (same_refl u a), fun _ => grow_refl u c⟩
+      rw [ite_f h1]
+      by_cases h2 : (O.hs a != O.hs b) = true
+      · rw [ite_t h2]
+        refine ⟨iff_of_false Bool.false_ne_true (fun hs => ?_), fun h => absurd h Bool.false_ne_true⟩
+        rw [hh a b hs] at h2
+        simp at h2
+      rw [ite_f h2]
+      by_cases h3 : (a.kind != b.kind) = true
+      · rw [ite_t h3]
+        refine ⟨iff_of_false Bool.false_ne_true (fun hs => ?_), fun h => absurd h Bool.false_ne_true⟩
+        rw [same_kind hs] at h3
+        simp at h3
+      rw [ite_f h3]
+      have hk : a.kind = b.kind := bne_false h3
+      by_cases h4 : isAtom a = true
+      · rw [ite_t h4]; exact ⟨atomEq_iff u h4 hk, fun _ => grow_refl u c⟩
+      rw [ite_f h4]
+      by_cases h5 : (!root && O.shared a b && O.hit c a b) = true
+      · rw [ite_t h5]
+        have hm : (a, b) ∈ c := hc c a b (by simp only [Bool.and_eq_true] at h5; exact h5.2)
+        rcases hinv _ hm with hs | hs
+        · exact ⟨iff_of_true rfl hs, fun _ => grow_refl u c⟩
+        · exact absurd hs (Nat.lt_irrefl _)
+      rw [ite_f h5]
+      generalize (!root && O.shared a b) = k
+      cases a <;> cases b <;> (try simp [ExprM.kind] at hk) <;> (try simp [isAtom] at h4)
+      case const.const n ls n' ls' =>
+        simp only [eqStep, Same]
+        refine ⟨by simp, fun hr => grow_ins (by simp only [Same]; simpa using hr) k⟩
+      case app.app f x g y =>
+        have hx := (ih x (le_of_size_r ha)).1 y _ false (inv_ins (b := (.app g y : ExprM L)) hinv lt_of_size_r k)
+        simp only [eqStep]
+        generalize eqApply u O _ false x y = p at hx ⊢
+        by_cases hp1 : p.1 = true
+        · rw [ite_t hp1]
+          have hxy : Same u x y := hx.1.1 hp1
+          have hl := (ih f (le_of_size_l ha)).2 g p.2
+            (inv_grow (inv_ins (b := (.app g y : ExprM L)) hinv lt_of_size_l k) (hx.2 hp1))
+          refine ⟨?_, fun hr => ?_⟩
+          · rw [hl.1]; simp only [Same]; exact ⟨fun h => ⟨h, hxy⟩, fun h => h.1⟩
+          · exact grow_trans (grow_trans (grow_ins (a := (.app f x : ExprM L)) (b := (.app g y : ExprM L)) ⟨hl.1.1 hr, hxy⟩ k) (hx.2 hp1)) (hl.2 hr)
+        · rw [ite_f hp1]
+          exact ⟨iff_of_false Bool.false_ne_true (fun h => hp1 (hx.1.2 h.2)),
+            fun h => absurd h Bool.false_ne_true⟩
+      case lam.lam n t b bi n' t' b' bi' =>
+        have ht := (ih t (le_of_size_l ha)).1 t' _ false (inv_ins (b := (.lam n' t' b' bi' : ExprM L)) hinv lt_of_size_l k)
+        simp only [eqStep]
+        generalize eqApply u O _ false t t' = p at ht ⊢
+        by_cases hp1 : p.1 = true
+        · rw [ite_t hp1]
+          have hb := (ih b (le_of_size_r ha)).1 b' p.2 false
+            (inv_grow (inv_ins (b := (.lam n' t' b' bi' : ExprM L)) hinv lt_of_size_r k) (ht.2 hp1))
+          generalize eqApply u O p.2 false b b' = q at hb ⊢
+          refine ⟨?_, fun hr => ?_⟩
+          · rw [binder_bool, hb.1]; simp only [Same]
+            exact ⟨fun h => ⟨ht.1.1 hp1, h.1, h.2⟩, fun h => ⟨h.2.1, h.2.2⟩⟩
+          · rw [binder_bool] at hr
+            exact grow_trans (grow_trans (grow_ins (a := (.lam n t b bi : ExprM L)) (b := (.lam n' t' b' bi' : ExprM L)) ⟨ht.1.1 hp1, hb.1.1 hr.1, hr.2⟩ k) (ht.2 hp1))
+              (hb.2 hr.1)
+        · rw [ite_f hp1]
+          exact ⟨iff_of_false Bool.false_ne_true (fun h => hp1 (ht.1.2 h.1)),
+            fun h => absurd h Bool.false_ne_true⟩
+      case forallE.forallE n t b bi n' t' b' bi' =>
+        have ht := (ih t (le_of_size_l ha)).1 t' _ false (inv_ins (b := (.forallE n' t' b' bi' : ExprM L)) hinv lt_of_size_l k)
+        simp only [eqStep]
+        generalize eqApply u O _ false t t' = p at ht ⊢
+        by_cases hp1 : p.1 = true
+        · rw [ite_t hp1]
+          have hb := (ih b (le_of_size_r ha)).1 b' p.2 false
+            (inv_grow (inv_ins (b := (.forallE n' t' b' bi' : ExprM L)) hinv lt_of_size_r k) (ht.2 hp1))
+          generalize eqApply u O p.2 false b b' = q at hb ⊢
+          refine ⟨?_, fun hr => ?_⟩
+          · rw [binder_bool, hb.1]; simp only [Same]
+            exact ⟨fun h => ⟨ht.1.1 hp1, h.1, h.2⟩, fun h => ⟨h.2.1, h.2.2⟩⟩
+          · rw [binder_bool] at hr
+            exact grow_trans (grow_trans (grow_ins (a := (.forallE n t b bi : ExprM L)) (b := (.forallE n' t' b' bi' : ExprM L)) ⟨ht.1.1 hp1, hb.1.1 hr.1, hr.2⟩ k) (ht.2 hp1))
+              (hb.2 hr.1)
+        · rw [ite_f hp1]
+          exact ⟨iff_of_false Bool.false_ne_true (fun h => hp1 (ht.1.2 h.1)),
+            fun h => absurd h Bool.false_ne_true⟩
+      case letE.letE n t v b nd n' t' v' b' nd' =>
+        have ht := (ih t (le_of_size_t3 ha)).1 t' _ false (inv_ins (b := (.letE n' t' v' b' nd' : ExprM L)) hinv lt_of_size_t3 k)
+        simp only [eqStep]
+        generalize eqApply u O _ false t t' = p at ht ⊢
+        by_cases hp1 : p.1 = true
+        · rw [ite_t hp1]
+          have hv := (ih v (le_of_size_v3 ha)).1 v' p.2 false
+            (inv_grow (inv_ins (b := (.letE n' t' v' b' nd' : ExprM L)) hinv lt_of_size_v3 k) (ht.2 hp1))
+          generalize eqApply u O p.2 false v v' = q at hv ⊢
+          by_cases hq1 : q.1 = true
+          · rw [ite_t hq1]
+            have hb := (ih b (le_of_size_b3 ha)).1 b' q.2 false
+              (inv_grow (inv_grow (inv_ins (b := (.letE n' t' v' b' nd' : ExprM L)) hinv lt_of_size_b3 k) (ht.2 hp1)) (hv.2 hq1))
+            generalize eqApply u O q.2 false b b' = r at hb ⊢
+            refine ⟨?_, fun hr => ?_⟩
+            · rw [let_bool, hb.1]; simp only [Same]
+              exact ⟨fun h => ⟨ht.1.1 hp1, hv.1.1 hq1, h.1, h.2.1, h.2.2⟩,
+                fun h => ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩⟩
+            · rw [let_bool] at hr
+              exact grow_trans (grow_trans (grow_trans
+                (grow_ins (a := (.letE n t v b nd : ExprM L)) (b := (.letE n' t' v' b' nd' : ExprM L)) ⟨ht.1.1 hp1, hv.1.1 hq1, hb.1.1 hr.1, hr.2.1, hr.2.2⟩ k) (ht.2 hp1))
+                (hv.2 hq1)) (hb.2 hr.1)
+          · rw [ite_f hq1]
+            exact ⟨iff_of_false Bool.false_ne_true (fun h => hq1 (hv.1.2 h.2.1)),
+              fun h => absurd h Bool.false_ne_true⟩
+        · rw [ite_f hp1]
+          exact ⟨iff_of_false Bool.false_ne_true (fun h => hp1 (ht.1.2 h.1)),
+            fun h => absurd h Bool.false_ne_true⟩
+      case mdata.mdata m e m' e' =>
+        have hx := (ih e (le_of_size_1 ha)).1 e' _ false (inv_ins (b := (.mdata m' e' : ExprM L)) hinv (Nat.lt_succ_self _) k)
+        simp only [eqStep]
+        generalize eqApply u O _ false e e' = p at hx ⊢
+        refine ⟨?_, fun hr => ?_⟩
+        · rw [Bool.and_eq_true, hx.1, decide_eq_true_iff]; rfl
+        · rw [Bool.and_eq_true, decide_eq_true_iff] at hr
+          exact grow_trans (grow_ins (a := (.mdata m e : ExprM L)) (b := (.mdata m' e' : ExprM L)) ⟨hx.1.1 hr.1, hr.2⟩ k) (hx.2 hr.1)
+      case proj.proj s i e s' i' e' =>
+        have hx := (ih e (le_of_size_1 ha)).1 e' _ false (inv_ins (b := (.proj s' i' e' : ExprM L)) hinv (Nat.lt_succ_self _) k)
+        simp only [eqStep]
+        generalize eqApply u O _ false e e' = p at hx ⊢
+        refine ⟨?_, fun hr => ?_⟩
+        · rw [Bool.and_eq_true, Bool.and_eq_true, hx.1, decide_eq_true_iff, beq_iff_eq]
+          simp only [Same, and_assoc]
+        · rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_iff, beq_iff_eq] at hr
+          exact grow_trans (grow_ins (a := (.proj s i e : ExprM L)) (b := (.proj s' i' e' : ExprM L)) ⟨hx.1.1 hr.1.1, hr.1.2, hr.2⟩ k) (hx.2 hr.1.1)
+    refine ⟨hA, ?_⟩
+    intro g c hinv
+    cases a with
+    | app f' x' =>
+      cases g with
+      | app g' y' =>
+        rw [eqLoop_app_app]
+        have hx := (ih x' (le_of_size_r ha)).1 y' c false
+          (inv_mono hinv (Nat.le_of_lt lt_of_size_r))
+        simp only
+        generalize eqApply u O c false x' y' = p at hx ⊢
+        by_cases hp1 : p.1 = true
+        · rw [ite_t hp1]
+          have hl := (ih f' (le_of_size_l ha)).2 g' p.2
+            (inv_grow (inv_mono hinv (Nat.le_of_lt lt_of_size_l)) (hx.2 hp1))
+          refine ⟨?_, fun hr => grow_trans (hx.2 hp1) (hl.2 hr)⟩
+          rw [hl.1]; simp only [Same]; exact ⟨fun h => ⟨h, hx.1.1 hp1⟩, fun h => h.1⟩
+        · rw [ite_f hp1]
+          exact ⟨iff_of_false Bool.false_ne_true (fun h => hp1 (hx.1.2 h.2)),
+            fun h => absurd h Bool.false_ne_true⟩
+      | _ =>
+        rw [eqLoop_app_other _ _ _ _ _ _ (fun _ _ h => by cases h)]
+        exact ⟨iff_of_false Bool.false_ne_true (fun h => h.elim),
+          fun h => absurd h Bool.false_ne_true⟩
+    | _ =>
+      rw [eqLoop_other _ _ _ _ _ (fun _ _ h => by cases h)]
+      exact hA g c false hinv
+
+/-- `expr_eq_fn<CompareBinderInfo>()(a, b)` decides `Same`, for every pointer test that only
+says true on equal terms, every cache that only hits on pairs it holds, and every hash that
+respects the equality. -/
+theorem eqApply_iff (a b : ExprM L) : (eqApply u O [] true a b).1 = true ↔ Same u a b :=
+  ((spec_all u O he hh hc a.size a (Nat.le_refl _)).1 b [] true (inv_nil u a)).1
+
+end Main
+
+/-- `is_equal` (`operator==` on terms, `lean_expr_eqv`) is equality up to binder names, binder
+information and `let` names. -/
+theorem isEqual_iff (O : EqOracles L) (he : EqpSound O.eqp) (hh : HashSound false O.hs)
+    (hc : HitSound O.hit) (a b : ExprM L) :
+    (eqApply false O [] true a b).1 = true ↔ erase a = erase b := by
+  rw [eqApply_iff false O he hh hc, same_false_iff]
+
+/-- `is_bi_equal` (`lean_expr_equal`) is equality. -/
+theorem isBiEqual_iff (O : EqOracles L) (he : EqpSound O.eqp) (hh : HashSound true O.hs)
+    (hc : HitSound O.hit) (a b : ExprM L) :
+    (eqApply true O [] true a b).1 = true ↔ a = b := by
+  rw [eqApply_iff true O he hh hc, same_true_iff]
+
+/-- The cached hash respects both equalities, for every `mixHash` and leaf hash: the hash
+shortcut of `expr_eq_fn` only ever answers false on unequal terms. -/
+theorem hashSound_data (C : Ctx L) (u : Bool) : HashSound u (fun e : ExprM L => dHash (data C e)) := by
+  intro a b h
+  have h' := (same_false_iff a b).1 (same_false_of h)
+  show dHash (data C a) = dHash (data C b)
+  rw [← data_erase C a, h', data_erase]
+
 end Equality
 
 end Formalization.Kernel.ExprData
