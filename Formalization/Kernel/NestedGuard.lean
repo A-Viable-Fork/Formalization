@@ -2,7 +2,7 @@
 The reserved-name guard of `add_inductive`, and the #14616 fix.
 
 Source (src/kernel/inductive.cpp at 470d5ce, blob hash matching trusted-base/kernel-inventory.json;
-receipt K063 and pending receipts K133 to K137 and, for the pre-fix code, K143, in
+receipt K063 and pending receipts K168 to K172 and, for the pre-fix code, K178, in
 reports/fixsites/receipts-pending.json).
 `elim_nested_inductive_fn` compiles a nested occurrence `I Ds` to an auxiliary type named
 `mk_unique_name(_nested + J)` (line 1105), which exists only in the temporary environment used to

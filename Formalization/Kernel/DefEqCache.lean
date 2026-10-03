@@ -2,8 +2,8 @@
 The definitional-equality caches of the Lean 4 kernel, and the #14806 fix.
 
 Source (src/kernel/type_checker.cpp and type_checker.h at 470d5ce, blob hashes matching
-trusted-base/kernel-inventory.json; receipt K059 and pending receipts K125 to K132 and, for the
-pre-fix code, K138 to K142, in reports/fixsites/receipts-pending.json).
+trusted-base/kernel-inventory.json; receipt K059 and pending receipts K160 to K167 and, for the
+pre-fix code, K173 to K177, in reports/fixsites/receipts-pending.json).
 `is_def_eq` caches its successes and `lazy_delta_reduction_step` its failed argument comparisons in
 two `expr_pair_set`s, written and read by four functions (type_checker.cpp:908-944):
 
