@@ -1,0 +1,13 @@
+# Trusted challenges for the closed library (TRUSTED-BASE.md, TB-PIPELINE). This package is
+# built on its own, from a checkout that holds only this directory, and never shares a .lake with
+# the solution (scripts/gold.sh; .github/workflows/check.yml, job "challenge"). See Challenges.lean.
+name = "challenges"
+defaultTargets = ["Challenges"]
+
+[[lean_lib]]
+name = "Challenges"
+
+# Negative controls: challenges stronger than what is proved. Each must be rejected.
+[[lean_lib]]
+name = "Negative"
+roots = ["Negative.Complete", "Negative.Redefined"]
