@@ -1,0 +1,978 @@
+{
+ "map": {
+  "commit": "6eb58f8d515d0565e4e870cef197ad00bc486b62",
+  "entries": 1965,
+  "homes": 1636,
+  "homesByDomain": {
+   "D1": 117,
+   "D2": 174,
+   "D3": 153,
+   "D4": 374,
+   "D5": 89,
+   "D6": 152,
+   "D7": 428,
+   "D8": 149
+  },
+  "mathlibLinkedEntries": 58,
+  "mathlibLinks": 105,
+  "mathlibPin": "380f2aafb622cb2c1c93dac545b6389083c68c51",
+  "leanEntries": 12,
+  "leanClaims": 45,
+  "fieldEvidence": {
+   "contradicted": 0,
+   "unsupported": 100,
+   "unchecked": 10992,
+   "imprecise": 20,
+   "sourced": 626,
+   "formal": 52
+  }
+ },
+ "nameMatches": {
+  "Mathlib": {
+   "modules": 8551,
+   "entries": 296
+  },
+  "CSLib": {
+   "modules": 237,
+   "entries": 14
+  },
+  "complexitylib": {
+   "modules": 2435,
+   "entries": 60
+  },
+  "circuit-complexity": {
+   "modules": 107,
+   "entries": 16
+  },
+  "descriptive-complexity": {
+   "modules": 728,
+   "entries": 26
+  },
+  "Foundation": {
+   "modules": 296,
+   "entries": 22
+  },
+  "PhysLean": {
+   "modules": 966,
+   "entries": 74
+  },
+  "QuantumInfo": {
+   "modules": 94,
+   "entries": 3
+  },
+  "FLT": {
+   "modules": 260,
+   "entries": 45
+  },
+  "Carleson": {
+   "modules": 117,
+   "entries": 0
+  },
+  "sphere-eversion": {
+   "modules": 64,
+   "entries": 10
+  },
+  "infinity-cosmos": {
+   "modules": 31,
+   "entries": 3
+  },
+  "brownian-motion": {
+   "modules": 90,
+   "entries": 0
+  },
+  "PFR": {
+   "modules": 73,
+   "entries": 0
+  },
+  "LeanCamCombi": {
+   "modules": 20,
+   "entries": 0
+  }
+ },
+ "sample": {
+  "seed": 20261003,
+  "grades": {
+   "D1-011": [
+    "none",
+    "",
+    "no simplex graph; cliques only"
+   ],
+   "D1-038": [
+    "none",
+    "",
+    "no book embeddings"
+   ],
+   "D1-060": [
+    "partial",
+    "",
+    "Matroid.IsMinor; no forbidden-minor characterizations"
+   ],
+   "D1-067": [
+    "none",
+    "",
+    "Hall's theorem only; no transversal matroids"
+   ],
+   "D1-077": [
+    "none",
+    "",
+    "Young tableaux, no evacuation"
+   ],
+   "D1-083": [
+    "none",
+    "",
+    "no Schur functions or Kostka numbers"
+   ],
+   "D1-108": [
+    "partial",
+    "",
+    "Isometry, IsometryEquiv, Mazur-Ulam"
+   ],
+   "D1-120": [
+    "partial",
+    "",
+    "SimpleGraph.incMatrix; designs and hypergraphs absent"
+   ],
+   "D2-084": [
+    "full",
+    "",
+    "Algebra.TensorProduct"
+   ],
+   "D2-129": [
+    "partial",
+    "",
+    "inflation in group cohomology (H1 inflation is mono)"
+   ],
+   "D2-165": [
+    "full",
+    "",
+    "OreLocalization"
+   ],
+   "D2-167": [
+    "full",
+    "",
+    "Subgroup.normalizer"
+   ],
+   "D2-171": [
+    "none",
+    "",
+    "no dual curves"
+   ],
+   "D3-004": [
+    "none",
+    "CSLib:defs",
+    "CSLib defines locally nameless lambda terms; eta not found"
+   ],
+   "D3-005": [
+    "none",
+    "CSLib:partial",
+    "CSLib: strong normalization of STLC (Stlc/StrongNorm.lean)"
+   ],
+   "D3-087": [
+    "none",
+    "",
+    "no Weihrauch reducibility in any candidate"
+   ],
+   "D3-100": [
+    "none",
+    "",
+    "no Baire-class reductions"
+   ],
+   "D3-171": [
+    "none",
+    "",
+    "no discrete cosine transform"
+   ],
+   "D4-020": [
+    "none",
+    "",
+    "no knot theory"
+   ],
+   "D4-033": [
+    "none",
+    "",
+    "no Bockstein homomorphism"
+   ],
+   "D4-078": [
+    "none",
+    "",
+    "no knot theory"
+   ],
+   "D4-171": [
+    "full",
+    "",
+    "T2Space"
+   ],
+   "D4-176": [
+    "none",
+    "",
+    "Hodge star only (map wishlist row)"
+   ],
+   "D4-193": [
+    "full",
+    "",
+    "InnerProductSpace"
+   ],
+   "D4-202": [
+    "full",
+    "",
+    "IsometryEquiv"
+   ],
+   "D4-210": [
+    "none",
+    "",
+    "Mat_ notes Krull-Schmidt is not proved"
+   ],
+   "D4-251": [
+    "none",
+    "",
+    "no intersection theory"
+   ],
+   "D4-259": [
+    "none",
+    "",
+    "no persistence modules"
+   ],
+   "D4-282": [
+    "none",
+    "",
+    "no parallel transport"
+   ],
+   "D4-295": [
+    "none",
+    "",
+    "no persistence"
+   ],
+   "D4-299": [
+    "none",
+    "",
+    "no Poincare duality for manifolds"
+   ],
+   "D4-343": [
+    "full",
+    "",
+    "transvections; volume_preserving_transvectionStruct"
+   ],
+   "D4-384": [
+    "none",
+    "",
+    "no contact or symplectic manifolds"
+   ],
+   "D4-410": [
+    "none",
+    "",
+    "no universal coefficient theorem"
+   ],
+   "D6-026": [
+    "full",
+    "",
+    "change of variables with |det fderiv|"
+   ],
+   "D6-040": [
+    "none",
+    "",
+    "ZMod.dft exists; no FFT factorization or cost"
+   ],
+   "D6-077": [
+    "none",
+    "brownian-motion:partial",
+    "stochastic integral in progress, sorries; toolchain v4.33"
+   ],
+   "D6-107": [
+    "none",
+    "",
+    "no number-theoretic transform"
+   ],
+   "D6-121": [
+    "none",
+    "",
+    "no ridgelets"
+   ],
+   "D6-148": [
+    "defs",
+    "",
+    "Matrix.IsHadamard; no Walsh-Hadamard transform"
+   ],
+   "D6-154": [
+    "none",
+    "",
+    "no fractional integrals"
+   ],
+   "D7-004": [
+    "full",
+    "",
+    "Adjunction; adjoint functor theorems"
+   ],
+   "D7-022": [
+    "full",
+    "",
+    "CategoryTheory.Idempotents.Karoubi"
+   ],
+   "D7-097": [
+    "partial",
+    "",
+    "first isomorphism theorems per structure; no universal algebra"
+   ],
+   "D7-156": [
+    "full",
+    "",
+    "Sylow theorems"
+   ],
+   "D7-196": [
+    "full",
+    "",
+    "upperClosure"
+   ],
+   "D7-217": [
+    "partial",
+    "",
+    "HomologicalComplex.d, cycles, boundaries"
+   ],
+   "D7-218": [
+    "partial",
+    "",
+    "as D7-217; de Rham differential not linked"
+   ],
+   "D7-246": [
+    "defs",
+    "",
+    "Ext and group cohomology; no Hochschild cohomology"
+   ],
+   "D7-268": [
+    "none",
+    "",
+    "no Connes spectral sequence"
+   ],
+   "D7-308": [
+    "none",
+    "",
+    "first-order model theory only; no models in toposes"
+   ],
+   "D7-330": [
+    "full",
+    "",
+    "CategoryTheory.Localization"
+   ],
+   "D7-341": [
+    "defs",
+    "",
+    "bicategory coherence for free bicategories; no strictification"
+   ],
+   "D7-362": [
+    "none",
+    "",
+    "no PROPs"
+   ],
+   "D7-382": [
+    "partial",
+    "",
+    "ContinuousLinearMap.adjoint is involutive; no dagger categories"
+   ],
+   "D8-102": [
+    "none",
+    "",
+    "no Z-transform"
+   ],
+   "D8-149": [
+    "none",
+    "",
+    "no persistence modules"
+   ],
+   "D8-151": [
+    "none",
+    "",
+    "no perturbative gadgets"
+   ],
+   "D8-154": [
+    "none",
+    "",
+    "no point-plane duality"
+   ],
+   "D8-216": [
+    "full",
+    "",
+    "AffineEquiv.constVAdd, isometry"
+   ]
+  },
+  "summary": {
+   "n": 60,
+   "mathlib": {
+    "none": 35,
+    "partial": 8,
+    "full": 14,
+    "defs": 3
+   },
+   "mathlib_full_ci95": [
+    0.144,
+    0.354
+   ],
+   "mathlib_partial_ci95": [
+    0.069,
+    0.242
+   ],
+   "mathlib_defs_ci95": [
+    0.017,
+    0.137
+   ],
+   "mathlib_none_ci95": [
+    0.457,
+    0.699
+   ],
+   "claims_any_library": 24,
+   "claims_any_library_ci95": [
+    0.286,
+    0.526
+   ],
+   "other_libraries": {
+    "D3-004": "CSLib:defs",
+    "D3-005": "CSLib:partial",
+    "D6-077": "brownian-motion:partial"
+   }
+  }
+ },
+ "central": {
+  "rule": "score >= 4 in central.json",
+  "grades": {
+   "D6-022": [
+    "full",
+    "",
+    "Real.fourierIntegral, inversion, Plancherel, Convolution.lean"
+   ],
+   "D2-117": [
+    "none",
+    "",
+    "no blow-ups (map wishlist row 1)"
+   ],
+   "D2-118": [
+    "none",
+    "",
+    "no blow-downs, intersection numbers or Castelnuovo"
+   ],
+   "D4-048": [
+    "none",
+    "",
+    "Cech nerve of an arrow only; no nerve theorem"
+   ],
+   "D4-086": [
+    "partial",
+    "",
+    "CovariantDerivative; curvature absent"
+   ],
+   "D4-176": [
+    "none",
+    "",
+    "no Hodge decomposition"
+   ],
+   "D6-024": [
+    "none",
+    "",
+    "no wavelets"
+   ],
+   "D6-035": [
+    "none",
+    "",
+    "no wavelets"
+   ],
+   "D7-288": [
+    "partial",
+    "maplean",
+    "Grothendieck case in Mathlib; elementary topos case in map lean/"
+   ],
+   "D4-075": [
+    "defs",
+    "maplean",
+    ""
+   ],
+   "D5-037": [
+    "none",
+    "maplean",
+    "Doob h-transform proved in map lean/ only"
+   ],
+   "D6-041": [
+    "none",
+    "",
+    "no wavelets"
+   ],
+   "D6-044": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-046": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-048": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-053": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-062": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-063": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-067": [
+    "none",
+    "Carleson:partial",
+    "Carleson: Hilbert kernel, strong type bounds"
+   ],
+   "D6-073": [
+    "none",
+    "",
+    "no Laplace transform"
+   ],
+   "D6-074": [
+    "full",
+    "",
+    "mellin_inversion"
+   ],
+   "D6-078": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-085": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-086": [
+    "none",
+    "",
+    "no Laplace transform"
+   ],
+   "D6-093": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-132": [
+    "none",
+    "",
+    ""
+   ],
+   "D7-068": [
+    "full",
+    "",
+    "already linked by the map"
+   ],
+   "D7-284": [
+    "partial",
+    "maplean",
+    "adjoint triples in Mathlib; levels in map lean/"
+   ],
+   "D2-X01": [
+    "none",
+    "",
+    "no blow-ups"
+   ],
+   "D7-X01": [
+    "none",
+    "maplean",
+    "Aufhebung proved in map lean/ only"
+   ],
+   "D6-X01": [
+    "none",
+    "",
+    "no Littlewood-Paley in Mathlib or Carleson"
+   ],
+   "D6-X02": [
+    "none",
+    "",
+    "no C0-semigroups"
+   ],
+   "D7-X02": [
+    "partial",
+    "maplean",
+    "sheafification is left exact"
+   ],
+   "D1-040": [
+    "none",
+    "",
+    "no chordal graphs"
+   ],
+   "D4-264": [
+    "full",
+    "",
+    "nerveFunctor (linked)"
+   ],
+   "D6-033": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-034": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-042": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-045": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-060": [
+    "defs",
+    "",
+    "Matrix.IsHadamard"
+   ],
+   "D6-065": [
+    "defs",
+    "",
+    "Polynomial.hermite; no transform"
+   ],
+   "D6-102": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-107": [
+    "none",
+    "",
+    ""
+   ],
+   "D2-056": [
+    "defs",
+    "",
+    "gramSchmidt; no QR or complete orthogonal decomposition"
+   ],
+   "D4-324": [
+    "none",
+    "",
+    "no knot theory"
+   ],
+   "D6-002": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-040": [
+    "none",
+    "",
+    "ZMod.dft only"
+   ],
+   "D6-076": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-087": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-088": [
+    "defs",
+    "",
+    "StieltjesFunction measures; no transform"
+   ],
+   "D6-100": [
+    "full",
+    "",
+    "mellin, MellinInversion.lean"
+   ],
+   "D6-104": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-116": [
+    "none",
+    "",
+    "no Radon transform"
+   ],
+   "D6-131": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-135": [
+    "none",
+    "",
+    "no spherical harmonics"
+   ],
+   "D6-139": [
+    "defs",
+    "",
+    "StieltjesFunction; no Stieltjes transform"
+   ],
+   "D6-153": [
+    "none",
+    "",
+    ""
+   ],
+   "D6-157": [
+    "none",
+    "",
+    ""
+   ],
+   "D4-X01": [
+    "defs",
+    "",
+    "Geometry.SimplicialComplex faces; no face poset"
+   ]
+  },
+  "summary": {
+   "n": 59,
+   "mathlib": {
+    "full": 5,
+    "none": 43,
+    "partial": 4,
+    "defs": 7
+   },
+   "mathlib_full_ci95": [
+    0.037,
+    0.184
+   ],
+   "mathlib_partial_ci95": [
+    0.027,
+    0.162
+   ],
+   "mathlib_defs_ci95": [
+    0.059,
+    0.225
+   ],
+   "mathlib_none_ci95": [
+    0.604,
+    0.826
+   ],
+   "claims_any_library": 10,
+   "claims_any_library_ci95": [
+    0.095,
+    0.285
+   ],
+   "other_libraries": {
+    "D7-288": "maplean",
+    "D4-075": "maplean",
+    "D5-037": "maplean",
+    "D6-067": "Carleson:partial",
+    "D7-284": "maplean",
+    "D7-X01": "maplean",
+    "D7-X02": "maplean"
+   }
+  },
+  "uncovered": [
+   "D2-117",
+   "D2-118",
+   "D4-048",
+   "D4-176",
+   "D6-024",
+   "D6-035",
+   "D4-075",
+   "D5-037",
+   "D6-041",
+   "D6-044",
+   "D6-046",
+   "D6-048",
+   "D6-053",
+   "D6-062",
+   "D6-063",
+   "D6-073",
+   "D6-078",
+   "D6-085",
+   "D6-086",
+   "D6-093",
+   "D6-132",
+   "D2-X01",
+   "D7-X01",
+   "D6-X01",
+   "D6-X02",
+   "D1-040",
+   "D6-033",
+   "D6-034",
+   "D6-042",
+   "D6-045",
+   "D6-060",
+   "D6-065",
+   "D6-102",
+   "D6-107",
+   "D2-056",
+   "D4-324",
+   "D6-002",
+   "D6-040",
+   "D6-076",
+   "D6-087",
+   "D6-088",
+   "D6-104",
+   "D6-116",
+   "D6-131",
+   "D6-135",
+   "D6-139",
+   "D6-153",
+   "D6-157",
+   "D4-X01"
+  ]
+ },
+ "grepScan": {
+  "FormalizedFormalLogic__Foundation": {
+   "files": 301,
+   "lines": 77177,
+   "toolchain": "leanprover/lean4:v4.34.0",
+   "counts": {
+    "unsafe": 3
+   }
+  },
+  "HEPLean__PhysLean": {
+   "files": 1000,
+   "lines": 262823,
+   "toolchain": "leanprover/lean4:v4.34.1",
+   "counts": {
+    "axiom": 1,
+    "native_decide": 12,
+    "unsafe": 66,
+    "sorry": 16
+   }
+  },
+  "ImperialCollegeLondon__FLT": {
+   "files": 271,
+   "lines": 58786,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "axiom": 3,
+    "unsafe": 5,
+    "sorry": 60
+   }
+  },
+  "PierreSenellart__descriptive-complexity": {
+   "files": 728,
+   "lines": 313795,
+   "toolchain": "leanprover/lean4:v4.34.0",
+   "counts": {}
+  },
+  "RemyDegenne__brownian-motion": {
+   "files": 97,
+   "lines": 29409,
+   "toolchain": "leanprover/lean4:v4.33.0-rc1",
+   "counts": {
+    "sorry": 25
+   }
+  },
+  "SamuelSchlesinger__complexitylib": {
+   "files": 2465,
+   "lines": 633584,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "native_decide": 12,
+    "unsafe": 3
+   }
+  },
+  "Timeroot__Lean-QuantumInfo": {
+   "files": 94,
+   "lines": 38105,
+   "toolchain": "leanprover/lean4:v4.28.0",
+   "counts": {
+    "unsafe": 13,
+    "sorry": 53
+   }
+  },
+  "YaelDillies__LeanCamCombi": {
+   "files": 21,
+   "lines": 1363,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "axiom": 3,
+    "sorry": 29
+   }
+  },
+  "digama0__lean4lean": {
+   "files": 112,
+   "lines": 49386,
+   "toolchain": "leanprover/lean4:v4.33.0-rc2",
+   "counts": {
+    "axiom": 73,
+    "bv_decide": 7,
+    "implemented_by": 1,
+    "unsafe": 67,
+    "sorry": 112,
+    "addDecl": 20
+   }
+  },
+  "emilyriehl__infinity-cosmos": {
+   "files": 32,
+   "lines": 4745,
+   "toolchain": "leanprover/lean4:v4.34.0-rc1",
+   "counts": {}
+  },
+  "formalcs__circuit-complexity": {
+   "files": 107,
+   "lines": 56847,
+   "toolchain": "leanprover/lean4:v4.33.1",
+   "counts": {}
+  },
+  "fpvandoorn__carleson": {
+   "files": 121,
+   "lines": 49947,
+   "toolchain": "leanprover/lean4:v4.34.0-rc2",
+   "counts": {
+    "unsafe": 5,
+    "sorry": 13
+   }
+  },
+  "leanprover-community__batteries": {
+   "files": 263,
+   "lines": 34242,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "axiom": 6,
+    "implemented_by": 9,
+    "unsafe": 28,
+    "sorry": 18,
+    "addDecl": 11
+   }
+  },
+  "leanprover-community__mathlib4": {
+   "files": 9147,
+   "lines": 2425027,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "axiom": 144,
+    "native_decide": 22,
+    "implemented_by": 1,
+    "unsafe": 203,
+    "sorry": 143,
+    "addDecl": 32
+   }
+  },
+  "leanprover-community__sphere-eversion": {
+   "files": 65,
+   "lines": 14936,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "sorry": 6
+   }
+  },
+  "leanprover__cslib": {
+   "files": 271,
+   "lines": 42056,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "addDecl": 1
+   }
+  },
+  "teorth__pfr": {
+   "files": 76,
+   "lines": 21975,
+   "toolchain": "leanprover/lean4:v4.35.0-rc3",
+   "counts": {
+    "unsafe": 1,
+    "sorry": 6
+   }
+  }
+ }
+}

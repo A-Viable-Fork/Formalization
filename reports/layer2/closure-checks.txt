@@ -1,0 +1,21 @@
+# lake check --from-export --paranoid, Mathlib 380f2aa from cache oleans, toolchain v4.35.0-rc3
+## closure of the map's lean/ claims (43 declarations, 26,250 exported)
+Lean paranoid kernel accepts the solution
+lean4lean kernel accepts the solution
+nanoda kernel accepts the solution
+con-leche kernel accepts the solution
+con-ron kernel accepts the solution
+Lean default kernel accepts the solution
+Uses axioms: Classical.choice, propext, Quot.sound
+rc=0 secs=136
+## closure of 92 of 93 map-linked Mathlib declarations (71,005 exported)
+Lean paranoid kernel accepts the solution
+lean4lean kernel accepts the solution
+nanoda kernel accepts the solution
+con-leche kernel accepts the solution
+con-ron kernel accepts the solution
+Lean default kernel accepts the solution
+Uses axioms: Quot.sound, propext, Classical.choice
+rc=0 secs=645
+## export error
+PANIC at LeanExport.dumpConstant LeanExport.Basic:254:48: Constant SmoothBumpCovering.embeddingPiTangent_injective not found in environment.

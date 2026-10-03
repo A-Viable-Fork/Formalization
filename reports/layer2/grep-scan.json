@@ -1,0 +1,939 @@
+{
+ "FormalizedFormalLogic__Foundation": {
+  "files": 301,
+  "lines": 77177,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 3,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "deps": [
+   [
+    "Forgive",
+    "727e3a364c42"
+   ],
+   [
+    "mathlib",
+    "5ed296525643"
+   ],
+   [
+    "\u00abdoc-gen4\u00bb",
+    "a6521b2d0c93"
+   ],
+   [
+    "Cli",
+    "e92c9f15fdfa"
+   ],
+   [
+    "plausible",
+    "118aa17ee846"
+   ],
+   [
+    "LeanSearchClient",
+    "ddf04cf3949f"
+   ],
+   [
+    "importGraph",
+    "e928b7254487"
+   ],
+   [
+    "proofwidgets",
+    "106ff4fafc74"
+   ],
+   [
+    "aesop",
+    "355695d523e4"
+   ],
+   [
+    "Qq",
+    "6a489d9af5d0"
+   ],
+   [
+    "batteries",
+    "f2effa3d803f"
+   ],
+   [
+    "leansqlite",
+    "f9cdb9eacb5c"
+   ],
+   [
+    "UnicodeBasic",
+    "0e569d08b644"
+   ],
+   [
+    "BibtexQuery",
+    "4d8616fd4870"
+   ],
+   [
+    "MD4Lean",
+    "31907cc18f48"
+   ]
+  ]
+ },
+ "HEPLean__PhysLean": {
+  "files": 1000,
+  "lines": 262823,
+  "counts": {
+   "axiom": 1,
+   "native_decide": 12,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 66,
+   "sorry": 16,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "deps": [
+   [
+    "mathlib",
+    "d13f23b723b8"
+   ],
+   [
+    "\u00abdoc-gen4\u00bb",
+    "953c8992d174"
+   ],
+   [
+    "plausible",
+    "118aa17ee846"
+   ],
+   [
+    "LeanSearchClient",
+    "ddf04cf3949f"
+   ],
+   [
+    "importGraph",
+    "e928b7254487"
+   ],
+   [
+    "proofwidgets",
+    "106ff4fafc74"
+   ],
+   [
+    "aesop",
+    "355695d523e4"
+   ],
+   [
+    "Qq",
+    "6a489d9af5d0"
+   ],
+   [
+    "batteries",
+    "f2effa3d803f"
+   ],
+   [
+    "leansqlite",
+    "f9cdb9eacb5c"
+   ],
+   [
+    "Cli",
+    "e92c9f15fdfa"
+   ],
+   [
+    "UnicodeBasic",
+    "0e569d08b644"
+   ],
+   [
+    "BibtexQuery",
+    "4d8616fd4870"
+   ],
+   [
+    "MD4Lean",
+    "31907cc18f48"
+   ]
+  ]
+ },
+ "ImperialCollegeLondon__FLT": {
+  "files": 271,
+  "lines": 58786,
+  "counts": {
+   "axiom": 3,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 5,
+   "sorry": 60,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "mathlib",
+    "5e0c4e5239cb"
+   ],
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "33131f4fb100"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "PierreSenellart__descriptive-complexity": {
+  "files": 728,
+  "lines": 313795,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "deps": [
+   [
+    "mathlib",
+    "5ed296525643"
+   ],
+   [
+    "plausible",
+    "118aa17ee846"
+   ],
+   [
+    "LeanSearchClient",
+    "ddf04cf3949f"
+   ],
+   [
+    "importGraph",
+    "e928b7254487"
+   ],
+   [
+    "proofwidgets",
+    "106ff4fafc74"
+   ],
+   [
+    "aesop",
+    "355695d523e4"
+   ],
+   [
+    "Qq",
+    "6a489d9af5d0"
+   ],
+   [
+    "batteries",
+    "f2effa3d803f"
+   ],
+   [
+    "Cli",
+    "e92c9f15fdfa"
+   ]
+  ]
+ },
+ "RemyDegenne__brownian-motion": {
+  "files": 97,
+  "lines": 29409,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 25,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "deps": [
+   [
+    "subverso",
+    "52b9dfbd2658"
+   ],
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "kolmogorov_extension4",
+    "7d76e184c3d2"
+   ],
+   [
+    "mathlib",
+    "0434c03386d3"
+   ],
+   [
+    "plausible",
+    "b1c4a69a7e24"
+   ],
+   [
+    "LeanSearchClient",
+    "0498c7c070c1"
+   ],
+   [
+    "importGraph",
+    "18a90119a5d3"
+   ],
+   [
+    "proofwidgets",
+    "b1436dc749e7"
+   ],
+   [
+    "aesop",
+    "57d3325be72a"
+   ],
+   [
+    "Qq",
+    "ee41917ae11d"
+   ],
+   [
+    "batteries",
+    "0a7a0cdc42f5"
+   ],
+   [
+    "Cli",
+    "da07ca808b67"
+   ]
+  ]
+ },
+ "SamuelSchlesinger__complexitylib": {
+  "files": 2465,
+  "lines": 633584,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 12,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 3,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "cslib",
+    "2a4389ba8d47"
+   ],
+   [
+    "mathlib",
+    "c55e6e786f49"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "3b7c81019323"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "Timeroot__Lean-QuantumInfo": {
+  "files": 94,
+  "lines": 38105,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 13,
+   "sorry": 53,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "deps": [
+   [
+    "mathlib",
+    "8f9d9cff6bd7"
+   ],
+   [
+    "plausible",
+    "55c8532eb21e"
+   ],
+   [
+    "LeanSearchClient",
+    "c5d5b8fe6e51"
+   ],
+   [
+    "importGraph",
+    "85b59af46828"
+   ],
+   [
+    "proofwidgets",
+    "be3b2e63b1bb"
+   ],
+   [
+    "aesop",
+    "f642a64c76df"
+   ],
+   [
+    "Qq",
+    "b8f98e9087e0"
+   ],
+   [
+    "batteries",
+    "495c008c3e3f"
+   ],
+   [
+    "Cli",
+    "4f10f47646cb"
+   ]
+  ]
+ },
+ "YaelDillies__LeanCamCombi": {
+  "files": 21,
+  "lines": 1363,
+  "counts": {
+   "axiom": 3,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 29,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "mathlib",
+    "c55e6e786f49"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "3b7c81019323"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "digama0__lean4lean": {
+  "files": 112,
+  "lines": 49386,
+  "counts": {
+   "axiom": 73,
+   "native_decide": 0,
+   "bv_decide": 7,
+   "implemented_by": 1,
+   "extern": 0,
+   "unsafe": 67,
+   "sorry": 112,
+   "skipKernelTC": 0,
+   "addDecl": 20
+  },
+  "toolchain": "leanprover/lean4:v4.33.0-rc2",
+  "deps": [
+   [
+    "batteries",
+    "76e1c118b070"
+   ]
+  ]
+ },
+ "emilyriehl__infinity-cosmos": {
+  "files": 32,
+  "lines": 4745,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "deps": [
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "mathlib",
+    "1fe0a51a5ecd"
+   ],
+   [
+    "LeanArchitect",
+    "78dd66840d3e"
+   ],
+   [
+    "plausible",
+    "38e9c3ce15cb"
+   ],
+   [
+    "LeanSearchClient",
+    "2bc7cf064315"
+   ],
+   [
+    "importGraph",
+    "978b7ec9fbbf"
+   ],
+   [
+    "proofwidgets",
+    "ebeca04ecd5e"
+   ],
+   [
+    "aesop",
+    "c1c4362a130f"
+   ],
+   [
+    "Qq",
+    "3b55e9d00c6b"
+   ],
+   [
+    "batteries",
+    "36cc05ca2d0e"
+   ],
+   [
+    "Cli",
+    "af8bc067a4cc"
+   ]
+  ]
+ },
+ "formalcs__circuit-complexity": {
+  "files": 107,
+  "lines": 56847,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "deps": [
+   [
+    "LeanDepViz",
+    "7859d91f89b3"
+   ],
+   [
+    "mathlib",
+    "0df444a360ea"
+   ],
+   [
+    "plausible",
+    "b7eb3304aeae"
+   ],
+   [
+    "LeanSearchClient",
+    "5f4d51b81cbd"
+   ],
+   [
+    "importGraph",
+    "16f02aa76428"
+   ],
+   [
+    "proofwidgets",
+    "4be2e3d5087e"
+   ],
+   [
+    "aesop",
+    "3448c0bcc5ce"
+   ],
+   [
+    "Qq",
+    "92c15be17b7c"
+   ],
+   [
+    "batteries",
+    "4488d40d070b"
+   ],
+   [
+    "Cli",
+    "6130a47896ce"
+   ]
+  ]
+ },
+ "fpvandoorn__carleson": {
+  "files": 121,
+  "lines": 49947,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 5,
+   "sorry": 13,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "deps": [
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "mathlib",
+    "b63493a4746b"
+   ],
+   [
+    "plausible",
+    "d9598f07b1bc"
+   ],
+   [
+    "LeanSearchClient",
+    "ba67e212be11"
+   ],
+   [
+    "importGraph",
+    "d8823026ac7e"
+   ],
+   [
+    "proofwidgets",
+    "a8acbfd87375"
+   ],
+   [
+    "aesop",
+    "18889deb9e83"
+   ],
+   [
+    "Qq",
+    "507746ab8f4b"
+   ],
+   [
+    "batteries",
+    "d54dddc581e0"
+   ],
+   [
+    "Cli",
+    "ab3a82db9fea"
+   ]
+  ]
+ },
+ "leanprover-community__batteries": {
+  "files": 263,
+  "lines": 34242,
+  "counts": {
+   "axiom": 6,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 9,
+   "extern": 0,
+   "unsafe": 28,
+   "sorry": 18,
+   "skipKernelTC": 0,
+   "addDecl": 11
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": []
+ },
+ "leanprover-community__mathlib4": {
+  "files": 9147,
+  "lines": 2425027,
+  "counts": {
+   "axiom": 144,
+   "native_decide": 22,
+   "bv_decide": 0,
+   "implemented_by": 1,
+   "extern": 0,
+   "unsafe": 203,
+   "sorry": 143,
+   "skipKernelTC": 0,
+   "addDecl": 32
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "plausible",
+    "b7fb2b866d25"
+   ],
+   [
+    "LeanSearchClient",
+    "c35806f43135"
+   ],
+   [
+    "importGraph",
+    "103cd9a46972"
+   ],
+   [
+    "proofwidgets",
+    "87dfe779d5df"
+   ],
+   [
+    "aesop",
+    "a92ed98e6947"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "950339ce0fd0"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "leanprover-community__sphere-eversion": {
+  "files": 65,
+  "lines": 14936,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 6,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "mathlib",
+    "5e0c4e5239cb"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "33131f4fb100"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "leanprover__cslib": {
+  "files": 271,
+  "lines": 42056,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 0,
+   "sorry": 0,
+   "skipKernelTC": 0,
+   "addDecl": 1
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "mathlib",
+    "c55e6e786f49"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "3b7c81019323"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ },
+ "teorth__pfr": {
+  "files": 76,
+  "lines": 21975,
+  "counts": {
+   "axiom": 0,
+   "native_decide": 0,
+   "bv_decide": 0,
+   "implemented_by": 0,
+   "extern": 0,
+   "unsafe": 1,
+   "sorry": 6,
+   "skipKernelTC": 0,
+   "addDecl": 0
+  },
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "deps": [
+   [
+    "mathlib",
+    "c55e6e786f49"
+   ],
+   [
+    "AddCombi",
+    "3c05ba941a9c"
+   ],
+   [
+    "checkdecls",
+    "3d425859e73f"
+   ],
+   [
+    "plausible",
+    "fb13df72ecef"
+   ],
+   [
+    "LeanSearchClient",
+    "29ff470276c7"
+   ],
+   [
+    "importGraph",
+    "7e81a29bda33"
+   ],
+   [
+    "proofwidgets",
+    "c643bbb3c24f"
+   ],
+   [
+    "aesop",
+    "a90fbf7b02ff"
+   ],
+   [
+    "Qq",
+    "37b0ba0b2610"
+   ],
+   [
+    "batteries",
+    "3b7c81019323"
+   ],
+   [
+    "Cli",
+    "843844fa601d"
+   ]
+  ]
+ }
+}
