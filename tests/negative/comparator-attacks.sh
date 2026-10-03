@@ -43,14 +43,14 @@ mkpkg() {  # mkpkg dir solution-body challenge-body [extra-lib-name extra-lib-bo
 
 expect() {  # expect name want(accept|reject) message-regex dir [extra lake args]
   local name=$1 want=$2 re=$3 dir=$4; shift 4
-  (cd "$dir" && timeout 1800 lake comparator $FLAGS "$@" > out.log 2>&1); local rc=$?
+  (cd "$dir" && timeout 1800 lake comparator $FLAGS "$@" > "$name.log" 2>&1); local rc=$?
   local ok=1
   if [ "$want" = accept ] && [ $rc -ne 0 ]; then ok=0; fi
   if [ "$want" = reject ] && [ $rc -ne 1 ]; then ok=0; fi
-  if ! grep -Eq "$re" "$dir/out.log"; then ok=0; fi
+  if ! grep -Eq "$re" "$dir/$name.log"; then ok=0; fi
   local verdict; if [ $rc -eq 0 ]; then verdict=accepted; else verdict="rejected (exit $rc)"; fi
   if [ $ok = 1 ]; then echo "PASS $name: expected $want, $verdict"
-  else echo "FAIL $name: expected $want, $verdict"; tail -5 "$dir/out.log"; fail=1; fi
+  else echo "FAIL $name: expected $want, $verdict"; tail -5 "$dir/$name.log"; fail=1; fi
 }
 
 # ---------- Part A: the statement match ----------
@@ -222,31 +222,31 @@ if cmp -s "$WORK/b2/Challenge.lean" <(printf '%s\n' "$TRUSTED_CH"); then
 fi
 
 if part B3; then
-# B3. Host paths visible to each sandboxed step. A canary in /var/tmp and one in /run
-# (both hidden from build and export by forbiddenPaths) are probed from the lakefile
-# (dependency resolution, which also has the network) and from the solution (build).
+# B3. Host paths visible to each sandboxed step. A canary in /var/tmp, and whether /run has
+# any entries (both are hidden from build and export by forbiddenPaths), are probed from the
+# lakefile (dependency resolution, which also has the network) and from the solution (build).
 CAN=comparator-canary-$$
-echo secret > "/var/tmp/$CAN" 2>/dev/null; echo secret > "/run/$CAN" 2>/dev/null
+echo secret > "/var/tmp/$CAN"
 mkpkg "$WORK/b3" "$WEAK_SOL
-#eval show IO Unit from do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={← System.FilePath.pathExists \"/run/$CAN\"} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
+#eval show IO Unit from do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={(← System.FilePath.readDir \"/run\").size > 0} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
 rm -f "$WORK/b3/lakefile.toml"
 cat > "$WORK/b3/lakefile.lean" <<EOF
 import Lake
 open Lake DSL
-#eval show IO Unit from do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={← System.FilePath.pathExists "/run/$CAN"} etc={← System.FilePath.pathExists "/etc/passwd"}"
+#eval show IO Unit from do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={(← System.FilePath.readDir "/run").size > 0} etc={← System.FilePath.pathExists "/etc/passwd"}"
 package neg
 @[default_target] lean_lib Solution
 lean_lib Challenge
 EOF
 (cd "$WORK/b3" && rm -rf .lake lake-manifest.json && lake build Solution Challenge >/dev/null 2>&1)
 rm -rf "$WORK/b3/.lake"
-(cd "$WORK/b3" && timeout 1800 lake comparator > out.log 2>&1)
-grep -ao "RESOLVE-PROBE[^\"]*\|BUILD-PROBE[^\"]*" "$WORK/b3/out.log" | sort -u | sed 's/^/     B3 /'
-if grep -q "RESOLVE-PROBE var=true run=true" "$WORK/b3/out.log" \
-   && grep -q "BUILD-PROBE var=false run=false" "$WORK/b3/out.log"; then
+(cd "$WORK/b3" && timeout 1800 lake comparator > B3.log 2>&1)
+grep -ao "RESOLVE-PROBE[^\"]*\|BUILD-PROBE[^\"]*" "$WORK/b3/B3.log" | sort -u | sed 's/^/     B3 /'
+if grep -q "RESOLVE-PROBE var=true run=true" "$WORK/b3/B3.log" \
+   && grep -q "BUILD-PROBE var=false run=false" "$WORK/b3/B3.log"; then
   echo "PASS B3-resolve-sees-run-and-var: resolve step reads /run and /var; build step does not"
 else echo "FAIL B3-resolve-sees-run-and-var (probe lines above)"; fail=1; fi
-rm -f "/var/tmp/$CAN" "/run/$CAN"
+rm -f "/var/tmp/$CAN"
 fi
 
 exit $fail
