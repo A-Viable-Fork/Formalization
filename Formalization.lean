@@ -12,3 +12,4 @@ import Formalization.Kernel.IsProp
 import Formalization.Kernel.Expr
 import Formalization.Kernel.DefEqCache
 import Formalization.Kernel.NestedGuard
+import Formalization.Kernel.LevelData

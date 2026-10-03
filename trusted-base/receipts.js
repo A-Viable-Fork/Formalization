@@ -1632,6 +1632,216 @@ const RECEIPTS = [
     "end": 366,
     "quote": "environment environment::add_inductive(declaration const & d) const {\n    elim_nested_inductive_result res = elim_nested_inductive_fn(*this, d)();",
     "note": "Pre-fix #14616: add_inductive went straight to nested elimination, with no reserved-name guard. Mirrored as guardDeclPre; counterexample preFix_accepts."
+  },
+  {
+    "id": "K200",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 220,
+    "end": 415,
+    "quote": "extern \"C\" unsigned lean_level_hash(obj_arg l);\nextern \"C\" unsigned lean_level_depth(obj_arg l);\nextern \"C\" uint8 lean_level_has_mvar(obj_arg l);\nextern \"C\" uint8 lean_level_has_param(obj_arg l);",
+    "note": "level.cpp 21-24: the four cached fields are read through functions exported from Lean, not computed in C++."
+  },
+  {
+    "id": "K201",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 864,
+    "end": 1175,
+    "quote": "unsigned level::hash() const { return lean_level_hash(to_obj_arg()); }\nunsigned get_depth(level const & l) { return lean_level_depth(l.to_obj_arg()); }\nbool has_param(level const & l) { return lean_level_has_param(l.to_obj_arg()); }\nbool has_mvar(level const & l) { return lean_level_has_mvar(l.to_obj_arg()); }",
+    "note": "level.cpp 39-42: hash, get_depth, has_param and has_mvar read the cached field. Mirrored as hashK, depthK, dHasParam, dHasMVar (Formalization/Kernel/LevelData.lean)."
+  },
+  {
+    "id": "K202",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 1177,
+    "end": 1637,
+    "quote": "extern \"C\" LEAN_EXPORT uint64_t lean_level_mk_data (uint64_t h, object * depth, uint8_t hasMVar, uint8_t hasParam) {\n    if (!is_scalar(depth))\n        lean_internal_panic(\"universe level depth is too big\");\n    size_t d = unbox(depth);\n    if (d > 16777215)\n        lean_internal_panic(\"universe level depth is too big\");\n    uint32_t h1 = h;\n    return ((uint64_t) h1) + (((uint64_t) hasMVar) << 32) + (((uint64_t) hasParam) << 33) + (((uint64_t)d) << 40);\n}",
+    "note": "level.cpp 44-52: packing of the cached word, with the depth panic. Mirrored as mkData and maxDepth; proved lossless (dHash_mkData, dHasMVar_mkData, dHasParam_mkData, dDepth_mkData) and within 64 bits (mkData_lt)."
+  },
+  {
+    "id": "K203",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2535,
+    "end": 2719,
+    "quote": "bool operator==(level const & l1, level const & l2) {\n    if (kind(l1) != kind(l2)) return false;\n    if (hash(l1) != hash(l2)) return false;\n    if (is_eqp(l1, l2))       return true;",
+    "note": "level.cpp 125-128: operator== shortcuts on kind, cached hash and pointer equality. Mirrored as levelEq; proved structural equality (levelEq_iff)."
+  },
+  {
+    "id": "K204",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2892,
+    "end": 3050,
+    "quote": "case level_kind::Max: case level_kind::IMax: case level_kind::Succ:\n        if (get_depth(l1) != get_depth(l2))\n            return false;\n        break;\n    }",
+    "note": "level.cpp 134-138: operator== depth shortcut before the children are compared."
+  },
+  {
+    "id": "K205",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 3199,
+    "end": 3418,
+    "quote": "case level_kind::Max: case level_kind::IMax:\n        return\n            level_lhs(l1) == level_lhs(l2) &&\n            level_rhs(l1) == level_rhs(l2);\n    case level_kind::Succ:\n        return succ_of(l1) == succ_of(l2);",
+    "note": "level.cpp 142-147: operator== recursion on the children."
+  },
+  {
+    "id": "K206",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 3609,
+    "end": 3732,
+    "quote": "extern \"C\" LEAN_EXPORT uint8 lean_level_eq(object * l1, object * l2) {\n    return TO_REF(level, l1) == TO_REF(level, l2);\n}",
+    "note": "level.cpp 156-158: operator== is exported as lean_level_eq, which Lean's Level.beq binds; the FFI path of tests/LevelDataDiff.lean."
+  },
+  {
+    "id": "K207",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 4181,
+    "end": 4693,
+    "quote": "bool is_lt(level const & a, level const & b, bool use_hash) {\n    if (is_eqp(a, b))              return false;\n    unsigned da = get_depth(a);\n    unsigned db = get_depth(b);\n    if (da < db)                   return true;\n    if (da > db)                   return false;\n    if (kind(a) != kind(b))        return kind(a) < kind(b);\n    if (use_hash) {\n        if (hash(a) < hash(b))         return true;\n        if (hash(a) > hash(b))         return false;\n    }\n    if (a == b)                    return false;",
+    "note": "level.cpp 189-200: is_lt compares pointer, depth, kind and (with use_hash) hash before the structure. Mirrored as isLt; proved a strict total order (isLt_irrefl, isLt_trans, isLt_total)."
+  },
+  {
+    "id": "K208",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 4887,
+    "end": 5197,
+    "quote": "case level_kind::Max: case level_kind::IMax:\n        if (level_lhs(a) != level_lhs(b))\n            return is_lt(level_lhs(a), level_lhs(b), use_hash);\n        else\n            return is_lt(level_rhs(a), level_rhs(b), use_hash);\n    case level_kind::Succ:\n        return is_lt(succ_of(a), succ_of(b), use_hash);",
+    "note": "level.cpp 206-212: is_lt recursion on the children, left first."
+  },
+  {
+    "id": "K209",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 5249,
+    "end": 5543,
+    "quote": "bool is_lt(levels const & as, levels const & bs, bool use_hash) {\n    if (is_nil(as))\n        return !is_nil(bs);\n    if (is_nil(bs))\n        return false;\n    if (car(as) == car(bs))\n        return is_lt(cdr(as), cdr(bs), use_hash);\n    else\n        return is_lt(car(as), car(bs), use_hash);\n}",
+    "note": "level.cpp 217-226: is_lt on lists of levels. Mirrored as isLtList; proved a strict total order."
+  },
+  {
+    "id": "K210",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-5.txt",
+    "sha256": "2320fc092e1b4dacf6a9f630bc6721b15ddb5ac7bfa8f3939f675d7f92d24650",
+    "start": 2086,
+    "end": 2146,
+    "quote": "bool is_one(level const & l) { return l == mk_level_one(); }",
+    "note": "level.cpp 110: is_one, used by mk_imax, is operator== against succ zero. Mirrored in mkImaxC."
+  },
+  {
+    "id": "K211",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 220,
+    "end": 290,
+    "quote": "def Level.Data.hash (c : Level.Data) : UInt64 :=\n  c.toUInt32.toUInt64",
+    "note": "Level.lean 34-35: the cached hash is the low 32 bits. Mirrored as dHash."
+  },
+  {
+    "id": "K212",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 355,
+    "end": 604,
+    "quote": "def Level.Data.depth (c : Level.Data) : UInt32 :=\n  (c.shiftRight 40).toUInt32\n\ndef Level.Data.hasMVar (c : Level.Data) : Bool :=\n  ((c.shiftRight 32).land 1) == 1\n\ndef Level.Data.hasParam (c : Level.Data) : Bool :=\n  ((c.shiftRight 33).land 1) == 1",
+    "note": "Level.lean 40-47: depth from bit 40, hasMVar at bit 32, hasParam at bit 33. Mirrored as dDepth, dHasMVar, dHasParam."
+  },
+  {
+    "id": "K213",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 606,
+    "end": 736,
+    "quote": "@[extern \"lean_level_mk_data\"]\nopaque Level.mkData (h : UInt64) (depth : Nat := 0) (hasMVar hasParam : Bool := false) : Level.Data",
+    "note": "Level.lean 49-50: the packing is the C++ lean_level_mk_data (K202)."
+  },
+  {
+    "id": "K214",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 1185,
+    "end": 1935,
+    "quote": "@[computed_field] data : Level → Data\n    | .zero => mkData 2221 0 false false\n    | .mvar mvarId => mkData (mixHash 2237 <| hash mvarId) 0 true false\n    | .param name => mkData (mixHash 2239 <| hash name) 0 false true\n    | .succ u => mkData (mixHash 2243 <| u.data.hash) (u.data.depth.toNat + 1) u.data.hasMVar u.data.hasParam\n    | .max u v => mkData (mixHash 2251 <| mixHash (u.data.hash) (v.data.hash)) (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)\n       (u.data.hasMVar || v.data.hasMVar) (u.data.hasParam || v.data.hasParam)\n    | .imax u v => mkData (mixHash 2267 <| mixHash (u.data.hash) (v.data.hash)) (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)\n       (u.data.hasMVar || v.data.hasMVar) (u.data.hasParam || v.data.hasParam)",
+    "note": "Level.lean 98-106: the computed field, set by every constructor. Mirrored as data; flags proved exact (hasParam_data, hasMVar_data), depth exact below the panic bound (depth_data, panics_iff)."
+  },
+  {
+    "id": "K215",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 2240,
+    "end": 2538,
+    "quote": "@[export lean_level_hash] def hashEx (u : Level) : UInt32 := hash u |>.toUInt32\n@[export lean_level_has_mvar] def hasMVarEx : Level → Bool := hasMVar\n@[export lean_level_has_param] def hasParamEx : Level → Bool := hasParam\n@[export lean_level_depth] def depthEx (u : Level) : UInt32 := u.data.depth",
+    "note": "Level.lean 126-129: the accessors the C++ declares extern (K200)."
+  },
+  {
+    "id": "K216",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 2987,
+    "end": 3144,
+    "quote": "@[export lean_level_mk_zero] def mkLevelZeroEx : Unit → Level := fun _ => .zero\n@[export lean_level_mk_succ] def mkLevelSuccEx : Level → Level := mkLevelSucc",
+    "note": "Level.lean 156-157: the C++ builds levels through the Lean constructors, so every kernel level carries the computed field."
+  },
+  {
+    "id": "K217",
+    "source": "lean4-470d5ce-Level_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt",
+    "sha256": "fc1e7f19d55fd99d824842a3c7c0f90b18770e80a993a09f544d3740c41217b8",
+    "start": 3593,
+    "end": 3676,
+    "quote": "@[extern \"lean_level_eq\"]\nprotected opaque beq (a : @& Level) (b : @& Level) : Bool",
+    "note": "Level.lean 255-256: Level.beq is the C++ operator== (K206)."
+  },
+  {
+    "id": "K218",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 220,
+    "end": 281,
+    "quote": "enum class level_kind { Zero, Succ, Max, IMax, Param, MVar };",
+    "note": "level.h 31: the kind order used by operator== and is_lt. Mirrored as kindM."
+  },
+  {
+    "id": "K219",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 730,
+    "end": 817,
+    "quote": "friend bool is_eqp(level const & l1, level const & l2) { return l1.raw() == l2.raw(); }",
+    "note": "level.h 51: pointer equality, an oracle in the mirrors (EqpSoundM)."
+  },
+  {
+    "id": "K220",
+    "source": "lean4-470d5ce-level_h",
+    "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt.txt",
+    "sha256": "1d3062d57671553355d7585eb9b8fc70b60417edb5ae5162198ecd51a868ca70",
+    "start": 1266,
+    "end": 1612,
+    "quote": "/** \\brief An arbitrary (monotonic) total order on universe level terms. */\nbool is_lt(level const & l1, level const & l2, bool use_hash);\nbool is_lt(levels const & as, levels const & bs, bool use_hash);\nstruct level_quick_cmp { int operator()(level const & l1, level const & l2) const { return is_lt(l1, l2, true) ? -1 : (l1 == l2 ? 0 : 1); } };",
+    "note": "level.h 157-161: is_lt is declared a total order; no function in src/kernel calls it or level_quick_cmp at the pin."
   }
 ];
 
