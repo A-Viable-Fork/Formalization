@@ -1,0 +1,41 @@
+search np=1 size≤9: levels 38962, semantic classes 82, oracle cross-check mismatches 0
+  pin: incomplete classes 50, non-idempotent levels 3406
+  patched: incomplete classes 29 (closed by the patch 21), classes with two imax-free normal forms 0, non-idempotent levels 0, imax-free normal forms off the canonical shape 0
+  split: disagreements with the oracle 0
+  residual: u0 = (imax (max u0 1) u0)
+  residual: u0+1 = (max 1 (imax u0+1 u0))
+  residual: (imax u0+1 u0) = (imax (imax u0+1 u0) u0)
+  residual: u0+2 = (max u0+2 (imax u0+1 u0))
+search np=2 size≤7: levels 8427, semantic classes 212, oracle cross-check mismatches 0
+  pin: incomplete classes 121, non-idempotent levels 665
+  patched: incomplete classes 55 (closed by the patch 66), classes with two imax-free normal forms 0, non-idempotent levels 0, imax-free normal forms off the canonical shape 0
+  split: disagreements with the oracle 0
+  residual: u1 = (imax (max u1 1) u1)
+  residual: u0 = (imax (max u0 1) u0)
+  residual: (imax u1 u0) = (imax (imax u0 u1) u0)
+  residual: (imax u0 u1) = (imax u0 (imax u0 u1))
+search np=3 size≤6: levels 3736, semantic classes 320, oracle cross-check mismatches 0
+  pin: incomplete classes 143, non-idempotent levels 317
+  patched: incomplete classes 66 (closed by the patch 77), classes with two imax-free normal forms 0, non-idempotent levels 0, imax-free normal forms off the canonical shape 0
+  split: disagreements with the oracle 0
+  residual: u2 = (imax (max u2 1) u2)
+  residual: u1 = (imax (max u1 1) u1)
+  residual: u0 = (imax (max u0 1) u0)
+  residual: (imax u1 u0) = (imax (imax u1 u0) u0)
+patched failures 0
+probe P1-unsorted: (imax u0 1) = (max u0 1); equal true, pin false, patched true, split true, kernel rejected
+probe P1-gap-3: (imax u0 3) = (max u0 3); equal true, pin false, patched true, split true, kernel rejected
+probe P2-unsubsumed: (imax u0+1 1) = u0+1; equal true, pin false, patched true, split true, kernel rejected
+probe P3-unflattened: (imax u0 (max u1 1)) = (max u0 (max u1 1)); equal true, pin false, patched true, split true, kernel rejected
+probe P4-offset: (imax u0 1)+1 = (max u0 1)+1; equal true, pin false, patched true, split true, kernel rejected
+probe P5-offset-zero-branch: (imax 1 (max u0 u1))+1 = (max u0 u1)+1; equal true, pin false, patched true, split true, kernel rejected
+probe R1-guard-implied: (imax u0 (max u0 u1)) = (max u0 u1); equal true, pin false, patched false, split true, kernel rejected
+probe R2-first-arg-under-guard: (imax (max u0 1) u0) = u0; equal true, pin false, patched false, split true, kernel rejected
+probe R3-nested-guard: (imax u0 (imax u1 u2)) = (imax (max u0 u1) u2); equal true, pin false, patched false, split true, kernel rejected
+probe R4-cross-base-subsumption: (max u1 (imax u0 u1)) = (imax u0 u1); equal true, pin false, patched false, split true, kernel rejected
+probe R5-distributivity: (imax u0 (max u1 u2)) = (max (imax u0 u1) (imax u0 u2)); equal true, pin false, patched false, split true, kernel rejected
+probe R6-piece-merge: (max 1 (imax u0+1 u0)) = u0+1; equal true, pin false, patched false, split true, kernel rejected
+control max u 3 = max 3 u: kernel accepted; control imax u v vs max u v (not equal): kernel rejected
+probe disagreements 0
+0
+equal pairs sent 756, kernel accepted 511, rejected 245, equivalence disagreements 0

@@ -1,0 +1,11 @@
+{
+  "source_id": "lean4lean-8223d22-Level",
+  "url": "https://raw.githubusercontent.com/digama0/lean4lean/8223d223ed98661882e95d9d6a7126df7097cd76/Lean4Lean/Level.lean",
+  "kind": "text",
+  "file": "excerpt-2.txt",
+  "purpose": "lean4lean level algorithms (second excerpt: complete level equivalence). lean4lean commit 8223d223ed98661882e95d9d6a7126df7097cd76 (2026-08-29).",
+  "quotes": [
+    {"id": "K103", "search": "Based on Yoan Géran, \"A Canonical Form for Universe Levels in Impredicative Type Theory\"", "note": "Prior art: a canonical form for universe levels with imax, which lean4lean implements."},
+    {"id": "K104", "search": "Core's `isEquiv` is sound but incomplete, so it can be used as a fast path: when it\naccepts, the levels really are equivalent, and when it rejects we fall back to the complete\ncheck.", "note": "Prior art: lean4lean decides level equivalence completely, with the incomplete structural check as a fast path."}
+  ]
+}

@@ -1,0 +1,17 @@
+# Compiled copy of the completeness search (reports/2026-10-02-normalize-completeness.md), for
+# sizes the interpreted test (tests/LevelNormalizeComplete.lean) cannot reach in CI time.
+# Run from this directory: `lake build && .lake/build/bin/ex enum 2 9` (also: rand, split,
+# splitrand, same, show; see Main.lean).
+name = "ex"
+defaultTargets = ["ex"]
+
+[[require]]
+name = "formalization"
+path = "../../.."
+
+[[lean_lib]]
+name = "Explore"
+
+[[lean_exe]]
+name = "ex"
+root = "Main"
