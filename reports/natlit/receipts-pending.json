@@ -1,0 +1,338 @@
+[
+ {
+  "id": "K270",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "static const size_t LEAN_NAT_MAX_SIZE_DEFAULT = 128*1024*1024;",
+  "note": "type_checker.cpp 36: the default limit M, 128 MiB (NatLit.lean, M)."
+ },
+ {
+  "id": "K271",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "static void check_nat_size(environment const & env, size_t num_bytes) {\n    if (num_bytes > g_nat_max_size)",
+  "note": "check_nat_size: an exception when the byte count exceeds M (Out.exc)."
+ },
+ {
+  "id": "K272",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (count > static_cast<unsigned long>(UINT_MAX))\n        throw kernel_exception(env, sstream() << \"the kernel refused to evaluate `\" << op",
+  "note": "get_count_arg: an exponent or shift above UINT_MAX raises (reducePow, reduceShiftLeft, uintObj)."
+ },
+ {
+  "id": "K273",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (is_nat_lit(e))\n        check_nat_size(env(), nat_size_in_bytes(lit_value(e).get_nat()));\n    return lit_type(lit_value(e));",
+  "note": "infer_lit: literals entering the kernel are bounded by M (inferLit; #14849)."
+ },
+ {
+  "id": "K274",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "static inline bool is_nat_lit_ext(expr const & e) { return e == *g_nat_zero || is_nat_lit(e); }",
+  "note": "is_nat_lit_ext: a literal or the constant Nat.zero (litExt)."
+ },
+ {
+  "id": "K275",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "nat r(f(v1.raw(), v2.raw()));",
+  "note": "reduce_bin_nat_op: the runtime primitive on the two literal objects (reduceBin)."
+ },
+ {
+  "id": "K276",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (check_size)\n        check_nat_size(env(), nat_size_in_bytes(r));",
+  "note": "reduce_bin_nat_op: the size check after the result is computed, for add, sub and mul only (reduceBin, chk)."
+ },
+ {
+  "id": "K277",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (base > nat(1) && k != 0 && nat_size_in_bytes(base) > g_nat_max_size / k)",
+  "note": "reduce_pow: the size guard on the base (reducePow)."
+ },
+ {
+  "id": "K278",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (!v.is_zero()) {\n        size_t k = get_count_arg(env(), shift, \"Nat.shiftLeft\");\n        check_nat_size(env(), nat_size_in_bytes(v) + k / 8 + 1);\n    }",
+  "note": "reduce_shiftLeft: the estimate size(v) + k/8 + 1, which undercounts a carry into a new limb by up to 7 bytes (shiftLeft_overshoot)."
+ },
+ {
+  "id": "K279",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "return f(v1.raw(), v2.raw()) ? some_expr(mk_bool_true()) : some_expr(mk_bool_false());",
+  "note": "reduce_bin_nat_pred: Bool.true or Bool.false (reducePred)."
+ },
+ {
+  "id": "K280",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "v = v + nat(1);\n            check_nat_size(env(), nat_size_in_bytes(v));",
+  "note": "reduce_nat, Nat.succ: v + 1, then the size check (reduceSucc)."
+ },
+ {
+  "id": "K281",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (f == *g_nat_add) return reduce_bin_nat_op(nat_add, e, /* check_size */ true);",
+  "note": "reduce_nat: the two-argument dispatch begins with Nat.add (reduceNat2)."
+ },
+ {
+  "id": "K282",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (f == *g_nat_shiftRight) return reduce_bin_nat_op(lean_nat_shiftr, e);",
+  "note": "reduce_nat: the dispatch ends with Nat.shiftRight, through lean_nat_shiftr, unchecked (reduceShiftr)."
+ },
+ {
+  "id": "K283",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "expr t1 = whnf_core(t);\n        if (auto v = reduce_nat(t1)) {",
+  "note": "whnf: reduce_nat on every whnf_core result, so arguments that whnf to literals count (the whnf oracle)."
+ },
+ {
+  "id": "K284",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "if (is_nat_lit(t)) {\n        nat val = lit_value(t).get_nat();\n        if (!val.is_zero()) {\n            return some_expr(mk_lit(literal(val - nat(1))));",
+  "note": "is_nat_succ: the predecessor of a nonzero literal (isNatSucc)."
+ },
+ {
+  "id": "K285",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "lbool r = is_def_eq_offset(t_n, s_n);\n        if (r != l_undef) return r;",
+  "note": "lazy_delta_reduction: the offset rule runs before reduce_nat, so Nat.succ a = c never reaches the Nat.succ size check (tests/NatLitDiff.lean)."
+ },
+ {
+  "id": "K286",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+  "quote": "g_nat_max_size = read_nat_size_env(\"LEAN_NAT_MAX_SIZE\", LEAN_NAT_MAX_SIZE_DEFAULT);",
+  "note": "initialize_type_checker: M is read from LEAN_NAT_MAX_SIZE once at startup (tests/NatLitDiff.lean runs with 17)."
+ },
+ {
+  "id": "K287",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt",
+  "quote": "if (v == 0u)\n        return *g_nat_zero;\n    else\n        return mk_app(*g_nat_succ, mk_lit(literal(v - nat(1))));",
+  "note": "nat_lit_to_constructor: Nat.zero or Nat.succ of the predecessor literal (natLitToConstructor)."
+ },
+ {
+  "id": "K288",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "#define LEAN_MAX_SMALL_NAT (SIZE_MAX >> 1)",
+  "note": "LEAN_MAX_SMALL_NAT (maxSmall)."
+ },
+ {
+  "id": "K289",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "return lean_usize_to_nat(lean_unbox(a1) + lean_unbox(a2));",
+  "note": "lean_nat_add fast path: word addition, then lean_usize_to_nat (natAdd)."
+ },
+ {
+  "id": "K290",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "size_t r  = n1*n2;\n        if (r <= LEAN_MAX_SMALL_NAT && r / n1 == n2)",
+  "note": "lean_nat_mul fast path: wrapped product and the overflow test (natMul, mul_wrap_exact)."
+ },
+ {
+  "id": "K291",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "return (lean_object*)((size_t)(a1) & (size_t)(a2));",
+  "note": "lean_nat_land fast path: & of the tagged words (natLand, land_tagged)."
+ },
+ {
+  "id": "K292",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "return lean_box(lean_unbox(a1) ^ lean_unbox(a2));",
+  "note": "lean_nat_lxor fast path (natXor)."
+ },
+ {
+  "id": "K293",
+  "source": "lean4-470d5ce-lean_h",
+  "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+  "quote": "size_t r = (s2 < sizeof(size_t)*8) ? s1 >> s2 : 0;",
+  "note": "lean_nat_shiftr fast path: 0 for a shift of at least the word width (natShiftr)."
+ },
+ {
+  "id": "K294",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "static inline obj_res mpz_to_nat(mpz const & m) {\n    if (m.is_size_t() && m.get_size_t() <= LEAN_MAX_SMALL_NAT)",
+  "note": "mpz_to_nat: normalizes to a scalar (mpzToNat; canon)."
+ },
+ {
+  "id": "K295",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "if (mpz_value(a1) < mpz_value(a2))\n            return lean_box(0);\n        else\n            return mpz_to_nat(mpz_value(a1) - mpz_value(a2));",
+  "note": "lean_nat_big_sub on two mpz: mpz_cmp, then mpz_sub (natSub)."
+ },
+ {
+  "id": "K296",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "if (!lean_is_scalar(a2) || lean_unbox(a2) > UINT_MAX) {\n        lean_internal_panic(\"Nat.shiftl exponent is too big\");",
+  "note": "lean_nat_shiftl: a shift above UINT_MAX panics, the pre-fix abort (natShiftl_panic, preFix_abort)."
+ },
+ {
+  "id": "K297",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "if (a.log2() >= s) {\n            lean_internal_panic(\"Nat.shiftr exponent is too big\");",
+  "note": "lean_nat_big_shiftr: the only panic reduce_nat can still reach (reduceNat_abort)."
+ },
+ {
+  "id": "K298",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "return mpz_to_nat(mpz_value(a1).pow(lean_unbox(a2)));",
+  "note": "lean_nat_pow: mpz_pow_ui (natPow)."
+ },
+ {
+  "id": "K299",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "return mpz_to_nat(gcd(mpz_value(a1), mpz_value(a2)));",
+  "note": "lean_nat_gcd: always through mpz_gcd, scalars included (natGcd)."
+ },
+ {
+  "id": "K300",
+  "source": "lean4-470d5ce-object",
+  "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+  "quote": "return mpz_value(a).size_in_bytes();",
+  "note": "lean_nat_size_in_bytes: mpz_size limbs times the limb size (sizeBytes)."
+ },
+ {
+  "id": "K301",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_mul_2exp(tmp.m_val, tmp.m_val, 32);\n    mpz_add(m_val, m_val, tmp.m_val);\n}\n\nmpz::mpz(int64 v) {",
+  "note": "mpz(uint64): mpz_init_set_ui of both halves, mpz_mul_2exp, mpz_add (Gmp.ofU64)."
+ },
+ {
+  "id": "K302",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "return is_nonneg() && mpz_size(m_val) <= 1;",
+  "note": "is_size_t: at most one limb (mpzToNat)."
+ },
+ {
+  "id": "K303",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "return static_cast<size_t>(mpz_getlimbn(m_val, 0));",
+  "note": "get_size_t: mpz_getlimbn (Gmp.limb0)."
+ },
+ {
+  "id": "K304",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "return mpz_cmp(a.m_val, b.m_val);",
+  "note": "cmp: mpz_cmp (Gmp.cmp)."
+ },
+ {
+  "id": "K305",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz & mpz::operator/=(mpz const & o) { mpz_tdiv_q(m_val, m_val, o.m_val); return *this; }",
+  "note": "division: mpz_tdiv_q (Gmp.tdivQ)."
+ },
+ {
+  "id": "K306",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz & mpz::operator%=(mpz const & o) { mpz_tdiv_r(m_val, m_val, o.m_val); return *this; }",
+  "note": "remainder: mpz_tdiv_r (Gmp.tdivR)."
+ },
+ {
+  "id": "K307",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_pow_ui(r.m_val, m_val, exp);",
+  "note": "pow: mpz_pow_ui (Gmp.powUi)."
+ },
+ {
+  "id": "K308",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "size_t r = mpz_sizeinbase(m_val, 2);",
+  "note": "log2: mpz_sizeinbase(·, 2) - 1 (mpzLog2)."
+ },
+ {
+  "id": "K309",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "return mpz_size(m_val) * sizeof(mp_limb_t);",
+  "note": "size_in_bytes: mpz_size (Gmp.size)."
+ },
+ {
+  "id": "K310",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_xor(m_val, m_val, o.m_val);",
+  "note": "xor: mpz_xor (Gmp.xor); and and or likewise call mpz_and and mpz_ior."
+ },
+ {
+  "id": "K311",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_mul_2exp(a.m_val, b.m_val, k);",
+  "note": "mul2k: mpz_mul_2exp (Gmp.mul2exp)."
+ },
+ {
+  "id": "K312",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_tdiv_q_2exp(a.m_val, b.m_val, k);",
+  "note": "div2k: mpz_tdiv_q_2exp (Gmp.tdivQ2exp)."
+ },
+ {
+  "id": "K313",
+  "source": "lean4-470d5ce-mpz",
+  "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+  "quote": "mpz_gcd(g.m_val, a.m_val, b.m_val);",
+  "note": "gcd: mpz_gcd (Gmp.gcd)."
+ },
+ {
+  "id": "K314",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+  "quote": "return some_expr(mk_lit(literal(nat(f(v1.raw(), v2.raw())))));",
+  "note": "v4.33.0 reduce_bin_nat_op: no size check (reduceBinPre)."
+ },
+ {
+  "id": "K315",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+  "quote": "#define ReducePowMaxExp 1<<24 // TODO: make it configurable",
+  "note": "v4.33.0 reduce_pow: the only bound, on the exponent (reducePowMaxExp)."
+ },
+ {
+  "id": "K316",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+  "quote": "if (f == *g_nat_shiftLeft) return reduce_bin_nat_op(lean_nat_shiftl, e);",
+  "note": "v4.33.0: Nat.shiftLeft straight to lean_nat_shiftl, which panics above UINT_MAX (preFix_unbounded, preFix_abort)."
+ },
+ {
+  "id": "K317",
+  "source": "lean4-v4.33.0-type_checker",
+  "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+  "quote": "case expr_kind::Lit:      r = lit_type(lit_value(e)); break;",
+  "note": "v4.33.0 infer_type_core: literals unbounded (inferLitPre)."
+ }
+]

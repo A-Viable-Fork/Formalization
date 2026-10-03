@@ -24,7 +24,7 @@ Three layers are mirrored.
    `reduce_shiftLeft`, `reduce_bin_nat_pred`, the size guards `check_nat_size` and
    `get_count_arg`, `infer_lit`, and the literal-to-constructor conversions `is_nat_succ`,
    `is_nat_zero`, `is_def_eq_offset` (type_checker.cpp) and `nat_lit_to_constructor`
-   (expr.cpp). `whnf` and `is_def_eq_core` are oracles.
+   (inductive.cpp). `whnf` and `is_def_eq_core` are oracles.
 
 What is proved, for every word size `k + 1` with `UINT_MAX < 2 ^ k` (the 64-bit build is
 `k = 63`), every `whnf` and every size limit `M`, assuming `Gmp.Spec`:
@@ -557,7 +557,7 @@ def denote : Expr → Option Nat
   | .app f a => if isConstNamed f natSuccN then (denote a).map (· + 1) else none
   | e => if isConstNamed e natZeroN then some 0 else none
 
-/-- `nat_lit_to_constructor` (expr.cpp), on a literal. -/
+/-- `nat_lit_to_constructor` (inductive.cpp), on a literal. -/
 def natLitToConstructor (v : Nat) : Expr :=
   if v = 0 then .const natZeroN [] else .app (.const natSuccN []) (.lit (v - 1))
 

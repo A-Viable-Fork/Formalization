@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt.txt",
       "sha256": "4f44861a0042806280eac5977600526f3a14210c03f050d0f0c314718e2babb2",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Runtime object header. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, the commit the installed toolchain reports. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/include/lean/lean.h, sha256 eb951e1171d39b828e7ad60aed0b90759598b678bfe58cf85c65a1559c021bf9."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+      "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. lean.h (second excerpt): the scalar fast paths of the Nat primitives. Commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/include/lean/lean.h, sha256 eb951e1171d39b828e7ad60aed0b90759598b678bfe58cf85c65a1559c021bf9."
     }
   ]
 }

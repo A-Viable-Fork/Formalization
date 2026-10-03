@@ -494,7 +494,7 @@ def denote : Expr → Option Nat
   | .app f a => if isConstNamed f natSuccN then (denote a).map (· + 1) else none
   | e => if isConstNamed e natZeroN then some 0 else none
 
-/-- `nat_lit_to_constructor` (expr.cpp), on a literal. -/
+/-- `nat_lit_to_constructor` (inductive.cpp), on a literal. -/
 def natLitToConstructor (v : Nat) : Expr :=
   if v = 0 then .const natZeroN [] else .app (.const natSuccN []) (.lit (v - 1))
 
