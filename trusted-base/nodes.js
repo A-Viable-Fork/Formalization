@@ -128,7 +128,7 @@ const NODES = [
     id: "TB-OLEAN", parent: "TB-ROOT", status: "receipted",
     title: "Build artifacts: .olean files and export",
     claim: "What the checker replays is what was built.",
-    residual: "lean4checker trusts the .olean structure. comparator exports outside the sandbox and validates the format. Two hunt exploits (#14607, #14609) were caught at export.",
+    residual: "lean4checker trusts the .olean structure. comparator exports inside the sandbox and validates the format outside it (reports/2026-10-03-comparator-audit.md). Two hunt exploits (#14607, #14609) were caught at export.",
     receipts: ["K038", "K039", "K031", "K033"],
   },
   {
@@ -139,11 +139,11 @@ const NODES = [
     receipts: ["K042", "K005", "K006", "K016", "K017", "K067", "K068", "K069", "K070", "K071", "K072", "K073", "K074", "K075"],
   },
   {
-    id: "TB-COMPARATOR", parent: "TB-ROOT", status: "assumed",
+    id: "TB-COMPARATOR", parent: "TB-ROOT", status: "receipted",
     title: "Comparator plumbing and sandbox",
-    claim: "comparator builds in a secure sandbox and its export, replay and statement match are correct.",
-    residual: "Named by the manual as remaining assumptions of the gold standard. Not audited here.",
-    receipts: ["K040", "K041", "K010"],
+    claim: "Given a challenge export built from a trusted checkout (--challenge-from-export), lake comparator accepts only a solution whose named theorems state the challenge's statements over the challenge's full transitive definitional closure, use only permitted axioms, and are accepted by every checker run; its sandbox confines the solution's build and export.",
+    residual: "Read at 470d5ce (comparator is built into Lake at this toolchain; the nine files fetched from the tag are byte-identical to the installed ones) and attacked in tests/negative/comparator-attacks.sh (in CI; reports/2026-10-03-comparator-audit.md). The statement match is structural over the whole closure of the challenge statement, values and hints included, with the kernel's primitives bound to the challenge's; the axiom walk covers values and imports; leanchecker shares the matcher's parser and replays every safe constant. Eleven attacks were rejected (redefinition, auxiliary change, universe rename and specialisation, notation, instance priority and body, axiom in a dependency, implemented_by with native_decide, private names copied and forged). Accepted: when the challenge is built from the project, as lake comparator does by default, the project's lakefile (srcDir) or its shipped .lake (forged trace) chooses the statement, even with Challenge.lean, the lakefile and comparator.json byte-identical to the trusted ones; all six kernels certify the weakened statement under --paranoid, since it is genuinely proved. Only a challenge export built outside the solver's project closes this, which is why the claim is narrowed to it. Dependency resolution runs the untrusted lakefile with network access and leaves /run and /var readable, which the build step masks; reachability of host sockets through it is untested. Universe parameter names must match exactly and private names only match when forged; both fail conservatively. In a definitions-only configuration unsafe and partial constants are skipped by replay (read, not tested). Receipted, not redundant: there is one matcher and one axiom check.",
+    receipts: ["K040", "K041", "K010", "K103", "K104", "K105", "K106", "K107", "K108", "K109", "K110", "K111", "K112", "K113", "K114", "K115", "K116", "K117", "K118", "K119", "K120", "K121", "K122", "K123", "K124"],
   },
   {
     id: "TB-VERIFIED", parent: "TB-ROOT", status: "open",
@@ -153,10 +153,10 @@ const NODES = [
     receipts: ["K055", "K007", "K023"],
   },
   {
-    id: "TB-PIPELINE", parent: "TB-ROOT", status: "redundant",
+    id: "TB-PIPELINE", parent: "TB-ROOT", status: "open",
     title: "This repository's checking pipeline",
     claim: "Every theorem published here passes the gold standard: comparator against a trusted challenge file, with external checkers, plus lake check --paranoid and the axiom audit.",
-    residual: "Built and green on GitHub: runs 1 to 4 (commits 424cb5d, f40ce58, 86bc383, add983d) all passed. On every push CI runs the map check, both library builds, the sorry inventory (the closed library must have none), the is_geq property and differential tests, the differential test of normalizes_to_zero and is_not_zero (tests/LevelPredDiff.lean), the differential test of is_equivalent (tests/LevelNormalizeDiff.lean), the level-equivalence completeness probes (tests/LevelNormalizeComplete.lean), the kernel-exposure guard (tests/KernelExposure.lean), the level-equivalence gap assertion, lake check --paranoid over six kernels, and seven negative controls (a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator rejected). Redundant, not proved: the controls test the pipeline, not the kernels, and the comparator sandbox remains an assumption (TB-COMPARATOR). One known false-negative path: a term containing a raw imax u k with k a nonzero literal would fail the official kernel and so fail paranoid (TB-K-LEVELEQ; the failure is conservative).",
+    residual: "Built and green on GitHub: runs 1 to 4 (commits 424cb5d, f40ce58, 86bc383, add983d) all passed. On every push CI runs the map check, both library builds, the sorry inventory (the closed library must have none), the is_geq property and differential tests, the differential test of normalizes_to_zero and is_not_zero (tests/LevelPredDiff.lean), the differential test of is_equivalent (tests/LevelNormalizeDiff.lean), the level-equivalence completeness probes (tests/LevelNormalizeComplete.lean), the kernel-exposure guard (tests/KernelExposure.lean), the level-equivalence gap assertion, lake check --paranoid over six kernels, and seven negative controls (a correct proof accepted; a sorry, a custom axiom, native_decide, a changed statement and a sorry under comparator rejected). Redundant, not proved: the controls test the pipeline, not the kernels, and the comparator sandbox remains an assumption (TB-COMPARATOR). One known false-negative path: a term containing a raw imax u k with k a nonzero literal would fail the official kernel and so fail paranoid (TB-K-LEVELEQ; the failure is conservative). Open since the comparator audit (reports/2026-10-03-comparator-audit.md): CI runs comparator only in the negative controls and the attack script, never on this repository's own theorems, so the claim's first clause is not met. Closing it needs a trusted challenge file per published theorem, exported from a checkout the solution never touched and passed with --challenge-from-export (TB-COMPARATOR).",
     receipts: ["K020", "K021", "K039"],
   },
   {
