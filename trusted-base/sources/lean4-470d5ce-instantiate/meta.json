@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-instantiate",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/instantiate.cpp",
+    "sha256": "42527c96f4053fb3cbf4c26fbd544b1c4e0399e5c41b0fd792935d1d42f8916a",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+      "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel instantiation of bound variables and universe parameters. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/instantiate.cpp, sha256 42527c96f4053fb3cbf4c26fbd544b1c4e0399e5c41b0fd792935d1d42f8916a."
+    }
+  ]
+}

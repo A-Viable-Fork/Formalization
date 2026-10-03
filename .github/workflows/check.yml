@@ -48,6 +48,10 @@ jobs:
         run: lake env lean tests/LevelPredDiff.lean | tee pred.log && grep -q "predicate disagreements 0" pred.log
       - name: Differential test of the is_equivalent mirror against the kernel (must report 0 disagreements)
         run: lake env lean tests/LevelNormalizeDiff.lean | tee equiv.log && grep -q "unsound 0, equivalence disagreements 0" equiv.log
+      - name: Differential test of the level instantiate mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/LevelInstDiff.lean | tee inst.log && grep -q "semantic failures 0, instantiate disagreements 0" inst.log
+      - name: Differential test of the is_prop mirror against the kernel (must report 0 disagreements)
+        run: lake env lean tests/IsPropDiff.lean | tee isprop.log && grep -q "def control failures 0" isprop.log && grep -q "is_prop disagreements 0" isprop.log
       - name: Level-equivalence gap still present (update the assertion if it closes)
         run: |
           lake env lean tests/LevelEquivGap.lean | tee gap.log

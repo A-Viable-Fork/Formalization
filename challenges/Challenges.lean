@@ -18,3 +18,5 @@ A change here is a change to what the repository claims. Review it as such.
 import Challenges.Kernel.Level
 import Challenges.Kernel.LevelGeq
 import Challenges.Kernel.LevelNormalize
+import Challenges.Kernel.LevelInst
+import Challenges.Kernel.IsProp
