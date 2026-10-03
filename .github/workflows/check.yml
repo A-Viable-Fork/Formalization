@@ -74,6 +74,10 @@ jobs:
           LEAN_NAT_MAX_SIZE=17 lake env lean tests/NatLitDiff.lean | tee natlit17.log && grep -q "natlit disagreements 0" natlit17.log
           grep -q "Nat.shiftLeft 170141183460469231731687303715884105728 1) 1 = 170141183460469231731687303715884105728: kernel accept" natlit17.log
           grep -q "Nat.mul 170141183460469231731687303715884105728 2) 2 = 0: kernel refused" natlit17.log
+      - name: Differential test of the recursor-reduction mirror against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
+          grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
