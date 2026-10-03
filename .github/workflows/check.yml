@@ -48,6 +48,10 @@ jobs:
         run: |
           lake env lean tests/LevelEquivGap.lean | tee gap.log
           grep -q "gapMaxImax rejected" gap.log && grep -q "gapImaxMax rejected" gap.log && grep -q "controlMaxMax accepted" gap.log
+      - name: Level-equivalence completeness search, kernel probes and differential (must report 0 failures)
+        run: |
+          lake env lean tests/LevelNormalizeComplete.lean | tee complete.log
+          grep -q "patched failures 0" complete.log && grep -q "probe disagreements 0" complete.log && grep -q "equivalence disagreements 0" complete.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
