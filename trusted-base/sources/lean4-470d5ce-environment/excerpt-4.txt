@@ -1,0 +1,25 @@
+ {
+    object * o = lean_environment_find(to_obj_arg(), n.to_obj_arg());
+    if (is_scalar(o))
+        throw unknown_constant_exception(*this, n);
+    constant_info r(cnstr_get(o, 0), true);
+    dec(o);
+    return r;
+}
+
+static void check_no_metavar(environment const & env, name const & n, expr const & e) {
+    if (has_metavar(e))
+        throw declaration_has_metavars_exception(env, n, e);
+}
+
+static void check_no_fvar(environment const & env, name const & n, expr const & e) {
+    if (has_fvar(e))
+        throw declaration_has_free_vars_exception(env, n, e);
+}
+
+void check_no_metavar_no_fvar(environment const & env, name const & n, expr const & e) {
+    check_no_metavar(env, n, e);
+    check_no_fvar(env, n, e);
+}
+
+static void check_name(environment const & env, name const & n)

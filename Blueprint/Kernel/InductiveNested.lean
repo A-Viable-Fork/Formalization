@@ -16,7 +16,7 @@ soundness bugs at this site broke that:
   assigned that name: the declaration is checked as one thing and added as another.
 * #14576 (K002, K062): the parameters `Ds` of a nested occurrence do not appear in the auxiliary
   declaration at all, so nothing type-checked them. Fixed by type-checking `Ds` after restoration
-  (#14577) and by the uniformity check (Blueprint/Kernel/InductiveUniform.lean, #14582).
+  (#14577) and by the uniformity check (Formalization/Kernel/InductiveUniform.lean, #14582).
 
 Floor IND-NESTED-1 (`restore_replace_ctor`, sorry): for a constructor type `c` that has no free
 variables (`check_no_metavar_no_fvar`) and no `_nested` name (`check_no_nested_aux`), with the
