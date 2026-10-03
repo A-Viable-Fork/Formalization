@@ -575,4 +575,387 @@ theorem mkImaxC_kernel {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) {
 
 end Kernel
 
+/-! ## `is_lt`: a strict total order -/
+
+section Lt
+variable (useHash : Bool) (hs ds : LevelM → Nat) (eqp eq : LevelM → LevelM → Bool)
+
+/-- `is_lt(a, b, use_hash)`: pointer equality answers false; then depth, kind and (with
+`use_hash`) hash decide; equal levels answer false; then names, or the children left to right.
+`eq` is `operator==`. -/
+def isLt (a b : LevelM) : Bool :=
+  if eqp a b then false
+  else if ds a < ds b then true
+  else if ds b < ds a then false
+  else if kindM a != kindM b then decide (kindM a < kindM b)
+  else if useHash && decide (hs a < hs b) then true
+  else if useHash && decide (hs b < hs a) then false
+  else if eq a b then false
+  else
+    match a, b with
+    | .param n, .param m => decide (n < m)
+    | .mvar n, .mvar m => decide (n < m)
+    | .max a1 a2, .max b1 b2 => if !eq a1 b1 then isLt a1 b1 else isLt a2 b2
+    | .imax a1 a2, .imax b1 b2 => if !eq a1 b1 then isLt a1 b1 else isLt a2 b2
+    | .succ x, .succ y => isLt x y
+    | _, _ => false
+termination_by structural a
+
+/-- `is_lt(as, bs, use_hash)` on lists of levels. -/
+def isLtList (as bs : List LevelM) : Bool :=
+  match as, bs with
+  | [], bs => !bs.isEmpty
+  | _ :: _, [] => false
+  | a :: as, b :: bs => if eq a b then isLtList as bs else isLt useHash hs ds eqp eq a b
+
+/-- The fields `is_lt` compares before the structure. -/
+def hdr (a : LevelM) : List Nat := ds a :: kindM a :: (if useHash then [hs a] else [])
+
+/-- A prefix-free code on which `is_lt` is lexicographic order. -/
+def encL : LevelM → List Nat
+  | .zero => hdr useHash hs ds .zero
+  | .param n => hdr useHash hs ds (.param n) ++ [n]
+  | .mvar n => hdr useHash hs ds (.mvar n) ++ [n]
+  | .succ x => hdr useHash hs ds (.succ x) ++ encL x
+  | .max a b => hdr useHash hs ds (.max a b) ++ (encL a ++ encL b)
+  | .imax a b => hdr useHash hs ds (.imax a b) ++ (encL a ++ encL b)
+
+/-- The code after the header. -/
+def body : LevelM → List Nat
+  | .zero => []
+  | .param n | .mvar n => [n]
+  | .succ x => encL useHash hs ds x
+  | .max a b | .imax a b => encL useHash hs ds a ++ encL useHash hs ds b
+
+/-- The code of a list. -/
+def encList : List LevelM → List Nat
+  | [] => [0]
+  | a :: as => 1 :: (encL useHash hs ds a ++ encList as)
+
+end Lt
+
+section LtProofs
+variable {useHash : Bool} {hs ds : LevelM → Nat} {eqp eq : LevelM → LevelM → Bool}
+
+theorem encL_eq (a : LevelM) :
+    encL useHash hs ds a = hdr useHash hs ds a ++ body useHash hs ds a := by
+  cases a <;> simp only [encL, body, List.append_nil]
+
+theorem hdr_length (a b : LevelM) : (hdr useHash hs ds a).length = (hdr useHash hs ds b).length := by
+  unfold hdr; cases useHash <;> rfl
+
+theorem kind_of_hdr {a b : LevelM} (h : hdr useHash hs ds a = hdr useHash hs ds b) :
+    kindM a = kindM b := by
+  unfold hdr at h; simp only [List.cons.injEq] at h; exact h.2.1
+
+/-- Prefix-freeness and injectivity at once. -/
+theorem encL_pf (a : LevelM) : ∀ (b : LevelM) (s t : List Nat),
+    encL useHash hs ds a ++ s = encL useHash hs ds b ++ t → a = b ∧ s = t := by
+  induction a with
+  | zero =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simpa [body] using hb
+  | param n =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simpa [body] using hb
+  | mvar n =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simpa [body] using hb
+  | succ x ih =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simp only [body] at hb
+    have ⟨e, hst⟩ := ih _ _ _ hb
+    exact ⟨by rw [e], hst⟩
+  | max a1 a2 ih1 ih2 =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simp only [body, List.append_assoc] at hb
+    have ⟨e1, hb⟩ := ih1 _ _ _ hb
+    have ⟨e2, hst⟩ := ih2 _ _ _ hb
+    exact ⟨by rw [e1, e2], hst⟩
+  | imax a1 a2 ih1 ih2 =>
+    intro b s t h
+    rw [encL_eq, encL_eq, List.append_assoc, List.append_assoc] at h
+    have ⟨hh, hb⟩ := List.append_inj h (hdr_length _ _)
+    have hk := kind_of_hdr hh
+    cases b <;> simp [kindM] at hk
+    simp only [body, List.append_assoc] at hb
+    have ⟨e1, hb⟩ := ih1 _ _ _ hb
+    have ⟨e2, hst⟩ := ih2 _ _ _ hb
+    exact ⟨by rw [e1, e2], hst⟩
+
+theorem encL_inj {a b : LevelM} (h : encL useHash hs ds a = encL useHash hs ds b) : a = b :=
+  (encL_pf a b [] [] (by rw [h])).1
+
+theorem encL_incomparable {a b : LevelM} (hab : a ≠ b) :
+    ∀ u, encL useHash hs ds a ++ u ≠ encL useHash hs ds b :=
+  fun u h => hab (encL_pf a b u [] (by rw [h, List.append_nil])).1
+
+theorem nlex_encL_append {a b : LevelM} (hab : a ≠ b) (s t : List Nat) :
+    NLex (encL useHash hs ds a ++ s) (encL useHash hs ds b ++ t) ↔
+      NLex (encL useHash hs ds a) (encL useHash hs ds b) :=
+  nlex_append_of_incomparable s t (encL_incomparable hab) (encL_incomparable (Ne.symm hab))
+
+/-- The header comparison of `is_lt` is lexicographic order on `hdr`. -/
+theorem nlex_hdr_iff (a b : LevelM) (X Y : List Nat) (r : Bool)
+    (hr : ds a = ds b → kindM a = kindM b → (useHash = true → hs a = hs b) →
+      (r = true ↔ NLex X Y)) :
+    (if ds a < ds b then true
+      else if ds b < ds a then false
+      else if kindM a != kindM b then decide (kindM a < kindM b)
+      else if useHash && decide (hs a < hs b) then true
+      else if useHash && decide (hs b < hs a) then false
+      else r) = true ↔ NLex (hdr useHash hs ds a ++ X) (hdr useHash hs ds b ++ Y) := by
+  unfold hdr
+  simp only [List.cons_append, nlex_cons_iff]
+  by_cases h1 : ds a < ds b
+  · simp only [h1, ↓reduceIte, true_or]
+  by_cases h2 : ds b < ds a
+  · have : ds a ≠ ds b := fun e => Nat.lt_irrefl _ (e ▸ h2)
+    simp only [h1, h2, this, ↓reduceIte, false_and, or_false, Bool.false_eq_true]
+  have e1 : ds a = ds b := Nat.le_antisymm (Nat.not_lt.1 h2) (Nat.not_lt.1 h1)
+  simp only [e1, Nat.lt_irrefl, ↓reduceIte, false_or, true_and]
+  by_cases k1 : kindM a = kindM b
+  · simp only [k1, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, Nat.lt_irrefl,
+      false_or, true_and]
+    cases useHash with
+    | false =>
+      simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte, List.nil_append]
+      exact hr e1 k1 (fun h => Bool.noConfusion h)
+    | true =>
+      simp only [Bool.true_and, decide_eq_true_eq, ↓reduceIte, List.cons_append, nlex_cons_iff]
+      by_cases g1 : hs a < hs b
+      · simp only [g1, ↓reduceIte, true_or]
+      by_cases g2 : hs b < hs a
+      · have : hs a ≠ hs b := fun e => Nat.lt_irrefl _ (e ▸ g2)
+        simp only [g1, g2, this, ↓reduceIte, false_and, or_false, Bool.false_eq_true]
+      have g3 : hs a = hs b := Nat.le_antisymm (Nat.not_lt.1 g2) (Nat.not_lt.1 g1)
+      simp only [g3, Nat.lt_irrefl, ↓reduceIte, false_or, true_and, List.nil_append]
+      exact hr e1 k1 (fun _ => g3)
+  · have : (kindM a != kindM b) = true := bne_iff_ne.2 k1
+    simp only [this, ↓reduceIte, decide_eq_true_eq, k1, false_and, or_false]
+
+theorem isLt_self (heq : ∀ a b, eq a b = true ↔ a = b) (a : LevelM) :
+    isLt useHash hs ds eqp eq a a = false := by
+  have e : eq a a = true := (heq a a).2 rfl
+  unfold isLt
+  simp only [Nat.lt_irrefl, bne_self_eq_false, e, decide_false, Bool.and_false,
+    Bool.false_eq_true, ↓reduceIte, ite_self]
+
+/-- `is_lt` is lexicographic order on `encL`, for every hash and depth function, given a sound
+pointer test and an exact `operator==`. -/
+theorem isLt_iff (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b) (a : LevelM) :
+    ∀ b, isLt useHash hs ds eqp eq a b = true ↔
+      NLex (encL useHash hs ds a) (encL useHash hs ds b) := by
+  induction a with
+  | zero =>
+    intro b
+    by_cases hab : LevelM.zero = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.zero) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.zero) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.zero), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    exact absurd rfl hab
+  | param n =>
+    intro b
+    by_cases hab : LevelM.param n = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.param n) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.param n) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.param n), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    simp only [body, nlex_singleton, decide_eq_true_eq]
+  | mvar n =>
+    intro b
+    by_cases hab : LevelM.mvar n = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.mvar n) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.mvar n) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.mvar n), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    simp only [body, nlex_singleton, decide_eq_true_eq]
+  | succ x ih =>
+    intro b
+    by_cases hab : LevelM.succ x = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.succ x) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.succ x) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.succ x), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    simp only [body]; exact ih _
+  | max a1 a2 ih1 ih2 =>
+    intro b
+    by_cases hab : LevelM.max a1 a2 = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.max a1 a2) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.max a1 a2) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.max a1 a2), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    rename_i b1 b2 _ _
+    simp only [body]
+    by_cases e1 : a1 = b1
+    · subst e1
+      simp only [(heq a1 a1).2 rfl, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+      rw [nlex_append_left]; exact ih2 _
+    · have : eq a1 b1 = false := Bool.eq_false_iff.2 (fun h => e1 ((heq _ _).1 h))
+      simp only [this, Bool.not_false, ↓reduceIte]
+      rw [nlex_encL_append e1]; exact ih1 _
+  | imax a1 a2 ih1 ih2 =>
+    intro b
+    by_cases hab : LevelM.imax a1 a2 = b
+    · subst hab; rw [isLt_self heq]; simp only [Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+    have hp : eqp (LevelM.imax a1 a2) b = false := Bool.eq_false_iff.2 (fun h => hab (he _ _ h))
+    have hq : eq (LevelM.imax a1 a2) b = false := Bool.eq_false_iff.2 (fun h => hab ((heq _ _).1 h))
+    unfold isLt
+    simp only [hp, hq, Bool.false_eq_true, ↓reduceIte]
+    rw [encL_eq (a := LevelM.imax a1 a2), encL_eq (a := b)]
+    apply nlex_hdr_iff
+    intro _ hk _
+    cases b <;> simp only [kindM] at hk <;> (try exact absurd hk (by decide))
+    rename_i b1 b2 _ _
+    simp only [body]
+    by_cases e1 : a1 = b1
+    · subst e1
+      simp only [(heq a1 a1).2 rfl, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+      rw [nlex_append_left]; exact ih2 _
+    · have : eq a1 b1 = false := Bool.eq_false_iff.2 (fun h => e1 ((heq _ _).1 h))
+      simp only [this, Bool.not_false, ↓reduceIte]
+      rw [nlex_encL_append e1]; exact ih1 _
+
+/-- `is_lt` is irreflexive. -/
+theorem isLt_irrefl (heq : ∀ a b, eq a b = true ↔ a = b) (a : LevelM) :
+    isLt useHash hs ds eqp eq a a = false :=
+  isLt_self heq a
+
+/-- `is_lt` is transitive. -/
+theorem isLt_trans (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b) {a b c : LevelM} :
+    isLt useHash hs ds eqp eq a b = true → isLt useHash hs ds eqp eq b c = true →
+      isLt useHash hs ds eqp eq a c = true :=
+  fun h1 h2 => (isLt_iff he heq a c).2
+    (nlex_trans ((isLt_iff he heq a b).1 h1) ((isLt_iff he heq b c).1 h2))
+
+/-- `is_lt` is total: incomparable levels are equal. -/
+theorem isLt_total (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b) {a b : LevelM} :
+    isLt useHash hs ds eqp eq a b = false → isLt useHash hs ds eqp eq b a = false → a = b := by
+  intro h1 h2
+  apply encL_inj (useHash := useHash) (hs := hs) (ds := ds)
+  apply nlex_trichotomy
+  · intro h; rw [(isLt_iff he heq a b).2 h] at h1; exact Bool.noConfusion h1
+  · intro h; rw [(isLt_iff he heq b a).2 h] at h2; exact Bool.noConfusion h2
+
+theorem encList_inj : ∀ {as bs : List LevelM},
+    encList useHash hs ds as = encList useHash hs ds bs → as = bs
+  | [], [], _ => rfl
+  | [], _ :: _, h | _ :: _, [], h => by simp [encList] at h
+  | a :: as, b :: bs, h => by
+      simp only [encList, List.cons.injEq, true_and] at h
+      have ⟨e, h⟩ := encL_pf a b _ _ h
+      rw [e, encList_inj h]
+
+/-- `is_lt` on lists is lexicographic order on `encList`. -/
+theorem isLtList_iff (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b) :
+    ∀ as bs, isLtList useHash hs ds eqp eq as bs = true ↔
+      NLex (encList useHash hs ds as) (encList useHash hs ds bs)
+  | [], [] => by simp only [isLtList, encList, List.isEmpty_nil, Bool.not_true,
+      Bool.false_eq_true, false_iff]; exact nlex_irrefl _
+  | [], _ :: _ => by
+      simp only [isLtList, encList, List.isEmpty_cons, Bool.not_false, true_iff, nlex_cons_iff]
+      exact Or.inl (Nat.zero_lt_succ 0)
+  | _ :: _, [] => by
+      simp only [isLtList, encList, Bool.false_eq_true, false_iff, nlex_cons_iff]
+      intro h; cases h with
+      | inl h => exact Nat.lt_irrefl _ (Nat.lt_trans h (Nat.zero_lt_succ 0))
+      | inr h => exact absurd h.1 (Nat.succ_ne_zero 0)
+  | a :: as, b :: bs => by
+      simp only [isLtList, encList, nlex_cons_iff, Nat.lt_irrefl, false_or, true_and]
+      by_cases e : a = b
+      · subst e
+        simp only [(heq a a).2 rfl, ↓reduceIte]
+        rw [nlex_append_left]
+        exact isLtList_iff he heq as bs
+      · have : eq a b = false := Bool.eq_false_iff.2 (fun h => e ((heq _ _).1 h))
+        simp only [this, Bool.false_eq_true, ↓reduceIte]
+        rw [nlex_encL_append e]
+        exact isLt_iff he heq a b
+
+theorem isLtList_irrefl (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b)
+    (as : List LevelM) : isLtList useHash hs ds eqp eq as as = false := by
+  cases h : isLtList useHash hs ds eqp eq as as
+  · rfl
+  · exact absurd ((isLtList_iff he heq as as).1 h) (nlex_irrefl _)
+
+theorem isLtList_trans (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b)
+    {as bs cs : List LevelM} :
+    isLtList useHash hs ds eqp eq as bs = true → isLtList useHash hs ds eqp eq bs cs = true →
+      isLtList useHash hs ds eqp eq as cs = true :=
+  fun h1 h2 => (isLtList_iff he heq as cs).2
+    (nlex_trans ((isLtList_iff he heq as bs).1 h1) ((isLtList_iff he heq bs cs).1 h2))
+
+theorem isLtList_total (he : EqpSoundM eqp) (heq : ∀ a b, eq a b = true ↔ a = b)
+    {as bs : List LevelM} :
+    isLtList useHash hs ds eqp eq as bs = false → isLtList useHash hs ds eqp eq bs as = false →
+      as = bs := by
+  intro h1 h2
+  apply encList_inj (useHash := useHash) (hs := hs) (ds := ds)
+  apply nlex_trichotomy
+  · intro h; rw [(isLtList_iff he heq as bs).2 h] at h1; exact Bool.noConfusion h1
+  · intro h; rw [(isLtList_iff he heq bs as).2 h] at h2; exact Bool.noConfusion h2
+
+end LtProofs
+
+section Kernel
+variable (mix : Nat → Nat → Nat) (hn hm : Nat → Nat)
+
+/-- The kernel's `is_lt`, on its cached hash and depth and its `operator==`, is a strict total
+order, with or without the hash. -/
+theorem isLtK_strictTotal (useHash : Bool) {eqp : LevelM → LevelM → Bool} (he : EqpSoundM eqp) :
+    let lt := isLt useHash (hashK mix hn hm) (depthK mix hn hm) eqp (eqK mix hn hm eqp)
+    (∀ a, lt a a = false) ∧
+    (∀ a b c, lt a b = true → lt b c = true → lt a c = true) ∧
+    (∀ a b, lt a b = false → lt b a = false → a = b) :=
+  ⟨isLt_irrefl (eqK_iff mix hn hm he), fun _ _ _ => isLt_trans he (eqK_iff mix hn hm he),
+   fun _ _ => isLt_total he (eqK_iff mix hn hm he)⟩
+
+end Kernel
+
 end Formalization.Kernel.LevelData
