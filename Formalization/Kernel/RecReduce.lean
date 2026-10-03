@@ -19,6 +19,10 @@ What is mirrored, case for case:
   `instantiate_lparams` (instantiate.cpp 232-245) over the level mirror `instantiateK` of
   TB-K-LEVELINST.
 
+Receipts (staged in reports/recreduce/receipts-pending.json): K330 to K352 for the mirrored
+lines; K147 and K148 (`instantiate_lparams`), K159 (structure eta skipped on propositions), K257
+(`init_K_target`) and K287 (`nat_lit_to_constructor`, staged with the Nat literal work).
+
 Oracles. `whnf`, `infer_type`, `is_def_eq` and `is_prop` are the closures `reduce_recursor`
 passes; they are fields of `Oracles` and nothing is assumed about them. The environment is read
 through `Env`: which names are recursors (with their `recursor_val`), constructors, the first
