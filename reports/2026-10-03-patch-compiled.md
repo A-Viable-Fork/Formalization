@@ -64,7 +64,7 @@ On the patched kernel every level is accepted against its own normal form (700 o
 
 ### 4. Side effect: `is_geq` changes
 
-Found by running the repository's other differential tests on the patched binary: all unchanged except `LevelGeqDiff` (14 disagreements with the pin mirror, 0 before) and `LevelNormalizeDiff` (58, the expected gains).
+Found by running the repository's other differential tests on the patched binary (LevelGeqProp, LevelPredDiff, NestedGuardDiff, LevelInstDiff, IsPropDiff, and after the merge InductiveGateDiff: 4,630 families, 0 disagreements): all unchanged except `LevelGeqDiff` (14 disagreements with the pin mirror, 0 before) and `LevelNormalizeDiff` (58, the expected gains).
 
 `is_geq(l1, l2) = is_geq_core(normalize l1, normalize l2)`, used by the kernel only for an inductive type's field universe (inductive.cpp). `is_geq_core` is incomplete and shape-sensitive: its rule `succ^k a ≥ succ^k b if a ≥ b` needs both sides to carry the same outer offset. The patch distributes an outer offset into the `max` that `mk_imax` returns, so some pairs lose that rule and many more gain a decision. `tests/LevelGeqPatched.lean` (new) parameterizes the mirror by the normalizer:
 
