@@ -228,10 +228,10 @@ theorem checkUniform_sound' :
         rw [heq]
         refine Uniform.occ hn hd (by simp; exact Nat.le_succ_of_le hle) ?_ ?_
         · intro i hi
-          rw [List.getElem?_append_left (Nat.lt_of_lt_of_le hi hle)]
+          rw [getElem?_append_left' _ _ _ (Nat.lt_of_lt_of_le hi hle)]
           exact hp i hi
         · intro x hx
-          rw [List.drop_append_of_le_length hle] at hx
+          rw [drop_append_of_le' _ _ _ hle] at hx
           rcases List.mem_append.1 hx with hx | hx
           · exact hr x hx
           · rw [List.mem_singleton.1 hx]; exact ua
@@ -305,7 +305,7 @@ theorem uniform_instantiate' {ps : List Nat} (hps : ps.length = np) :
     refine UniformFV.occ hn (by rw [List.length_map, hps]; exact hl) ?_ ?_
     · intro i hi
       rw [hps] at hi
-      rw [List.getElem?_map, hp i hi, Option.map_some, hk, instantiateRevFV_param hps k hi,
+      rw [getElem?_map', hp i hi, Option.map_some, hk, instantiateRevFV_param hps k hi,
         List.getElem?_eq_getElem (hps ▸ hi)]
       rfl
     · intro x hx
@@ -323,7 +323,9 @@ theorem uniform_instantiate' {ps : List Nat} (hps : ps.length = np) :
     split
     · exact UniformFV.bvar
     · split
-      · exact UniformFV.fvar
+      · split
+        · exact UniformFV.fvar
+        · exact UniformFV.bvar
       · exact UniformFV.bvar
   | fvar => intro _ _; exact UniformFV.fvar
   | sort => intro _ _; exact UniformFV.sort

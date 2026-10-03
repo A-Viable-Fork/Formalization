@@ -123,9 +123,11 @@ lifting): bound variable `k + j`, `j < n`, becomes `fvars[n - 1 - j]`; those abo
 def instantiateRevFV (ps : List Nat) : Expr → Nat → Expr
   | .bvar i, k =>
     if i < k then .bvar i
-    else match ps.reverse[i - k]? with
+    else if i - k < ps.length then
+      match ps[ps.length - 1 - (i - k)]? with
       | some x => .fvar x
-      | none => .bvar (i - ps.length)
+      | none => .bvar i
+    else .bvar (i - ps.length)
   | .app f a, k => .app (instantiateRevFV ps f k) (instantiateRevFV ps a k)
   | .lam t b, k => .lam (instantiateRevFV ps t k) (instantiateRevFV ps b (k + 1))
   | .pi t b, k => .pi (instantiateRevFV ps t k) (instantiateRevFV ps b (k + 1))
@@ -163,6 +165,32 @@ def anyFVar (p : Nat → Bool) : Expr → Bool
   | .letE t v b => anyFVar p t || anyFVar p v || anyFVar p b
   | .mdata e | .proj _ _ e => anyFVar p e
   | _ => false
+
+/-! ## List facts, proved by induction: the core versions reach `omega` or `LawfulGetElem` -/
+
+theorem getElem?_append_left' {α : Type} :
+    ∀ (l l' : List α) (i : Nat), i < l.length → (l ++ l')[i]? = l[i]?
+  | [], _, _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, _, 0, _ => rfl
+  | _ :: l, l', i + 1, h => by
+      simp only [List.cons_append, List.getElem?_cons_succ]
+      exact getElem?_append_left' l l' i (Nat.lt_of_succ_lt_succ h)
+
+theorem drop_append_of_le' {α : Type} :
+    ∀ (n : Nat) (l l' : List α), n ≤ l.length → (l ++ l').drop n = l.drop n ++ l'
+  | 0, _, _, _ => rfl
+  | _ + 1, [], _, h => absurd h (Nat.not_succ_le_zero _)
+  | n + 1, _ :: l, l', h => by
+      simp only [List.cons_append, List.drop_succ_cons]
+      exact drop_append_of_le' n l l' (Nat.le_of_succ_le_succ h)
+
+theorem getElem?_map' {α β : Type} (f : α → β) :
+    ∀ (l : List α) (i : Nat), (l.map f)[i]? = l[i]?.map f
+  | [], _ => rfl
+  | _ :: _, 0 => rfl
+  | _ :: l, i + 1 => by
+      simp only [List.map_cons, List.getElem?_cons_succ]
+      exact getElem?_map' f l i
 
 /-! ## Shared lemmas -/
 
@@ -206,7 +234,9 @@ theorem getAppFn_instantiateRevFV_const (ps : List Nat) (k : Nat) :
       simp only [instantiateRevFV] at h
       split at h
       · simp [getAppFn] at h
-      · split at h <;> simp [getAppFn] at h
+      · split at h
+        · split at h <;> simp [getAppFn] at h
+        · simp [getAppFn] at h
   | .const _ _, _, _, h => h
   | .fvar _, _, _, h | .sort _, _, _, h | .lit _, _, _, h => by simp [instantiateRevFV, getAppFn] at h
   | .lam _ _, _, _, h | .pi _ _, _, _, h | .letE _ _ _, _, _, h | .mdata _, _, _, h
@@ -224,11 +254,10 @@ theorem instantiateRevFV_param {np : Nat} {ps : List Nat} (hps : ps.length = np)
   simp only [instantiateRevFV]
   have hnlt : ¬ k + (np - 1 - i) < k := Nat.not_lt_of_le (Nat.le_add_right _ _)
   simp only [hnlt, ite_false, Nat.add_sub_cancel_left]
-  have hlt : np - 1 - i < ps.reverse.length := by rw [List.length_reverse, hps]; exact h1
-  rw [List.getElem?_eq_getElem hlt, List.getElem_reverse]
+  have hlt : np - 1 - i < ps.length := by rw [hps]; exact h1
   have hidx : ps.length - 1 - (np - 1 - i) = i := by
     rw [hps]; exact Nat.sub_sub_self (Nat.le_sub_one_of_lt hi)
-  simp only [hidx]
+  simp only [hlt, ite_true, hidx, List.getElem?_eq_getElem (hps ▸ hi)]
 
 
 
