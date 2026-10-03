@@ -23,3 +23,4 @@ import Challenges.Kernel.IsProp
 import Challenges.Kernel.Expr
 import Challenges.Kernel.DefEqCache
 import Challenges.Kernel.NestedGuard
+import Challenges.Kernel.LevelEquivDecide
