@@ -33,7 +33,16 @@
     "Formalization.Kernel.IsProp.normalizesToZero_congr",
     "Formalization.Kernel.IsProp.isProp_congr_equiv",
     "Formalization.Kernel.IsProp.bug14613_shape",
-    "Formalization.Kernel.IsProp.bug14807_shape"
+    "Formalization.Kernel.IsProp.bug14807_shape",
+    "Formalization.Kernel.LevelEquivDecide.eval_normalizePatched",
+    "Formalization.Kernel.LevelEquivDecide.imaxFree_canonical",
+    "Formalization.Kernel.LevelEquivDecide.complete_imaxNZ",
+    "Formalization.Kernel.LevelEquivDecide.equiv_iff_caseSplit",
+    "Formalization.Kernel.LevelEquivDecide.isEquivalent_patched_sound",
+    "Formalization.Kernel.LevelEquivDecide.decideEq_iff",
+    "Formalization.Kernel.LevelEquivDecide.isEquivalentPatchedK_sound",
+    "Formalization.Kernel.LevelEquivDecide.complete_imaxNZK",
+    "Formalization.Kernel.LevelEquivDecide.decideEqK_iff"
   ],
   "definition_names": [],
   "permitted_axioms": [

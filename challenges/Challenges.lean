@@ -20,3 +20,4 @@ import Challenges.Kernel.LevelGeq
 import Challenges.Kernel.LevelNormalize
 import Challenges.Kernel.LevelInst
 import Challenges.Kernel.IsProp
+import Challenges.Kernel.LevelEquivDecide
