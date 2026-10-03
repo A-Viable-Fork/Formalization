@@ -347,7 +347,7 @@ inductive Out where
 `new_persistent_expr_const` builds the kernel's `g_nat_*` and `mk_bool_*` builds `Bool.true`. -/
 def isConstNamed (e : Expr) (n : Name) : Bool :=
   match e with
-  | .const m [] => m == n
+  | .const m [] => decide (m = n)
   | _ => false
 
 def natZeroN : Name := ["Nat", "zero"]
@@ -614,6 +614,36 @@ theorem mul_wrap_exact {a b W : Nat} (hq : (a * b) % W / a = b) : (a * b) % W = 
   rw [hq, Nat.mul_comm] at h
   exact h
 
+theorem lt_of_mul_lt_mul_left' {a b c : Nat} (h : a * b < a * c) : b < c :=
+  Nat.lt_of_not_le fun h' => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.mul_le_mul_left a h'))
+
+theorem eq_sub_of_add_eq' {a b c : Nat} (h : a + b = c) : a = c - b := by
+  have := Nat.add_sub_cancel a b; rw [h] at this; exact this.symm
+
+/-! `Nat.gcd` facts from its defining equations alone: core's `Nat.gcd_dvd_left` and the lemmas
+built on it reach `Nat.gcd_zero_right`, whose proof makes the kernel evaluate `Nat.gcd` on
+numerals, through GMP (tests/KernelExposure.lean). -/
+
+theorem gcd_rec' {m : Nat} (n : Nat) (hm : 0 < m) : Nat.gcd m n = Nat.gcd (n % m) m := by
+  cases m with
+  | zero => exact absurd hm (Nat.lt_irrefl 0)
+  | succ m => exact Nat.gcd_succ m n
+
+theorem gcd_dvd' (m n : Nat) : Nat.gcd m n ∣ m ∧ Nat.gcd m n ∣ n := by
+  induction m, n using Nat.gcd.induction with
+  | H0 n => rw [Nat.gcd_zero_left]; exact ⟨Nat.dvd_zero n, Nat.dvd_refl n⟩
+  | H1 m n hm ih =>
+    rw [gcd_rec' n hm]
+    exact ⟨ih.2, (Nat.dvd_mod_iff ih.2).mp ih.1⟩
+
+theorem dvd_gcd' {c : Nat} (m n : Nat) : c ∣ m → c ∣ n → c ∣ Nat.gcd m n := by
+  induction m, n using Nat.gcd.induction with
+  | H0 n => intro _ hn; rw [Nat.gcd_zero_left]; exact hn
+  | H1 m n hm ih =>
+    intro h1 h2
+    rw [gcd_rec' n hm]
+    exact ih ((Nat.dvd_mod_iff h1).mpr h2) h1
+
 theorem bool_eq_of_iff {a b : Bool} (h : a = true ↔ b = true) : a = b := by
   cases a <;> cases b <;> simp_all
 
@@ -626,7 +656,7 @@ theorem two_mul_add_one_le {a b : Nat} : 2 * a + 1 ≤ 2 * b + 1 ↔ a ≤ b :=
    fun h => Nat.add_le_add_right (Nat.mul_le_mul_left 2 h) 1⟩
 
 theorem two_mul_add_one_lt {a b : Nat} : 2 * a + 1 < 2 * b + 1 ↔ a < b :=
-  ⟨fun h => Nat.lt_of_mul_lt_mul_left (Nat.lt_of_add_lt_add_right h),
+  ⟨fun h => lt_of_mul_lt_mul_left' (Nat.lt_of_add_lt_add_right h),
    fun h => Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left h Nat.zero_lt_two) 1⟩
 
 theorem two_mul_add_one_div (a : Nat) : (2 * a + 1) / 2 = a := by
@@ -734,7 +764,7 @@ theorem tdiv_eq {n d : Nat} (hd : 0 < d) : G.tdivQ n d = n / d ∧ G.tdivR n d =
 
 theorem gcd_eq (a b : Nat) : G.gcd a b = Nat.gcd a b := by
   have ⟨ha, hb, hc⟩ := hG.gcd a b
-  exact Nat.dvd_antisymm (Nat.dvd_gcd ha hb) (hc _ (Nat.gcd_dvd_left a b) (Nat.gcd_dvd_right a b))
+  exact Nat.dvd_antisymm (dvd_gcd' a b ha hb) (hc _ (gcd_dvd' a b).1 (gcd_dvd' a b).2)
 
 theorem and_eq (a b : Nat) : G.and a b = a &&& b :=
   Nat.eq_of_testBit_eq fun i => by rw [hG.and, Nat.testBit_and]
@@ -787,14 +817,14 @@ theorem natSub_canon (x y : Nat) :
       canon_of_lt (Nat.two_pow_pos k)]
   · have hyx : y ≤ x := Nat.le_of_lt (Nat.lt_of_lt_of_le hy hx)
     rw [ofU64_small hG hy, mpzToNat_eq hG,
-      Nat.eq_sub_of_add_eq (hG.sub x y hyx)]
+      eq_sub_of_add_eq' (hG.sub x y hyx)]
   · split
     · rename_i h
       rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt ((hG.cmpLt x y).mp h)),
         canon_of_lt (Nat.two_pow_pos k)]
     · rename_i h
       have hyx : y ≤ x := Nat.le_of_not_lt (fun h' => h ((hG.cmpLt x y).mpr h'))
-      rw [mpzToNat_eq hG, Nat.eq_sub_of_add_eq (hG.sub x y hyx)]
+      rw [mpzToNat_eq hG, eq_sub_of_add_eq' (hG.sub x y hyx)]
 
 theorem natMul_canon (x y : Nat) :
     natMul k G (canon k x) (canon k y) = canon k (Nat.mul x y) := by
@@ -888,7 +918,7 @@ theorem natLand_canon (x y : Nat) :
   show _ = canon k (x &&& y)
   rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
   rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natLand]
-  · rw [land_tagged, canon_of_lt (Nat.lt_of_le_of_lt Nat.and_le_left hx)]
+  · rw [land_tagged, canon_of_lt (Nat.and_lt_two_pow x hy)]
   · rw [ofU64_small hG hx, and_eq hG, mpzToNat_eq hG]
   · rw [ofU64_small hG hy, and_eq hG, mpzToNat_eq hG]
   · rw [and_eq hG, mpzToNat_eq hG]
@@ -1015,14 +1045,14 @@ end Prims
 section Reduce
 variable {k : Nat} {G : Gmp} {wb M : Nat} {whnf : Expr → Expr}
 
-theorem isConstNamed_const (n : Name) : isConstNamed (.const n []) n = true := by
-  simp [isConstNamed]
+theorem isConstNamed_const (n : Name) : isConstNamed (.const n []) n = true :=
+  show decide (n = n) = true from decide_eq_true rfl
 
 theorem eq_const_of_isConstNamed {g : Expr} {n : Name} (h : isConstNamed g n = true) :
     g = .const n [] := by
   unfold isConstNamed at h
   split at h
-  · rename_i m; rw [beq_iff_eq.mp h]
+  · rename_i m; rw [of_decide_eq_true h]
   · cases h
 
 theorem canon_one (hk : uintMax < 2 ^ k) : canon k 1 = .small 1 :=
@@ -1252,7 +1282,7 @@ theorem natOps_cases {n : Name} (hn : n ∈ natOps) :
     n = natAddN ∨ n = natSubN ∨ n = natMulN ∨ n = natPowN ∨ n = natGcdN ∨ n = natModN ∨
     n = natDivN ∨ n = natBeqN ∨ n = natBleN ∨ n = natLandN ∨ n = natLorN ∨ n = natXorN ∨
     n = natShiftLeftN ∨ n = natShiftRightN := by
-  simpa [natOps] using hn
+  simp only [natOps, List.mem_cons, List.mem_nil_iff, or_false] at hn; exact hn
 
 theorem out_val_inj {e r : Expr} (h : Out.val e = Out.val r) : r = e := by
   injection h with h; exact h.symm
@@ -1515,7 +1545,7 @@ theorem reduceNat_bounded (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hw : k + 1 = 8
       apply both
       cases Nat.eq_zero_or_pos x with
       | inl h0 => exact viaArg b y hy (by rw [h0, Nat.gcd_zero_left]; exact Nat.le_refl y)
-      | inr hp => exact viaArg a x hx (Nat.gcd_le_left y hp)
+      | inr hp => exact viaArg a x hx (Nat.le_of_dvd hp (gcd_dvd' x y).1)
     · rw [reduceNat_mod hG hx hy] at h
       injection h with h; injection h with h; subst h; exact both (viaArg a x hx (Nat.mod_le x y))
     · rw [reduceNat_div hG hx hy] at h
@@ -1523,7 +1553,7 @@ theorem reduceNat_bounded (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hw : k + 1 = 8
     · rw [reduceNat_beq hG hx hy] at h; injection h with h; exact absurd h (boolExpr_ne_lit _ _)
     · rw [reduceNat_ble hG hx hy] at h; injection h with h; exact absurd h (boolExpr_ne_lit _ _)
     · rw [reduceNat_land hG hx hy] at h
-      injection h with h; injection h with h; subst h; exact both (viaArg a x hx Nat.and_le_left)
+      injection h with h; injection h with h; subst h; exact both (viaMax a b x y hx hy (fun _ _ h2 => Nat.and_lt_two_pow x h2))
     · rw [reduceNat_lor hG hx hy] at h
       injection h with h; injection h with h; subst h
       exact both (viaMax a b x y hx hy (fun _ h1 h2 => Nat.or_lt_two_pow h1 h2))
@@ -1661,7 +1691,7 @@ theorem preFix_unbounded (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hw : k + 1 = 8 
     simp only [sizeBytes]
     have h1 := hG.size_lt (2 ^ s)
     rw [Nat.pow_lt_pow_iff_right Nat.one_lt_two, hw, Nat.mul_assoc] at h1
-    exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt h8 (Nat.mul_comm wb _ ▸ h1))
+    exact lt_of_mul_lt_mul_left' (Nat.lt_of_le_of_lt h8 (Nat.mul_comm wb _ ▸ h1))
 
 /-- Before #14849, a shift above `UINT_MAX` reaches `lean_internal_panic`: the process aborts. -/
 theorem preFix_abort {s : Nat} (hs : uintMax < s)
@@ -1696,10 +1726,14 @@ end Fix
 /-! ## Literals and constructors -/
 
 theorem denote_zero : denote (.const natZeroN []) = some 0 := by
-  simp [denote, isConstNamed]
+  show (if isConstNamed (.const natZeroN []) natZeroN = true then some 0 else none) = some 0
+  rw [isConstNamed_const]; rfl
 
-theorem denote_succ (a : Expr) : denote (.app (.const natSuccN []) a) = (denote a).map (· + 1) := by
-  simp [denote, isConstNamed]
+theorem denote_succ (a : Expr) :
+    denote (.app (.const natSuccN []) a) = (denote a).map (· + 1) := by
+  show (if isConstNamed (.const natSuccN []) natSuccN = true then (denote a).map (· + 1)
+    else none) = _
+  rw [isConstNamed_const]; rfl
 
 /-- `nat_lit_to_constructor` preserves the number. -/
 theorem natLitToConstructor_val (v : Nat) : denote (natLitToConstructor v) = some v := by
@@ -1797,7 +1831,7 @@ theorem refGmp_spec (k : Nat) : (refGmp k).Spec k where
   mul _ _ := rfl
   tdiv n d hd := ⟨by show n / d * d + n % d = n; rw [Nat.mul_comm]; exact Nat.div_add_mod n d,
     Nat.mod_lt n hd⟩
-  gcd a b := ⟨Nat.gcd_dvd_left a b, Nat.gcd_dvd_right a b, fun _ => Nat.dvd_gcd⟩
+  gcd a b := ⟨(gcd_dvd' a b).1, (gcd_dvd' a b).2, fun _ => dvd_gcd' a b⟩
   and a b i := Nat.testBit_and a b i
   ior a b i := Nat.testBit_or a b i
   xor a b i := Nat.testBit_xor a b i
