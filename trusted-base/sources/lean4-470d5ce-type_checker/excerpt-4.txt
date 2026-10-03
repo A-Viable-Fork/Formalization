@@ -1,0 +1,19 @@
+);
+        s = binding_body(s);
+    } while (t.kind() == k && s.kind() == k);
+    return is_def_eq(instantiate_rev(t, subst.size(), subst.data()),
+                     instantiate_rev(s, subst.size(), subst.data()));
+}
+
+bool type_checker::is_def_eq(level const & l1, level const & l2) {
+    if (is_equivalent(l1, l2)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+bool type_checker::is_def_eq(levels const & ls1, levels const & ls2) {
+    if (is_nil(ls1) && is_nil(ls2)) {
+        return true;
+    } else if (!is_nil(l

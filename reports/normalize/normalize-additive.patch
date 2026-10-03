@@ -1,0 +1,141 @@
+diff --git a/src/kernel/level.cpp b/src/kernel/level.cpp
+index 8171e16706..5389481dc3 100644
+--- a/src/kernel/level.cpp
++++ b/src/kernel/level.cpp
+@@ -451,7 +451,53 @@ level mk_succ(level l, unsigned k) {
+     return l;
+ }
+ 
+-level normalize(level const & l) {
++// The max case of normalize, from the sort on, for arguments that are already normal forms.
++static level normalize_max_args(buffer<level> & args, unsigned offset) {
++    std::sort(args.begin(), args.end(), is_norm_lt);
++    buffer<level> rargs;
++    unsigned i = 0;
++    if (is_explicit(args[i])) {
++        // find max explicit univierse
++        while (i+1 < args.size() && is_explicit(args[i+1]))
++            i++;
++        lean_assert(is_explicit(args[i]));
++        unsigned k = to_offset(args[i]).second;
++        // an explicit universe k is subsumed by succ^k(l)
++        unsigned j = i+1;
++        for (; j < args.size(); j++) {
++            if (to_offset(args[j]).second >= k)
++                break;
++        }
++        if (j < args.size()) {
++            // explicit universe was subsumed by succ^k'(l) where k' >= k
++            i++;
++        }
++    }
++    rargs.push_back(args[i]);
++    auto p_prev = to_offset(args[i]);
++    i++;
++    for (; i < args.size(); i++) {
++        auto p_curr = to_offset(args[i]);
++        if (p_prev.first == p_curr.first) {
++            if (p_prev.second < p_curr.second) {
++                p_prev = p_curr;
++                rargs.pop_back();
++                rargs.push_back(args[i]);
++            }
++        } else {
++            p_prev = p_curr;
++            rargs.push_back(args[i]);
++        }
++    }
++    for (level & a : rargs)
++        a = mk_succ(a, offset);
++    return mk_max(rargs);
++}
++
++// With renorm_imax false this is the pinned normalize. With it true, a max returned by mk_imax
++// goes back through the max case (leanprover/lean4#12747); is_equivalent tries that form only
++// when the pinned forms differ, so it accepts every pair it accepted before.
++static level normalize_core(level const & l, bool renorm_imax) {
+     auto p = to_offset(l);
+     level const & r = p.first;
+     switch (kind(r)) {
+@@ -461,63 +507,36 @@ level normalize(level const & l) {
+     case level_kind::MVar:
+         return l;
+     case level_kind::IMax: {
+-        auto l1 = normalize(imax_lhs(r));
+-        auto l2 = normalize(imax_rhs(r));
+-        return mk_succ(mk_imax(l1, l2), p.second);
++        auto l1 = normalize_core(imax_lhs(r), renorm_imax);
++        auto l2 = normalize_core(imax_rhs(r), renorm_imax);
++        level m = mk_imax(l1, l2);
++        if (renorm_imax && is_max(m)) {
++            // mk_imax returned a max of normal forms: sort and deduplicate it like any max
++            buffer<level> args;
++            push_max_args(m, args);
++            return normalize_max_args(args, p.second);
++        }
++        return mk_succ(m, p.second);
+     }
+     case level_kind::Max: {
+         buffer<level> todo;
+         buffer<level> args;
+         push_max_args(r, todo);
+         for (level const & a : todo)
+-            push_max_args(normalize(a), args);
+-        std::sort(args.begin(), args.end(), is_norm_lt);
+-        buffer<level> & rargs = todo;
+-        rargs.clear();
+-        unsigned i = 0;
+-        if (is_explicit(args[i])) {
+-            // find max explicit univierse
+-            while (i+1 < args.size() && is_explicit(args[i+1]))
+-                i++;
+-            lean_assert(is_explicit(args[i]));
+-            unsigned k = to_offset(args[i]).second;
+-            // an explicit universe k is subsumed by succ^k(l)
+-            unsigned j = i+1;
+-            for (; j < args.size(); j++) {
+-                if (to_offset(args[j]).second >= k)
+-                    break;
+-            }
+-            if (j < args.size()) {
+-                // explicit universe was subsumed by succ^k'(l) where k' >= k
+-                i++;
+-            }
+-        }
+-        rargs.push_back(args[i]);
+-        auto p_prev = to_offset(args[i]);
+-        i++;
+-        for (; i < args.size(); i++) {
+-            auto p_curr = to_offset(args[i]);
+-            if (p_prev.first == p_curr.first) {
+-                if (p_prev.second < p_curr.second) {
+-                    p_prev = p_curr;
+-                    rargs.pop_back();
+-                    rargs.push_back(args[i]);
+-                }
+-            } else {
+-                p_prev = p_curr;
+-                rargs.push_back(args[i]);
+-            }
+-        }
+-        for (level & a : rargs)
+-            a = mk_succ(a, p.second);
+-        return mk_max(rargs);
++            push_max_args(normalize_core(a, renorm_imax), args);
++        return normalize_max_args(args, p.second);
+     }}
+     lean_unreachable(); // LCOV_EXCL_LINE
+ }
+ 
++level normalize(level const & l) {
++    return normalize_core(l, false);
++}
++
+ bool is_equivalent(level const & lhs, level const & rhs) {
+     check_system("level constraints");
+-    return lhs == rhs || normalize(lhs) == normalize(rhs);
++    return lhs == rhs || normalize(lhs) == normalize(rhs) ||
++        normalize_core(lhs, true) == normalize_core(rhs, true);
+ }
+ 
+ bool is_geq_core(level l1, level l2) {

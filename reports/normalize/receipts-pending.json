@@ -1,0 +1,37 @@
+[
+ {
+  "id": "K300",
+  "source": "lean4-470d5ce-level_h",
+  "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+  "quote": "/** \\brief Return the given level expression normal form */\nlevel normalize(level const & l);",
+  "note": "normalize is public; the additive #12747 patch keeps it the pinned function and adds normalize_core(l, true) beside it."
+ },
+ {
+  "id": "K301",
+  "source": "lean4-470d5ce-level_h",
+  "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+  "quote": "\\remark This function assumes l1 and l2 are normalized */\nbool is_geq_core(level l1, level l2);",
+  "note": "is_geq_core is written against the shape normalize produces; changing normalize changes which pairs it decides (reports/2026-10-03-patch-compiled.md)."
+ },
+ {
+  "id": "K302",
+  "source": "lean4-470d5ce-level_h",
+  "file": "trusted-base/sources/lean4-470d5ce-level_h/excerpt-2.txt",
+  "quote": "/** \\brief Return true iff \\c normalize(l) is \\c zero, without building the normal form.",
+  "note": "normalizes_to_zero's contract names normalize; the additive patch leaves normalize unchanged, so the contract is untouched."
+ },
+ {
+  "id": "K303",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-4.txt",
+  "quote": "bool type_checker::is_def_eq(level const & l1, level const & l2) {\n    if (is_equivalent(l1, l2)) {",
+  "note": "Level definitional equality is is_equivalent; the additive patch's extra normalizations run only where the pinned test returns false."
+ },
+ {
+  "id": "K304",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-4.txt",
+  "quote": "} else if (!is_equivalent(sort_level(type), m_result_level)) {",
+  "note": "Mutually inductive types must have equivalent result universes: the second kernel caller of is_equivalent."
+ }
+]
