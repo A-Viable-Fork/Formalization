@@ -91,7 +91,7 @@ Same 3 failures on both, environmental: `elab/async_tcp_server_client.lean` and 
 | export | declarations | pinned | unpatched | patched |
 |---|---|---|---|---|
 | this repository's closed library (`leanexport Formalization` at 7f34201, with its `Init` and `Lean` dependencies), 6,663,637 lines | 58,993 (42,772 thm, 15,826 def) | accepted, 76 s | accepted, 73 s | **accepted, 74 s** |
-| Lean core (`leanexport Init Std Lean Lake`, piped) | 170,912 (80,082 thm, 85,154 def) | not run | STDLIB_UNPATCHED | **accepted, 173 s** |
+| Lean core (`leanexport Init Std Lean Lake`, piped) | 170,912 (80,082 thm, 85,154 def) | not run | accepted, 175 s | **accepted, 173 s** |
 
 `lake check` runs `leanchecker --silent --from-export` on the export it builds (Lake `CLI/Check.lean`); here the export was built by the pinned toolchain and replayed through each binary's `leanchecker`. The paranoid checkers are external projects not in a from-source build, so `--paranoid` was not rerun.
 
@@ -112,7 +112,7 @@ No stage2 build (the core library was re-checked through the exporter instead). 
 
 ## Reproduce
 
-Scratchpad `/tmp/claude-0/-home-user-Formalization/06261f54-5017-5e9b-bc75-9b387829a756/scratchpad`: source tree `lean4/` (patched working tree), binaries `toolchains/patched/bin/lean` and `toolchains/unpatched/bin/lean`, logs `build-*.log`, `ctest-*.log`, `ctest-*.xml`, `probe-*.log`, `geq-*.log`, `libcheck.log`, `stdcheck-*.log`. From the repository: `lake build Formalization`, then `tests/level-patched-kernel.sh <lean>` and `tests/level-patched-kernel.sh <lean> tests/LevelGeqPatched.lean`.
+Scratchpad `/tmp/claude-0/-home-user-Formalization/06261f54-5017-5e9b-bc75-9b387829a756/scratchpad`: source tree `lean4/` (patched working tree), binaries `toolchains/patched/bin/lean` and `toolchains/unpatched/bin/lean`, logs `build-*.log`, `ctest-*.log`, `ctest-*.xml`, `probe-*.log`, `geq-*.log`, `libcheck.log`, `stdcheck-*.log`. Cleaned up: `build/release/stage1/lib/temp` (1.6 GB of C and object files) and the two library exports; a rebuild of stage1 therefore recompiles from the C sources. Kept: stage0 (1.1 GB) and stage1's `.olean` files (3.2 GB), which the two `toolchains/` share by symlink. From the repository: `lake build Formalization`, then `tests/level-patched-kernel.sh <lean>` and `tests/level-patched-kernel.sh <lean> tests/LevelGeqPatched.lean`.
 
 ## Draft OB-2 row
 
