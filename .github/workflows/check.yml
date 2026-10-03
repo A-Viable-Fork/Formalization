@@ -69,3 +69,69 @@ jobs:
         with:
           name: sorries
           path: sorries.jsonl
+
+  # Gold standard on our own theorems (TB-PIPELINE). The challenge export is built on its own
+  # runner from a checkout holding only challenges/ (plus the toolchain pin and the script), so
+  # no solution source, lakefile or .lake can reach it (TB-COMPARATOR, audit B1 and B2).
+  challenge:
+    name: challenge export (challenges/ only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /challenges/
+            /scripts/gold.sh
+            /lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Checkout holds no solution sources
+        run: |
+          test ! -e Formalization && test ! -e Formalization.lean && test ! -e lakefile.toml && test ! -e .lake
+          test ! -e challenges/.lake
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and export the challenges
+        run: scripts/gold.sh export "$RUNNER_TEMP/gold"
+      - id: sums
+        run: echo "sums=$(sha256sum "$RUNNER_TEMP/gold/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: challenge-export
+          path: |
+            ${{ runner.temp }}/gold/*.ndjson
+            ${{ runner.temp }}/gold/*.json
+            ${{ runner.temp }}/gold/SHA256SUMS
+
+  gold:
+    name: lake comparator --challenge-from-export --paranoid, and negative controls
+    needs: challenge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and bubblewrap
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / true
+      - uses: actions/download-artifact@v4
+        with:
+          name: challenge-export
+          path: ${{ runner.temp }}/gold
+      - name: Export is the one the challenge job built
+        run: test "$(sha256sum "$RUNNER_TEMP/gold/SHA256SUMS" | cut -d' ' -f1)" = "${{ needs.challenge.outputs.sums }}"
+      # No lake build outside the sandbox on this runner: comparator builds the project in bwrap.
+      - name: Judge the closed library (accept) and two stronger challenges (reject)
+        run: scripts/gold.sh judge "$RUNNER_TEMP/gold"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-logs
+          path: ${{ runner.temp }}/gold/*.log

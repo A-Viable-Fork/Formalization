@@ -36,6 +36,13 @@ for (const r of RECEIPTS) {
 // with only the standard axioms; this check establishes that the cited names exist there.
 const leanFiles = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? leanFiles(p) : p.endsWith(".lean") ? [p] : []; });
 const closed = [join(ROOT, "Formalization.lean"), ...leanFiles(join(ROOT, "Formalization"))].map((f) => readFileSync(f, "utf8")).join("\n");
+// Trusted challenges (scripts/gold.sh): every proved-node theorem is stated in challenges/ and judged
+// by challenges/comparator.json, with no definition holes (a hole's body would be the solution's).
+const chDir = join(ROOT, "challenges");
+const chSrc = leanFiles(join(chDir, "Challenges")).map((f) => readFileSync(f, "utf8")).join("\n");
+const chCfg = JSON.parse(readFileSync(join(chDir, "comparator.json"), "utf8"));
+if ((chCfg.definition_names ?? []).length) err.push("challenges/comparator.json: definition holes are not allowed");
+if (readFileSync(join(chDir, "lean-toolchain"), "utf8").trim() !== TOOLCHAIN) err.push("challenges/lean-toolchain differs from lean-toolchain");
 const N = new Map(NODES.map((n) => [n.id, n]));
 const cited = new Set();
 for (const n of NODES) {
@@ -47,6 +54,11 @@ for (const n of NODES) {
     const ns = t.split("."), last = ns.pop();
     if (!new RegExp(`theorem\\s+${last}\\b`).test(closed) || !closed.includes(`namespace ${ns.join(".")}`))
       err.push(`${n.id}: Lean theorem ${t} not found in the closed library`);
+    if (n.status === "proved") {
+      if (!chCfg.theorem_names.includes(t)) err.push(`${n.id}: ${t} is not judged by challenges/comparator.json`);
+      if (!new RegExp(`theorem\\s+${last}\\b`).test(chSrc) || !chSrc.includes(`namespace ${ns.join(".")}`))
+        err.push(`${n.id}: ${t} has no challenge in challenges/Challenges`);
+    }
   }
   const seen = new Set([n.id]);
   for (let p = n.parent; p; p = N.get(p)?.parent) { if (seen.has(p)) { err.push(`${n.id}: parent cycle`); break; } seen.add(p); }
