@@ -1585,4 +1585,267 @@ theorem hashSound_data (C : Ctx L) (u : Bool) : HashSound u (fun e : ExprM L => 
 
 end Equality
 
+/-! ## The closure check of the CVE-2026-72711 fix -/
+
+section Closure
+variable {L : Type} (C : Ctx L)
+
+/-- `check_no_metavar_no_fvar(env, n, e)` (environment.cpp) on the cached word: `true` when
+neither `check_no_metavar` (`has_metavar`, that is `has_expr_mvar || has_univ_mvar`) nor
+`check_no_fvar` (`has_fvar`) throws. The fix for CVE-2026-72711 added this call to
+`add_opaque`; every other declaration path already made it. -/
+def checkNoMVarNoFVar (w : Nat) : Bool := !(dHasExprMVar w || dHasLevelMVar w) && !dHasFVar w
+
+/-- The closure check passes exactly on terms with no free variable, no expression metavariable,
+and no level for which the cached level flag `hasMVar` is set. -/
+theorem checkNoMVarNoFVar_iff (e : ExprM L) :
+    checkNoMVarNoFVar (data C e) = true ↔
+      occFVar e = false ∧ occMVar e = false ∧ anyLevel C.lvlMVar e = false := by
+  unfold checkNoMVarNoFVar
+  rw [hasFVar_data, hasExprMVar_data, hasLevelMVar_data]
+  cases occFVar e <;> cases occMVar e <;> cases anyLevel C.lvlMVar e <;> simp
+
+theorem occFVar_subterm {s e : ExprM L} (h : Subterm s e) (hs : occFVar s = true) :
+    occFVar e = true := by
+  induction h with
+  | refl => exact hs
+  | appF _ ih | lamT _ ih | piT _ ih => simp only [occFVar, ih, Bool.true_or]
+  | appA _ ih | lamB _ ih | piB _ ih => simp only [occFVar, ih, Bool.or_true]
+  | letT _ ih => simp only [occFVar, ih, Bool.true_or]
+  | letV _ ih => simp only [occFVar, ih, Bool.true_or, Bool.or_true]
+  | letB _ ih => simp only [occFVar, ih, Bool.or_true]
+  | mdata _ ih | proj _ ih => exact ih
+
+/-- What the fix buys: no subterm of a term that passed the check is, or contains, a free
+variable, and the cached flag of every subterm says so. So no step of checking the value
+before a binder is opened can reach an inference-cache entry keyed on a free variable, which
+is how the CVE-2026-72711 exploit was seeded. -/
+theorem check_subterm {e s : ExprM L} (h : checkNoMVarNoFVar (data C e) = true)
+    (hs : Subterm s e) : occFVar s = false ∧ dHasFVar (data C s) = false := by
+  have he := ((checkNoMVarNoFVar_iff C e).1 h).1
+  have : occFVar s = false := by
+    cases hso : occFVar s
+    · rfl
+    · rw [occFVar_subterm hs hso] at he; exact absurd he (by decide : true ≠ false)
+  exact ⟨this, by rw [hasFVar_data]; exact this⟩
+
+end Closure
+
+/-! ## Back on the term mirror of Formalization/Kernel/Expr.lean -/
+
+section OnExpr
+open Formalization.Kernel.Expr (Expr)
+open Formalization.Kernel.Expr.Expr (hasLooseBVarGE liftLoose instantiate1 instantiateRevFV anyFVar)
+
+/-- The terms of Formalization/Kernel/Expr.lean, which drop binder names, binder information,
+metavariables and metadata maps. -/
+def ofExpr : Expr → ExprM Formalization.Kernel.Level.Level
+  | .bvar i => .bvar i
+  | .fvar x => .fvar x
+  | .sort l => .sort l
+  | .const n ls => .const n ls
+  | .app f a => .app (ofExpr f) (ofExpr a)
+  | .lam t b => .lam [] (ofExpr t) (ofExpr b) .default
+  | .pi t b => .forallE [] (ofExpr t) (ofExpr b) .default
+  | .letE t v b => .letE [] (ofExpr t) (ofExpr v) (ofExpr b) false
+  | .lit v => .lit (.natVal v)
+  | .mdata e => .mdata [] (ofExpr e)
+  | .proj s i e => .proj s i (ofExpr e)
+
+theorem decide_lt_max (k a b : Nat) :
+    decide (k < max a b) = (decide (k < a) || decide (k < b)) := by
+  rcases Nat.le_total a b with h | h
+  · rw [Nat.max_eq_right h]
+    cases hb : decide (k < b)
+    · have : ¬ k < a := fun h' => absurd (Nat.lt_of_lt_of_le h' h) (of_decide_eq_false hb)
+      simp [this]
+    · simp
+  · rw [Nat.max_eq_left h]
+    cases ha : decide (k < a)
+    · have : ¬ k < b := fun h' => absurd (Nat.lt_of_lt_of_le h' h) (of_decide_eq_false ha)
+      simp [this]
+    · simp
+
+theorem decide_lt_sub_one (k a : Nat) : decide (k < a - 1) = decide (k + 1 < a) :=
+  decide_eq_decide.2 Nat.lt_sub_iff_add_lt
+
+/-- The mirror's `has_loose_bvars` above `k` is the C++ range test `k < get_loose_bvar_range`. -/
+theorem hasLooseBVarGE_eq : ∀ (e : Expr) (k : Nat),
+    hasLooseBVarGE e k = decide (k < lbr (ofExpr e)) := by
+  intro e
+  induction e with
+  | bvar i => intro k; simp only [hasLooseBVarGE, ofExpr, lbr]; exact decide_eq_decide.2 Nat.lt_succ_iff.symm
+  | app f a ihf iha => intro k; simp only [hasLooseBVarGE, ofExpr, lbr, ihf, iha, decide_lt_max]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k
+      simp only [hasLooseBVarGE, ofExpr, lbr, iht, ihb, decide_lt_max, decide_lt_sub_one]
+  | letE t v b iht ihv ihb =>
+      intro k
+      simp only [hasLooseBVarGE, ofExpr, lbr, iht, ihv, ihb, decide_lt_max, decide_lt_sub_one]
+  | mdata e ih | proj _ _ e ih => intro k; simp only [hasLooseBVarGE, ofExpr, lbr, ih]
+  | fvar | sort | const | lit => intro k; simp [hasLooseBVarGE, ofExpr, lbr]
+
+theorem max_le_iff' {a b c : Nat} : max a b ≤ c ↔ a ≤ c ∧ b ≤ c := Nat.max_le
+
+theorem sub_one_le_iff {a c : Nat} : a - 1 ≤ c ↔ a ≤ c + 1 := Nat.sub_le_iff_le_add
+
+/-- `lift_loose_bvars(e, s, d)` returns `e` when `s >= get_loose_bvar_range(e)`: the early exit
+does not change the result. -/
+theorem liftLoose_of_lbr (d : Nat) : ∀ (e : Expr) (s : Nat), lbr (ofExpr e) ≤ s →
+    liftLoose d e s = e := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro s h
+      simp only [ofExpr, lbr] at h
+      simp only [liftLoose, Nat.not_le_of_lt h, ite_false]
+  | app f a ihf iha =>
+      intro s h
+      simp only [ofExpr, lbr, max_le_iff'] at h
+      simp only [liftLoose, ihf s h.1, iha s h.2]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro s h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [liftLoose, iht s h.1, ihb (s + 1) h.2]
+  | letE t v b iht ihv ihb =>
+      intro s h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [liftLoose, iht s h.1.1, ihv s h.1.2, ihb (s + 1) h.2]
+  | mdata e ih | proj _ _ e ih =>
+      intro s h
+      simp only [ofExpr, lbr] at h
+      simp only [liftLoose, ih s h]
+  | fvar | sort | const | lit => intro s _; rfl
+
+/-- `instantiate(e, s, v)` returns `e` when `s >= get_loose_bvar_range(e)`. -/
+theorem instantiate1_of_lbr (v : Expr) : ∀ (e : Expr) (k : Nat), lbr (ofExpr e) ≤ k →
+    instantiate1 v e k = e := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro k h
+      simp only [ofExpr, lbr] at h
+      simp only [instantiate1, Nat.lt_of_succ_le h, ite_true]
+  | app f a ihf iha =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff'] at h
+      simp only [instantiate1, ihf k h.1, iha k h.2]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [instantiate1, iht k h.1, ihb (k + 1) h.2]
+  | letE t w b iht ihw ihb =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [instantiate1, iht k h.1.1, ihw k h.1.2, ihb (k + 1) h.2]
+  | mdata e ih | proj _ _ e ih =>
+      intro k h
+      simp only [ofExpr, lbr] at h
+      simp only [instantiate1, ih k h]
+  | fvar | sort | const | lit => intro k _; rfl
+
+/-- `instantiate_rev` returns its argument when the offset reaches the range. -/
+theorem instantiateRevFV_of_lbr (ps : List Nat) : ∀ (e : Expr) (k : Nat), lbr (ofExpr e) ≤ k →
+    instantiateRevFV ps e k = e := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro k h
+      simp only [ofExpr, lbr] at h
+      simp only [instantiateRevFV, Nat.lt_of_succ_le h, ite_true]
+  | app f a ihf iha =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff'] at h
+      simp only [instantiateRevFV, ihf k h.1, iha k h.2]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [instantiateRevFV, iht k h.1, ihb (k + 1) h.2]
+  | letE t w b iht ihw ihb =>
+      intro k h
+      simp only [ofExpr, lbr, max_le_iff', sub_one_le_iff] at h
+      simp only [instantiateRevFV, iht k h.1.1, ihw k h.1.2, ihb (k + 1) h.2]
+  | mdata e ih | proj _ _ e ih =>
+      intro k h
+      simp only [ofExpr, lbr] at h
+      simp only [instantiateRevFV, ih k h]
+  | fvar | sort | const | lit => intro k _; rfl
+
+theorem occFVar_ofExpr : ∀ e : Expr, occFVar (ofExpr e) = anyFVar (fun _ => true) e := by
+  intro e
+  induction e with
+  | app f a ihf iha | lam f a ihf iha | pi f a ihf iha => simp only [ofExpr, occFVar, anyFVar, ihf, iha]
+  | letE t v b iht ihv ihb => simp only [ofExpr, occFVar, anyFVar, iht, ihv, ihb]
+  | mdata e ih | proj _ _ e ih => simp only [ofExpr, occFVar, anyFVar, ih]
+  | bvar | fvar | sort | const | lit => rfl
+
+theorem anyFVar_mono {p q : Nat → Bool} (hpq : ∀ x, p x = true → q x = true) :
+    ∀ e : Expr, anyFVar p e = true → anyFVar q e = true := by
+  intro e
+  induction e with
+  | fvar x => exact hpq x
+  | app f a ihf iha | lam f a ihf iha | pi f a ihf iha =>
+      simp only [anyFVar, Bool.or_eq_true]; exact Or.imp ihf iha
+  | letE t v b iht ihv ihb =>
+      simp only [anyFVar, Bool.or_eq_true]; exact Or.imp (Or.imp iht ihv) ihb
+  | mdata e ih | proj _ _ e ih => exact ih
+  | bvar | sort | const | lit => intro h; exact h
+
+/-- After `instantiate_rev` with free variables `ps`, every free variable is old or in `ps`. -/
+theorem anyFVar_instantiateRevFV (p : Nat → Bool) (ps : List Nat) :
+    ∀ (e : Expr) (k : Nat), anyFVar p (instantiateRevFV ps e k) = true →
+      anyFVar p e = true ∨ ∃ x ∈ ps, p x = true := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro k h
+      simp only [instantiateRevFV] at h
+      split at h
+      · exact absurd h (by simp [anyFVar])
+      · split at h
+        · split at h
+          · rename_i x hx
+            exact Or.inr ⟨x, List.mem_of_getElem? hx, h⟩
+          · exact absurd h (by simp [anyFVar])
+        · exact absurd h (by simp [anyFVar])
+  | fvar x => intro k h; exact Or.inl h
+  | app f a ihf iha | lam f a ihf iha | pi f a ihf iha =>
+      intro k h
+      simp only [instantiateRevFV, anyFVar, Bool.or_eq_true] at h ⊢
+      rcases h with h | h
+      · exact (ihf _ h).imp Or.inl id
+      · exact (iha _ h).imp Or.inr id
+  | letE t v b iht ihv ihb =>
+      intro k h
+      simp only [instantiateRevFV, anyFVar, Bool.or_eq_true] at h ⊢
+      rcases h with (h | h) | h
+      · exact (iht _ h).imp (fun h => Or.inl (Or.inl h)) id
+      · exact (ihv _ h).imp (fun h => Or.inl (Or.inr h)) id
+      · exact (ihb _ h).imp Or.inr id
+  | mdata e ih | proj _ _ e ih =>
+      intro k h
+      simp only [instantiateRevFV, anyFVar] at h ⊢
+      exact ih _ h
+  | sort | const | lit => intro k h; exact Or.inl h
+
+/-- The consequence the CVE-2026-72711 fix relies on. If the closure check passes on a value,
+then after the checker opens any binders with its own free variables `ps`
+(`instantiate_rev`, as `infer_lambda`, `infer_pi` and `infer_let` do), every free variable in
+the opened body is one of `ps`. So the inference cache can be consulted on a free variable
+only if the checker introduced it; a cache entry seeded earlier for another free variable is
+unreachable, provided fresh names are fresh (TB-K-DEFEQ). The flag being exact is what makes
+the check sound. -/
+theorem check_instantiateRevFV (C : Ctx Formalization.Kernel.Level.Level) {e : Expr}
+    (h : checkNoMVarNoFVar (data C (ofExpr e)) = true) (ps : List Nat) (k : Nat) :
+    anyFVar (fun x => !ps.contains x) (instantiateRevFV ps e k) = false := by
+  have he : anyFVar (fun _ => true) e = false := by
+    rw [← occFVar_ofExpr]; exact ((checkNoMVarNoFVar_iff C _).1 h).1
+  cases hx : anyFVar (fun x => !ps.contains x) (instantiateRevFV ps e k)
+  · rfl
+  · rcases anyFVar_instantiateRevFV _ ps e k hx with h' | ⟨x, hm, hp⟩
+    · rw [anyFVar_mono (fun _ _ => rfl) e h'] at he; exact absurd he (by decide : true ≠ false)
+    · simp at hp; exact absurd hm hp
+
+end OnExpr
+
 end Formalization.Kernel.ExprData
