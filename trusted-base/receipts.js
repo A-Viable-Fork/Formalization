@@ -1242,6 +1242,206 @@ const RECEIPTS = [
     "end": 987,
     "quote": "judge this export as the challenge, instead of\n                             building and exporting `challenge_module`",
     "note": "The option that takes the challenge out of the solver's project."
+  },
+  {
+    "id": "K140",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1716,
+    "end": 1832,
+    "quote": "level instantiate(level const & l, names const & ps, levels const & ls) {\n    lean_assert(length(ps) == length(ls));",
+    "note": "instantiate: equal lengths are asserted, not checked, in release builds."
+  },
+  {
+    "id": "K141",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1890,
+    "end": 1948,
+    "quote": "if (!has_param(l)) {\n                return some_level(l);",
+    "note": "instantiate: a level without parameters is returned as is (the has_param shortcut)."
+  },
+  {
+    "id": "K142",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 2397,
+    "end": 2473,
+    "quote": "if (head(*it1) == id)\n                        return some_level(head(*it2));",
+    "note": "instantiate: the first occurrence of a name in ps wins; the walk stops at the end of either list."
+  },
+  {
+    "id": "K143",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1511,
+    "end": 1712,
+    "quote": "if (is_eqp(level_lhs(l), new_lhs) && is_eqp(level_rhs(l), new_rhs))\n        return l;\n    else if (is_max(l))\n        return mk_max(new_lhs, new_rhs);\n    else\n        return mk_imax(new_lhs, new_rhs);",
+    "note": "update_max: the old node if both children are pointer-equal, else rebuilt with the smart constructors."
+  },
+  {
+    "id": "K144",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 1329,
+    "end": 1421,
+    "quote": "if (is_eqp(succ_of(l), new_arg))\n        return l;\n    else\n        return mk_succ(new_arg);",
+    "note": "update_succ: the old node if the child is pointer-equal."
+  },
+  {
+    "id": "K145",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 823,
+    "end": 880,
+    "quote": "optional<level> r = m_f(l);\n    if (r)\n        return *r;",
+    "note": "replace_level_fn: the callback answer stops the descent."
+  },
+  {
+    "id": "K146",
+    "source": "lean4-470d5ce-level",
+    "file": "trusted-base/sources/lean4-470d5ce-level/excerpt-4.txt",
+    "sha256": "6b44a74f2916225554e98a93caced68c11a641d58e91b59e6aa76a67b0554a7b",
+    "start": 220,
+    "end": 374,
+    "quote": "level mk_max(level const & l1, level const & l2)  {\n    if (is_explicit(l1) && is_explicit(l2)) {\n        return get_depth(l1) >= get_depth(l2) ? l1 : l2;",
+    "note": "mk_max, the binary smart constructor instantiate rebuilds with."
+  },
+  {
+    "id": "K147",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 397,
+    "end": 467,
+    "quote": "return some_expr(update_sort(e, instantiate(sort_level(e), lps, ls)));",
+    "note": "instantiate_lparams: every Sort level goes through level instantiate."
+  },
+  {
+    "id": "K148",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 220,
+    "end": 343,
+    "quote": "return some_expr(update_constant(e, map_reuse(const_levels(e), [&](level const & l) { return instantiate(l, lps, ls); })));",
+    "note": "instantiate_lparams: every constant level list goes through level instantiate."
+  },
+  {
+    "id": "K149",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt.txt",
+    "sha256": "f96815a7bedec335f384c274bb7b80e4b693a71a3b94fbb5eef2145edff7a972",
+    "start": 687,
+    "end": 760,
+    "quote": "lean_internal_panic(\"#universes mismatch at instantiateTypeLevelParams\");",
+    "note": "instantiate_type_lparams: a length mismatch panics."
+  },
+  {
+    "id": "K150",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 912,
+    "end": 1047,
+    "quote": "if (length(ps) != length(ls))\n        throw kernel_exception(env(), sstream() << \"incorrect number of universe levels parameters for '\"",
+    "note": "infer_constant: the level count is checked before instantiation."
+  },
+  {
+    "id": "K151",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 1496,
+    "end": 1538,
+    "quote": "return instantiate_type_lparams(info, ls);",
+    "note": "infer_constant: the type of a constant instance is its instantiated type."
+  },
+  {
+    "id": "K152",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 220,
+    "end": 463,
+    "quote": "expr type_checker::ensure_sort_core(expr e, expr const & s) {\n    if (is_sort(e))\n        return e;\n    auto new_e = whnf(e);\n    if (is_sort(new_e)) {\n        return new_e;\n    } else {\n        throw type_expected_exception(env(), m_lctx, s);",
+    "note": "ensure_sort: a sort, else the whnf if a sort, else an exception."
+  },
+  {
+    "id": "K153",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 2468,
+    "end": 2620,
+    "quote": "Comparing `s` against `Prop` syntactically instead would let\n    // `infer_proj` extract non-proof data out of a proof, contradicting proof irrelevance.",
+    "note": "is_prop: the source names the false-negative direction as the danger."
+  },
+  {
+    "id": "K154",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 1987,
+    "end": 2019,
+    "quote": "if (is_prop_type && !is_prop(r))",
+    "note": "infer_proj: a projection out of a proof must be a proof; a false negative on is_prop(type) skips this."
+  },
+  {
+    "id": "K155",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-3.txt",
+    "sha256": "04d141bc4c90a839cae28d66e93dd2bcf37411e07408e04f6ba8c404f12bc91b",
+    "start": 3069,
+    "end": 3147,
+    "quote": "expr t_type = infer_type(t);\n    if (!is_prop(t_type))\n        return l_undef;",
+    "note": "is_def_eq_proof_irrel: proof irrelevance applies only when is_prop answers true."
+  },
+  {
+    "id": "K156",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 220,
+    "end": 262,
+    "quote": "<< \"duplicate universe level parameter: '\"",
+    "note": "check_duplicated_univ_params: a declaration with a repeated universe parameter is rejected."
+  },
+  {
+    "id": "K157",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 597,
+    "end": 773,
+    "quote": "check_duplicated_univ_params(env, v.get_lparams());\n    check_no_metavar_no_fvar(env, v.get_name(), v.get_type());\n    expr sort = checker.check(v.get_type(), v.get_lparams());",
+    "note": "check_constant_val: every declaration path checks for duplicate universe parameters."
+  },
+  {
+    "id": "K158",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-3.txt",
+    "sha256": "507f830e214ac7fc8a28917c6b81addd5c3314b1a4d508eba879239880636061",
+    "start": 1222,
+    "end": 1320,
+    "quote": "if (!checker.is_prop(type))\n            throw theorem_type_is_not_prop(*this, v.get_name(), type);",
+    "note": "add_theorem: a theorem type must be a proposition."
+  },
+  {
+    "id": "K159",
+    "source": "lean4-470d5ce-inductive_h",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive_h/excerpt.txt",
+    "sha256": "c9d4f20fab5c296d772fda3380c83da62520cceacb91c1a61171cd292507fe8d",
+    "start": 220,
+    "end": 304,
+    "quote": "if (is_prop(e_type))\n        return e;\n    return expand_eta_struct(env, e_type, e);",
+    "note": "to_cnstr_when_structure: structure eta is skipped on propositions, through the shared is_prop (#14843)."
   }
 ];
 

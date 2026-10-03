@@ -86,27 +86,27 @@
   "ranked_units": 35,
   "by_status_lines_all_functions": {
    "proved": 226,
-   "receipted": 144,
+   "receipted": 357,
    "tested": 169,
-   "untouched": 4842
+   "untouched": 4629
   },
   "by_status_lines_logic": {
    "proved": 223,
-   "receipted": 141,
+   "receipted": 354,
    "tested": 169,
-   "untouched": 3352
+   "untouched": 3139
   },
   "by_status_lines_logic_accessor_ffi": {
    "proved": 226,
-   "receipted": 142,
+   "receipted": 355,
    "tested": 169,
-   "untouched": 4149
+   "untouched": 3936
   },
   "by_status_functions": {
    "proved": 14,
-   "receipted": 8,
+   "receipted": 22,
    "tested": 6,
-   "untouched": 896
+   "untouched": 882
   },
   "tested_lines_branch_only": 169,
   "by_role_lines": {
@@ -233,8 +233,9 @@
     "BUG-14807"
    ],
    "status_lines": {
+    "receipted": 10,
     "tested": 7,
-    "untouched": 13
+    "untouched": 3
    },
    "inputs": {
     "B": 1.0,
@@ -293,7 +294,8 @@
     "BUG-14807"
    ],
    "status_lines": {
-    "untouched": 149
+    "receipted": 13,
+    "untouched": 136
    },
    "inputs": {
     "B": 0.5591,
@@ -419,7 +421,8 @@
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 88
+    "receipted": 55,
+    "untouched": 33
    },
    "inputs": {
     "B": 0.0909,
@@ -460,8 +463,8 @@
     "CVE-2026-72711"
    ],
    "status_lines": {
-    "receipted": 58,
-    "untouched": 112
+    "receipted": 94,
+    "untouched": 76
    },
    "inputs": {
     "B": 0.65,
@@ -487,7 +490,8 @@
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 31
+    "receipted": 22,
+    "untouched": 9
    },
    "inputs": {
     "B": 0.0,
@@ -656,8 +660,8 @@
     "CVE-2026-72711"
    ],
    "status_lines": {
-    "receipted": 34,
-    "untouched": 146
+    "receipted": 57,
+    "untouched": 123
    },
    "inputs": {
     "B": 0.4545,
@@ -1094,7 +1098,8 @@
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
-    "untouched": 96
+    "receipted": 46,
+    "untouched": 50
    },
    "inputs": {
     "B": 0.0455,
@@ -1153,8 +1158,9 @@
    "exercise_imputed": false,
    "bugs": [],
    "status_lines": {
+    "receipted": 8,
     "tested": 25,
-    "untouched": 163
+    "untouched": 155
    },
    "inputs": {
     "B": 0.0455,
@@ -10422,11 +10428,13 @@
    "nlines": 11,
    "node": "TB-K-ENV",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K156"
+   ],
    "bugs": [],
    "calls": 1546,
    "self_instructions": 38440,
@@ -10494,11 +10502,13 @@
    "nlines": 7,
    "node": "TB-K-ENV",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K157"
+   ],
    "bugs": [],
    "calls": 1467,
    "self_instructions": 90735,
@@ -10757,11 +10767,13 @@
    "nlines": 18,
    "node": "TB-K-ENV",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K158"
+   ],
    "bugs": [],
    "calls": 742,
    "self_instructions": 124656,
@@ -22772,11 +22784,13 @@
    "nlines": 13,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K159"
+   ],
    "bugs": [
     {
      "id": "BUG-14807",
@@ -23588,11 +23602,14 @@
    "nlines": 15,
    "node": "TB-KERNEL",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K147",
+    "K148"
+   ],
    "bugs": [],
    "calls": 20996,
    "self_instructions": 1007682,
@@ -23622,11 +23639,13 @@
    "nlines": 7,
    "node": "TB-KERNEL",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K149"
+   ],
    "bugs": [],
    "calls": 24000,
    "self_instructions": 967676,
@@ -25767,7 +25786,9 @@
    ],
    "proved_note": "binary smart constructor, mirrored as mkMax2",
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K146"
+   ],
    "bugs": [],
    "calls": 8754,
    "self_instructions": 776135,
@@ -26373,11 +26394,13 @@
    "nlines": 17,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K145"
+   ],
    "bugs": [],
    "calls": 106817,
    "self_instructions": 4471029,
@@ -26477,11 +26500,13 @@
    "nlines": 6,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K144"
+   ],
    "bugs": [],
    "calls": 0,
    "self_instructions": null,
@@ -26511,11 +26536,13 @@
    "nlines": 8,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K143"
+   ],
    "bugs": [],
    "calls": 0,
    "self_instructions": null,
@@ -26545,11 +26572,15 @@
    "nlines": 24,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K140",
+    "K141",
+    "K142"
+   ],
    "bugs": [],
    "calls": 80186,
    "self_instructions": 8820460,
@@ -31913,11 +31944,13 @@
    "nlines": 10,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K152"
+   ],
    "bugs": [],
    "calls": 57161,
    "self_instructions": 1201257,
@@ -32072,11 +32105,14 @@
    "nlines": 23,
    "node": "TB-KERNEL",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K150",
+    "K151"
+   ],
    "bugs": [],
    "calls": 22868,
    "self_instructions": 1699027,
@@ -32344,11 +32380,13 @@
    "nlines": 46,
    "node": "TB-K-DEFEQ",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K154"
+   ],
    "bugs": [],
    "calls": 1132,
    "self_instructions": 381778,
@@ -32782,7 +32820,8 @@
    ],
    "receipts": [
     "K057",
-    "K058"
+    "K058",
+    "K153"
    ],
    "bugs": [
     {
@@ -33786,11 +33825,13 @@
    "nlines": 8,
    "node": "TB-K-PROP",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K155"
+   ],
    "bugs": [],
    "calls": 9980,
    "self_instructions": 320485,
