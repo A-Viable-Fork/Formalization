@@ -1,0 +1,56 @@
+cell;
+/**
+inductive level
+| zero   : level
+| succ   : level → level
+| max    : level → level → level
+| imax   : level → level → level
+| param  : name → level
+| mvar   : name → level
+
+We level.imax to handle Pi-types.
+*/
+enum class level_kind { Zero, Succ, Max, IMax, Param, MVar };
+
+/** \brief Universe level. */
+class level : public object_ref {
+    friend level mk_succ(level const & l);
+    friend level mk_max_core(level const & l1, level const & l2);
+    friend level mk_imax_core(level const & l
+
+[...]
+
+ed hash() const;
+
+    level & operator=(level const & other) { object_ref::operator=(other); return *this; }
+    level & operator=(level && other) noexcept { object_ref::operator=(std::move(other)); return *this; }
+
+    friend bool is_eqp(level const & l1, level const & l2) { return l1.raw() == l2.raw(); }
+
+    bool is_zero() const { return kind() == level_kind::Zero; }
+    bool is_succ() const { return kind() == level_kind::Succ; }
+    bool is_max() const { return kind() == level_kind::Max; }
+    bool is_imax() const { r
+
+[...]
+
+q_core(level l1, level l2);
+
+bool is_geq(level const & l1, level const & l2);
+
+bool levels_has_mvar(object * ls);
+bool has_mvar(levels const & ls);
+bool levels_has_param(object * ls);
+bool has_param(levels const & ls);
+
+/** \brief An arbitrary (monotonic) total order on universe level terms. */
+bool is_lt(level const & l1, level const & l2, bool use_hash);
+bool is_lt(levels const & as, levels const & bs, bool use_hash);
+struct level_quick_cmp { int operator()(level const & l1, level const & l2) const { return is_lt(l1, l2, true) ? -1 : (l1 == l2 ? 0 : 1); } };
+
+/** \brief Functional for applying <tt>F</tt> to each level expressions. */
+class for_each_level_fn {
+    std::function<bool(level const &)>  m_f; // NOLINT
+    void apply(level const & l);
+public:
+    template<typenam

@@ -1,0 +1,177 @@
+ed_set>
+#include "runtime/debug.h"
+#include "runtime/interrupt.h"
+#include "runtime/hash.h"
+#include "runtime/buffer.h"
+#include "util/list.h"
+#include "kernel/level.h"
+#include "kernel/environment.h"
+
+namespace lean {
+
+extern "C" unsigned lean_level_hash(obj_arg l);
+extern "C" unsigned lean_level_depth(obj_arg l);
+extern "C" uint8 lean_level_has_mvar(obj_arg l);
+extern "C" uint8 lean_level_has_param(obj_arg l);
+
+extern "C" object * lean_level_mk_zero(object*);
+extern "C" object * lean_level_mk_succ(obj_arg);
+extern "C" object * lean_level_mk_mvar(obj_arg);
+extern "C" object * lean_level_mk_param(obj_arg);
+extern "C" object * l
+
+[...]
+
+(l1.to_obj_arg(), l2.to_obj_arg())); }
+level mk_univ_param(name const & n) { return level(lean_level_mk_param(n.to_obj_arg())); }
+level mk_univ_mvar(name const & n) { return level(lean_level_mk_mvar(n.to_obj_arg())); }
+
+unsigned level::hash() const { return lean_level_hash(to_obj_arg()); }
+unsigned get_depth(level const & l) { return lean_level_depth(l.to_obj_arg()); }
+bool has_param(level const & l) { return lean_level_has_param(l.to_obj_arg()); }
+bool has_mvar(level const & l) { return lean_level_has_mvar(l.to_obj_arg()); }
+
+extern "C" LEAN_EXPORT uint64_t lean_level_mk_data (uint64_t h, object * depth, uint8_t hasMVar, uint8_t hasParam) {
+    if (!is_scalar(depth))
+        lean_internal_panic("universe level depth is too big");
+    size_t d = unbox(depth);
+    if (d > 16777215)
+        lean_internal_panic("universe level depth is too big");
+    uint32_t h1 = h;
+    return ((uint64_t) h1) + (((uint64_t) hasMVar) << 32) + (((uint64_t) hasParam) << 33) + (((uint64_t)d) << 40);
+}
+
+bool is_explicit(level const & l) {
+    switch (kind(l)) {
+    case level_kind::Zero:
+        return true;
+    case level_kind::Param: case level_kind::MVar: case level_kind::Max: case level_kind::IMax:
+        return 
+
+[...]
+
+ore(l1, l2);
+        }
+    }
+}
+
+static level * g_level_zero = nullptr;
+static level * g_level_one  = nullptr;
+level const & mk_level_zero() { return *g_level_zero; }
+level const & mk_level_one() { return *g_level_one; }
+bool is_one(level const & l) { return l == mk_level_one(); }
+
+level mk_imax(level const & l1, level const & l2) {
+    if (is_not_zero(l2))
+        return mk_max(l1, l2);
+    else if (is_zero(l2))
+        return l2;  // imax u 0 = 0  for any u
+    else if (is_zero(l1) || is_one(l1))
+        return l2;  // imax 0 u = imax 1 u = u  for any u
+    else if (l1 == l2)
+        return l1;  // imax u u = u
+    else
+        return mk_imax_core(l1, l2);
+}
+
+bool operator==(level const & l1, level const & l2) {
+    if (kind(l1) != kind(l2)) return false;
+    if (hash(l1) != hash(l2)) return false;
+    if (is_eqp(l1, l2))       return true;
+    switch (kind(l1)) {
+    case level_kind::Zero:
+        return true;
+    case level_kind::Param: case level_kind::MVar:
+        return level_id(l1) == level_id(l2);
+    case level_kind::Max: case level_kind::IMax: case level_kind::Succ:
+        if (get_depth(l1) != get_depth(l2))
+            return false;
+        break;
+    }
+    switch (kind(l1)) {
+    case level_kind::Zero: case level_kind::Param: case level_kind::MVar:
+        lean_unreachable(); // LCOV_EXCL_LINE
+    case level_kind::Max: case level_kind::IMax:
+        return
+            level_lhs(l1) == level_lhs(l2) &&
+            level_rhs(l1) == level_rhs(l2);
+    case level_kind::Succ:
+        return succ_of(l1) == succ_of(l2);
+    }
+    lean_unreachable(); // LCOV_EXCL_LINE
+}
+
+extern "C" LEAN_EXPORT uint8 lean_level_eqv(object * l1, object * l2) {
+    return is_equivalent(TO_REF(level, l1), TO_REF(level, l2));
+}
+
+extern "C" LEAN_EXPORT uint8 lean_level_eq(object * l1, object * l2) {
+    return TO_REF(level, l1) == TO_REF(level, l2);
+}
+
+bool is_not_zero(level const & l) {
+    switch (kind(l)) {
+    case level_kind::Zero: case level_kind::Param: case level_kind::MVar:
+        return false;
+    case level_kind::Succ:
+        return true;
+    case level_
+
+[...]
+
+ax_rhs(l));
+    case level_kind::IMax:
+        // `mk_imax` returns its right argument whenever that argument is `zero`.
+        return normalizes_to_zero(imax_rhs(l));
+    }
+    lean_unreachable(); // LCOV_EXCL_LINE
+}
+
+bool is_lt(level const & a, level const & b, bool use_hash) {
+    if (is_eqp(a, b))              return false;
+    unsigned da = get_depth(a);
+    unsigned db = get_depth(b);
+    if (da < db)                   return true;
+    if (da > db)                   return false;
+    if (kind(a) != kind(b))        return kind(a) < kind(b);
+    if (use_hash) {
+        if (hash(a) < hash(b))         return true;
+        if (hash(a) > hash(b))         return false;
+    }
+    if (a == b)                    return false;
+    switch (kind(a)) {
+    case level_kind::Zero:
+        lean_unreachable(); // LCOV_EXCL_LINE
+    case level_kind::Param: case level_kind::MVar:
+        return level_id(a) < level_id(b);
+    case level_kind::Max: case level_kind::IMax:
+        if (level_lhs(a) != level_lhs(b))
+            return is_lt(level_lhs(a), level_lhs(b), use_hash);
+        else
+            return is_lt(level_rhs(a), level_rhs(b), use_hash);
+    case level_kind::Succ:
+        return is_lt(succ_of(a), succ_of(b), use_hash);
+    }
+    lean_unreachable(); // LCOV_EXCL_LINE
+}
+
+bool is_lt(levels const & as, levels const & bs, bool use_hash) {
+    if (is_nil(as))
+        return !is_nil(bs);
+    if (is_nil(bs))
+        return false;
+    if (car(as) == car(bs))
+        return is_lt(cdr(as), cdr(bs), use_hash);
+    else
+        return is_lt(car(as), car(bs), use_hash);
+}
+
+bool levels_has_param(b_obj_arg ls) {
+    while (!is_scalar(ls)) {
+        if (lean_level_has_param(cnstr_get(ls, 0))) return true;
+        ls = cnstr_get(ls, 1);
+    }
+    return false;
+}
+
+bool levels_has_mvar(b_obj_a

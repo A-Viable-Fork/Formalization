@@ -26,7 +26,7 @@ const BUGS = [
     fixed: "4.33.1", caught: "nanoda and ind-models rejected the exploit.",
     pinned: "K063", receipts: ["K026", "K015"] },
   { id: "BUG-14806", refs: ["#14806"], cls: "soundness", node: "TB-K-DEFEQ",
-    what: "is_def_eq caching depended on argument order.",
+    what: "is_def_eq's success cache answered the transitive closure of stored pairs, so answers depended on evaluation order.",
     fixed: "4.33.1", caught: "nanoda and ind-models rejected the exploits.",
     pinned: "K059", receipts: ["K027", "K015", "K074"] },
   { id: "BUG-14807", refs: ["#14807", "#14843"], cls: "soundness", node: "TB-K-PROP",

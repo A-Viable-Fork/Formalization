@@ -4,7 +4,7 @@ lakefile.toml) so that it reaches sizes the interpreted test cannot. Three norma
 `norm0` (pin mirror), `norm1` (patch B: an imax whose right side is never zero is normalized as a
 max; the literal reading of #12747) and `norm2` (patch A: a max returned by mk_imax is
 renormalized; fuel version). `normalizeP` is patch A written structurally, the form the C++ diff
-and Blueprint.Kernel.LevelNormalizeComplete.normalizePatched use; `same` checks it equals `norm2`.
+and Formalization.Kernel.LevelEquivDecide.normalizePatched use; `same` checks it equals `norm2`.
 The oracle is the one justified in tests/LevelNormalizeComplete.lean. Logs: ../search-*.log.
 -/
 import Formalization
