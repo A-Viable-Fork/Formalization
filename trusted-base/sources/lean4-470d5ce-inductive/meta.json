@@ -20,6 +20,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt",
       "sha256": "7968be126d15a3f843932f6305a178ed203063c55abe89a242a140411972c342",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types (third excerpt): the #14616 reserved-name guard and the names it protects. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-3.txt",
+      "sha256": "4058ed85461f15c7a94e5ca1f5b57fb095528d62e42ca83339acbd9940c78295",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types (third excerpt: the universe gates and the uniform-parameter test). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
     }
   ]
 }
