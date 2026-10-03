@@ -5,6 +5,5 @@ Blueprint library: statements whose proofs are owed. Each `sorry` is a liability
 import Blueprint.Basic
 import Blueprint.Kernel.LevelNormalizeComplete
 import Blueprint.Kernel.InductiveElim
-import Blueprint.Kernel.InductiveExpr
 import Blueprint.Kernel.InductiveUniform
 import Blueprint.Kernel.InductiveNested

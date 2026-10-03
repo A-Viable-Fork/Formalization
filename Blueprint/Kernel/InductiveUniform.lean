@@ -23,7 +23,7 @@ Floors (CONTRACT.md), both proved, standard axioms only, no `omega`:
   variables, as every later phase does (`is_valid_ind_app`, `elim_nested_inductive_fn`), every
   occurrence is applied to exactly those free variables.
 * The substitution half of "reduction never creates an occurrence" is proved in
-  Blueprint/Kernel/InductiveExpr.lean (`anyConst_instantiate1`). The `whnf` half is not stated:
+  Formalization/Kernel/Expr.lean (`anyConst_instantiate1`). The `whnf` half is not stated:
   it needs a model of delta, iota, projection, quotient and literal reduction, and of the
   environment invariant that no declared constant mentions a name not yet declared.
 
@@ -41,13 +41,13 @@ Disposition: proved, by an inversion lemma for `Uniform` on a spine with a decla
 `uniform_instantiate`: the index `np + k - 1 - i` lands on `ps[i]` after `instantiate_rev`.
 Disposition: proved (`instantiateRevFV_param`), by `Nat` lemmas, without `omega`.
 -/
-import Blueprint.Kernel.InductiveExpr
+import Formalization.Kernel.Expr
 
 namespace Blueprint.Kernel.InductiveUniform
 
 open Formalization.Kernel.Level (Level)
-open Blueprint.Kernel.InductiveExpr
-open Blueprint.Kernel.InductiveExpr.Expr
+open Formalization.Kernel.Expr
+open Formalization.Kernel.Expr.Expr
 
 /-- The callback of `check_uniform_ind_occs` at a subterm `t` under `offset` binders:
 `none` throws, `some true` descends into the children, `some false` stops. -/

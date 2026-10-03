@@ -49,13 +49,13 @@ Crux record (CONTRACT.md). Hard step: the parameter round trip. The key is store
 variables lie in the abstracted list, then induction on `replaceM` with the invariant that every
 node restoration rewrites is a node elimination produced.
 -/
-import Blueprint.Kernel.InductiveExpr
+import Formalization.Kernel.Expr
 
 namespace Blueprint.Kernel.InductiveNested
 
 open Formalization.Kernel.Level (Level)
-open Blueprint.Kernel.InductiveExpr
-open Blueprint.Kernel.InductiveExpr.Expr
+open Formalization.Kernel.Expr
+open Formalization.Kernel.Expr.Expr
 
 /-- The reserved prefix `_nested`. -/
 def nestedPrefix : Name := ["_nested"]

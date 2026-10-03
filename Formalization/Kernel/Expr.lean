@@ -3,6 +3,11 @@ Kernel expressions, for the inductive.cpp floors (src/kernel/expr.h, instantiate
 abstract.cpp, replace_fn.cpp, for_each_fn.cpp at 470d5ce). Definitions only, plus the lemmas the
 floors share; no theory of typing.
 
+Written for the blueprint (as Blueprint/Kernel/InductiveExpr.lean) and moved to the closed library
+unchanged apart from its namespace, once Formalization/Kernel/NestedGuard.lean needed it: it has no
+`sorry`, and no theorem here reaches `omega`, `Nat.gcd`, `Lean.Syntax` or `LawfulGetElem`
+(tests/KernelExposure.lean).
+
 Modelling choices.
 * Names are lists of string components, root first (`List.cons` is `["List", "cons"]`); numeric
   components (`append_after`) are rendered as strings. `is_prefix_of` is list prefix, and
@@ -18,7 +23,7 @@ Modelling choices.
 -/
 import Formalization.Kernel.Level
 
-namespace Blueprint.Kernel.InductiveExpr
+namespace Formalization.Kernel.Expr
 
 open Formalization.Kernel.Level (Level)
 
@@ -311,4 +316,4 @@ theorem anyConst_instantiate1 (p : Name → Bool) (v : Expr) :
 
 end Expr
 
-end Blueprint.Kernel.InductiveExpr
+end Formalization.Kernel.Expr
