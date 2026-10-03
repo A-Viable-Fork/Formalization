@@ -1,0 +1,22 @@
+[random depth 5] np=2: levels 300000, semantic classes 631
+  pin: incomplete classes 457 (≥2 imax-free normal forms 66, exactly one 3), non-idempotent levels 32838
+  B: incomplete classes 439 (≥2 imax-free normal forms 10, exactly one 47), non-idempotent levels 1209
+  A: incomplete classes 439 (≥2 imax-free normal forms 0, exactly one 57), non-idempotent levels 0
+  pin classes closed by patch B 18, closed only by patch A 0
+[random depth 6] np=3: levels 300000, semantic classes 9347
+  pin: incomplete classes 4717 (≥2 imax-free normal forms 307, exactly one 33), non-idempotent levels 46027
+  B: incomplete classes 4623 (≥2 imax-free normal forms 70, exactly one 232), non-idempotent levels 1728
+  A: incomplete classes 4621 (≥2 imax-free normal forms 0, exactly one 301), non-idempotent levels 0
+  pin classes closed by patch B 94, closed only by patch A 2
+[random depth 6] np=4: levels 300000, semantic classes 32449
+  pin: incomplete classes 10563 (≥2 imax-free normal forms 823, exactly one 165), non-idempotent levels 47102
+  B: incomplete classes 10312 (≥2 imax-free normal forms 159, exactly one 709), non-idempotent levels 1865
+  A: incomplete classes 10303 (≥2 imax-free normal forms 0, exactly one 865), non-idempotent levels 0
+  pin classes closed by patch B 251, closed only by patch A 9
+[enum] case split: levels 722366, classes 155, signatures 155, disagreements with the oracle 0, split normal forms still holding imax 0
+[enum] case split: levels 199827, classes 776, signatures 776, disagreements with the oracle 0, split normal forms still holding imax 0
+[enum] case split: levels 112416, classes 1891, signatures 1891, disagreements with the oracle 0, split normal forms still holding imax 0
+[random] case split: levels 200000, classes 7627, signatures 7627, disagreements with the oracle 0, split normal forms still holding imax 0
+[random] case split: levels 200000, classes 24702, signatures 24702, disagreements with the oracle 0, split normal forms still holding imax 0
+A vs structural A: levels 199827, differ 0
+A vs structural A: levels 112416, differ 0
