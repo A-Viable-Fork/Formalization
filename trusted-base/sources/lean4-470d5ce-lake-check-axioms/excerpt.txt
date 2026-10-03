@@ -1,0 +1,17 @@
+  loop
+where
+  validateConst (n : Lean.Name) : AxiomsM Unit := do
+    let some info := (← read).solution.constMap[n]?
+      | throw s!"Constant not found in solution '{n}'"
+
+    if let .axiomInfo info := info then
+      if !(← read).legalAxioms.contains info.name then
+        throw s!"Illegal axiom detected: '{n}'"
+
+    if !(← get).checked.contains n then
+      modify fun s => { s with worklist := s.worklist.push n }
+
+end Axioms
+
+/--
+The axioms some other constant in `env` refers to, each paired with one constant that refers to it

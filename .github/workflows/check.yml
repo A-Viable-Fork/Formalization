@@ -62,6 +62,8 @@ jobs:
         run: lake check --paranoid
       - name: Negative controls
         run: tests/negative/run.sh "$RUNNER_TEMP/neg"
+      - name: Comparator attacks (B1 and B2 are asserted ACCEPTED; see reports/2026-10-03-comparator-audit.md)
+        run: tests/negative/comparator-attacks.sh "$RUNNER_TEMP/attacks"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

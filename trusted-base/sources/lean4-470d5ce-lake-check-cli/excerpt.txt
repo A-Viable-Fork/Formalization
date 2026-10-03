@@ -1,0 +1,127 @@
+ rather than a filter:
+a run either has one or has none at all.
+-/
+def buildSandboxArgs (spawnArgs : SandboxArgs) (env : Array (String × String))
+    (projectDir : System.FilePath) : Array String :=
+  let args := #[
+    "--ro-bind", "/", "/",
+    "--tmpfs", "/home",
+    "--tmpfs", "/root",
+    "--tmpfs", "/run/user",
+    "--tmpfs", "/tmp",
+    "--dir", "/tmp/home",
+    "--dev", "/dev",
+    "--proc", "/proc",
+    "--clearenv"
+  ]
+  let args := spawnArgs.tmpfsPaths.foldl (init := args)
+    (fun acc path => acc ++ #["--tmpfs", path.toString])
+  let args := s
+
+[...]
+
+ted one: the invoking user's `HOME` is no longer there to
+  -- point at, and `git` and Lake's caches want somewhere writable. This one goes with the run.
+  let args := args ++ #[
+    "--setenv", "HOME", "/tmp/home",
+    "--unshare-all",
+    "--die-with-parent",
+    "--new-session"
+  ]
+  let args := if spawnArgs.network then args ++ #["--share-net"] else args
+  let args :=
+    if let some cwd := spawnArgs.cwd then
+      args ++ #["--chdir", cwd.toString]
+    else
+      args ++ #["--chdir", project
+
+[...]
+
+:= projectDir / ".lake"
+
+  if !(← System.FilePath.pathExists dotLakeDir) then
+    IO.FS.createDir dotLakeDir
+
+  let whichLake := (← read).whichLake
+  let out ← runSandBoxedWithStdout {
+    cmd := whichLake.toString,
+    args := #["env"],
+    envPass := #["PATH", "LEAN_ABORT_ON_PANIC"]
+    envOverride := #[("LEAN_ABORT_ON_PANIC", some "1")]
+    readablePaths := #[projectDir, ← getLeanPrefix, ← getLakeHome]
+    writablePaths := #[dotLakeDir]
+    tmpfsPaths := #[]
+    -- Fetching git dependencies is the one thing here that has to reach out.
+    network := true
+  }
+
+  let mut leanPath := ""
+  let mut binPath := ""
+  for line in out.split '\n' |>.toStringList do
+    if let some res
+
+[...]
+
+dablePaths := #[projectDir, ← getLeanPrefix, ← getLakeHome]
+    writablePaths := #[dotLakeDir]
+    tmpfsPaths := #[]
+    -- Fetching git dependencies is the one thing here that has to reach out.
+    network := true
+  }
+
+def forbiddenPaths : Array System.FilePath := #["/run", "/var"]
+
+/--
+Builds and exports the project in one sandboxed `lake` process, and returns the export.
+
+`LAKE_CHECK_EXPORT` puts that process into the half of `lake check` that runs inside the sandbox,
+so the modules to check nev
+
+[...]
+
+dle.putStr <| Lean.Json.compress <| Lean.Json.mkObj [
+      ("use_stdin", false),
+      ("export_file_path", solutionPath.toString),
+      ("permitted_axioms", .arr <| legalAxioms.map (.str ∘ Lean.Name.toString)),
+      ("unpermitted_axiom_hard_error", false),
+      ("num_threads", 4),
+      ("nat_extension", true),
+      ("string_extension", true),
+    ]
+    configHandle.flush
+
+    let mut kernelArgs := kernelCommand[1...*].toArray
+    if isNanodaKernel kernelName then
+     
+
+[...]
+
+= result <|> (← runExternalKernel kernelName kernelCommand exportPath)
+  for (kernelName, kernelCommand) in (← read).bundledKernels do
+    result := result <|> (← runExternalKernel kernelName kernelCommand exportPath)
+  result := result <|> (← runBuiltinKernel exportPath)
+  if let some error := result then
+    throw <| IO.userError error
+
+def primitiveTargets : M (Array Lean.Name) := do
+  -- The challenge needs to have all the built-in constants of the kernel, as the
+  -- kernel makes no
+
+[...]
+
+.parseStream <| .ofHandle (← IO.FS.Handle.mk solutionExportPath .read)
+    let theoremNames ← getTheoremNames
+    let definitionNames ← getDefinitionNames
+    let targets := (← getTheoremNames) ++ (← getLegalAxioms)
+    IO.ofExcept <| compareAt challenge solution targets definitionNames (← primitiveTargets)
+    IO.ofExcept <| checkAxioms solution theoremNames definitionNames (← getLegalAxioms)
+
+def compareIt : M Unit := do
+  let exportTargets := (← builtinTargets) ++ (← getTheoremNames) ++ (← getLegalAxioms)
+    ++ (← primitiveTargets) ++ (← getDefinitionNames)
+
+  let challengeModule ← getChallengeModule
+  withSafeBuildAndExport .challenge challengeModule exportTargets fun challengeExportPath => do
+    let solutionModule ← getSolutionModule
+    withSafeBuildAndExport .solution solutionModule exportTargets fun solutionExportPath => do
+      verifyMatch challengeExportPath solutionExpor

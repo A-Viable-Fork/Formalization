@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-lake-check-compare",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/Check/Compare.lean",
+    "sha256": "0281630a33b8f08a9f3f40f229cd843c02441a0cd4d8a6d8548dc2bb8ded4c68",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+      "sha256": "f78d5919dc6fe8a41020b1f91920331a06986076df650ec37c822fb6308b2d66",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Statement match of lake comparator. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4; byte-identical to the copy shipped in the installed toolchain. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/Check/Compare.lean, sha256 0281630a33b8f08a9f3f40f229cd843c02441a0cd4d8a6d8548dc2bb8ded4c68."
+    }
+  ]
+}

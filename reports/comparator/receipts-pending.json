@@ -1,0 +1,156 @@
+[
+ {
+  "id": "K103",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "\"--ro-bind\", \"/\", \"/\",\n    \"--tmpfs\", \"/home\",\n    \"--tmpfs\", \"/root\",\n    \"--tmpfs\", \"/run/user\",\n    \"--tmpfs\", \"/tmp\",",
+  "note": "Sandbox: host / read-only, home directories and /tmp masked; the rest of the host stays readable."
+ },
+ {
+  "id": "K104",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "\"--unshare-all\",\n    \"--die-with-parent\",\n    \"--new-session\"",
+  "note": "Sandbox: every namespace unshared, no controlling terminal."
+ },
+ {
+  "id": "K105",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "def forbiddenPaths : Array System.FilePath := #[\"/run\", \"/var\"]",
+  "note": "Build, export and kernels additionally mask /run and /var."
+ },
+ {
+  "id": "K106",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "args := #[\"env\"],\n    envPass := #[\"PATH\", \"LEAN_ABORT_ON_PANIC\"]\n    envOverride := #[(\"LEAN_ABORT_ON_PANIC\", some \"1\")]\n    readablePaths := #[projectDir, ← getLeanPrefix, ← getLakeHome]\n    writablePaths := #[dotLakeDir]\n    tmpfsPaths := #[]",
+  "note": "Dependency resolution for lake comparator (evaluates the project configuration) does not mask /run or /var."
+ },
+ {
+  "id": "K107",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "withSafeBuildAndExport .challenge challengeModule exportTargets",
+  "note": "The challenge is built and exported from the same project directory as the solution."
+ },
+ {
+  "id": "K108",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "IO.ofExcept <| compareAt challenge solution targets definitionNames (← primitiveTargets)\n    IO.ofExcept <| checkAxioms solution theoremNames definitionNames (← getLegalAxioms)",
+  "note": "Verdict: statement match, then axiom closure, both on the parsed exports outside the sandbox."
+ },
+ {
+  "id": "K109",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "result := result <|> (← runBuiltinKernel exportPath)",
+  "note": "Lean's own kernel always runs, after any external or bundled checkers; any rejection fails the verdict."
+ },
+ {
+  "id": "K110",
+  "source": "lean4-470d5ce-lake-check-cli",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt.txt",
+  "quote": "(\"unpermitted_axiom_hard_error\", false),",
+  "note": "External checkers do not police axioms; comparator does (checkAxioms)."
+ },
+ {
+  "id": "K111",
+  "source": "lean4-470d5ce-lake-check-compare",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+  "quote": "if challengeConst != solutionConst then\n      throw s!\"Challenge and solution theorem statement do not match: '{target}'\"",
+  "note": "Theorem targets: name, universe parameter names and type must be structurally equal."
+ },
+ {
+  "id": "K112",
+  "source": "lean4-470d5ce-lake-check-compare",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+  "quote": "worklist := worklist ++ challengeConst.type.getUsedConstants",
+  "note": "Every constant the challenge statement mentions is queued."
+ },
+ {
+  "id": "K113",
+  "source": "lean4-470d5ce-lake-check-compare",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+  "quote": "if challengeConst != solutionConst then\n        throw s!\"Const does not match between challenge and target '{target}'\"\n      addRelevantConsts solutionConst",
+  "note": "Each queued constant must be equal in full (values included), and its own constants are queued: the whole transitive closure is matched."
+ },
+ {
+  "id": "K114",
+  "source": "lean4-470d5ce-lake-check-compare",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-compare/excerpt.txt",
+  "quote": "challengeHole.toConstantVal == solutionHole.toConstantVal\n    && challengeHole.safety == solutionHole.safety",
+  "note": "Definition holes: only the signature and safety must match; the body is the solver's."
+ },
+ {
+  "id": "K115",
+  "source": "lean4-470d5ce-lake-check-axioms",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-axioms/excerpt.txt",
+  "quote": "if !(← read).legalAxioms.contains info.name then\n        throw s!\"Illegal axiom detected: '{n}'\"",
+  "note": "Any axiom in the closure of a target outside the permitted list rejects."
+ },
+ {
+  "id": "K116",
+  "source": "lean4-470d5ce-lake-check-util",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-check-util/excerpt.txt",
+  "quote": "if let some val := info.value? (allowOpaque := true) then\n    val.getUsedConstants.forM f",
+  "note": "The closure follows values, opaque ones included."
+ },
+ {
+  "id": "K117",
+  "source": "lean4-470d5ce-leanexport-parse",
+  "file": "trusted-base/sources/lean4-470d5ce-leanexport-parse/excerpt.txt",
+  "quote": "fail s!\"Duplicate declaration: {name}\"",
+  "note": "A constant name may be declared once in an export."
+ },
+ {
+  "id": "K118",
+  "source": "lean4-470d5ce-leanexport-parse",
+  "file": "trusted-base/sources/lean4-470d5ce-leanexport-parse/excerpt.txt",
+  "quote": "return .mdata {} expr",
+  "note": "Metadata contents are dropped on read."
+ },
+ {
+  "id": "K119",
+  "source": "lean4-470d5ce-leanchecker",
+  "file": "trusted-base/sources/lean4-470d5ce-leanchecker/excerpt.txt",
+  "quote": "let exportEnv ← LeanExport.parseStream (.ofHandle handle)",
+  "note": "leanchecker --from-export reads the export with the same parser as the statement match."
+ },
+ {
+  "id": "K120",
+  "source": "lean4-470d5ce-replay",
+  "file": "trusted-base/sources/lean4-470d5ce-replay/excerpt.txt",
+  "quote": "if !ci.isUnsafe && !ci.isPartial then\n      remaining := remaining.insert n",
+  "note": "Unsafe and partial constants are skipped, so nothing safe may depend on them."
+ },
+ {
+  "id": "K121",
+  "source": "lean4-470d5ce-replay",
+  "file": "trusted-base/sources/lean4-470d5ce-replay/excerpt.txt",
+  "quote": "if ! (info == info') then throw <| IO.userError s!\"Invalid constructor {ctor}\"",
+  "note": "Exported constructors must equal the ones the kernel generates."
+ },
+ {
+  "id": "K122",
+  "source": "lean4-470d5ce-lake-help",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+  "quote": "Establishes that every named theorem in the solution proves the same statement\nas the challenge, uses no axiom outside the permitted list, and is accepted by\nthe kernel.\n\nThe project is untrusted input",
+  "note": "Stated contract and trust model: the whole project is untrusted."
+ },
+ {
+  "id": "K123",
+  "source": "lean4-470d5ce-lake-help",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+  "quote": "The challenge author writes the file and distributes it with the project, so\n  that a solver need only point `lake comparator` at it",
+  "note": "Intended workflow: the challenge ships inside the project the solver controls."
+ },
+ {
+  "id": "K124",
+  "source": "lean4-470d5ce-lake-help",
+  "file": "trusted-base/sources/lean4-470d5ce-lake-help/excerpt.txt",
+  "quote": "judge this export as the challenge, instead of\n                             building and exporting `challenge_module`",
+  "note": "The option that takes the challenge out of the solver's project."
+ }
+]

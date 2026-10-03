@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-lake-check-axioms",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/Check/Axioms.lean",
+    "sha256": "261fa54494a6a17c23b8588d788ab1080e5c39af2143948f8e140cfa295560d1",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-lake-check-axioms/excerpt.txt",
+      "sha256": "4e86d216ecc05a6d762e07f4f7bb830e7c1c1b3abfe4f1c0e7ea8f9209f25578",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Axiom closure check of lake comparator. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4; byte-identical to the copy shipped in the installed toolchain. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/Check/Axioms.lean, sha256 261fa54494a6a17c23b8588d788ab1080e5c39af2143948f8e140cfa295560d1."
+    }
+  ]
+}
