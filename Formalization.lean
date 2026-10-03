@@ -8,3 +8,4 @@ import Formalization.Kernel.LevelGeq
 import Formalization.Kernel.LevelNormalize
 import Formalization.Kernel.Expr
 import Formalization.Kernel.DefEqCache
+import Formalization.Kernel.NestedGuard
