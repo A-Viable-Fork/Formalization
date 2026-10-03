@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-name_generator",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/util/name_generator.cpp",
+    "sha256": "2f0070161fb4db2c89001de30805fe0cb5f1fd553b4a58679fd171153a7ab987",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+      "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Name generator (src/util, outside the kernel inventory). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/util/name_generator.cpp, sha256 2f0070161fb4db2c89001de30805fe0cb5f1fd553b4a58679fd171153a7ab987."
+    }
+  ]
+}
