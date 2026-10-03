@@ -578,3 +578,434 @@ def isDefEqOffset (D : Expr → Expr → Bool) (t s : Expr) : Option Bool :=
   else match isNatSucc t, isNatSucc s with
     | some pt, some ps => some (D pt ps)
     | _, _ => none
+
+
+/-! ## Arithmetic facts, proved without `omega` -/
+
+theorem two_pow_succ' (k : Nat) : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by
+  rw [Nat.pow_succ, Nat.mul_two]
+
+theorem maxSmall_succ (k : Nat) : maxSmall k + 1 = 2 ^ k := by
+  unfold maxSmall
+  have hp : 0 < 2 ^ k := Nat.two_pow_pos k
+  obtain ⟨s, hs⟩ : ∃ s, 2 ^ k = s + 1 := ⟨2 ^ k - 1, (Nat.sub_add_cancel hp).symm⟩
+  rw [two_pow_succ', hs]
+  have h1 : s + 1 + (s + 1) - 1 = 2 * s + 1 := by
+    show Nat.succ (s + 1 + s) - 1 = 2 * s + 1
+    rw [Nat.succ_sub_one, Nat.two_mul, Nat.add_right_comm]
+  rw [h1, Nat.mul_add_div Nat.zero_lt_two, Nat.div_eq_of_lt Nat.one_lt_two, Nat.add_zero]
+
+theorem le_maxSmall_iff {k n : Nat} : n ≤ maxSmall k ↔ n < 2 ^ k := by
+  rw [← maxSmall_succ]; exact Nat.lt_succ_iff.symm
+
+theorem lt_word_of_lt {k n : Nat} (h : n < 2 ^ k) : n < 2 ^ (k + 1) :=
+  Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.le_succ k))
+
+theorem add_lt_word {k a b : Nat} (ha : a < 2 ^ k) (hb : b < 2 ^ k) : a + b < 2 ^ (k + 1) := by
+  rw [two_pow_succ']; exact Nat.add_lt_add ha hb
+
+theorem one_le_two_pow (k : Nat) : 1 ≤ 2 ^ k := Nat.two_pow_pos k
+
+/-- A wrapped product is strictly smaller than the true one, so the test `r / n1 == n2` of
+`lean_nat_mul` holds only when no wrap occurred. -/
+theorem mul_wrap_exact {a b W : Nat} (hq : (a * b) % W / a = b) : (a * b) % W = a * b := by
+  apply Nat.le_antisymm (Nat.mod_le _ _)
+  have h := Nat.div_mul_le_self ((a * b) % W) a
+  rw [hq, Nat.mul_comm] at h
+  exact h
+
+theorem bool_eq_of_iff {a b : Bool} (h : a = true ↔ b = true) : a = b := by
+  cases a <;> cases b <;> simp_all
+
+theorem two_mul_add_one_inj {a b : Nat} : 2 * a + 1 = 2 * b + 1 ↔ a = b :=
+  ⟨fun h => Nat.eq_of_mul_eq_mul_left Nat.zero_lt_two (Nat.add_right_cancel h),
+   fun h => h ▸ rfl⟩
+
+theorem two_mul_add_one_le {a b : Nat} : 2 * a + 1 ≤ 2 * b + 1 ↔ a ≤ b :=
+  ⟨fun h => Nat.le_of_mul_le_mul_left (Nat.le_of_add_le_add_right h) Nat.zero_lt_two,
+   fun h => Nat.add_le_add_right (Nat.mul_le_mul_left 2 h) 1⟩
+
+theorem two_mul_add_one_lt {a b : Nat} : 2 * a + 1 < 2 * b + 1 ↔ a < b :=
+  ⟨fun h => Nat.lt_of_mul_lt_mul_left (Nat.lt_of_add_lt_add_right h),
+   fun h => Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left h Nat.zero_lt_two) 1⟩
+
+theorem two_mul_add_one_div (a : Nat) : (2 * a + 1) / 2 = a := by
+  rw [Nat.mul_add_div Nat.zero_lt_two, Nat.div_eq_of_lt Nat.one_lt_two, Nat.add_zero]
+
+theorem testBit_two_mul_add_one_zero (a : Nat) : (2 * a + 1).testBit 0 = true := by
+  rw [Nat.testBit_zero, Nat.mul_add_mod]; rfl
+
+theorem testBit_two_mul_add_one_succ (a i : Nat) : (2 * a + 1).testBit (i + 1) = a.testBit i := by
+  rw [Nat.testBit_succ, two_mul_add_one_div]
+
+/-- The tag bit survives `&`: `(2a+1) & (2b+1) = 2 (a & b) + 1`. -/
+theorem land_tagged (a b : Nat) : ((2 * a + 1) &&& (2 * b + 1)) / 2 = a &&& b := by
+  have : (2 * a + 1) &&& (2 * b + 1) = 2 * (a &&& b) + 1 := by
+    apply Nat.eq_of_testBit_eq; intro i
+    cases i with
+    | zero => rw [Nat.testBit_and, testBit_two_mul_add_one_zero, testBit_two_mul_add_one_zero,
+        testBit_two_mul_add_one_zero]; rfl
+    | succ i => rw [Nat.testBit_and, testBit_two_mul_add_one_succ, testBit_two_mul_add_one_succ,
+        testBit_two_mul_add_one_succ, Nat.testBit_and]
+  rw [this, two_mul_add_one_div]
+
+/-- The tag bit survives `|`: `(2a+1) | (2b+1) = 2 (a | b) + 1`. -/
+theorem lor_tagged (a b : Nat) : ((2 * a + 1) ||| (2 * b + 1)) / 2 = a ||| b := by
+  have : (2 * a + 1) ||| (2 * b + 1) = 2 * (a ||| b) + 1 := by
+    apply Nat.eq_of_testBit_eq; intro i
+    cases i with
+    | zero => rw [Nat.testBit_or, testBit_two_mul_add_one_zero, testBit_two_mul_add_one_zero,
+        testBit_two_mul_add_one_zero]; rfl
+    | succ i => rw [Nat.testBit_or, testBit_two_mul_add_one_succ, testBit_two_mul_add_one_succ,
+        testBit_two_mul_add_one_succ, Nat.testBit_or]
+  rw [this, two_mul_add_one_div]
+
+/-! ## Canonical objects -/
+
+theorem canon_val (k n : Nat) : (canon k n).val = n := by
+  unfold canon; split <;> rfl
+
+theorem canon_of_lt {k n : Nat} (h : n < 2 ^ k) : canon k n = .small n := by
+  unfold canon; rw [ite_eq_left (le_maxSmall_iff.mpr h)]
+
+theorem canon_of_ge {k n : Nat} (h : 2 ^ k ≤ n) : canon k n = .big n := by
+  unfold canon; rw [ite_eq_right (fun h' => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (le_maxSmall_iff.mp h') h))]
+
+theorem canon_cases (k n : Nat) :
+    (n < 2 ^ k ∧ canon k n = .small n) ∨ (2 ^ k ≤ n ∧ canon k n = .big n) := by
+  cases Nat.lt_or_ge n (2 ^ k) with
+  | inl h => exact .inl ⟨h, canon_of_lt h⟩
+  | inr h => exact .inr ⟨h, canon_of_ge h⟩
+
+section Spec
+variable {k : Nat} {G : Gmp} (hG : G.Spec k)
+include hG
+
+theorem size_le_one_iff (m : Nat) : G.size m ≤ 1 ↔ m < 2 ^ (k + 1) := by
+  constructor
+  · intro h
+    have := hG.size_lt m
+    refine Nat.lt_of_lt_of_le this (Nat.pow_le_pow_right Nat.zero_lt_two ?_)
+    have := Nat.mul_le_mul_left (k + 1) h
+    rw [Nat.mul_one] at this; exact this
+  · intro h
+    cases Nat.eq_zero_or_pos m with
+    | inl h0 => rw [h0, hG.size_zero]; exact Nat.zero_le 1
+    | inr hpos =>
+      apply Nat.le_of_not_lt; intro hlt
+      have h1 : 1 ≤ G.size m - 1 := Nat.le_sub_of_add_le hlt
+      have h2 := hG.size_min m hpos
+      have h3 : 2 ^ (k + 1) ≤ 2 ^ ((k + 1) * (G.size m - 1)) := by
+        apply Nat.pow_le_pow_right Nat.zero_lt_two
+        have := Nat.mul_le_mul_left (k + 1) h1; rw [Nat.mul_one] at this; exact this
+      exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.le_trans h3 h2))
+
+/-- `mpz_to_nat` builds the canonical object. -/
+theorem mpzToNat_eq (m : Nat) : mpzToNat k G m = canon k m := by
+  unfold mpzToNat
+  rw [hG.limb0]
+  cases canon_cases k m with
+  | inl h =>
+    rw [h.2, Nat.mod_eq_of_lt (lt_word_of_lt h.1),
+      ite_eq_left ⟨(size_le_one_iff hG m).mpr (lt_word_of_lt h.1), le_maxSmall_iff.mpr h.1⟩]
+  | inr h =>
+    rw [h.2, ite_eq_right]
+    intro ⟨hs, hl⟩
+    rw [Nat.mod_eq_of_lt ((size_le_one_iff hG m).mp hs)] at hl
+    exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (le_maxSmall_iff.mp hl) h.1)
+
+theorem toMpz_canon (x : Nat) : toMpz G (canon k x) = x := by
+  cases canon_cases k x with
+  | inl h => rw [h.2]; exact hG.ofU64 x (lt_word_of_lt h.1)
+  | inr h => rw [h.2]; rfl
+
+theorem ofU64_small {x : Nat} (h : x < 2 ^ k) : G.ofU64 x = x := hG.ofU64 x (lt_word_of_lt h)
+
+theorem usizeToNat_eq {n : Nat} (h : n < 2 ^ (k + 1)) : usizeToNat k G n = canon k n := by
+  unfold usizeToNat canon; split
+  · rfl
+  · rw [hG.ofU64 n h]
+
+theorem tdiv_eq {n d : Nat} (hd : 0 < d) : G.tdivQ n d = n / d ∧ G.tdivR n d = n % d := by
+  have ⟨h1, h2⟩ := hG.tdiv n d hd
+  have := (Nat.div_mod_unique hd (a := n) (d := G.tdivQ n d) (c := G.tdivR n d)).mpr
+    ⟨by rw [Nat.mul_comm, Nat.add_comm]; exact h1, h2⟩
+  exact ⟨this.1.symm, this.2.symm⟩
+
+theorem gcd_eq (a b : Nat) : G.gcd a b = Nat.gcd a b := by
+  have ⟨ha, hb, hc⟩ := hG.gcd a b
+  exact Nat.dvd_antisymm (Nat.dvd_gcd ha hb) (hc _ (Nat.gcd_dvd_left a b) (Nat.gcd_dvd_right a b))
+
+theorem and_eq (a b : Nat) : G.and a b = a &&& b :=
+  Nat.eq_of_testBit_eq fun i => by rw [hG.and, Nat.testBit_and]
+
+theorem ior_eq (a b : Nat) : G.ior a b = a ||| b :=
+  Nat.eq_of_testBit_eq fun i => by rw [hG.ior, Nat.testBit_or]
+
+theorem xor_eq (a b : Nat) : G.xor a b = a ^^^ b :=
+  Nat.eq_of_testBit_eq fun i => by rw [hG.xor, Nat.testBit_xor]
+
+theorem tdivQ2exp_eq (n e : Nat) : G.tdivQ2exp n e = n / 2 ^ e := by
+  obtain ⟨r, hr, h⟩ := hG.tdivQ2exp n e
+  have := (Nat.div_mod_unique (Nat.two_pow_pos e) (a := n) (d := G.tdivQ2exp n e) (c := r)).mpr
+    ⟨by rw [Nat.mul_comm, Nat.add_comm]; exact h, hr⟩
+  exact this.1.symm
+
+theorem cmp_gt {a b : Nat} (h : G.cmp a b = .gt) : b < a := by
+  have h1 : ¬ a < b := fun h' => by rw [(hG.cmpLt a b).mpr h'] at h; cases h
+  have h2 : a ≠ b := fun h' => by rw [(hG.cmpEq a b).mpr h'] at h; cases h
+  exact Nat.lt_of_le_of_ne (Nat.le_of_not_lt h1) (Ne.symm h2)
+
+end Spec
+
+/-! ## The runtime primitives compute the Prelude's functions -/
+
+section Prims
+variable {k : Nat} {G : Gmp} (hG : G.Spec k)
+include hG
+
+theorem natAdd_canon (x y : Nat) :
+    natAdd k G (canon k x) (canon k y) = canon k (Nat.add x y) := by
+  show _ = canon k (x + y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natAdd]
+  · rw [Nat.mod_eq_of_lt (add_lt_word hx hy), usizeToNat_eq hG (add_lt_word hx hy)]
+  · rw [hG.add, ofU64_small hG hx, canon_of_ge (Nat.le_trans hy (Nat.le_add_left y x))]
+  · rw [hG.add, ofU64_small hG hy, canon_of_ge (Nat.le_trans hx (Nat.le_add_right x y))]
+  · rw [hG.add, canon_of_ge (Nat.le_trans hx (Nat.le_add_right x y))]
+
+theorem natSub_canon (x y : Nat) :
+    natSub k G (canon k x) (canon k y) = canon k (Nat.sub x y) := by
+  show _ = canon k (x - y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natSub]
+  · split
+    · rename_i h
+      rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt h), canon_of_lt (Nat.two_pow_pos k)]
+    · rw [canon_of_lt (Nat.lt_of_le_of_lt (Nat.sub_le x y) hx)]
+  · rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt (Nat.lt_of_lt_of_le hx hy)),
+      canon_of_lt (Nat.two_pow_pos k)]
+  · have hyx : y ≤ x := Nat.le_of_lt (Nat.lt_of_lt_of_le hy hx)
+    rw [ofU64_small hG hy, mpzToNat_eq hG,
+      Nat.eq_sub_of_add_eq (hG.sub x y hyx)]
+  · split
+    · rename_i h
+      rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt ((hG.cmpLt x y).mp h)),
+        canon_of_lt (Nat.two_pow_pos k)]
+    · rename_i h
+      have hyx : y ≤ x := Nat.le_of_not_lt (fun h' => h ((hG.cmpLt x y).mpr h'))
+      rw [mpzToNat_eq hG, Nat.eq_sub_of_add_eq (hG.sub x y hyx)]
+
+theorem natMul_canon (x y : Nat) :
+    natMul k G (canon k x) (canon k y) = canon k (Nat.mul x y) := by
+  show _ = canon k (x * y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natMul]
+  · split
+    · rename_i h0; subst h0; rw [Nat.zero_mul, canon_of_lt (Nat.two_pow_pos k)]
+    · split
+      · rename_i _ h
+        have he := mul_wrap_exact h.2
+        rw [he] at h ⊢
+        rw [canon_of_lt (le_maxSmall_iff.mp h.1)]
+      · rw [ofU64_small hG hx, ofU64_small hG hy, hG.mul, mpzToNat_eq hG]
+  · rw [ofU64_small hG hx, hG.mul, mpzToNat_eq hG]
+  · rw [ofU64_small hG hy, hG.mul, mpzToNat_eq hG]
+  · have hx1 : 0 < x := Nat.lt_of_lt_of_le (Nat.two_pow_pos k) hx
+    rw [hG.mul, canon_of_ge (Nat.le_trans hy (Nat.le_mul_of_pos_left y hx1))]
+
+theorem natDiv_canon (x y : Nat) :
+    natDiv k G (canon k x) (canon k y) = canon k (Nat.div x y) := by
+  show _ = canon k (x / y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natDiv]
+  · split
+    · rename_i h0; subst h0; rw [Nat.div_zero, canon_of_lt (Nat.two_pow_pos k)]
+    · rw [canon_of_lt (Nat.lt_of_le_of_lt (Nat.div_le_self x y) hx)]
+  · rw [Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hx hy), canon_of_lt (Nat.two_pow_pos k)]
+  · split
+    · rename_i h0; subst h0; rw [Nat.div_zero, canon_of_lt (Nat.two_pow_pos k)]
+    · rename_i h0
+      rw [ofU64_small hG hy, mpzToNat_eq hG, (tdiv_eq hG (Nat.pos_of_ne_zero h0)).1]
+  · rw [mpzToNat_eq hG, (tdiv_eq hG (Nat.lt_of_lt_of_le (Nat.two_pow_pos k) hy)).1]
+
+theorem natMod_canon (x y : Nat) :
+    natMod k G (canon k x) (canon k y) = canon k (Nat.mod x y) := by
+  show _ = canon k (x % y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natMod]
+  · split
+    · rename_i h0; subst h0; rw [Nat.mod_zero, canon_of_lt hx]
+    · rw [canon_of_lt (Nat.lt_of_le_of_lt (Nat.mod_le x y) hx)]
+  · rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hx hy), canon_of_lt hx]
+  · split
+    · rename_i h0; subst h0; rw [Nat.mod_zero, canon_of_ge hx]
+    · rename_i h0
+      rw [ofU64_small hG hy, mpzToNat_eq hG, (tdiv_eq hG (Nat.pos_of_ne_zero h0)).2]
+  · rw [mpzToNat_eq hG, (tdiv_eq hG (Nat.lt_of_lt_of_le (Nat.two_pow_pos k) hy)).2]
+
+theorem natEq_canon (x y : Nat) : natEq G (canon k x) (canon k y) = Nat.beq x y := by
+  apply bool_eq_of_iff
+  rw [Nat.beq_eq]
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natEq]
+  · rw [decide_eq_true_iff]; exact two_mul_add_one_inj
+  · exact ⟨(fun h => nomatch h), fun h => absurd (h ▸ hx) (Nat.not_lt.mpr hy)⟩
+  · exact ⟨(fun h => nomatch h), fun h => absurd (h ▸ hy) (Nat.not_lt.mpr hx)⟩
+  · rw [← hG.cmpEq x y]; cases G.cmp x y <;> simp [ordEq]
+
+theorem natLe_canon (x y : Nat) : natLe G (canon k x) (canon k y) = Nat.ble x y := by
+  apply bool_eq_of_iff
+  rw [Nat.ble_eq]
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natLe]
+  · rw [decide_eq_true_iff]; exact two_mul_add_one_le
+  · exact ⟨fun _ => Nat.le_of_lt (Nat.lt_of_lt_of_le hx hy), fun _ => by trivial⟩
+  · exact ⟨(fun h => nomatch h), fun h => absurd (Nat.lt_of_le_of_lt h hy) (Nat.not_lt.mpr hx)⟩
+  · constructor
+    · intro h
+      cases hc : G.cmp x y with
+      | lt => exact Nat.le_of_lt ((hG.cmpLt x y).mp hc)
+      | eq => exact Nat.le_of_eq ((hG.cmpEq x y).mp hc)
+      | gt => rw [hc] at h; cases h
+    · intro h
+      cases hc : G.cmp x y with
+      | gt => exact absurd h (Nat.not_le.mpr (cmp_gt hG hc))
+      | _ => rfl
+
+theorem natLt_canon (x y : Nat) : natLt G (canon k x) (canon k y) = decide (x < y) := by
+  apply bool_eq_of_iff
+  rw [decide_eq_true_iff]
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natLt]
+  · rw [decide_eq_true_iff]; exact two_mul_add_one_lt
+  · exact ⟨fun _ => Nat.lt_of_lt_of_le hx hy, fun _ => by trivial⟩
+  · exact ⟨(fun h => nomatch h), fun h => absurd (Nat.lt_trans h hy) (Nat.not_lt.mpr hx)⟩
+  · rw [← hG.cmpLt x y]; cases G.cmp x y <;> simp [ordLt]
+
+theorem natLand_canon (x y : Nat) :
+    natLand k G (canon k x) (canon k y) = canon k (Nat.land x y) := by
+  show _ = canon k (x &&& y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natLand]
+  · rw [land_tagged, canon_of_lt (Nat.lt_of_le_of_lt Nat.and_le_left hx)]
+  · rw [ofU64_small hG hx, and_eq hG, mpzToNat_eq hG]
+  · rw [ofU64_small hG hy, and_eq hG, mpzToNat_eq hG]
+  · rw [and_eq hG, mpzToNat_eq hG]
+
+theorem natLor_canon (x y : Nat) :
+    natLor k G (canon k x) (canon k y) = canon k (Nat.lor x y) := by
+  show _ = canon k (x ||| y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natLor]
+  · rw [lor_tagged, canon_of_lt (Nat.or_lt_two_pow hx hy)]
+  · rw [ofU64_small hG hx, ior_eq hG, mpzToNat_eq hG]
+  · rw [ofU64_small hG hy, ior_eq hG, mpzToNat_eq hG]
+  · rw [ior_eq hG, mpzToNat_eq hG]
+
+theorem natXor_canon (x y : Nat) :
+    natXor k G (canon k x) (canon k y) = canon k (Nat.xor x y) := by
+  show _ = canon k (x ^^^ y)
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natXor]
+  · rw [canon_of_lt (Nat.xor_lt_two_pow hx hy)]
+  · rw [ofU64_small hG hx, xor_eq hG, mpzToNat_eq hG]
+  · rw [ofU64_small hG hy, xor_eq hG, mpzToNat_eq hG]
+  · rw [xor_eq hG, mpzToNat_eq hG]
+
+theorem natGcd_canon (x y : Nat) :
+    natGcd k G (canon k x) (canon k y) = canon k (Nat.gcd x y) := by
+  unfold natGcd; rw [toMpz_canon hG, toMpz_canon hG, gcd_eq hG, mpzToNat_eq hG]
+
+theorem natPow_canon {x y : Nat} (hy : y ≤ uintMax) (hk : uintMax < 2 ^ k) :
+    natPow k G (canon k x) (canon k y) = .ok (canon k (Nat.pow x y)) := by
+  have hys : y < 2 ^ k := Nat.lt_of_le_of_lt hy hk
+  unfold natPow
+  rw [canon_of_lt hys]
+  simp only [Nat.not_lt.mpr hy, decide_false, Bool.false_eq_true, ↓reduceIte]
+  rw [← canon_of_lt hys, canon_val, toMpz_canon hG, hG.powUi, mpzToNat_eq hG]; rfl
+
+theorem natShiftl_canon {x y : Nat} (hxy : x = 0 ∨ y ≤ uintMax) (hk : uintMax < 2 ^ k) :
+    natShiftl k G (canon k x) (canon k y) = .ok (canon k (Nat.shiftLeft x y)) := by
+  show _ = Res.ok (canon k (x <<< y))
+  cases Nat.eq_zero_or_pos x with
+  | inl h0 =>
+    subst h0; rw [Nat.zero_shiftLeft, canon_of_lt (Nat.two_pow_pos k)]; rfl
+  | inr hpos =>
+    have hy : y ≤ uintMax := hxy.resolve_left (Nat.ne_of_gt hpos)
+    have hys : y < 2 ^ k := Nat.lt_of_le_of_lt hy hk
+    have hrun : natShiftl k G (canon k x) (.small y) =
+        Res.ok (mpzToNat k G (G.mul2exp (toMpz G (canon k x)) y)) := by
+      unfold natShiftl
+      rcases canon_cases k x with ⟨_, ex⟩ | ⟨_, ex⟩ <;> rw [ex]
+      · cases x with
+        | zero => exact absurd hpos (Nat.lt_irrefl 0)
+        | succ x => simp only [Nat.not_lt.mpr hy, ↓reduceIte]
+      · simp only [Nat.not_lt.mpr hy, ↓reduceIte]
+    rw [canon_of_lt hys, hrun, toMpz_canon hG, hG.mul2exp, mpzToNat_eq hG, Nat.shiftLeft_eq]
+
+omit hG in
+theorem natShiftl_panic {x y : Nat} (hx : x ≠ 0) (hy : uintMax < y) :
+    natShiftl k G (canon k x) (canon k y) = .panic := by
+  unfold natShiftl
+  rcases canon_cases k x with ⟨_, ex⟩ | ⟨_, ex⟩ <;> rw [ex] <;>
+  rcases canon_cases k y with ⟨_, ey⟩ | ⟨_, ey⟩ <;> rw [ey]
+  · cases x with
+    | zero => exact absurd rfl hx
+    | succ x => simp only [hy, ↓reduceIte]
+  · cases x with
+    | zero => exact absurd rfl hx
+    | succ x => rfl
+  · simp only [hy, ↓reduceIte]
+
+theorem mpzLog2_lt {m s : Nat} (h : mpzLog2 G m < s) : m < 2 ^ s := by
+  unfold mpzLog2 at h
+  split at h
+  · rename_i h0; rw [h0]; exact Nat.two_pow_pos s
+  · rename_i h0
+    have ⟨_, h2⟩ := hG.sizeinbase2 m (Nat.pos_of_ne_zero h0)
+    refine Nat.lt_of_lt_of_le h2 (Nat.pow_le_pow_right Nat.zero_lt_two ?_)
+    have : G.sizeinbase2 m - 1 + 1 ≤ s := h
+    exact Nat.le_trans (Nat.sub_le_iff_le_add.mp (Nat.le_refl _)) this
+
+theorem le_of_le_mpzLog2 {m s : Nat} (hs : 0 < s) (h : s ≤ mpzLog2 G m) : 2 ^ s ≤ m := by
+  unfold mpzLog2 at h
+  split at h
+  · exact absurd (Nat.le_trans hs h) (Nat.lt_irrefl 0)
+  · rename_i h0
+    have ⟨h1, _⟩ := hG.sizeinbase2 m (Nat.pos_of_ne_zero h0)
+    exact Nat.le_trans (Nat.pow_le_pow_right Nat.zero_lt_two h) h1
+
+/-- `lean_nat_shiftr` computes `Nat.shiftRight`, or panics on a value of at least
+`2 ^ (UINT_MAX + 1)`. `hfit`: GMP holds fewer than `2 ^ k` bits (its limb count is an `int`). -/
+theorem natShiftr_canon {x y : Nat} (hfit : x < 2 ^ 2 ^ k) :
+    natShiftr k G (canon k x) (canon k y) = .ok (canon k (Nat.shiftRight x y)) ∨
+    (natShiftr k G (canon k x) (canon k y) = .panic ∧ 2 ^ (uintMax + 1) ≤ x) := by
+  have e : Nat.shiftRight x y = x / 2 ^ y := Nat.shiftRight_eq_div_pow x y
+  rw [e]
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨hx, ex⟩ <;>
+  rcases canon_cases k y with ⟨hy, ey⟩ | ⟨hy, ey⟩ <;> rw [ex, ey] <;> simp only [natShiftr]
+  · left; split
+    · rw [canon_of_lt (Nat.lt_of_le_of_lt (Nat.div_le_self x _) hx)]
+    · rename_i h
+      have hk1 : k < y := Nat.lt_of_lt_of_le (Nat.lt_succ_self k) (Nat.le_of_not_lt h)
+      rw [Nat.div_eq_of_lt (Nat.lt_trans hx (Nat.pow_lt_pow_right Nat.one_lt_two hk1)),
+        canon_of_lt (Nat.two_pow_pos k)]
+  · left
+    rw [Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hfit (Nat.pow_le_pow_right Nat.zero_lt_two hy)),
+      canon_of_lt (Nat.two_pow_pos k)]
+  · split
+    · rename_i hu
+      split
+      · rename_i hl
+        right; refine ⟨rfl, Nat.le_trans (Nat.pow_le_pow_right Nat.zero_lt_two hu) ?_⟩
+        exact le_of_le_mpzLog2 hG (Nat.lt_of_le_of_lt (Nat.zero_le _) hu) hl
+      · rename_i hl
+        left
+        rw [Nat.div_eq_of_lt (mpzLog2_lt hG (Nat.lt_of_not_le hl)), canon_of_lt (Nat.two_pow_pos k)]
+    · left; rw [mpzToNat_eq hG, tdivQ2exp_eq hG]
+  · left
+    rw [Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hfit (Nat.pow_le_pow_right Nat.zero_lt_two hy)),
+      canon_of_lt (Nat.two_pow_pos k)]
+
+end Prims
