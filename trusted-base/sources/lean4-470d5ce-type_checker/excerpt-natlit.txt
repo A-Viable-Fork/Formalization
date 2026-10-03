@@ -1,0 +1,253 @@
+terals (see `reduce_nat`). Protects the kernel from spending unbounded memory
+   and time evaluating giant numerals. Configurable via the `LEAN_NAT_MAX_SIZE`
+   environment variable. */
+static size_t g_nat_max_size = 0;
+static const size_t LEAN_NAT_MAX_SIZE_DEFAULT = 128*1024*1024;    // 128 MB
+static expr * g_nat_zero     = nullptr;
+static expr * g_nat_succ     = nullptr;
+static expr * g_nat_add      = nullptr;
+static expr * g_nat_sub      = nullptr;
+static expr * g_nat_mul      = nullptr;
+static
+
+[...]
+
+tic size_t nat_size_in_bytes(nat const & n) { return lean_nat_size_in_bytes(n.raw()); }
+
+/* Throw a kernel exception when a `Nat` numeral is larger than `g_nat_max_size`.
+   `num_bytes` is an upper bound on its size. */
+static void check_nat_size(environment const & env, size_t num_bytes) {
+    if (num_bytes > g_nat_max_size)
+        throw kernel_exception(env, "the kernel refused a `Nat` numeral because its "
+            "size exceeds the maximum; increase the LEAN_NAT_MAX_SIZE environment "
+            "variable to allow it");
+}
+
+/* The ru
+
+[...]
+
+fit in `unsigned int`. Return it as a `size_t`, or
+   throw a clean error instead of the runtime's `lean_internal_panic`. */
+static size_t get_count_arg(environment const & env, nat const & count, char const * op) {
+    if (count > static_cast<unsigned long>(UINT_MAX))
+        throw kernel_exception(env, sstream() << "the kernel refused to evaluate `" << op
+            << "` because its second argument does not fit in a 32-bit unsigned integer");
+    return count.get_small_value();
+}
+
+expr type_checker::infer_lit(expr const & e) {
+    // Bound the size of numerals entering the kernel (e.g. source literals), the
+    // same limit `reduce_nat` enforces on the numerals it computes.
+    if (is_nat_lit(e))
+        check_nat_size(env(), nat_size_in_bytes(lit_value(e).get_nat()));
+    return lit_type(lit_value(e));
+}
+
+/** \brief Return type of expression \c e, if \c infer_only is false, then it also check whether \c e is type correct or not.
+    \pre closed(e) */
+expr type_checker::infer_type_core(expr const & e, bool infer_only) 
+
+[...]
+
+
+            return some_expr(mk_rev_app(*f, args));
+        } else {
+            return none_expr();
+        }
+    } else {
+        return unfold_definition_core(e);
+    }
+}
+
+expr mk_bool_true();
+expr mk_bool_false();
+
+static inline bool is_nat_lit_ext(expr const & e) { return e == *g_nat_zero || is_nat_lit(e); }
+static inline nat get_nat_val(expr const & e) {
+    lean_assert(is_nat_lit_ext(e));
+    if (e == *g_nat_zero) return nat((unsigned)0);
+    return lit_value(e).get_nat();
+}
+
+template<typename F> optional<expr> type_check
+
+[...]
+
+rg(app_fn(e)));
+    if (!is_nat_lit_ext(arg1)) return none_expr();
+    expr arg2 = whnf(app_arg(e));
+    if (!is_nat_lit_ext(arg2)) return none_expr();
+    nat v1 = get_nat_val(arg1);
+    nat v2 = get_nat_val(arg2);
+    nat r(f(v1.raw(), v2.raw()));
+    // `add`/`sub`/`mul` can accumulate large numerals in a recursor loop. Their
+    // operands are already bounded, so computing `r` is cheap; reject once the
+    // result itself exceeds the size limit.
+    if (check_size)
+        check_nat_size(env(), nat_size_in_bytes(r));
+    return some_expr(mk_lit(literal(r)));
+}
+
+optional<expr> type_checker::reduce_pow(expr const & e) {
+    expr arg1 = whnf(app_arg(app_fn(e)));
+    if (!is_nat_lit_ext(arg1)) return none_expr();
+    expr arg2 = whnf(ap
+
+[...]
+
+et_nat_val(arg2);
+    size_t k = get_count_arg(env(), exp, "Nat.pow");
+    // `base^exp` has at most `size(base) * k` bytes (`base <= 1` yields `0`/`1`).
+    // Compare via division to avoid overflowing the product.
+    if (base > nat(1) && k != 0 && nat_size_in_bytes(base) > g_nat_max_size / k)
+        throw kernel_exception(env(), "the kernel refused to evaluate `Nat.pow` because "
+            "the result would exceed the maximum numeral size; increase the "
+            "LEAN_NAT_MAX_SIZE environment variable
+
+[...]
+
+n none_expr();
+    nat v = get_nat_val(arg1); // value being shifted
+    nat shift = get_nat_val(arg2); // shift amount, in bits
+    // `v <<< shift = v * 2^shift` has about `size(v) + shift/8` bytes; `0 <<< _ = 0`.
+    if (!v.is_zero()) {
+        size_t k = get_count_arg(env(), shift, "Nat.shiftLeft");
+        check_nat_size(env(), nat_size_in_bytes(v) + k / 8 + 1);
+    }
+    return some_expr(mk_lit(literal(nat(lean_nat_shiftl(v.raw(), shift.raw())))));
+}
+
+template<typename F> optional<expr> type_checker::reduce_bin_nat_pred(F const & f, expr const & e) {
+    expr arg1 = whnf(app_arg(app_fn(e)));
+    if (!is_nat_lit_ext(arg1)) return none_expr();
+    expr arg2 = whnf(app_arg(e));
+    if (!is_nat_lit_ext(arg2)) return none_expr();
+    nat v1 = get_nat_val(arg1);
+    nat v2 = get_nat_val(arg2);
+    return f(v1.raw(), v2.raw()) ? some_expr(mk_bool_true()) : some_expr(mk_bool_false());
+}
+
+optional<expr> type_checker::reduce_nat(expr const & e) {
+    unsigned nargs = get_app_num_args(e);
+    if (nargs == 1) {
+        expr const & f = app_fn(e);
+        if (f == *g_nat_succ) {
+            expr arg = whnf(app_arg(e));
+            if (!is_nat_lit_ext(arg)) return none_expr();
+            nat v = get_nat_val(arg);
+            v = v + nat(1);
+            check_nat_size(env(), nat_size_in_bytes(v));
+            return some_expr(mk_lit(literal(v)));
+        }
+    } else if (nargs == 2) {
+        expr const & f = app_fn(app_fn(e));
+        if (!is_constant(f)) return none_expr();
+        if (f == *g_nat_add) return reduce_bin_nat_op(nat_add, e, /* check_size */ true);
+        if (f == *g_nat_sub) return reduce_bin_nat_op(nat_sub, e, /* check_size */ true);
+        if (f == *g_nat_mul) return reduce_bin_nat_op(nat_mul, e, /* check_size */ true);
+        if (f == *g_nat_pow) return red
+
+[...]
+
+t_land, e);
+        if (f == *g_nat_lor)  return reduce_bin_nat_op(nat_lor, e);
+        if (f == *g_nat_xor)  return reduce_bin_nat_op(nat_lxor, e);
+        if (f == *g_nat_shiftLeft) return reduce_shiftLeft(e);
+        if (f == *g_nat_shiftRight) return reduce_bin_nat_op(lean_nat_shiftr, e);
+    }
+    return none_expr();
+}
+
+/** \brief Put expression \c t in weak head normal form */
+expr type_checker::whnf(expr const & e) {
+    // Do not cache easy cases
+    switch (e.kind()) {
+    case expr_kind::BVar:  cas
+
+[...]
+
+expr_kind::Let: case expr_kind::Proj:
+        break;
+    }
+
+    // check cache
+    auto it = m_st->m_whnf.find(e);
+    if (it != m_st->m_whnf.end())
+        return it->second;
+
+    expr t = e;
+    while (true) {
+        expr t1 = whnf_core(t);
+        if (auto v = reduce_nat(t1)) {
+            m_st->m_whnf.insert(mk_pair(e, *v));
+            return *v;
+        } else if (auto next_t = unfold_definition(t1)) {
+            t = *next_t;
+        } else {
+            auto r = t1;
+            m_st->m_wh
+
+[...]
+
+::Continue;
+    }
+    lean_unreachable();
+}
+
+inline bool is_nat_zero(expr const & t) {
+    return t == *g_nat_zero || (is_nat_lit(t) && lit_value(t).is_zero());
+}
+
+inline optional<expr> is_nat_succ(expr const & t) {
+    if (is_nat_lit(t)) {
+        nat val = lit_value(t).get_nat();
+        if (!val.is_zero()) {
+            return some_expr(mk_lit(literal(val - nat(1))));
+        }
+    }
+
+    if (get_app_fn(t) == *g_nat_succ && get_app_num_args(t) == 1) {
+        return some_expr(app_arg(t));
+    }
+    return none_expr();
+}
+
+lbool type_checker::is_def_eq_offset(expr const & t, expr const
+
+[...]
+
+
+        return to_lbool(is_def_eq_core(*pred_t, *pred_s));
+    }
+    return l_undef;
+}
+
+/** \remark t_n, s_n are updated. */
+lbool type_checker::lazy_delta_reduction(expr & t_n, expr & s_n) {
+    while (true) {
+        lbool r = is_def_eq_offset(t_n, s_n);
+        if (r != l_undef) return r;
+
+        if ((!has_fvar(t_n) && !has_fvar(s_n)) || m_eager_reduce) {
+            if (auto t_v = reduce_nat(t_n)) {
+                return to_lbool(is_def_eq_core(*t_v, s_n));
+            } else if (auto s_v = reduce_nat
+
+[...]
+
+lue;
+    char * end = nullptr;
+    unsigned long long v = strtoull(s, &end, 10);
+    if (end == s || *end != '\0')
+        return default_value;
+    return static_cast<size_t>(v);
+}
+
+void initialize_type_checker() {
+    g_nat_max_size = read_nat_size_env("LEAN_NAT_MAX_SIZE", LEAN_NAT_MAX_SIZE_DEFAULT);
+    g_kernel_fresh = new name("_kernel_fresh");
+    mark_persistent(g_kernel_fresh->raw());
+    g_bool_true    = new name{"Bool", "true"};
+    mark_persistent(g_bool_true->raw());
+    g_eager_reduce = new name{"eagerRed

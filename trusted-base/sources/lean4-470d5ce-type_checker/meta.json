@@ -27,6 +27,11 @@
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (third excerpt): the definitional-equality cache keys after #14806. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
     },
     {
+      "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+      "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (fourth excerpt): the Nat literal extension, its size guards and the offset rule. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
+    },
+    {
       "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-4.txt",
       "sha256": "0afbaf10349d5684b6d70f71bcae14fa47c7764e6b6cf73d276f2ed4d37fe1fe",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker: the level definitional-equality entry point. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."

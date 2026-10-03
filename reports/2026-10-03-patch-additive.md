@@ -1,6 +1,6 @@
 # The #12747 patch, made additive
 
-Date: 2026-10-03. Follows `2026-10-03-patch-compiled.md`. Map nodes: TB-K-LEVELEQ, TB-K-LEVELGEQ, TB-K-LEVELDECIDE. Outbound: OB-2. Lean: `Formalization/Kernel/LevelAdditive.lean` (closed library). Challenge: `challenges/Challenges/Kernel/LevelAdditive.lean`. Patch: `reports/normalize/normalize-additive.patch`. Test: `tests/LevelAdditiveKernel.lean`. Receipts staged: `reports/normalize/receipts-pending.json` (K300 to K304).
+Date: 2026-10-03. Follows `2026-10-03-patch-compiled.md`. Map nodes: TB-K-LEVELEQ, TB-K-LEVELGEQ, TB-K-LEVELDECIDE. Outbound: OB-2. Lean: `Formalization/Kernel/LevelAdditive.lean` (closed library). Challenge: `challenges/Challenges/Kernel/LevelAdditive.lean`. Patch: `reports/normalize/normalize-additive.patch`. Test: `tests/LevelAdditiveKernel.lean`. Receipts staged: `reports/normalize/receipts-pending.json` (K318 to K322).
 
 ## Question
 
@@ -8,7 +8,7 @@ The compiled patch (`normalize-compiled.patch`) closes #12747 but changes `norma
 
 ## Why `is_geq` lost the 8 pairs
 
-`is_geq(l1, l2) = is_geq_core(normalize l1, normalize l2)`, and `is_geq_core` is written against the shape `normalize` produces (level.h: "This function assumes l1 and l2 are normalized", K301). Its last rule, `succ^k a >= succ^k b if a >= b`, needs both sides to carry the same outer offset. At the pin, `(imax u1 (u0+1))+1` normalizes to `(max u1 (u0+1))+1`: the `max` that `mk_imax` returns keeps the outer `+1` outside. That peels against `F = (imax u0 u1)+1` and the recursive call `max u1 (u0+1) >= imax u0 u1` succeeds. The first patch sends that `max` through the max case, which pushes the offset onto every argument: `max (u0+2) (u1+1)`. Now the left side is a `max`, neither argument alone is `>= (imax u0 u1)+1`, and the offset rule never fires because there is no common outer offset left. All 8 lost pairs have this shape. The gains (460) are the mirror image: pairs where the pinned shape blocks a rule and the distributed one enables it.
+`is_geq(l1, l2) = is_geq_core(normalize l1, normalize l2)`, and `is_geq_core` is written against the shape `normalize` produces (level.h: "This function assumes l1 and l2 are normalized", K319). Its last rule, `succ^k a >= succ^k b if a >= b`, needs both sides to carry the same outer offset. At the pin, `(imax u1 (u0+1))+1` normalizes to `(max u1 (u0+1))+1`: the `max` that `mk_imax` returns keeps the outer `+1` outside. That peels against `F = (imax u0 u1)+1` and the recursive call `max u1 (u0+1) >= imax u0 u1` succeeds. The first patch sends that `max` through the max case, which pushes the offset onto every argument: `max (u0+2) (u1+1)`. Now the left side is a `max`, neither argument alone is `>= (imax u0 u1)+1`, and the offset rule never fires because there is no common outer offset left. All 8 lost pairs have this shape. The gains (460) are the mirror image: pairs where the pinned shape blocks a rule and the distributed one enables it.
 
 ## Design
 
@@ -24,13 +24,13 @@ bool is_equivalent(level const & lhs, level const & rhs) {
 }
 ```
 
-`normalize`, `is_geq` and `normalizes_to_zero` (whose contract names `normalize`, K302) are unchanged. The max case's tail moves into the helper `normalize_max_args`, as in the first patch. Diff against 470d5ce: one file, 65 insertions, 46 deletions (the first patch: 52, 41). Against the first patch: 13 lines.
+`normalize`, `is_geq` and `normalizes_to_zero` (whose contract names `normalize`, K320) are unchanged. The max case's tail moves into the helper `normalize_max_args`, as in the first patch. Diff against 470d5ce: one file, 65 insertions, 46 deletions (the first patch: 52, 41). Against the first patch: 13 lines.
 
 Options not taken:
 
 - Offset-aware `is_geq_core` (peel a common minimum offset from every `max` argument). Would keep the 460 gains, but dominating the pin needs a new completeness-style argument about `is_geq_core`, not proved.
 - `is_geq` trying both normal forms at every recursive call. Monotone by an easy induction, but up to `2^depth` work.
-- Dropping the middle disjunct (`normalize(lhs) == normalize(rhs)`). Safe exactly when `normalize_core(normalize l, true) = normalize_core(l, true)`: true on every one of 12,163 levels enumerated (two parameters to size 7, three to size 6), not proved. Kept, so monotonicity is a disjunct. Cost: two more normalizations, only when the pinned forms differ (in `is_def_eq` on levels, K303, and the mutual-universe check, K304). Not measured beyond the timings below.
+- Dropping the middle disjunct (`normalize(lhs) == normalize(rhs)`). Safe exactly when `normalize_core(normalize l, true) = normalize_core(l, true)`: true on every one of 12,163 levels enumerated (two parameters to size 7, three to size 6), not proved. Kept, so monotonicity is a disjunct. Cost: two more normalizations, only when the pinned forms differ (in `is_def_eq` on levels, K321, and the mutual-universe check, K322). Not measured beyond the timings below.
 
 ## Proofs
 
@@ -124,7 +124,7 @@ Exports built by the pinned toolchain, replayed through each binary's `leancheck
 
 ## Not done
 
-No stage2 build, no Mathlib re-check, no benchmark of the extra normalizations. The paranoid checkers are not part of a from-source build and were not rerun. Receipts K300 to K304 are staged, not merged into `trusted-base/receipts.js`.
+No stage2 build, no Mathlib re-check, no benchmark of the extra normalizations. The paranoid checkers are not part of a from-source build and were not rerun. Receipts K318 to K322 are staged, not merged into `trusted-base/receipts.js`.
 
 ## Reproduce
 
@@ -152,4 +152,4 @@ TB-K-LEVELDECIDE, replace "reports/normalize/normalize.patch, not compiled" and 
 
 > The patch is now additive and compiled (reports/normalize/normalize-additive.patch): normalize stays the pinned function and is_equivalent compares the patched normal forms only after the pinned ones differ. Formalization/Kernel/LevelAdditive.lean proves for its mirror that the flag's two settings are exactly the pinned and patched normalizers, that is_geq is unchanged, that is_equivalent accepts every pair the pin accepts, and that it is sound and complete on #12747's fragment. The kernel built with it agrees with the mirror on 2,592 equivalence pairs and 65,727 inductive declarations and loses none of the 64,116 the pinned kernel accepts (reports/2026-10-03-patch-additive.md). The pinned kernel still runs neither the patch nor the case split.
 
-Lean list addition: `Formalization.Kernel.LevelAdditive.normalizeFlag_false`, `normalizeFlag_true`, `isGeqAdd_eq`, `isGeqAdd_of_pin`, `isEquivalentAdd_of_pin`, `isEquivalentAdd_of_patched`, `isEquivalentAdd_sound`, `complete_imaxNZ_add` and their `K` forms. Receipts: K300 to K304 once landed. No new node: the result refines TB-K-LEVELDECIDE's proposed fix; TB-K-LEVELEQ (pinned kernel incomplete) and TB-K-LEVELGEQ (pinned `is_geq` sound) are unchanged in status.
+Lean list addition: `Formalization.Kernel.LevelAdditive.normalizeFlag_false`, `normalizeFlag_true`, `isGeqAdd_eq`, `isGeqAdd_of_pin`, `isEquivalentAdd_of_pin`, `isEquivalentAdd_of_patched`, `isEquivalentAdd_sound`, `complete_imaxNZ_add` and their `K` forms. Receipts: K318 to K322 once landed. No new node: the result refines TB-K-LEVELDECIDE's proposed fix; TB-K-LEVELEQ (pinned kernel incomplete) and TB-K-LEVELGEQ (pinned `is_geq` sound) are unchanged in status.

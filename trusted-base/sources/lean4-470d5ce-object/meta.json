@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-object",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/runtime/object.cpp",
+    "sha256": "1dba3476a698ab05f8f0a56c323487755790675046e90219218cb9727658ead4",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+      "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Runtime objects: the big-number paths of the Nat primitives. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/runtime/object.cpp, sha256 1dba3476a698ab05f8f0a56c323487755790675046e90219218cb9727658ead4."
+    }
+  ]
+}

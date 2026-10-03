@@ -31,6 +31,20 @@ partial def closure (env : Environment) (root : Name) : Std.HashSet Name := Id.r
 def forbidden (n : Name) : Bool :=
   (`Lean.Omega).isPrefixOf n || n == `Lean.Syntax || n == `Nat.gcd || n == `LawfulGetElem
 
+/-- Theorems about the kernel's `Nat.gcd` extension (Formalization/Kernel/NatLit.lean) must name
+`Nat.gcd`. They are exempt from that one entry, and only while no application of `Nat.gcd` in
+their closure has two closed arguments, the case the kernel would evaluate through GMP. -/
+def gcdSubject (n : Name) : Bool := (`Formalization.Kernel.NatLit).isPrefixOf n
+
+def closedGcdApp (e : Lean.Expr) : Bool :=
+  (e.find? fun s => s.isAppOfArity ``Nat.gcd 2 &&
+    s.getAppArgs.all fun a => !a.hasLooseBVars && !a.hasFVar && !a.hasMVar).isSome
+
+def closedGcdIn (env : Environment) (cl : Std.HashSet Name) : List Name :=
+  cl.toList.filter fun c => match env.find? c with
+    | some ci => closedGcdApp ci.type || ((ci.value? (allowOpaque := true)).map closedGcdApp).getD false
+    | none => false
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let mut checked := 0
@@ -39,7 +53,10 @@ def forbidden (n : Name) : Bool :=
     let .thmInfo _ := ci | continue
     unless (`Formalization).isPrefixOf c && !c.isInternal do continue
     checked := checked + 1
-    let hits := (closure env c).toList.filter forbidden
+    let cl := closure env c
+    let mut hits := cl.toList.filter forbidden
+    if gcdSubject c then
+      hits := hits.filter (· != ``Nat.gcd) ++ closedGcdIn env cl
     unless hits.isEmpty do
       bad := bad + 1
       IO.println s!"exposed: {c} via {hits.take 3}"
