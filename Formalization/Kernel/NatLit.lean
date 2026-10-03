@@ -1339,3 +1339,498 @@ theorem reduceNat_abort (hG : G.Spec k) (hk : uintMax < 2 ^ k)
       · exact ⟨a, b, x, y, rfl, hx, hy, hbig⟩
 
 end Fires
+
+/-! ## Sizes: the #14849 bound -/
+
+/-- Limbs of an object as `lean_nat_size_in_bytes` counts them: one word for a scalar. -/
+def limbs (G : Gmp) : Obj → Nat
+  | .small _ => 1
+  | .big m => G.size m
+
+theorem sizeBytes_eq (G : Gmp) (wb : Nat) (o : Obj) : sizeBytes G wb o = limbs G o * wb := by
+  cases o <;> simp [sizeBytes, limbs]
+
+section Sizes
+variable {k : Nat} {G : Gmp} {wb : Nat} (hG : G.Spec k)
+include hG
+
+theorem lt_pow_limbs (x : Nat) : x < 2 ^ ((k + 1) * limbs G (canon k x)) := by
+  rcases canon_cases k x with ⟨hx, ex⟩ | ⟨_, ex⟩ <;> rw [ex] <;> simp only [limbs]
+  · rw [Nat.mul_one]; exact lt_word_of_lt hx
+  · exact hG.size_lt x
+
+theorem one_le_limbs (x : Nat) : 1 ≤ limbs G (canon k x) := by
+  rcases canon_cases k x with ⟨_, ex⟩ | ⟨hx, ex⟩ <;> rw [ex] <;> simp only [limbs]
+  · exact Nat.le_refl 1
+  · apply Nat.pos_of_ne_zero; intro h0
+    have := hG.size_lt x
+    rw [h0, Nat.mul_zero, Nat.pow_zero] at this
+    exact absurd (Nat.lt_of_lt_of_le (Nat.two_pow_pos k) hx) (Nat.not_lt.mpr (Nat.le_of_lt_succ this))
+
+theorem limbs_le_of_lt {r L : Nat} (h : r < 2 ^ ((k + 1) * L)) (hL : 1 ≤ L) :
+    limbs G (canon k r) ≤ L := by
+  rcases canon_cases k r with ⟨_, ex⟩ | ⟨hr, ex⟩ <;> rw [ex] <;> simp only [limbs]
+  · exact hL
+  · apply Nat.le_of_not_lt; intro hlt
+    have h1 : L ≤ G.size r - 1 := Nat.le_sub_of_add_le hlt
+    have h2 := hG.size_min r (Nat.lt_of_lt_of_le (Nat.two_pow_pos k) hr)
+    have h3 : 2 ^ ((k + 1) * L) ≤ 2 ^ ((k + 1) * (G.size r - 1)) :=
+      Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left _ h1)
+    exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.le_trans h3 h2))
+
+theorem bytes_le_of_lt {r L : Nat} (h : r < 2 ^ ((k + 1) * L)) (hL : 1 ≤ L) :
+    sizeBytes G wb (canon k r) ≤ L * wb := by
+  rw [sizeBytes_eq]; exact Nat.mul_le_mul_right wb (limbs_le_of_lt hG h hL)
+
+theorem bytes_mono {r x : Nat} (h : r ≤ x) :
+    sizeBytes G wb (canon k r) ≤ sizeBytes G wb (canon k x) := by
+  rw [sizeBytes_eq G wb (canon k x)]
+  exact bytes_le_of_lt hG (Nat.lt_of_le_of_lt h (lt_pow_limbs hG x)) (one_le_limbs hG x)
+
+theorem wb_le_bytes (x : Nat) : wb ≤ sizeBytes G wb (canon k x) := by
+  rw [sizeBytes_eq]
+  have := Nat.mul_le_mul_right wb (one_le_limbs hG (G := G) x)
+  rwa [Nat.one_mul] at this
+
+omit hG in
+theorem bytes_small {r : Nat} (h : r ≤ 1) (hk : uintMax < 2 ^ k) :
+    sizeBytes G wb (canon k r) = wb := by
+  rw [canon_of_lt (Nat.lt_of_le_of_lt h (Nat.lt_of_le_of_lt (by decide : 1 ≤ uintMax) hk))]; rfl
+
+/-- `mpz_size` is pinned by two-sided bounds. -/
+theorem size_eq_of_bounds {n L : Nat} (h1 : 2 ^ ((k + 1) * L) ≤ n)
+    (h2 : n < 2 ^ ((k + 1) * (L + 1))) : G.size n = L + 1 := by
+  apply Nat.le_antisymm
+  · apply Nat.le_of_not_lt; intro hlt
+    have := hG.size_min n (Nat.lt_of_lt_of_le (Nat.two_pow_pos _) h1)
+    have h3 : 2 ^ ((k + 1) * (L + 1)) ≤ 2 ^ ((k + 1) * (G.size n - 1)) :=
+      Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left _ (Nat.le_sub_of_add_le hlt))
+    exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h2 (Nat.le_trans h3 this))
+  · apply Nat.le_of_not_lt; intro hlt
+    have := hG.size_lt n
+    have h3 : 2 ^ ((k + 1) * G.size n) ≤ 2 ^ ((k + 1) * L) :=
+      Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left _ (Nat.le_of_lt_succ hlt))
+    exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le this (Nat.le_trans h3 h1))
+
+end Sizes
+
+theorem div_mul_le_div8 {y wb : Nat} : y / (8 * wb) * wb ≤ y / 8 := by
+  rw [Nat.le_div_iff_mul_le (by decide : 0 < 8), Nat.mul_assoc, Nat.mul_comm wb 8]
+  exact Nat.div_mul_le_self y (8 * wb)
+
+section Bounded
+variable {k : Nat} {G : Gmp} {wb M : Nat} {whnf : Expr → Expr}
+
+theorem boolExpr_ne_lit (c : Bool) (r : Nat) : boolExpr c ≠ .lit r := by
+  cases c <;> simp [boolExpr]
+
+/-- #14849, the property the fix restores: when the numerals `reduce_nat` reads are at most `M`
+bytes, the numeral it returns is at most `M` bytes for every constant but `Nat.shiftLeft`, and at
+most `M + wb - 1` bytes (`M + 7` on a 64-bit build) for `Nat.shiftLeft`. -/
+theorem reduceNat_bounded (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hw : k + 1 = 8 * wb)
+    (hfit : ∀ a x, litExt (whnf a) = some x → x < 2 ^ 2 ^ k)
+    (hin : ∀ a x, litExt (whnf a) = some x → sizeBytes G wb (canon k x) ≤ M)
+    {e : Expr} {r : Nat} (h : reduceNat k G wb M whnf e = .val (.lit r)) :
+    sizeBytes G wb (canon k r) ≤ M + (wb - 1) ∧
+    ((∀ a b, e ≠ .app (.app (.const natShiftLeftN []) a) b) →
+      sizeBytes G wb (canon k r) ≤ M) := by
+  have hwb : 0 < wb := by
+    apply Nat.pos_of_ne_zero; intro h0; rw [h0, Nat.mul_zero] at hw; exact Nat.succ_ne_zero k hw
+  have both : sizeBytes G wb (canon k r) ≤ M →
+      sizeBytes G wb (canon k r) ≤ M + (wb - 1) ∧
+      ((∀ a b, e ≠ .app (.app (.const natShiftLeftN []) a) b) →
+        sizeBytes G wb (canon k r) ≤ M) :=
+    fun hle => ⟨Nat.le_trans hle (Nat.le_add_right M _), fun _ => hle⟩
+  -- a result no larger than an input
+  have viaArg : ∀ a x, litExt (whnf a) = some x → r ≤ x → sizeBytes G wb (canon k r) ≤ M :=
+    fun a x hx hr => Nat.le_trans (bytes_mono hG hr) (hin a x hx)
+  -- a result below the limbs of the larger input
+  have viaMax : ∀ a b x y, litExt (whnf a) = some x → litExt (whnf b) = some y →
+      (∀ L, x < 2 ^ ((k + 1) * L) → y < 2 ^ ((k + 1) * L) → r < 2 ^ ((k + 1) * L)) →
+      sizeBytes G wb (canon k r) ≤ M := by
+    intro a b x y hx hy hr
+    have bx := lt_pow_limbs hG (G := G) x
+    have bY := lt_pow_limbs hG (G := G) y
+    cases Nat.le_total (limbs G (canon k x)) (limbs G (canon k y)) with
+    | inl hle =>
+      have hx' : x < 2 ^ ((k + 1) * limbs G (canon k y)) :=
+        Nat.lt_of_lt_of_le bx (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left _ hle))
+      have := bytes_le_of_lt hG (wb := wb) (hr _ hx' bY) (one_le_limbs hG y)
+      rw [← sizeBytes_eq] at this; exact Nat.le_trans this (hin b y hy)
+    | inr hle =>
+      have hy' : y < 2 ^ ((k + 1) * limbs G (canon k x)) :=
+        Nat.lt_of_lt_of_le bY (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left _ hle))
+      have := bytes_le_of_lt hG (wb := wb) (hr _ bx hy') (one_le_limbs hG x)
+      rw [← sizeBytes_eq] at this; exact Nat.le_trans this (hin a x hx)
+  rcases reduceNat_fires (by rw [h]; intro h'; cases h') with
+    ⟨a, x, rfl, hx⟩ | ⟨n, a, b, x, y, hn, rfl, hx, hy⟩
+  · rw [reduceNat_succ hG hx hk] at h
+    have ⟨hc, he⟩ := ite_exc_val h
+    injection he with he; subst he
+    exact both (Nat.le_of_not_lt hc)
+  · rcases natOps_cases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl
+    · rw [reduceNat_add hG hx hy] at h
+      have ⟨hc, he⟩ := ite_exc_val h
+      injection he with he; subst he; exact both (Nat.le_of_not_lt hc)
+    · rw [reduceNat_sub hG hx hy] at h
+      have ⟨hc, he⟩ := ite_exc_val h
+      injection he with he; subst he; exact both (Nat.le_of_not_lt hc)
+    · rw [reduceNat_mul hG hx hy] at h
+      have ⟨hc, he⟩ := ite_exc_val h
+      injection he with he; subst he; exact both (Nat.le_of_not_lt hc)
+    · -- Nat.pow: the guard bounds `size(base) * exponent`
+      rw [reduceNat_pow hG hx hy hk] at h
+      split at h
+      · cases h
+      · rename_i hu
+        have ⟨hc, he⟩ := ite_exc_val h
+        injection he with he; subst he
+        apply both
+        show sizeBytes G wb (canon k (x ^ y)) ≤ M
+        by_cases hsmall : x ≤ 1 ∨ y = 0
+        · have : x ^ y ≤ 1 := by
+            rcases hsmall with h1 | h0
+            · have := Nat.pow_le_pow_left h1 y; rwa [Nat.one_pow] at this
+            · rw [h0, Nat.pow_zero]; exact Nat.le_refl 1
+          rw [bytes_small this hk]
+          exact Nat.le_trans (wb_le_bytes hG x) (hin a x hx)
+        · have h1 : 1 < x := Nat.lt_of_not_le (fun h' => hsmall (.inl h'))
+          have hy0 : y ≠ 0 := fun h' => hsmall (.inr h')
+          have hb : sizeBytes G wb (canon k x) ≤ M / y :=
+            Nat.le_of_not_lt (fun h' => hc ⟨h1, hy0, h'⟩)
+          have hm : sizeBytes G wb (canon k x) * y ≤ M :=
+            (Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero hy0)).mp hb
+          have hlt : x ^ y < 2 ^ ((k + 1) * (limbs G (canon k x) * y)) := by
+            rw [← Nat.mul_assoc, Nat.pow_mul]
+            exact Nat.pow_lt_pow_left (lt_pow_limbs hG x) hy0
+          have hL : 1 ≤ limbs G (canon k x) * y :=
+            Nat.mul_le_mul (one_le_limbs hG x) (Nat.pos_of_ne_zero hy0)
+          refine Nat.le_trans (bytes_le_of_lt hG hlt hL) ?_
+          rw [sizeBytes_eq] at hm
+          rw [Nat.mul_right_comm]; exact hm
+    · -- Nat.gcd
+      rw [reduceNat_gcd hG hx hy] at h
+      injection h with h; injection h with h; subst h
+      apply both
+      cases Nat.eq_zero_or_pos x with
+      | inl h0 => exact viaArg b y hy (by rw [h0, Nat.gcd_zero_left]; exact Nat.le_refl y)
+      | inr hp => exact viaArg a x hx (Nat.gcd_le_left y hp)
+    · rw [reduceNat_mod hG hx hy] at h
+      injection h with h; injection h with h; subst h; exact both (viaArg a x hx (Nat.mod_le x y))
+    · rw [reduceNat_div hG hx hy] at h
+      injection h with h; injection h with h; subst h; exact both (viaArg a x hx (Nat.div_le_self x y))
+    · rw [reduceNat_beq hG hx hy] at h; injection h with h; exact absurd h (boolExpr_ne_lit _ _)
+    · rw [reduceNat_ble hG hx hy] at h; injection h with h; exact absurd h (boolExpr_ne_lit _ _)
+    · rw [reduceNat_land hG hx hy] at h
+      injection h with h; injection h with h; subst h; exact both (viaArg a x hx Nat.and_le_left)
+    · rw [reduceNat_lor hG hx hy] at h
+      injection h with h; injection h with h; subst h
+      exact both (viaMax a b x y hx hy (fun _ h1 h2 => Nat.or_lt_two_pow h1 h2))
+    · rw [reduceNat_xor hG hx hy] at h
+      injection h with h; injection h with h; subst h
+      exact both (viaMax a b x y hx hy (fun _ h1 h2 => Nat.xor_lt_two_pow h1 h2))
+    · -- Nat.shiftLeft: the estimate `size(v) + shift / 8 + 1` can miss a carry into a new limb
+      rw [reduceNat_shiftLeft hG hx hy hk] at h
+      split at h
+      · cases h
+      · rename_i hu
+        have ⟨hc, he⟩ := ite_exc_val h
+        injection he with he; subst he
+        refine ⟨?_, fun hne => absurd rfl (hne a b)⟩
+        show sizeBytes G wb (canon k (x <<< y)) ≤ M + (wb - 1)
+        rw [Nat.shiftLeft_eq]
+        cases Nat.eq_zero_or_pos x with
+        | inl h0 =>
+          rw [h0, Nat.zero_mul, bytes_small (Nat.zero_le 1) hk]
+          exact Nat.le_trans (Nat.le_trans (wb_le_bytes hG x) (hin a x hx)) (Nat.le_add_right M _)
+        | inr hp =>
+          have hg : sizeBytes G wb (canon k x) + y / 8 + 1 ≤ M :=
+            Nat.le_of_not_lt (fun h' => hc ⟨Nat.ne_of_gt hp, h'⟩)
+          have L1 := one_le_limbs hG (G := G) x
+          have hlt : x * 2 ^ y <
+              2 ^ ((k + 1) * (limbs G (canon k x) + y / (k + 1) + 1)) := by
+            rw [Nat.add_assoc, Nat.mul_add, Nat.pow_add]
+            apply Nat.mul_lt_mul_of_lt_of_le (lt_pow_limbs hG x)
+            · exact Nat.pow_le_pow_right Nat.zero_lt_two
+                (Nat.le_of_lt (Nat.lt_mul_div_succ y (Nat.succ_pos k)))
+            · exact Nat.two_pow_pos _
+          have hb := bytes_le_of_lt hG (wb := wb) hlt
+            (Nat.le_trans L1 (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))
+          refine Nat.le_trans hb ?_
+          rw [Nat.add_mul, Nat.add_mul, Nat.one_mul, ← sizeBytes_eq, hw]
+          have hd := div_mul_le_div8 (y := y) (wb := wb)
+          have : sizeBytes G wb (canon k x) + y / (8 * wb) * wb + wb ≤
+              sizeBytes G wb (canon k x) + y / 8 + 1 + (wb - 1) := by
+            rw [Nat.add_assoc (sizeBytes G wb (canon k x) + y / 8), Nat.add_comm 1 (wb - 1),
+              Nat.sub_add_cancel hwb]
+            exact Nat.add_le_add_right (Nat.add_le_add_left hd _) wb
+          exact Nat.le_trans this (Nat.add_le_add_right hg _)
+    · rcases reduceNat_shiftRight hG hx hy (hfit a x hx) with h' | ⟨h', _⟩ <;> rw [h'] at h
+      · injection h with h; injection h with h; subst h
+        exact both (viaArg a x hx (by
+          rw [show Nat.shiftRight x y = x / 2 ^ y from Nat.shiftRight_eq_div_pow x y]
+          exact Nat.div_le_self x _))
+      · cases h
+
+/-- The slack is attained: a value with its top bit set in limb `L + 1` (`2 ^ (k + (k+1) L)`),
+shifted by one, crosses into limb `L + 2`. With `M = (L + 1) wb + 1` both inputs are within the
+limit and the guard passes, yet the result has `M + wb - 1` bytes. On a 64-bit build, `L = 1`:
+`Nat.shiftLeft (2^127) 1` under `LEAN_NAT_MAX_SIZE=17` returns a 24-byte numeral. -/
+theorem shiftLeft_overshoot (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hwb : 0 < wb) (L : Nat)
+    {a b : Expr}
+    (ha : litExt (whnf a) = some (2 ^ (k + (k + 1) * L))) (hb : litExt (whnf b) = some 1) :
+    reduceNat k G wb ((L + 1) * wb + 1) whnf (.app (.app (.const natShiftLeftN []) a) b) =
+      .val (.lit (2 ^ ((k + 1) * (L + 1)))) ∧
+    sizeBytes G wb (canon k (2 ^ (k + (k + 1) * L))) ≤ (L + 1) * wb + 1 ∧
+    sizeBytes G wb (canon k 1) ≤ (L + 1) * wb + 1 ∧
+    sizeBytes G wb (canon k (2 ^ ((k + 1) * (L + 1)))) = (L + 1) * wb + 1 + (wb - 1) := by
+  have hv0 : 2 ^ (k + (k + 1) * L) ≠ 0 := Nat.ne_of_gt (Nat.two_pow_pos _)
+  have hvbig : 2 ^ k ≤ 2 ^ (k + (k + 1) * L) :=
+    Nat.pow_le_pow_right Nat.zero_lt_two (Nat.le_add_right k _)
+  have hsv : G.size (2 ^ (k + (k + 1) * L)) = L + 1 := by
+    apply size_eq_of_bounds hG
+    · exact Nat.pow_le_pow_right Nat.zero_lt_two (Nat.le_add_left _ k)
+    · apply Nat.pow_lt_pow_right Nat.one_lt_two
+      rw [Nat.mul_add, Nat.mul_one, Nat.add_comm k]
+      exact Nat.add_lt_add_left (Nat.lt_succ_self k) _
+  have hbv : sizeBytes G wb (canon k (2 ^ (k + (k + 1) * L))) = (L + 1) * wb := by
+    rw [canon_of_ge hvbig]; simp only [sizeBytes, hsv]
+  have hrbig : 2 ^ k ≤ 2 ^ ((k + 1) * (L + 1)) := by
+    apply Nat.pow_le_pow_right Nat.zero_lt_two
+    rw [Nat.mul_add, Nat.mul_one]; exact Nat.le_trans (Nat.le_succ k) (Nat.le_add_left _ _)
+  have hsr : G.size (2 ^ ((k + 1) * (L + 1))) = L + 1 + 1 := by
+    apply size_eq_of_bounds hG (Nat.le_refl _)
+    exact Nat.pow_lt_pow_right Nat.one_lt_two
+      (Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self _) (Nat.succ_pos k))
+  have h1 : sizeBytes G wb (canon k 1) = wb := bytes_small (Nat.le_refl 1) hk
+  refine ⟨?_, by rw [hbv]; exact Nat.le_add_right _ _, ?_, ?_⟩
+  · rw [reduceNat_shiftLeft hG ha hb hk]
+    have hu : ¬ (2 ^ (k + (k + 1) * L) ≠ 0 ∧ uintMax < 1) := fun h => absurd h.2 (by decide)
+    have hg : ¬ (2 ^ (k + (k + 1) * L) ≠ 0 ∧
+        (L + 1) * wb + 1 < sizeBytes G wb (canon k (2 ^ (k + (k + 1) * L))) + 1 / 8 + 1) := by
+      intro h; rw [hbv] at h; exact Nat.lt_irrefl _ h.2
+    rw [ite_eq_right hu, ite_eq_right hg,
+      show Nat.shiftLeft (2 ^ (k + (k + 1) * L)) 1 = 2 ^ (k + (k + 1) * L) * 2 ^ 1 from
+        Nat.shiftLeft_eq _ 1, Nat.pow_one, ← Nat.pow_succ]
+    congr 3
+    rw [Nat.mul_add, Nat.mul_one, Nat.add_comm k]; rfl
+  · rw [h1]
+    exact Nat.le_trans (Nat.le_mul_of_pos_left wb (Nat.succ_pos L)) (Nat.le_add_right _ _)
+  · rw [canon_of_ge hrbig]; simp only [sizeBytes, hsr]
+    cases wb with
+    | zero => exact absurd hwb (Nat.lt_irrefl 0)
+    | succ w =>
+      rw [Nat.add_sub_cancel, Nat.add_mul, Nat.one_mul, Nat.add_assoc, Nat.add_comm 1 w]
+
+/-- A numeral read by `reduce_nat` within the limit cannot reach the `Nat.shiftRight` panic when
+`8 M ≤ 2 ^ 32` (the default `LEAN_NAT_MAX_SIZE` is `2 ^ 27`). -/
+theorem abort_unreachable (hG : G.Spec k) (hw : k + 1 = 8 * wb) {x : Nat}
+    (hin : sizeBytes G wb (canon k x) ≤ M) (hM : 8 * M ≤ uintMax + 1) :
+    x < 2 ^ (uintMax + 1) := by
+  refine Nat.lt_of_lt_of_le (lt_pow_limbs hG x) (Nat.pow_le_pow_right Nat.zero_lt_two ?_)
+  rw [sizeBytes_eq] at hin
+  rw [hw, Nat.mul_assoc, Nat.mul_comm wb]
+  exact Nat.le_trans (Nat.mul_le_mul_left 8 hin) hM
+
+end Bounded
+
+/-! ## Before and after #14849 -/
+
+section Fix
+variable {k : Nat} {G : Gmp} {wb M : Nat} {whnf : Expr → Expr} {a b : Expr}
+
+/-- Before #14849, `Nat.shiftLeft 1 s` reduces to `2 ^ s` for every `s ≤ UINT_MAX`, from two
+one-word literals: more than `M` bytes once `s ≥ 8 M`. On a 64-bit build with the default limit
+(`M = 2 ^ 27`), `s = 2 ^ 30` gives a numeral of `2 ^ 27 + 8` bytes. -/
+theorem preFix_unbounded (hG : G.Spec k) (hk : uintMax < 2 ^ k) (hw : k + 1 = 8 * wb)
+    (hwb : wb ≤ M) {s : Nat} (hs : s ≤ uintMax) (h8 : 8 * M ≤ s)
+    (ha : litExt (whnf a) = some 1) (hb : litExt (whnf b) = some s) :
+    reduceNatPre k G whnf (.app (.app (.const natShiftLeftN []) a) b) = .val (.lit (2 ^ s)) ∧
+    sizeBytes G wb (canon k 1) = wb ∧ sizeBytes G wb (canon k s) = wb ∧
+    M < sizeBytes G wb (canon k (2 ^ s)) := by
+  have hsk : s < 2 ^ k := Nat.lt_of_le_of_lt hs hk
+  refine ⟨?_, bytes_small (Nat.le_refl 1) hk, by rw [canon_of_lt hsk]; rfl, ?_⟩
+  · show reduceBinPre k whnf (natShiftl k G) a b = _
+    simp only [reduceBinPre, ha, hb, natShiftl_canon hG (.inr hs) hk, canon_val,
+      show Nat.shiftLeft 1 s = 1 * 2 ^ s from Nat.shiftLeft_eq 1 s, Nat.one_mul]
+  · have hks : k < s := by
+      refine Nat.lt_of_lt_of_le (Nat.lt_succ_self k) (?_ : k + 1 ≤ s)
+      rw [hw]; exact Nat.le_trans (Nat.mul_le_mul_left 8 hwb) h8
+    rw [canon_of_ge (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.le_of_lt hks))]
+    simp only [sizeBytes]
+    have h1 := hG.size_lt (2 ^ s)
+    rw [Nat.pow_lt_pow_iff_right Nat.one_lt_two, hw, Nat.mul_assoc] at h1
+    exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt h8 (Nat.mul_comm wb _ ▸ h1))
+
+/-- Before #14849, a shift above `UINT_MAX` reaches `lean_internal_panic`: the process aborts. -/
+theorem preFix_abort {s : Nat} (hs : uintMax < s)
+    (ha : litExt (whnf a) = some 1) (hb : litExt (whnf b) = some s) :
+    reduceNatPre k G whnf (.app (.app (.const natShiftLeftN []) a) b) = .abort := by
+  show reduceBinPre k whnf (natShiftl k G) a b = _
+  simp only [reduceBinPre, ha, hb, natShiftl_panic (Nat.succ_ne_zero 0) hs]
+
+/-- After #14849, the same terms raise a kernel exception. -/
+theorem postFix_rejects (hG : G.Spec k) (hk : uintMax < 2 ^ k) {s : Nat} (h8 : 8 * M ≤ s)
+    (ha : litExt (whnf a) = some 1) (hb : litExt (whnf b) = some s) :
+    reduceNat k G wb M whnf (.app (.app (.const natShiftLeftN []) a) b) = .exc := by
+  rw [reduceNat_shiftLeft hG ha hb hk]
+  split
+  · rfl
+  · rw [ite_eq_left]
+    refine ⟨Nat.succ_ne_zero 0, ?_⟩
+    have : M ≤ s / 8 := (Nat.le_div_iff_mul_le (by decide)).mpr (Nat.mul_comm M 8 ▸ h8)
+    exact Nat.lt_succ_of_le (Nat.le_trans this (Nat.le_add_left _ _))
+
+/-- `infer_lit` now rejects a literal above the limit; before #14849 it typed every literal. -/
+theorem inferLit_fix (n : Nat) (h : M < sizeBytes G wb (canon k n)) :
+    inferLit k G wb M n = .exc ∧ inferLitPre n = .val (.const ["Nat"] []) := by
+  unfold inferLit; rw [ite_eq_left h]; exact ⟨rfl, rfl⟩
+
+theorem inferLit_ok (n : Nat) (h : sizeBytes G wb (canon k n) ≤ M) :
+    inferLit k G wb M n = .val (.const ["Nat"] []) := by
+  unfold inferLit; rw [ite_eq_right (Nat.not_lt.mpr h)]
+
+end Fix
+
+/-! ## Literals and constructors -/
+
+theorem denote_zero : denote (.const natZeroN []) = some 0 := by
+  simp [denote, isConstNamed]
+
+theorem denote_succ (a : Expr) : denote (.app (.const natSuccN []) a) = (denote a).map (· + 1) := by
+  simp [denote, isConstNamed]
+
+/-- `nat_lit_to_constructor` preserves the number. -/
+theorem natLitToConstructor_val (v : Nat) : denote (natLitToConstructor v) = some v := by
+  unfold natLitToConstructor
+  cases v with
+  | zero => exact denote_zero
+  | succ v => rw [ite_eq_right (Nat.succ_ne_zero v), denote_succ]; rfl
+
+theorem isNatZero_val {t : Expr} (h : isNatZero t = true) : denote t = some 0 := by
+  unfold isNatZero at h
+  cases hc : isConstNamed t natZeroN with
+  | true => rw [eq_const_of_isConstNamed hc]; exact denote_zero
+  | false =>
+    rw [hc, Bool.false_or] at h
+    split at h
+    · rename_i v; rw [of_decide_eq_true h]; rfl
+    · cases h
+
+/-- `is_nat_succ` returns a predecessor: `t` denotes one more than what `p` denotes. -/
+theorem isNatSucc_val {t p : Expr} (h : isNatSucc t = some p) (n : Nat) :
+    denote t = some n ↔ (∃ m, denote p = some m ∧ n = m + 1) := by
+  unfold isNatSucc at h
+  split at h
+  · rename_i v
+    split at h
+    · cases h
+    · rename_i hv
+      injection h with h; subst h
+      simp only [denote]
+      constructor
+      · intro hn; injection hn with hn; subst hn
+        exact ⟨v - 1, rfl, (Nat.sub_add_cancel (Nat.pos_of_ne_zero hv)).symm⟩
+      · intro ⟨m, hm, hn⟩; injection hm with hm; subst hm; subst hn
+        rw [Nat.sub_add_cancel (Nat.pos_of_ne_zero hv)]
+  · rename_i f x
+    split at h
+    · rename_i hf
+      injection h with h; subst h
+      rw [eq_const_of_isConstNamed hf, denote_succ]
+      cases denote x with
+      | none => exact ⟨(fun h => nomatch h), fun ⟨_, h, _⟩ => nomatch h⟩
+      | some m =>
+        constructor
+        · intro hn; injection hn with hn; exact ⟨m, rfl, hn.symm⟩
+        · intro ⟨m', hm, hn⟩; injection hm with hm; subst hm; rw [hn]; rfl
+    · cases h
+  · cases h
+
+/-- `is_def_eq_offset` answers `true` only on two zeros or two successors whose predecessors the
+oracle accepts; so with an oracle sound for the denoted numbers, it is sound. -/
+theorem isDefEqOffset_true (D : Expr → Expr → Bool)
+    (hD : ∀ p q n m, D p q = true → denote p = some n → denote q = some m → n = m)
+    {t s : Expr} {n m : Nat} (h : isDefEqOffset D t s = some true)
+    (ht : denote t = some n) (hs : denote s = some m) : n = m := by
+  unfold isDefEqOffset at h
+  split at h
+  · rename_i hz
+    rw [Bool.and_eq_true] at hz
+    rw [isNatZero_val hz.1] at ht; rw [isNatZero_val hz.2] at hs
+    injection ht with ht; injection hs with hs; rw [← ht, ← hs]
+  · split at h
+    · rename_i pt ps hpt hps
+      injection h with h
+      obtain ⟨n', hn', rfl⟩ := (isNatSucc_val hpt n).mp ht
+      obtain ⟨m', hm', rfl⟩ := (isNatSucc_val hps m).mp hs
+      rw [hD pt ps n' m' h hn' hm']
+    · cases h
+
+/-! ## Non-degeneracy: a GMP meeting the specification -/
+
+/-- Lean's own functions as GMP; `mpz_size` from `Nat.log2`. -/
+def refGmp (k : Nat) : Gmp where
+  add := (· + ·)
+  sub := (· - ·)
+  mul := (· * ·)
+  tdivQ := (· / ·)
+  tdivR := (· % ·)
+  gcd := Nat.gcd
+  and := (· &&& ·)
+  ior := (· ||| ·)
+  xor := (· ^^^ ·)
+  powUi := (· ^ ·)
+  mul2exp := fun a e => a * 2 ^ e
+  tdivQ2exp := fun a e => a / 2 ^ e
+  cmp := fun a b => if a < b then .lt else if a = b then .eq else .gt
+  sizeinbase2 := fun n => n.log2 + 1
+  size := fun n => if n = 0 then 0 else n.log2 / (k + 1) + 1
+  limb0 := fun n => n % 2 ^ (k + 1)
+  ofU64 := fun v => v
+
+/-- The specification is satisfiable, so no theorem above is vacuous in `G`. -/
+theorem refGmp_spec (k : Nat) : (refGmp k).Spec k where
+  add _ _ := rfl
+  sub a b h := Nat.sub_add_cancel h
+  mul _ _ := rfl
+  tdiv n d hd := ⟨by show n / d * d + n % d = n; rw [Nat.mul_comm]; exact Nat.div_add_mod n d,
+    Nat.mod_lt n hd⟩
+  gcd a b := ⟨Nat.gcd_dvd_left a b, Nat.gcd_dvd_right a b, fun _ => Nat.dvd_gcd⟩
+  and a b i := Nat.testBit_and a b i
+  ior a b i := Nat.testBit_or a b i
+  xor a b i := Nat.testBit_xor a b i
+  powUi _ _ := rfl
+  mul2exp _ _ := rfl
+  tdivQ2exp n e := ⟨n % 2 ^ e, Nat.mod_lt n (Nat.two_pow_pos e),
+    by show n / 2 ^ e * 2 ^ e + n % 2 ^ e = n; rw [Nat.mul_comm]; exact Nat.div_add_mod n _⟩
+  cmpLt a b := by
+    show (if a < b then Ordering.lt else if a = b then .eq else .gt) = .lt ↔ a < b
+    split
+    · rename_i h; exact ⟨fun _ => h, fun _ => rfl⟩
+    · rename_i h; split <;> exact ⟨(fun h' => nomatch h'), fun h' => absurd h' h⟩
+  cmpEq a b := by
+    show (if a < b then Ordering.lt else if a = b then .eq else .gt) = .eq ↔ a = b
+    split
+    · rename_i h; exact ⟨(fun h' => nomatch h'), fun h' => absurd (h' ▸ h) (Nat.lt_irrefl b)⟩
+    · split
+      · rename_i _ h; exact ⟨fun _ => h, fun _ => rfl⟩
+      · rename_i _ h; exact ⟨(fun h' => nomatch h'), fun h' => absurd h' h⟩
+  sizeinbase2 n hn := by
+    show 2 ^ (n.log2 + 1 - 1) ≤ n ∧ n < 2 ^ (n.log2 + 1)
+    rw [Nat.add_sub_cancel]; exact ⟨Nat.log2_self_le (Nat.ne_of_gt hn), Nat.lt_log2_self⟩
+  size_zero := rfl
+  size_lt n := by
+    show n < 2 ^ ((k + 1) * (if n = 0 then 0 else n.log2 / (k + 1) + 1))
+    split
+    · rename_i h; rw [h]; exact Nat.two_pow_pos _
+    · refine Nat.lt_of_lt_of_le Nat.lt_log2_self (Nat.pow_le_pow_right Nat.zero_lt_two ?_)
+      exact Nat.lt_mul_div_succ n.log2 (Nat.succ_pos k)
+  size_min n hn := by
+    show 2 ^ ((k + 1) * ((if n = 0 then 0 else n.log2 / (k + 1) + 1) - 1)) ≤ n
+    rw [ite_eq_right (Nat.ne_of_gt hn), Nat.add_sub_cancel]
+    exact Nat.le_trans (Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_div_le n.log2 (k + 1)))
+      (Nat.log2_self_le (Nat.ne_of_gt hn))
+  limb0 _ := rfl
+  ofU64 _ _ := rfl
