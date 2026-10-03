@@ -2132,6 +2132,486 @@ const RECEIPTS = [
     "end": 430,
     "quote": "bool ok = args.size() == nparams && offset >= nparams && const_levels(fn) == lvls;\n                    for (unsigned i = 0; ok && i < nparams; i++)\n                        ok = is_bvar(args[i], offset - 1 - i);",
     "note": "inductive.cpp 153-155: the uniform-parameter test, mirrored with isBVarAt as is_bvar(e, i) (Formalization/Kernel/InductiveUniform.lean)."
+  },
+  {
+    "id": "K270",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 220,
+    "end": 282,
+    "quote": "static const size_t LEAN_NAT_MAX_SIZE_DEFAULT = 128*1024*1024;",
+    "note": "type_checker.cpp 36: the default limit M, 128 MiB (NatLit.lean, M)."
+  },
+  {
+    "id": "K271",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 731,
+    "end": 838,
+    "quote": "static void check_nat_size(environment const & env, size_t num_bytes) {\n    if (num_bytes > g_nat_max_size)",
+    "note": "check_nat_size: an exception when the byte count exceeds M (Out.exc)."
+  },
+  {
+    "id": "K272",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 1287,
+    "end": 1426,
+    "quote": "if (count > static_cast<unsigned long>(UINT_MAX))\n        throw kernel_exception(env, sstream() << \"the kernel refused to evaluate `\" << op",
+    "note": "get_count_arg: an exponent or shift above UINT_MAX raises (reducePow, reduceShiftLeft, uintObj)."
+  },
+  {
+    "id": "K273",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 1759,
+    "end": 1886,
+    "quote": "if (is_nat_lit(e))\n        check_nat_size(env(), nat_size_in_bytes(lit_value(e).get_nat()));\n    return lit_type(lit_value(e));",
+    "note": "infer_lit: literals entering the kernel are bounded by M (inferLit; #14849)."
+  },
+  {
+    "id": "K274",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 2335,
+    "end": 2430,
+    "quote": "static inline bool is_nat_lit_ext(expr const & e) { return e == *g_nat_zero || is_nat_lit(e); }",
+    "note": "is_nat_lit_ext: a literal or the constant Nat.zero (litExt)."
+  },
+  {
+    "id": "K275",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 2879,
+    "end": 2908,
+    "quote": "nat r(f(v1.raw(), v2.raw()));",
+    "note": "reduce_bin_nat_op: the runtime primitive on the two literal objects (reduceBin)."
+  },
+  {
+    "id": "K276",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 3119,
+    "end": 3187,
+    "quote": "if (check_size)\n        check_nat_size(env(), nat_size_in_bytes(r));",
+    "note": "reduce_bin_nat_op: the size check after the result is computed, for add, sub and mul only (reduceBin, chk)."
+  },
+  {
+    "id": "K277",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 3636,
+    "end": 3712,
+    "quote": "if (base > nat(1) && k != 0 && nat_size_in_bytes(base) > g_nat_max_size / k)",
+    "note": "reduce_pow: the size guard on the base (reducePow)."
+  },
+  {
+    "id": "K278",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 4161,
+    "end": 4316,
+    "quote": "if (!v.is_zero()) {\n        size_t k = get_count_arg(env(), shift, \"Nat.shiftLeft\");\n        check_nat_size(env(), nat_size_in_bytes(v) + k / 8 + 1);\n    }",
+    "note": "reduce_shiftLeft: the estimate size(v) + k/8 + 1, which undercounts a carry into a new limb by up to 7 bytes (shiftLeft_overshoot)."
+  },
+  {
+    "id": "K279",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 4750,
+    "end": 4836,
+    "quote": "return f(v1.raw(), v2.raw()) ? some_expr(mk_bool_true()) : some_expr(mk_bool_false());",
+    "note": "reduce_bin_nat_pred: Bool.true or Bool.false (reducePred)."
+  },
+  {
+    "id": "K280",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5179,
+    "end": 5251,
+    "quote": "v = v + nat(1);\n            check_nat_size(env(), nat_size_in_bytes(v));",
+    "note": "reduce_nat, Nat.succ: v + 1, then the size check (reduceSucc)."
+  },
+  {
+    "id": "K281",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5442,
+    "end": 5523,
+    "quote": "if (f == *g_nat_add) return reduce_bin_nat_op(nat_add, e, /* check_size */ true);",
+    "note": "reduce_nat: the two-argument dispatch begins with Nat.add (reduceNat2)."
+  },
+  {
+    "id": "K282",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 5972,
+    "end": 6045,
+    "quote": "if (f == *g_nat_shiftRight) return reduce_bin_nat_op(lean_nat_shiftr, e);",
+    "note": "reduce_nat: the dispatch ends with Nat.shiftRight, through lean_nat_shiftr, unchecked (reduceShiftr)."
+  },
+  {
+    "id": "K283",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 6494,
+    "end": 6556,
+    "quote": "expr t1 = whnf_core(t);\n        if (auto v = reduce_nat(t1)) {",
+    "note": "whnf: reduce_nat on every whnf_core result, so arguments that whnf to literals count (the whnf oracle)."
+  },
+  {
+    "id": "K284",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 7005,
+    "end": 7158,
+    "quote": "if (is_nat_lit(t)) {\n        nat val = lit_value(t).get_nat();\n        if (!val.is_zero()) {\n            return some_expr(mk_lit(literal(val - nat(1))));",
+    "note": "is_nat_succ: the predecessor of a nonzero literal (isNatSucc)."
+  },
+  {
+    "id": "K285",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 7607,
+    "end": 7680,
+    "quote": "lbool r = is_def_eq_offset(t_n, s_n);\n        if (r != l_undef) return r;",
+    "note": "lazy_delta_reduction: the offset rule runs before reduce_nat, so Nat.succ a = c never reaches the Nat.succ size check (tests/NatLitDiff.lean)."
+  },
+  {
+    "id": "K286",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-natlit.txt",
+    "sha256": "d8ad638971ec7662c246a8c7f7a5badc5417edcb8257abd985ccb7c5ef50d7e6",
+    "start": 8129,
+    "end": 8212,
+    "quote": "g_nat_max_size = read_nat_size_env(\"LEAN_NAT_MAX_SIZE\", LEAN_NAT_MAX_SIZE_DEFAULT);",
+    "note": "initialize_type_checker: M is read from LEAN_NAT_MAX_SIZE once at startup (tests/NatLitDiff.lean runs with 17)."
+  },
+  {
+    "id": "K287",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt",
+    "sha256": "14632e68c086160ce5ed9313ae262c2078a548cdc3779477458a527a6d51f617",
+    "start": 220,
+    "end": 334,
+    "quote": "if (v == 0u)\n        return *g_nat_zero;\n    else\n        return mk_app(*g_nat_succ, mk_lit(literal(v - nat(1))));",
+    "note": "nat_lit_to_constructor: Nat.zero or Nat.succ of the predecessor literal (natLitToConstructor)."
+  },
+  {
+    "id": "K288",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 220,
+    "end": 262,
+    "quote": "#define LEAN_MAX_SMALL_NAT (SIZE_MAX >> 1)",
+    "note": "LEAN_MAX_SMALL_NAT (maxSmall)."
+  },
+  {
+    "id": "K289",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 711,
+    "end": 769,
+    "quote": "return lean_usize_to_nat(lean_unbox(a1) + lean_unbox(a2));",
+    "note": "lean_nat_add fast path: word addition, then lean_usize_to_nat (natAdd)."
+  },
+  {
+    "id": "K290",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 1218,
+    "end": 1289,
+    "quote": "size_t r  = n1*n2;\n        if (r <= LEAN_MAX_SMALL_NAT && r / n1 == n2)",
+    "note": "lean_nat_mul fast path: wrapped product and the overflow test (natMul, mul_wrap_exact)."
+  },
+  {
+    "id": "K291",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 1738,
+    "end": 1789,
+    "quote": "return (lean_object*)((size_t)(a1) & (size_t)(a2));",
+    "note": "lean_nat_land fast path: & of the tagged words (natLand, land_tagged)."
+  },
+  {
+    "id": "K292",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 2238,
+    "end": 2287,
+    "quote": "return lean_box(lean_unbox(a1) ^ lean_unbox(a2));",
+    "note": "lean_nat_lxor fast path (natXor)."
+  },
+  {
+    "id": "K293",
+    "source": "lean4-470d5ce-lean_h",
+    "file": "trusted-base/sources/lean4-470d5ce-lean_h/excerpt-2.txt",
+    "sha256": "84eb810a65ae246df8c4a8b8558f26c44589c60f74e4a2103dbd5cc2c6190b58",
+    "start": 2736,
+    "end": 2786,
+    "quote": "size_t r = (s2 < sizeof(size_t)*8) ? s1 >> s2 : 0;",
+    "note": "lean_nat_shiftr fast path: 0 for a shift of at least the word width (natShiftr)."
+  },
+  {
+    "id": "K294",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 220,
+    "end": 332,
+    "quote": "static inline obj_res mpz_to_nat(mpz const & m) {\n    if (m.is_size_t() && m.get_size_t() <= LEAN_MAX_SMALL_NAT)",
+    "note": "mpz_to_nat: normalizes to a scalar (mpzToNat; canon)."
+  },
+  {
+    "id": "K295",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 781,
+    "end": 922,
+    "quote": "if (mpz_value(a1) < mpz_value(a2))\n            return lean_box(0);\n        else\n            return mpz_to_nat(mpz_value(a1) - mpz_value(a2));",
+    "note": "lean_nat_big_sub on two mpz: mpz_cmp, then mpz_sub (natSub)."
+  },
+  {
+    "id": "K296",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 1371,
+    "end": 1489,
+    "quote": "if (!lean_is_scalar(a2) || lean_unbox(a2) > UINT_MAX) {\n        lean_internal_panic(\"Nat.shiftl exponent is too big\");",
+    "note": "lean_nat_shiftl: a shift above UINT_MAX panics, the pre-fix abort (natShiftl_panic, preFix_abort)."
+  },
+  {
+    "id": "K297",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 1938,
+    "end": 2025,
+    "quote": "if (a.log2() >= s) {\n            lean_internal_panic(\"Nat.shiftr exponent is too big\");",
+    "note": "lean_nat_big_shiftr: the only panic reduce_nat can still reach (reduceNat_abort)."
+  },
+  {
+    "id": "K298",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 2474,
+    "end": 2527,
+    "quote": "return mpz_to_nat(mpz_value(a1).pow(lean_unbox(a2)));",
+    "note": "lean_nat_pow: mpz_pow_ui (natPow)."
+  },
+  {
+    "id": "K299",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 2976,
+    "end": 3029,
+    "quote": "return mpz_to_nat(gcd(mpz_value(a1), mpz_value(a2)));",
+    "note": "lean_nat_gcd: always through mpz_gcd, scalars included (natGcd)."
+  },
+  {
+    "id": "K300",
+    "source": "lean4-470d5ce-object",
+    "file": "trusted-base/sources/lean4-470d5ce-object/excerpt.txt",
+    "sha256": "dd95e604e2da3d15ff7830812b995e1eb6e0dee512a3183184869e379b05e3c8",
+    "start": 3478,
+    "end": 3514,
+    "quote": "return mpz_value(a).size_in_bytes();",
+    "note": "lean_nat_size_in_bytes: mpz_size limbs times the limb size (sizeBytes)."
+  },
+  {
+    "id": "K301",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 220,
+    "end": 320,
+    "quote": "mpz_mul_2exp(tmp.m_val, tmp.m_val, 32);\n    mpz_add(m_val, m_val, tmp.m_val);\n}\n\nmpz::mpz(int64 v) {",
+    "note": "mpz(uint64): mpz_init_set_ui of both halves, mpz_mul_2exp, mpz_add (Gmp.ofU64)."
+  },
+  {
+    "id": "K302",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 769,
+    "end": 812,
+    "quote": "return is_nonneg() && mpz_size(m_val) <= 1;",
+    "note": "is_size_t: at most one limb (mpzToNat)."
+  },
+  {
+    "id": "K303",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 1261,
+    "end": 1312,
+    "quote": "return static_cast<size_t>(mpz_getlimbn(m_val, 0));",
+    "note": "get_size_t: mpz_getlimbn (Gmp.limb0)."
+  },
+  {
+    "id": "K304",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 1686,
+    "end": 1719,
+    "quote": "return mpz_cmp(a.m_val, b.m_val);",
+    "note": "cmp: mpz_cmp (Gmp.cmp)."
+  },
+  {
+    "id": "K305",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2168,
+    "end": 2257,
+    "quote": "mpz & mpz::operator/=(mpz const & o) { mpz_tdiv_q(m_val, m_val, o.m_val); return *this; }",
+    "note": "division: mpz_tdiv_q (Gmp.tdivQ)."
+  },
+  {
+    "id": "K306",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2343,
+    "end": 2432,
+    "quote": "mpz & mpz::operator%=(mpz const & o) { mpz_tdiv_r(m_val, m_val, o.m_val); return *this; }",
+    "note": "remainder: mpz_tdiv_r (Gmp.tdivR)."
+  },
+  {
+    "id": "K307",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2488,
+    "end": 2520,
+    "quote": "mpz_pow_ui(r.m_val, m_val, exp);",
+    "note": "pow: mpz_pow_ui (Gmp.powUi)."
+  },
+  {
+    "id": "K308",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2765,
+    "end": 2801,
+    "quote": "size_t r = mpz_sizeinbase(m_val, 2);",
+    "note": "log2: mpz_sizeinbase(·, 2) - 1 (mpzLog2)."
+  },
+  {
+    "id": "K309",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 2887,
+    "end": 2930,
+    "quote": "return mpz_size(m_val) * sizeof(mp_limb_t);",
+    "note": "size_in_bytes: mpz_size (Gmp.size)."
+  },
+  {
+    "id": "K310",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3169,
+    "end": 3200,
+    "quote": "mpz_xor(m_val, m_val, o.m_val);",
+    "note": "xor: mpz_xor (Gmp.xor); and and or likewise call mpz_and and mpz_ior."
+  },
+  {
+    "id": "K311",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3275,
+    "end": 3309,
+    "quote": "mpz_mul_2exp(a.m_val, b.m_val, k);",
+    "note": "mul2k: mpz_mul_2exp (Gmp.mul2exp)."
+  },
+  {
+    "id": "K312",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3366,
+    "end": 3403,
+    "quote": "mpz_tdiv_q_2exp(a.m_val, b.m_val, k);",
+    "note": "div2k: mpz_tdiv_q_2exp (Gmp.tdivQ2exp)."
+  },
+  {
+    "id": "K313",
+    "source": "lean4-470d5ce-mpz",
+    "file": "trusted-base/sources/lean4-470d5ce-mpz/excerpt.txt",
+    "sha256": "245d758442a4899fc030c1a208286512fe8aa04ac8a1437312fe1a6e6bcf1749",
+    "start": 3852,
+    "end": 3887,
+    "quote": "mpz_gcd(g.m_val, a.m_val, b.m_val);",
+    "note": "gcd: mpz_gcd (Gmp.gcd)."
+  },
+  {
+    "id": "K314",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 729,
+    "end": 791,
+    "quote": "return some_expr(mk_lit(literal(nat(f(v1.raw(), v2.raw())))));",
+    "note": "v4.33.0 reduce_bin_nat_op: no size check (reduceBinPre)."
+  },
+  {
+    "id": "K315",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 795,
+    "end": 854,
+    "quote": "#define ReducePowMaxExp 1<<24 // TODO: make it configurable",
+    "note": "v4.33.0 reduce_pow: the only bound, on the exponent (reducePowMaxExp)."
+  },
+  {
+    "id": "K316",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 1303,
+    "end": 1375,
+    "quote": "if (f == *g_nat_shiftLeft) return reduce_bin_nat_op(lean_nat_shiftl, e);",
+    "note": "v4.33.0: Nat.shiftLeft straight to lean_nat_shiftl, which panics above UINT_MAX (preFix_unbounded, preFix_abort)."
+  },
+  {
+    "id": "K317",
+    "source": "lean4-v4.33.0-type_checker",
+    "file": "trusted-base/sources/lean4-v4.33.0-type_checker/excerpt-2.txt",
+    "sha256": "038d3466a47f5af1d50d4a426e11fe6e46cc85b08c0c3fa89a81113412b2dff5",
+    "start": 220,
+    "end": 280,
+    "quote": "case expr_kind::Lit:      r = lit_type(lit_value(e)); break;",
+    "note": "v4.33.0 infer_type_core: literals unbounded (inferLitPre)."
   }
 ];
 
