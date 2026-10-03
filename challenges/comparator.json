@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenges",
+  "solution_module": "Formalization",
+  "theorem_names": [
+    "Formalization.Kernel.Level.normalizesToZero_iff",
+    "Formalization.Kernel.Level.isNotZero_iff",
+    "Formalization.Kernel.LevelGeq.normLt_irrefl",
+    "Formalization.Kernel.LevelGeq.normLt_trans",
+    "Formalization.Kernel.LevelGeq.normLt_total",
+    "Formalization.Kernel.LevelGeq.eval_normalize",
+    "Formalization.Kernel.LevelGeq.isGeq_sound",
+    "Formalization.Kernel.LevelNormalize.isort_spec",
+    "Formalization.Kernel.LevelNormalize.normalize_sort_indep",
+    "Formalization.Kernel.LevelNormalize.eval_normalizeK",
+    "Formalization.Kernel.LevelNormalize.isEquivalent_sound",
+    "Formalization.Kernel.LevelNormalize.isEquivalentK_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
