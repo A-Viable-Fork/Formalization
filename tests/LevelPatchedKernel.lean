@@ -4,7 +4,7 @@ real kernel built with it agree with the Lean mirror `normalizePatched`?
 Report: reports/2026-10-03-patch-compiled.md.
 
 Run against any `lean` binary with `tests/level-patched-kernel.sh <lean>`, which needs the
-repository built (`lake build Formalization Blueprint`) and sets `LEAN_PATH` to its oleans. The
+repository built (`lake build Formalization`) and sets `LEAN_PATH` to its oleans. The
 binary is whatever kernel is to be judged: the pinned toolchain's, or one built from source at
 470d5ce with or without the patch. Nothing here asserts which kernel it is: it prints the kernel's
 answer on every pair next to both mirrors' predictions, and the count of disagreements with each.
@@ -25,7 +25,7 @@ Sections:
 import Lean
 import Std.Data.HashMap
 import Formalization
-import Blueprint.Kernel.LevelNormalizeComplete
+
 open Lean Meta
 
 set_option Elab.async false
@@ -33,7 +33,7 @@ set_option maxRecDepth 4000
 
 open Formalization.Kernel.LevelGeq
 open Formalization.Kernel.Level (eval)
-open Blueprint.Kernel.LevelNormalizeComplete (normalizePatched)
+open Formalization.Kernel.LevelEquivDecide (normalizePatched)
 
 abbrev KL := Formalization.Kernel.Level.Level
 deriving instance Hashable for Formalization.Kernel.Level.Level

@@ -5,7 +5,7 @@
 # then, if a `leanchecker` sits next to the binary, the one-declaration gap export
 # reports/gap/gap.ndjson through it.
 # The binary loads its own core library from <bin>/../lib/lean; this repository's oleans must be
-# built with the pinned toolchain first (`lake build Formalization Blueprint`), at the same commit
+# built with the pinned toolchain first (`lake build Formalization`), at the same commit
 # the binary was built from (470d5ce), since .olean files are not portable across versions.
 # Report: reports/2026-10-03-patch-compiled.md.
 set -uo pipefail
