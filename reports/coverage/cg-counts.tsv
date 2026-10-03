@@ -1,0 +1,671 @@
+# callgrind replay of the closure of 395 closed-library declarations through leanchecker --from-export
+# export sha256 ec12ee5dd330e5f0283f70593706964c0635d3327d46293de4ccd0bfb46dabd8
+# calls	self_Ir	symbol
+9045131	163362258	lean_alloc_small_object_core
+6580925	59229914	lean::validate_utf8_one(unsigned char const*, unsigned long, unsigned long&)
+3261081	19716132	lean_free_object
+2481344	22332096	lean_expr_loose_bvar_range
+2437857	180792904	lean::replace_rec_fn::apply(lean::expr const&, unsigned int)'2
+2371308	280653092	lean_dec_ref_cold
+2342321	23423010	lean::get_loose_bvar_range(lean::expr const&)
+2330225	60440435	lean::replace_rec_fn::save_result(lean::expr const&, unsigned int, lean::expr, bool)
+2059863	68199750	lean_string_push
+2059863	10300170	lean::push_unicode_scalar(char*, unsigned int)
+1040866	36430310	lean_expr_mk_app_data
+975782	7131365	lean::get_app_fn(lean::expr const&)'2
+955776	21027072	lean_expr_mk_app
+947224	18455167	lean_name_eq
+916192	22332632	lean_string_compare
+891166	23621918	lean::update_app(lean::expr const&, lean::expr const&, lean::expr const&)
+841611	49628522	lean::lean_del_core_other(lean_object*, unsigned char, lean_object*)
+738807	37410314	lean::expr_eq_fn<false>::apply(lean::expr const&, lean::expr const&, bool)
+738463	19705628	lean::is_equal(lean::expr const&, lean::expr const&)
+727094	22531737	lean::check_system(char const*, bool)
+727094	12360610	lean::check_stack(char const*)
+727094	7998034	lean::check_memory(char const*)
+726613	2179839	lean::scope_rec_depth::~scope_rec_depth()
+726613	15258873	lean::scope_rec_depth::scope_rec_depth()
+690705	39516830	lean::expr_eq_fn<false>::apply(lean::expr const&, lean::expr const&, bool)'2
+626834	6268340	lean_string_eq_cold
+601698	25873014	lean_copy_string_nonlinear
+586065	29732192	lean_apply_1'2
+510863	14815027	lean_expr_mk_data
+487713	12067942	lean_dec_ref_known
+427084	8537278	lean_level_hash
+417311	3037597	lean::get_app_fn(lean::expr const&)
+412142	6182130	lean::has_univ_param(lean::expr const&)
+412142	4121420	lean_expr_has_level_param
+399692	3204920	lean_nat_abs
+399363	10530146	lean::expr_eq_fn<false>::check_cache(lean::expr const&, lean::expr const&)
+374478	3858331	lean::object_ref::~object_ref()
+370003	4455369	lean_object_data_byte_size
+359801	20666471	lean::hash_str(unsigned long, unsigned char const*, unsigned long)
+355051	4615663	lean_expr_binder_info
+331866	26149852	lean::type_checker::infer_type_core(lean::expr const&, bool)'2
+324943	3249468	lean::get_dummy()
+324942	4549188	lean::expr::expr()
+320469	11263815	lean::update_binding(lean::expr const&, lean::expr const&, lean::expr const&)
+320353	3972595	lean::sharecommon_quick_fn::visit(lean_object*)'2
+310457	10555538	lean::mk_binding(lean::expr_kind, lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+282707	848121	lean::lift_loose_bvars(lean::expr const&, unsigned int)
+282707	9075651	lean::lift_loose_bvars(lean::expr const&, unsigned int, unsigned int)
+262405	16431702	lean::sharecommon_quick_fn::visit_ctor(lean_object*)'2
+260801	2345737	lean_int_dec_lt
+257465	11462903	lean_apply_1
+228103	228103	lean_expr_mk_forall
+192419	577257	lean::add_heartbeats(unsigned long)
+175053	11328621	lean::operator==(lean::level const&, lean::level const&)
+173211	13654040	lean::type_checker::whnf_core(lean::expr const&, bool, bool)'2
+164431	8714843	lean_environment_find
+156346	14434472	lean::replace_rec_fn::apply(lean::expr const&, unsigned int)
+156346	25656347	lean::replace(lean::expr const&, std::__1::function<std::__1::optional<lean::expr> (lean::expr const&, unsigned int)> const&, bool)
+155132	4774516	lean::sharecommon_quick_fn::save(lean_object*, lean_object*)
+155132	1706452	lean_object_byte_size
+153427	4120475	lean::type_checker::quick_is_def_eq(lean::expr const&, lean::expr const&)
+150011	6888249	lean::type_checker::cache_success(lean::expr const&, lean::expr const&)
+129247	11701117	lean::get_app_rev_args(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+127873	3859995	lean::instantiate(lean::expr const&, lean::expr const&)
+127724	5619856	lean_mk_string_from_bytes
+127724	61655066	lean::validate_utf8(unsigned char const*, unsigned long, unsigned long&, unsigned long&)
+126873	78830422	lean_io_prim_handle_get_line
+126873	1141857	lean::mk_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+125086	4465243	lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+124684	14277882	lean::type_checker::infer_app(lean::expr const&, bool)'2
+123135	2595105	lean::type_checker::ensure_pi_core(lean::expr, lean::expr const&)
+122032	3050800	lean::environment::find(lean::name const&) const
+121576	2658185	lean_level_has_param
+108313	6347248	lean::buffer<lean::expr, 16ul>::~buffer()
+100524	100524	lean_expr_mk_lambda
+100172	901548	lean_alloc_object
+98858	2074704	lean_level_depth
+93829	1546395	lean_array_push
+81528	2677135	lean::instantiate_rev(lean::expr const&, unsigned int, lean::expr const*)
+80186	8820460	lean::instantiate(lean::level const&, lean::list_ref<lean::name> const&, lean::list_ref<lean::level> const&)
+80186	3439455	lean::replace_level_fn::apply(lean::level const&)
+77333	24572732	lean_copy_expand_array
+77300	850300	lean_copy_expand_array_nonlinear
+68828	3181001	lean::type_checker::is_delta(lean::expr const&) const
+65236	978540	lean::environment::is_quot_initialized() const
+65236	456652	lean_environment_quot_init
+64221	8961054	lean::type_checker::whnf_core(lean::expr const&, bool, bool)
+64012	4639971	lean::mk_rev_app(lean::expr const&, unsigned int, lean::expr const*)
+58522	7151307	lean::type_checker::reduce_recursor(lean::expr const&, bool, bool)
+57161	1201257	lean::type_checker::ensure_sort_core(lean::expr, lean::expr const&)
+55813	1172073	lean::expr::operator=(lean::expr&&)
+50016	200064	lean_nat_big_lt
+48553	1796461	lean_local_ctx_find
+47624	2524072	lean::mk_cnstr(unsigned int, unsigned int, lean_object**, unsigned int)
+44738	44738	lean_name_mk_numeral
+44738	984231	lean::name::name(lean::name const&, unsigned int)
+44737	134211	lean::local_decl::mk_ref() const
+44737	984214	lean_local_ctx_num_indices
+44737	760529	lean::name_generator::next()
+44737	44737	lean_expr_mk_fvar
+44737	671055	lean::mk_fvar(lean::name const&)
+44363	1153438	lean_mk_local_decl
+44362	88724	lean_local_ctx_mk_local_decl
+44362	3105340	lean::local_ctx::mk_local_decl(lean::name const&, lean::name const&, lean::expr const&, lean::binder_info)
+44362	1597032	lean::local_decl::local_decl(unsigned int, lean::name const&, lean::name const&, lean::expr const&, lean::binder_info)
+44031	616434	lean::binding_info(lean::expr const&)
+43444	5073669	lean::get_app_args(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+43106	2284618	lean::local_ctx::mk_local_decl(lean::name_generator&, lean::name const&, lean::expr const&, lean::binder_info)
+41656	1624584	lean_expr_mk_sort
+40156	1579216	lean::instantiate(lean::expr const&, unsigned int, lean::expr const*)
+39992	1114315	lean::is_nat_succ(lean::expr const&)
+39409	1852223	lean::environment::get(lean::name const&) const
+38381	2343930	lean::type_checker::succeeded_before(lean::expr const&, lean::expr const&) const
+37752	960960	lean::update_const(lean::expr const&, lean::list_ref<lean::level> const&)
+36504	36504	lean_expr_mk_const
+31289	547683	lean::update_sort(lean::expr const&, lean::level const&)
+29859	746475	lean::local_ctx::find_local_decl(lean::name const&) const
+29671	2014100	lean::type_checker::unfold_definition_core(lean::expr const&)
+29671	2975630	lean::type_checker::unfold_definition(lean::expr const&)
+28347	697272	lean::abstract(lean::expr const&, unsigned int, lean::expr const*)
+27203	317157	lean_st_ref_get
+26918	1231104	lean_apply_3
+26650	1629626	lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)'2
+26631	1031574	lean::replace_level_fn::apply(lean::level const&)'2
+25442	1068062	lean_apply_2
+24000	967676	lean::instantiate_type_lparams(lean::constant_info const&, lean::list_ref<lean::level> const&)
+23503	822605	lean::type_checker::infer_fvar(lean::expr const&)
+22868	1699027	lean::type_checker::infer_constant(lean::expr const&, bool)
+21770	391860	lean_level_mk_data
+21084	757054	lean::flet<lean::local_ctx>::~flet()
+20996	1007682	lean::instantiate_lparams(lean::expr const&, lean::list_ref<lean::name> const&, lean::list_ref<lean::level> const&)
+19852	907998	lean_apply_4'2
+19505	423115	lean::get_app_num_args(lean::expr const&)
+19436	818311	lean::type_checker::is_def_eq_offset(lean::expr const&, lean::expr const&)
+19127	665925	lean::type_checker::quick_is_def_eq(lean::expr const&, lean::expr const&)'2
+18908	331050	lean::is_not_zero(lean::level const&)
+18829	439150	lean::mk_imax(lean::level const&, lean::level const&)
+18828	18828	lean_level_mk_succ
+18694	953394	lean::local_ctx::get_local_decl(lean::name const&) const
+18151	363020	lean_local_decl_binder_info
+17752	380676	lean::constant_info::is_unsafe() const
+17632	176320	lean::mk_bvar(lean::nat const&)
+17632	17632	lean_expr_mk_bvar
+17268	552576	lean::mk_pi(lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+16712	627371	lean::type_checker::reduce_nat(lean::expr const&)
+15888	1458560	lean::type_checker::whnf(lean::expr const&)
+15482	108374	lean_definition_val_get_safety
+15033	120264	lean::constant_info::get_hints() const
+14597	4903195	lean_mark_persistent
+14526	1210544	lean::type_checker::lazy_delta_reduction_step(lean::expr&, lean::expr&)
+13299	307971	lean::for_each_level_fn::apply(lean::level const&)
+13299	359073	lean::get_undef_param(lean::level const&, lean::list_ref<lean::name> const&)
+13299	226083	lean::type_checker::check_level(lean::level const&)
+12115	270079	lean::normalizes_to_zero(lean::level const&)
+12018	158300	lean::mk_sort(lean::level const&)
+11982	1150992	lean::mk_app(lean::expr const&, unsigned int, lean::expr const*)
+11981	587334	lean::type_checker::is_prop(lean::expr const&)
+11264	67584	lean_string_hash
+10567	10567	lean_expr_mk_proj
+10565	185150	lean_st_ref_put
+10565	63285	lean_st_ref_take
+10189	315059	lean::update_proj(lean::expr const&, lean::expr const&)
+10132	1248865	lean::type_checker::infer_app(lean::expr const&, bool)
+10039	390039	lean::for_each_offset_fn::apply(lean::expr const&, unsigned int)'2
+9876	317157	lean::type_checker::is_def_eq_proof_irrel(lean::expr const&, lean::expr const&)
+9562	9562	lean::local_ctx::mk_pi(unsigned int, lean::expr const*, lean::expr const&, bool) const
+9562	1283511	lean::expr lean::local_ctx::mk_binding<false>(unsigned int, lean::expr const*, lean::expr const&, bool) const
+8811	636309	lean::instantiate_value_lparams(lean::constant_info const&, lean::list_ref<lean::level> const&)
+8754	776135	lean::mk_max(lean::level const&, lean::level const&)
+8720	255177	lean::type_checker::try_unfold_proj_app(lean::expr const&)
+8634	500772	lean_obj_once_cold'2
+8582	433385	lean::cheap_beta_reduce(lean::expr const&)
+8101	113414	lean::definition_val::get_safety() const
+7676	53732	lean_recursor_k
+7676	115140	lean::recursor_val::is_k() const
+7676	288998	lean::get_rec_rule_for(lean::recursor_val const&, lean::expr const&)
+7414	450231	lean::is_non_rec_structure(lean::environment const&, lean::name const&)
+7290	475108	lean::type_checker::lazy_delta_reduction(lean::expr&, lean::expr&)
+7256	358246	lean::recursor_val::get_major_induct() const
+6713	859417	lean::type_checker::reduce_recursor(lean::expr const&, bool, bool)'2
+6681	29835861	lean_mark_mt
+6490	2026377	lean::type_checker::infer_lambda(lean::expr const&, bool)'2
+6473	764387	lean::type_checker::reduce_proj_core(lean::expr, lean::name const&, unsigned int)
+6237	170271	lean::is_let_fvar(lean::local_ctx const&, lean::expr const&)
+6138	539859	lean::type_checker::lazy_delta_reduction_step(lean::expr&, lean::expr&)'2
+5917	233395	lean::compare(lean::reducibility_hints const&, lean::reducibility_hints const&)
+5777	17331	lean_array_to_list
+5777	211696	lean_array_to_list_impl
+5684	2949957	lean::type_checker::infer_pi(lean::expr const&, bool)
+5579	532483	lean::type_checker::infer_type_core(lean::expr const&, bool)
+5483	439295	lean::type_checker::reduce_proj(lean::expr const&, bool, bool)
+5335	21340	lean::mpz::~mpz()
+4724	75584	lean_reducibility_hints_get_height
+4506	31542	lean_inductive_val_is_unsafe
+4277	556731	lean::type_checker::whnf(lean::expr const&)'2
+3732	41052	lean::name_generator::name_generator(lean::name const&)
+3715	3715	lean::mpz::mpz(lean::mpz const&)
+3589	46455	lean::mk_succ(lean::level const&)
+3574	96498	lean::type_checker::~type_checker()
+3574	5514254	lean::type_checker::state::~state()
+3574	260902	lean::type_checker::type_checker(lean::environment const&, lean::local_ctx const&, lean::diagnostics*, lean::definition_safety)
+3457	86425	lean::expr::operator=(lean::expr const&)
+3408	1288973	lean::type_checker::is_def_eq_binding(lean::expr, lean::expr)
+3372	60696	lean::operator==(lean::literal const&, lean::literal const&)
+3341	63479	lean::check_no_metavar_no_fvar(lean::environment const&, lean::name const&, lean::expr const&)
+3215	48225	lean::type_checker::check(lean::expr const&, lean::list_ref<lean::name> const&)
+2958	5916	lean::cmp(lean::mpz const&, int)
+2800	19600	lean_constructor_val_is_unsafe
+2662	1119405	lean::type_checker::infer_pi(lean::expr const&, bool)'2
+2645	188476	lean::type_checker::lazy_delta_reduction(lean::expr&, lean::expr&)'2
+2520	598975	lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&)
+2381	138098	lean_obj_once_cold
+2380	7151	lean_initialize_runtime_module
+2221	185737	lean::object_ref* std::__1::vector<lean::object_ref, std::__1::allocator<lean::object_ref> >::__emplace_back_slow_path[abi:nqe230100]<lean::object_ref>(lean::object_ref&&)
+2039	67287	lean::check_name(lean::environment const&, lean::name const&)
+1891	5673	lean_io_initializing
+1812	838795	lean::type_checker::infer_lambda(lean::expr const&, bool)
+1760	38720	lean::type_checker::ensure_sort(lean::expr const&, lean::expr const&)
+1755	170040	lean_environment_add
+1754	12278	lean::local_ctx::local_ctx()
+1754	8772	lean_mk_empty_local_ctx
+1741	26115	lean::consume_type_annotations(lean::expr const&)
+1741	81292	lean_expr_consume_type_annotations
+1731	32889	lean::type_checker::is_def_eq(lean::expr const&, lean::expr const&)
+1724	1724	lean_level_mk_max
+1724	39652	lean::mk_max_core(lean::level const&, lean::level const&)
+1721	427179	lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&)'2
+1703	42333	lean::find<lean::add_inductive_fn::has_ind_occ(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::add_inductive_fn::has_ind_occ(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+1657	92418	lean::for_each_offset_fn::apply(lean::expr const&, unsigned int)
+1657	78712	lean::for_each(lean::expr const&, std::__1::function<bool (lean::expr const&, unsigned int)>&&)
+1572	7860	lean::mpz::get_size_t() const
+1547	54145	lean_object* lean::catch_kernel_exceptions<lean::environment>(std::__1::function<lean::environment ()> const&)
+1547	12376	lean::scope_cancel_tk::scope_cancel_tk(lean_object*)
+1547	12376	lean::scope_max_heartbeat::scope_max_heartbeat(unsigned long)
+1547	21658	lean::scope_max_rec_depth::scope_max_rec_depth(unsigned long)
+1547	30859	lean::environment::add(lean::declaration const&, bool) const
+1547	80444	lean_add_decl
+1546	18552	lean_kernel_get_diag
+1546	61840	lean::scoped_diagnostics::scoped_diagnostics(lean::environment const&, bool)
+1546	38440	lean::check_duplicated_univ_params(lean::environment const&, lean::list_ref<lean::name>)
+1546	10822	lean_kernel_diag_is_enabled
+1523	1421509	lean_mk_array
+1484	81719	lean::sharecommon_persistent_fn::operator()(lean_object*)
+1479	16269	lean::sharecommon_quick_fn::visit(lean_object*)
+1479	144683	lean::sharecommon_quick_fn::visit_ctor(lean_object*)
+1476	16236	lean_int_big_lt
+1467	11736	lean::constant_info::constant_info(lean::declaration const&)
+1467	90735	lean::check_constant_val(lean::environment const&, lean::constant_val const&, lean::type_checker&)
+1466	26868	lean::update_let(lean::expr const&, lean::expr const&, lean::expr const&, lean::expr const&)
+1451	30471	lean_st_ref_swap
+1414	56314	lean::type_checker::reduce_nat(lean::expr const&)'2
+1380	1380	lean_expr_mk_let
+1380	55200	lean::mk_let(lean::name const&, lean::expr const&, lean::expr const&, lean::expr const&, bool)
+1380	26734	lean::type_checker::is_def_eq(lean::list_ref<lean::level> const&, lean::list_ref<lean::level> const&)
+1369	83526	lean::type_checker::failed_before(lean::expr const&, lean::expr const&) const
+1357	59449	lean_string_append
+1322	45936	lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)
+1322	38338	lean::elim_nested_inductive_fn::replace_if_nested(lean::local_ctx const&, lean::buffer<lean::expr, 16ul> const&, lean::expr const&)
+1314	9218	lean::rb_tree<lean::name, lean::name_quick_cmp>::node::~node()
+1205	43742	lean_name_mk_string
+980	30714	lean::has_loose_bvar(lean::expr const&, unsigned int)
+966	14494	lean_string_memcmp
+951	35172	lean_string_utf8_extract_fast
+950	63705	lean::utf8_strlen(char const*, unsigned long)
+943	45548	lean_apply_4
+937	937	lean_expr_mk_lit
+937	16866	lean::literal::literal(lean::nat const&)
+937	14055	lean::mk_lit(lean::literal const&)
+936	3744	lean_nat_size_in_bytes
+894	78844	lean::add_inductive_fn::is_valid_ind_app(lean::expr const&, unsigned int)
+891	28512	lean::mk_lambda(lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+879	20217	lean::mk_app(lean::expr const&, lean::expr const&)
+870	870	lean_level_mk_imax
+856	279427	lean::type_checker::infer_proj(lean::expr const&, bool)
+851	6808	lean_mk_string
+826	12390	lean::lit_type(lean::literal const&)
+826	22974	lean::type_checker::infer_lit(lean::expr const&)
+826	14049	lean_lit_type
+793	2379	lean::mpz::is_size_t() const
+792	54716	lean::fix_args(lean_object*, unsigned int, lean_object* const*)
+780	19500	lean::mpz::mpz(unsigned long)
+780	1560	lean::mpz::mpz(unsigned int)
+762	60760	lean::type_checker::reduce_proj(lean::expr const&, bool, bool)'2
+761	18884	lean::find<lean::add_inductive_fn::is_rec()::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::add_inductive_fn::is_rec()::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+748	207801	lean::type_checker::is_def_eq_binding(lean::expr, lean::expr)'2
+742	124656	lean::environment::add_theorem(lean::declaration const&, bool) const
+742	1249737	lean::sharecommon_persistent_fn::~sharecommon_persistent_fn()
+742	17142	lean::is_not_zero(lean::level const&)'2
+738	24354	lean_big_int_to_nat
+738	17712	lean_big_size_t_to_int
+738	39114	lean_int_big_mul
+738	5904	lean::mpz::operator*=(int)
+728	116488	lean::type_checker::is_def_eq_args(lean::expr, lean::expr)
+720	94320	lean::environment::add_definition(lean::declaration const&, bool) const
+683	36191	lean_register_option
+665	13060	lean::name::name(lean::name const&, char const*)
+629	99902	lean::type_checker::is_def_eq_args(lean::expr, lean::expr)'2
+623	13319	lean::mk_const(lean::name const&, lean::list_ref<lean::level> const&)
+606	25588	lean::type_checker::is_def_eq_offset(lean::expr const&, lean::expr const&)'2
+594	109502	lean::normalize(lean::level const&)
+572	572	lean::environment::check_name(lean::name const&) const
+546	1092	lean::type_checker::infer_type(lean::expr const&)
+544	544	lean::local_ctx::mk_lambda(unsigned int, lean::expr const*, lean::expr const&, bool) const
+544	65732	lean::expr lean::local_ctx::mk_binding<true>(unsigned int, lean::expr const*, lean::expr const&, bool) const
+498	12728	lean_string_utf8_get_fast_cold
+489	27699	lean::type_checker::lazy_delta_proj_reduction(lean::expr&, lean::expr&, lean::name const&, lean::nat const&)
+481	11913	lean::is_equivalent(lean::level const&, lean::level const&)
+471	4569	lean_string_utf8_next_fast_cold
+447	16128	lean::push_max_args(lean::level const&, lean::buffer<lean::level, 16ul>&)
+434	19622	lean::nat_lit_to_constructor(lean::expr const&)
+428	11128	lean::mk_proj(lean::name const&, lean::nat const&, lean::expr const&)
+403	11460	lean::name::name(lean::name const&, lean::string_ref const&)
+402	24325	lean::infer_implicit(lean::expr const&, unsigned int, bool)'2
+396	31226	lean::add_inductive_fn::is_rec_argument(lean::expr)
+390	12426	lean::add_inductive_fn::has_ind_occ(lean::expr const&)
+387	2709	lean_inductive_val_is_rec
+387	5805	lean::inductive_val::is_rec() const
+379	17097	lean::has_loose_bvars_in_domain(lean::expr const&, unsigned int, bool)
+378	28483	lean::is_prefix_of(lean::name const&, lean::name const&)
+375	19875	lean::local_ctx::mk_local_decl(lean::name_generator&, lean::name const&, lean::expr const&, lean::expr const&)
+375	1875	lean_local_ctx_mk_let_decl
+375	16125	lean::local_decl::local_decl(unsigned int, lean::name const&, lean::name const&, lean::expr const&, lean::expr const&)
+375	28875	lean::local_ctx::mk_local_decl(lean::name const&, lean::name const&, lean::expr const&, lean::expr const&)
+375	9750	lean_mk_let_decl
+374	8145	lean::type_checker::try_eta_expansion_core(lean::expr const&, lean::expr const&)
+362	6194	lean::type_checker::try_string_lit_expansion_core(lean::expr const&, lean::expr const&)
+344	14354	lean_expr_eqv
+339	14627	lean::is_constructor_app(lean::environment const&, lean::expr const&)
+332	22420	lean::add_inductive_fn::get_I_indices(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+330	12870	lean::lower_loose_bvars(lean::expr const&, unsigned int, unsigned int)
+308	26270	lean::normalize(lean::level const&)'2
+293	9962	lean_level_mk_param
+288	4608	lean::environment::add_core(lean::constant_info const&)
+277	18005	lean::operator+(lean::name const&, lean::name const&)
+276	102351	lean::type_checker::infer_proj(lean::expr const&, bool)'2
+259	21392	lean::operator==(lean::level const&, lean::level const&)'2
+252	2280	lean::rb_tree<lean::name, lean::name_quick_cmp>::node::~node()'2
+252	18141	lean::type_checker::try_eta_struct_core(lean::expr const&, lean::expr const&)
+249	12682	lean::list_ref<lean::level>::list_ref<lean::level const*>(lean::level const* const&, lean::level const* const&)
+241	14312	lean::list_ref<lean::name>::list_ref<lean::name const*>(lean::name const* const&, lean::name const* const&)
+237	7584	lean::mk_rec_name(lean::name const&)
+237	19851	lean::lparams_to_levels(lean::list_ref<lean::name> const&)
+210	1470	lean::nat_eq(lean_object*, lean_object*)
+205	19060	lean::elim_nested_inductive_fn::get_params(lean::expr, unsigned int, lean::local_ctx&, lean::buffer<lean::expr, 16ul>&)
+205	6970	lean::check_no_nested_aux(lean::environment const&, lean::name const&, lean::expr const&)
+198	6069	lean::is_geq(lean::level const&, lean::level const&)
+198	6761	lean::is_geq_core(lean::level, lean::level)
+198	9736	lean::add_inductive_fn::check_positivity(lean::expr, lean::name const&, int)
+197	2364	lean::mk_bool_false()
+188	3004	lean::type_checker::try_eta_expansion(lean::expr const&, lean::expr const&)
+184	1288	lean_recursor_is_unsafe
+181	2896	lean::type_checker::try_string_lit_expansion(lean::expr const&, lean::expr const&)
+181	13937	lean::type_checker::is_def_eq_unit_like(lean::expr const&, lean::expr const&)
+173	23899	lean::is_norm_lt(lean::level const&, lean::level const&)
+169	5492	lean::for_each_level_fn::apply(lean::level const&)'2
+169	5612	lean::push_max_args(lean::level const&, lean::buffer<lean::level, 16ul>&)'2
+161	6118	lean::add_inductive_fn::mk_local_decl_for(lean::expr const&)
+160	960	lean::level::level()
+158	6106	lean::add_inductive_fn::get_rec_levels()
+158	12048	lean::add_inductive_fn::collect_minor_premises(lean::buffer<lean::expr, 16ul>&)
+158	12482	lean::get_all_inductive_names(lean::buffer<lean::inductive_type, 16ul> const&)
+158	2370	lean::inductive_decl::is_unsafe() const
+158	3160	lean_is_unsafe_inductive_decl
+158	9208	lean::add_inductive_fn::rec_info::~rec_info()
+158	6468	lean::add_inductive_fn::get_rec_lparams()
+158	948	lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node::~node()
+153	3631	lean::normalizes_to_zero(lean::level const&)'2
+150	51350	lean::type_checker::infer_let(lean::expr const&, bool)
+139	4195	lean::mk_max(lean::buffer<lean::level, 16ul> const&)
+137	2192	lean::name::name(char const*)
+137	6117	lean::name::name(std::initializer_list<char const*> const&)
+133	3444	lean::find<lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+132	6666	lean::rb_tree<lean::name, lean::name_quick_cmp>::insert(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&, lean::name const&)
+132	2956	lean::rb_tree<lean::name, lean::name_quick_cmp>::set_black(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+132	4092	lean::rb_tree<lean::name, lean::name_quick_cmp>::insert(lean::name const&)
+130	39530	lean::type_checker::infer_let(lean::expr const&, bool)'2
+128	6016	lean_string_of_usize
+126	3150	lean::name::replace_prefix(lean::name const&, lean::name const&) const'2
+126	6426	lean::name::replace_prefix(lean::name const&, lean::name const&) const
+126	2898	lean::constant_info::constant_info(lean::constructor_val const&)
+126	5418	lean_mk_constructor_val
+126	2016	lean::type_checker::try_eta_struct(lean::expr const&, lean::expr const&)
+126	6998	lean::constructor_val::constructor_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::name const&, unsigned int, unsigned int, unsigned int, bool)
+126	5166	lean::recursor_rule::recursor_rule(lean::name const&, unsigned int, lean::expr const&)
+121	3025	lean_string_lt
+120	840	lean_axiom_val_is_unsafe
+119	833	lean::nat_land(lean_object*, lean_object*)
+119	8449	lean::type_checker::whnf_fvar(lean::expr const&, bool, bool)
+119	2215	lean_byte_array_push
+110	5831	lean::type_checker::try_eta_struct_core(lean::expr const&, lean::expr const&)'2
+110	3856	lean::to_offset(lean::level)
+108	972	lean_st_mk_ref
+107	5445	lean_copy_sarray
+104	3328	lean::type_checker::is_def_eq_proof_irrel(lean::expr const&, lean::expr const&)'2
+103	25853	lean::expand_eta_struct(lean::environment const&, lean::expr const&, lean::expr const&)
+102	1326	lean_nat_shiftr(lean_object*, lean_object*)
+102	918	lean_copy_sarray_nonlinear
+99	4412	lean::rb_tree<lean::name, lean::name_quick_cmp>::fixup(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+99	5237	lean::rb_tree<lean::name, lean::name_quick_cmp>::insert(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&, lean::name const&)'2
+93	5394	lean_byte_array_mk
+86	1477	lean::rb_tree<lean::name, lean::name_quick_cmp>::node::operator=(lean::rb_tree<lean::name, lean::name_quick_cmp>::node const&)
+83	3336	lean::has_loose_bvars_in_domain(lean::expr const&, unsigned int, bool)'2
+79	4491	lean::add_inductive_fn::rec_info::rec_info(lean::add_inductive_fn::rec_info const&)
+79	6929	lean::elim_nested_inductive_fn::~elim_nested_inductive_fn()
+79	6006	lean::add_inductive_fn::init_elim_level()
+79	3713	lean_mk_inductive_val
+79	1343	lean::scoped_diagnostics::update(lean::environment const&) const
+79	15586	lean::add_inductive_fn::declare_inductive_types()
+79	790	lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul>::destroy_elements()
+79	237	lean::infer_implicit(lean::expr const&, bool)
+79	1817	lean::constant_info::constant_info(lean::recursor_val const&)
+79	5517	lean::add_inductive_fn::elim_only_at_universe_zero()
+79	109105	lean::add_inductive_fn::mk_rec_infos()
+79	3708	lean::inductive_type::inductive_type(lean::name const&, lean::expr const&, lean::list_ref<lean::pair_ref<lean::name, lean::expr> > const&)
+79	6259	lean::inductive_val::inductive_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, unsigned int, unsigned int, lean::list_ref<lean::name> const&, lean::list_ref<lean::name> const&, unsigned int, bool, bool, bool)
+79	8160	lean::add_inductive_fn::add_inductive_fn(lean::environment const&, lean::diagnostics*, lean::inductive_decl const&, unsigned int)
+79	23447	lean::environment::add_inductive(lean::declaration const&) const
+79	5640	lean::infer_implicit(lean::expr const&, unsigned int, bool)
+79	7016	lean::elim_nested_inductive_result::elim_nested_inductive_result(lean::name_generator const&, lean::buffer<lean::expr, 16ul> const&, lean::local_ctx const&, lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul> const&, lean::declaration const&)
+79	4233	lean::add_inductive_fn::operator()()
+79	4108	lean::list_ref<lean::inductive_type>::list_ref<lean::inductive_type const*>(lean::inductive_type const* const&, lean::inductive_type const* const&)
+79	15611	lean::add_inductive_fn::is_rec()
+79	1817	lean::constant_info::constant_info(lean::inductive_val const&)
+79	19443	lean::add_inductive_fn::declare_constructors()
+79	6532	lean::recursor_val::recursor_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::list_ref<lean::name> const&, unsigned int, unsigned int, unsigned int, unsigned int, lean::list_ref<lean::recursor_rule> const&, bool, bool)
+79	1998	lean::mk_inductive_decl(lean::list_ref<lean::name> const&, lean::nat const&, lean::list_ref<lean::inductive_type> const&, bool)
+79	5851	lean::list_ref<lean::recursor_rule>::list_ref<lean::recursor_rule const*>(lean::recursor_rule const* const&, lean::recursor_rule const* const&)
+79	474	lean::scoped_diagnostics::~scoped_diagnostics()
+79	5451	lean::elim_nested_inductive_fn::elim_nested_inductive_fn(lean::environment const&, lean::declaration const&)
+79	12045	lean::add_inductive_fn::~add_inductive_fn()
+79	45352	lean::elim_nested_inductive_fn::operator()()
+79	1896	lean_mk_inductive_decl
+79	2538	lean::add_inductive_fn::init_K_target()
+79	40932	lean::add_inductive_fn::is_reflexive()
+79	3713	lean_mk_recursor_val
+79	76846	lean::add_inductive_fn::mk_rec_rules(unsigned int, lean::buffer<lean::expr, 16ul> const&, lean::buffer<lean::expr, 16ul> const&, unsigned int&)
+79	28595	lean::add_inductive_fn::declare_recursors()
+79	53986	lean::add_inductive_fn::check_constructors()
+79	5386	lean::elim_nested_inductive_result::~elim_nested_inductive_result()
+79	31881	lean::add_inductive_fn::check_inductive_types()
+79	5851	lean::list_ref<lean::pair_ref<lean::name, lean::expr> >::list_ref<lean::pair_ref<lean::name, lean::expr> const*>(lean::pair_ref<lean::name, lean::expr> const* const&, lean::pair_ref<lean::name, lean::expr> const* const&)
+79	1366	lean::environment::check_duplicated_univ_params(lean::list_ref<lean::name>) const
+79	70763	lean::add_inductive_fn::check_recursors()
+71	1065	lean::mk_univ_param(lean::name const&)
+66	6611	lean::name::cmp_core(lean_object*, lean_object*)
+61	2379	lean::type_checker::cache_failure(lean::expr const&, lean::expr const&)
+60	720	lean::mk_bool_true()
+58	58	lean::mpz::mpz()
+55	880	lean::type_checker::try_eta_struct(lean::expr const&, lean::expr const&)'2
+55	2591	lean::type_checker::lazy_delta_proj_reduction(lean::expr&, lean::expr&, lean::name const&, lean::nat const&)'2
+47	329	lean::nat_le(lean_object*, lean_object*)
+46	936	lean_name_append_after
+41	697	lean::name::append_after(unsigned int) const
+41	738	lean_name_append_index_after
+40	920	lean::name::append_after(char const*) const
+33	1480	lean_nat_pow
+33	2123	lean::is_geq_core(lean::level, lean::level)'2
+33	528	lean::mpz::pow(unsigned int) const
+32	1792	lean_float_once_cold
+28	1064	lean::rb_tree<lean::name, lean::name_quick_cmp>::rotate_left(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+26	1300	lean_string_contains
+26	1456	lean_uint8_once_cold
+25	200	lean_float_of_bits
+21	1428	lean::rb_tree<lean::name, lean::name_quick_cmp>::flip_colors(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+18	36	lean::mk_level_zero()
+16	368	lean_array_fset
+16	385	lean::list<lean::expr>::~list()
+15	570	lean::rb_tree<lean::name, lean::name_quick_cmp>::rotate_right(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+15	840	lean_uint64_once_cold
+14	784	lean_float32_once_cold
+14	396	lean_nat_shiftl
+14	2060	lean::mk_nullary_cnstr(lean::environment const&, lean::expr const&, unsigned int)
+13	5304	lean::buffer<lean::expr, 16ul>::set_capacity(unsigned long)
+13	358	lean_cstr_to_nat
+13	104	lean_float32_of_bits
+13	26	lean::mpz::mpz(char const*)
+12	120	lean::nat_add(lean_object*, lean_object*)
+11	385	lean::mk_arrow(lean::expr const&, lean::expr const&)
+11	110	lean::list<lean::expr>::~list()'2
+11	616	lean_uint32_once_cold
+11	406	lean_register_external_class
+10	52	lean_initialize
+8	448	lean_usize_once_cold
+7	77	lean_task_pure
+7	392	lean_uint16_once_cold
+6	288	lean::mk_app(unsigned int, lean::expr const*)
+6	12	lean::mul2k(lean::mpz&, lean::mpz const&, unsigned int)
+6	6	lean::mpz::smod64() const
+6	270	lean::mpz::mod64() const
+5	426	lean::list<lean::expr>::list(std::initializer_list<lean::expr> const&)
+5	60	lean::mk_Prop()
+5	15	lean::register_name_generator_prefix(lean::name const&)
+5	524	lean::mk_app(lean::expr const&, lean::list<lean::expr> const&)
+4	352	lean_stream_of_handle
+4	8	lean_isize_of_big_int
+4	124	lean::quot_val::quot_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::quot_kind)
+4	72	lean::consume_io_result(lean_object*)
+4	120	lean_mk_quot_val
+4	92	lean::constant_info::constant_info(lean::quot_val const&)
+3	168	lean_uint16_once_cold'2
+3	63	lean_io_basemutex_new
+3	27	lean::check_uv(int, char const*)
+3	40	lean_mi_theap_cache_init
+3	6	lean::get_nat_has_add_name()
+3	63	lean::get_count_arg(lean::environment const&, lean::nat const&, char const*)
+3	168	lean_uint64_once_cold'2
+3	459	lean::type_checker::reduce_pow(lean::expr const&)
+3	237	lean::mk_app(lean::expr const&, lean::expr const&, lean::expr const&, lean::expr const&)
+3	168	lean_uint32_once_cold'2
+3	96	lean::declaration::is_unsafe() const
+3	3	lean::io_handle_foreach(void*, lean_object*)
+3	306	lean::environment::add_axiom(lean::declaration const&, bool) const
+3	186	lean::mk_app(lean::expr const&, lean::expr const&, lean::expr const&)
+3	3	lean::basemutex_foreach(void*, lean_object*)
+2	6	lean_float_of_nat
+2	6	lean::set_max_heartbeat(unsigned long)
+2	4	lean::get_nat_has_one_name()
+2	24	lean::name_generator::name_generator()
+2	112	lean_int_big_sub
+2	32	lean::lthread::lthread(std::__1::function<void ()> const&)
+2	154	lean::lthread::imp::imp(std::__1::function<void ()> const&)
+2	21	lean::nat_sub(lean_object*, lean_object*)
+2	27	lean::nat_mul(lean_object*, lean_object*)
+2	252	lean::environment::add_opaque(lean::declaration const&, bool) const
+2	726	lean::buffer<lean::level, 16ul>::set_capacity(unsigned long)
+2	42	lean::lthread::imp::_main(void*)
+2	150	lean::add_inductive_fn::check_positivity(lean::expr, lean::name const&, int)'2
+2	112	lean_uint8_once_cold'2
+2	39	lean::lthread::~lthread()
+2	30	lean::stack_guard::stack_guard()
+2	80	lean_int_big_neg
+2	24	lean::mpz::mpz(lean::mpz&&)
+2	14	lean_opaque_val_is_unsafe
+2	6	lean::get_max_heartbeat()
+2	4	lean_int64_of_big_int
+2	24	lean::mpz::operator-=(int)
+1	2	lean::get_and_name()
+1	1	lean::initialize_num()
+1	28	lean::initialize_name_generator()
+1	2	lean::div2k(lean::mpz&, lean::mpz const&, unsigned int)
+1	16	lean::name::mk_internal_unique_name()
+1	2	lean_internal_get_default_verbose
+1	7	lean::initialize_util_module()
+1	2	lean_internal_get_build_type
+1	8	lean::mpz::operator/=(lean::mpz const&)
+1	2	lean::mk_level_one()
+1	24	lean::set_print_fn(std::__1::function<void (std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::expr const&)> const&)
+1	2	lean::get_bool_true_name()
+1	24	lean_get_stdout
+1	29	lean::initialize_object()
+1	2	lean_max_small_nat
+1	19	lean::type_checker::is_def_eq(lean::expr const&, lean::expr const&)'2
+1	12	lean_finalize_task_manager
+1	47	lean::mk_axiom(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, bool)
+1	13	lean::initialize_name()
+1	2	lean_internal_get_believer_trust_level
+1	1	lean::initialize_constructions_module()
+1	65	lean::initialize_quot()
+1	1	lean::initialize_trace()
+1	2	lean::get_has_one_one_name()
+1	2	lean::get_bool_false_name()
+1	2	lean::get_and_intro_name()
+1	685	lean::initialize_library_util()
+1	7	lean::data_value::data_value(bool)
+1	1	lean_internal_get_hardware_concurrency
+1	37	lean::save_stack_info(bool)
+1	2	lean::get_char_name()
+1	24	lean::initialize_libuv_loop()
+1	1	lean::initialize_environment()
+1	19	lean::finalize_get_stream_current_stdout(void*)
+1	2	lean::get_bit1_name()
+1	51	lean::initialize_ir_interpreter()
+1	53	lean_nat_big_div
+1	34	lean_elab_environment_to_kernel_env
+1	63	lean_io_prim_handle_mk
+1	52	lean::initialize_bool()
+1	2	lean_internal_get_default_max_heartbeat
+1	2	lean_get_leanc_extra_flags
+1	50	lean_finalize_thread
+1	19	lean::initialize_mutex()
+1	2	lean::get_nat_has_zero_name()
+1	3	lean_array_mk
+1	30	lean::run_with_thread_stack(std::__1::function<void ()> const&)
+1	1444	lean::initialize_constants()
+1	3	lean::lthread::get_thread_stack_size()
+1	6	lean::io_handle_finalizer(void*)
+1	2	lean_level_mk_zero
+1	27	lean_list_to_array
+1	41	lean::register_thread_finalizer(void (*)(void*), void*)
+1	2	lean::get_bit0_name()
+1	1	lean_setup_args
+1	19	lean::event_loop_run_loop(lean::event_loop_t*)
+1	12	lean::initialize_dynlib()
+1	10	lean_mk_bool_data_value
+1	7	lean::initialize_libuv_tcp_socket()
+1	99	lean::register_option(lean::name const&, lean::name const&, lean::data_value_kind, char const*, char const*)
+1	38	lean::initialize_declaration()
+1	19	lean::mpz_to_nat_core(lean::mpz const&)
+1	2	lean::get_has_add_add_name()
+1	2	lean_system_platform_osx
+1	17	lean::initialize_time_task()
+1	2	lean::get_bool_name()
+1	7	lean::initialize_libuv_timer()
+1	81	lean::initialize_stack_overflow()
+1	49	lean_apply_5
+1	4	lean_task_get
+1	23	lean::initialize_constructions_util()
+1	2	lean_internal_get_default_max_memory
+1	48	lean_nat_big_shiftr
+1	2	lean_internal_is_multi_thread
+1	51	lean::initialize_expr()
+1	2	lean_system_platform_windows
+1	19	lean::init_default_print_fn()
+1	1	lean::initialize_process()
+1	2094	lean::environment::add_quot() const
+1	5	lean::initialize_library_core_module()
+1	27	lean::initialize_level()
+1	7	lean::initialize_libuv_signal()
+1	110	lean::initialize_local_ctx()
+1	27	lean::initialize_ascii()
+1	1	lean::initialize_formatter()
+1	2	lean::get_nat_name()
+1	2	lean_io_mark_end_initialization
+1	7	lean::initialize_libuv_udp_socket()
+1	70	lean_io_get_random_bytes
+1	2	lean_get_githash
+1	7	lean::environment::mark_quot_initialized()
+1	9	lean::initialize_thread()
+1	33	lean::is_geq(lean::level const&, lean::level const&)'2
+1	2	lean_closure_max_args
+1	1	lean::initialize_profiling()
+1	2	lean_system_platform_emscripten
+1	12	lean::stack_guard::~stack_guard()
+1	2	lean::get_and_left_name()
+1	2	lean::get_unit_unit_name()
+1	2	lean::get_int_name()
+1	6	lean_libuv_version
+1	35	lean::initialize_print()
+1	51	lean_nat_big_mod
+1	2	lean::get_and_right_name()
+1	30	lean_mk_axiom_val
+1	602	lean::initialize_type_checker()
+1	41	lean_run_main
+1	2	lean_internal_has_llvm_backend
+1	2	lean::get_true_name()
+1	63	lean::initialize_io()
+1	11	lean::initialize_kernel_module()
+1	2	lean::get_true_intro_name()
+1	8	lean::initialize_library_module()
+1	33	lean_init_task_manager
+1	2	lean_openssl_version
+1	8	lean::mpz::operator%=(lean::mpz const&)
+1	1	lean::initialize_alloc()
+1	19	lean_environment_mark_quot_init
+1	2	lean::get_unit_name()
+1	1	lean::initialize_runtime_module()
+1	23	lean_io_getenv
+1	338	lean::initialize_inductive()
+1	33	lean::task_manager::deactivate_task(lean_task*)
+1	2	lean_system_platform_linux
+1	1	lean::initialize_debug()
+1	29	lean::mk_data_value(lean::data_value_kind, char const*)
+1	59	lean::task_manager::~task_manager()
+1	49	lean::initialize_options()
+1	2	lean::get_has_zero_zero_name()
+1	2	lean_system_platform_nbits
+1	17	lean_big_uint64_to_nat
+1	30	lean_io_prim_handle_put_str

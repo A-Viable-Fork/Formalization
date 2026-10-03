@@ -1,0 +1,2272 @@
+# text symbols named lean::* or lean_* in libleanshared.so (nm -C), toolchain v4.35.0-rc3
+lean::(anonymous namespace)::readn(int, void*, unsigned long)
+lean::abort_on_panic()
+lean::abstract(lean::expr const&, lean::name const&)
+lean::abstract(lean::expr const&, unsigned int, lean::expr const*)
+lean::add_heartbeats(unsigned long)
+lean::add_inductive_fn::add_inductive_fn(lean::environment const&, lean::diagnostics*, lean::inductive_decl const&, unsigned int)
+lean::add_inductive_fn::check_constructors()
+lean::add_inductive_fn::check_inductive_types()
+lean::add_inductive_fn::check_positivity(lean::expr, lean::name const&, int)
+lean::add_inductive_fn::check_recursors()
+lean::add_inductive_fn::collect_minor_premises(lean::buffer<lean::expr, 16ul>&)
+lean::add_inductive_fn::declare_constructors()
+lean::add_inductive_fn::declare_inductive_types()
+lean::add_inductive_fn::declare_recursors()
+lean::add_inductive_fn::elim_only_at_universe_zero()
+lean::add_inductive_fn::get_I_indices(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+lean::add_inductive_fn::get_rec_levels()
+lean::add_inductive_fn::get_rec_lparams()
+lean::add_inductive_fn::has_ind_occ(lean::expr const&)
+lean::add_inductive_fn::init_K_target()
+lean::add_inductive_fn::init_elim_level()
+lean::add_inductive_fn::is_rec()
+lean::add_inductive_fn::is_rec_argument(lean::expr)
+lean::add_inductive_fn::is_reflexive()
+lean::add_inductive_fn::is_valid_ind_app(lean::expr const&, unsigned int)
+lean::add_inductive_fn::mk_local_decl_for(lean::expr const&)
+lean::add_inductive_fn::mk_rec_infos()
+lean::add_inductive_fn::mk_rec_rules(unsigned int, lean::buffer<lean::expr, 16ul> const&, lean::buffer<lean::expr, 16ul> const&, unsigned int&)
+lean::add_inductive_fn::operator()()
+lean::add_inductive_fn::rec_info::rec_info(lean::add_inductive_fn::rec_info const&)
+lean::add_inductive_fn::rec_info::~rec_info()
+lean::add_inductive_fn::~add_inductive_fn()
+lean::alloc_mpz(lean::mpz const&)
+lean::allocprof::allocprof(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, char const*)
+lean::allocprof::~allocprof()
+lean::already_declared_exception::already_declared_exception(lean::environment const&, lean::name const&)
+lean::already_declared_exception::~already_declared_exception()
+lean::app_type_mismatch_exception::app_type_mismatch_exception(lean::environment const&, lean::local_ctx const&, lean::expr const&, lean::expr const&, lean::expr const&)
+lean::app_type_mismatch_exception::~app_type_mismatch_exception()
+lean::apply_beta(lean::expr, unsigned int, lean::expr const*, bool, bool)
+lean::apply_beta_rec(lean::expr, unsigned int, unsigned int, lean::expr const*, bool, bool)
+lean::array_mk_empty()
+lean::array_ref<lean::pair_ref<lean::name, lean::object_ref> > lean::get_io_result<lean::array_ref<lean::pair_ref<lean::name, lean::object_ref> > >(lean_object*)
+lean::assertions_enabled()
+lean::assign_lmvar(lean::object_ref&, lean::name const&, lean::level const&)
+lean::async_callback(uv_async_s*)
+lean::axiom_val::axiom_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, bool)
+lean::axiom_val::is_unsafe() const
+lean::basemutex_finalizer(void*)
+lean::basemutex_foreach(void*, lean_object*)
+lean::baserecmutex_finalizer(void*)
+lean::baserecmutex_foreach(void*, lean_object*)
+lean::basesharedmutex_finalizer(void*)
+lean::basesharedmutex_foreach(void*, lean_object*)
+lean::binding_body_fresh(lean::expr const&, bool)
+lean::binding_info(lean::expr const&)
+lean::buffer<lean::add_inductive_fn::rec_info, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::add_inductive_fn::rec_info, 16ul>::~buffer()
+lean::buffer<lean::expr, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::expr, 16ul>::~buffer()
+lean::buffer<lean::inductive_type, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::inductive_type, 16ul>::~buffer()
+lean::buffer<lean::level, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::level, 16ul>::~buffer()
+lean::buffer<lean::name, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::name, 16ul>::~buffer()
+lean::buffer<lean::pair_ref<lean::name, lean::expr>, 16ul>::~buffer()
+lean::buffer<lean::recursor_rule, 16ul>::set_capacity(unsigned long)
+lean::buffer<lean::recursor_rule, 16ul>::~buffer()
+lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul>::destroy_elements()
+lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul>::set_capacity(unsigned long)
+lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul>::~buffer()
+lean::can_elim_to_type(lean::environment const&, lean::name const&)
+lean::cheap_beta_reduce(lean::expr const&)
+lean::check_constant_val(lean::environment const&, lean::constant_val const&, lean::type_checker&)
+lean::check_duplicated_univ_params(lean::environment const&, lean::list_ref<lean::name>)
+lean::check_heartbeat()
+lean::check_interrupted()
+lean::check_memory(char const*)
+lean::check_name(lean::environment const&, lean::name const&)
+lean::check_no_metavar_no_fvar(lean::environment const&, lean::name const&, lean::expr const&)
+lean::check_no_nested_aux(lean::environment const&, lean::name const&, lean::expr const&)
+lean::check_stack(char const*)
+lean::check_system(char const*, bool)
+lean::check_uv(int, char const*)
+lean::cleanup_name(lean::name const&)
+lean::cmp(lean::mpz const&, int)
+lean::cmp(lean::mpz const&, lean::mpz const&)
+lean::cmp(lean::mpz const&, unsigned int)
+lean::compactor_finalizer(void*)
+lean::compactor_foreach(void*, lean_object*)
+lean::compare(lean::reducibility_hints const&, lean::reducibility_hints const&)
+lean::condvar_finalizer(void*)
+lean::condvar_foreach(void*, lean_object*)
+lean::constant_info::constant_info()
+lean::constant_info::constant_info(lean::constructor_val const&)
+lean::constant_info::constant_info(lean::declaration const&)
+lean::constant_info::constant_info(lean::definition_val const&)
+lean::constant_info::constant_info(lean::inductive_val const&)
+lean::constant_info::constant_info(lean::quot_val const&)
+lean::constant_info::constant_info(lean::recursor_val const&)
+lean::constant_info::get_hints() const
+lean::constant_info::is_unsafe() const
+lean::constant_val::constant_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&)
+lean::constructor_val::constructor_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::name const&, unsigned int, unsigned int, unsigned int, bool)
+lean::constructor_val::is_unsafe() const
+lean::consume_auto_opt_param(lean::expr const&)
+lean::consume_io_result(lean_object*)
+lean::consume_type_annotations(lean::expr const&)
+lean::curry(void*, unsigned int, lean_object**)
+lean::data_value::data_value(bool)
+lean::data_value::get_bool() const
+lean::debuggable_exit()
+lean::dec(lean_object*)
+lean::dec_level(lean::level const&)
+lean::declaration::declaration()
+lean::declaration::is_unsafe() const
+lean::declaration_has_free_vars_exception::declaration_has_free_vars_exception(lean::environment const&, lean::name const&, lean::expr const&)
+lean::declaration_has_free_vars_exception::~declaration_has_free_vars_exception()
+lean::declaration_has_metavars_exception::declaration_has_metavars_exception(lean::environment const&, lean::name const&, lean::expr const&)
+lean::declaration_has_metavars_exception::~declaration_has_metavars_exception()
+lean::decode_uv_error_impl(int, int, lean_object*)
+lean::def_type_mismatch_exception::def_type_mismatch_exception(lean::environment const&, lean::local_ctx const&, lean::name const&, lean::expr const&, lean::expr const&)
+lean::def_type_mismatch_exception::~def_type_mismatch_exception()
+lean::definition_type_mismatch_exception::definition_type_mismatch_exception(lean::environment const&, lean::declaration const&, lean::expr const&)
+lean::definition_type_mismatch_exception::~definition_type_mismatch_exception()
+lean::definition_val::definition_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::reducibility_hints const&, lean::definition_safety, lean::list_ref<lean::name> const&)
+lean::definition_val::get_safety() const
+lean::delayed_assignment_mvar_id_pending(lean::object_ref const&)
+lean::delete_thread_finalizer_manager()
+lean::diagnostics::record_unfold(lean::name const&)
+lean::disable_debug(char const*)
+lean::display(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, __mpz_struct const*)
+lean::display_cumulative_profiling_times(std::__1::basic_ostream<char, std::__1::char_traits<char> >&)
+lean::display_name_core(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::name const&, bool, char const*)
+lean::div2k(lean::mpz&, lean::mpz const&, unsigned int)
+lean::dynlib_finalizer(void*)
+lean::elab_environment::add(lean::declaration const&, bool) const
+lean::elab_environment::to_kernel_env() const
+lean::elim_nested_inductive_fn::elim_nested_inductive_fn(lean::environment const&, lean::declaration const&)
+lean::elim_nested_inductive_fn::get_params(lean::expr, unsigned int, lean::local_ctx&, lean::buffer<lean::expr, 16ul>&)
+lean::elim_nested_inductive_fn::instantiate_pi_params(lean::expr, unsigned int, lean::expr const*)
+lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)
+lean::elim_nested_inductive_fn::mk_unique_name(lean::name const&)
+lean::elim_nested_inductive_fn::operator()()
+lean::elim_nested_inductive_fn::replace_if_nested(lean::local_ctx const&, lean::buffer<lean::expr, 16ul> const&, lean::expr const&)
+lean::elim_nested_inductive_fn::replace_params(lean::expr const&, lean::buffer<lean::expr, 16ul> const&)
+lean::elim_nested_inductive_fn::~elim_nested_inductive_fn()
+lean::elim_nested_inductive_result::elim_nested_inductive_result(lean::name_generator const&, lean::buffer<lean::expr, 16ul> const&, lean::local_ctx const&, lean::buffer<std::__1::pair<lean::expr, lean::name>, 16ul> const&, lean::declaration const&)
+lean::elim_nested_inductive_result::get_nested_if_aux_constructor(lean::environment const&, lean::name const&) const
+lean::elim_nested_inductive_result::restore_constructor_name(lean::environment const&, lean::name const&) const
+lean::elim_nested_inductive_result::restore_nested(lean::expr, lean::environment const&, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp> const&)
+lean::elim_nested_inductive_result::restore_nested(lean::expr, lean::environment const&, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp> const&)::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+lean::elim_nested_inductive_result::~elim_nested_inductive_result()
+lean::enable_assertions(bool)
+lean::enable_debug(char const*)
+lean::enable_debug_dialog(bool)
+lean::environment::add(lean::constant_info const&) const
+lean::environment::add(lean::declaration const&, bool) const
+lean::environment::add_axiom(lean::declaration const&, bool) const
+lean::environment::add_core(lean::constant_info const&)
+lean::environment::add_definition(lean::declaration const&, bool) const
+lean::environment::add_inductive(lean::declaration const&) const
+lean::environment::add_inductive(lean::declaration const&) const::$_0::operator()(lean::name const&) const
+lean::environment::add_mutual(lean::declaration const&, bool) const
+lean::environment::add_opaque(lean::declaration const&, bool) const
+lean::environment::add_quot() const
+lean::environment::add_theorem(lean::declaration const&, bool) const
+lean::environment::check_duplicated_univ_params(lean::list_ref<lean::name>) const
+lean::environment::check_name(lean::name const&) const
+lean::environment::find(lean::name const&) const
+lean::environment::for_each_constant(std::__1::function<void (lean::constant_info const&)> const&) const
+lean::environment::get(lean::name const&) const
+lean::environment::get_diag() const
+lean::environment::is_quot_initialized() const
+lean::environment::mark_quot_initialized()
+lean::environment::set_diag(lean::diagnostics const&) const
+lean::escaped::end() const
+lean::event_loop_init(lean::event_loop_t*)
+lean::event_loop_interrupt(lean::event_loop_t*)
+lean::event_loop_lock(lean::event_loop_t*)
+lean::event_loop_run_loop(lean::event_loop_t*)
+lean::event_loop_unlock(lean::event_loop_t*)
+lean::exception::exception(char const*)
+lean::exception::~exception()
+lean::exclude_profiling_time_from_current_task(std::__1::chrono::duration<double, std::__1::ratio<1l, 1l> >)
+lean::expand_eta_struct(lean::environment const&, lean::expr const&, lean::expr const&)
+lean::expr lean::local_ctx::mk_binding<false>(unsigned int, lean::expr const*, lean::expr const&, bool) const
+lean::expr lean::local_ctx::mk_binding<true>(unsigned int, lean::expr const*, lean::expr const&, bool) const
+lean::expr* std::__1::vector<lean::expr, std::__1::allocator<lean::expr> >::__emplace_back_slow_path[abi:nqe230100]<lean::expr const&>(lean::expr const&)
+lean::expr::expr()
+lean::expr::operator=(lean::expr const&)
+lean::expr::operator=(lean::expr&&)
+lean::expr_cmp_no_level_params::operator()(lean::expr const&, lean::expr const&) const
+lean::expr_eq_fn<false>::apply(lean::expr const&, lean::expr const&, bool)
+lean::expr_eq_fn<false>::check_cache(lean::expr const&, lean::expr const&)
+lean::expr_eq_fn<false>::~expr_eq_fn()
+lean::expr_eq_fn<true>::apply(lean::expr const&, lean::expr const&, bool)
+lean::expr_eq_fn<true>::check_cache(lean::expr const&, lean::expr const&)
+lean::expr_eq_fn<true>::~expr_eq_fn()
+lean::extract_dep_regions(lean_object*)
+lean::extract_mdata(lean::expr const&)
+lean::file_descriptor::~file_descriptor()
+lean::finalize()
+lean::finalize_alloc()
+lean::finalize_ascii()
+lean::finalize_bool()
+lean::finalize_constants()
+lean::finalize_constructions_module()
+lean::finalize_constructions_util()
+lean::finalize_debug()
+lean::finalize_declaration()
+lean::finalize_environment()
+lean::finalize_expr()
+lean::finalize_formatter()
+lean::finalize_get_stream_current_stderr(void*)
+lean::finalize_get_stream_current_stdin(void*)
+lean::finalize_get_stream_current_stdout(void*)
+lean::finalize_inductive()
+lean::finalize_io()
+lean::finalize_ir_interpreter()
+lean::finalize_kernel_module()
+lean::finalize_level()
+lean::finalize_library_core_module()
+lean::finalize_library_module()
+lean::finalize_library_util()
+lean::finalize_local_ctx()
+lean::finalize_mutex()
+lean::finalize_name()
+lean::finalize_name_generator()
+lean::finalize_num()
+lean::finalize_object()
+lean::finalize_openssl()
+lean::finalize_options()
+lean::finalize_print()
+lean::finalize_process()
+lean::finalize_profiling()
+lean::finalize_quot()
+lean::finalize_runtime_module()
+lean::finalize_stack_overflow()
+lean::finalize_thread()
+lean::finalize_time_task()
+lean::finalize_trace()
+lean::finalize_type_checker()
+lean::finalize_util_module()
+lean::find(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> >, lean::name const&)
+lean::find<lean::add_inductive_fn::has_ind_occ(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::add_inductive_fn::has_ind_occ(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+lean::find<lean::add_inductive_fn::is_rec()::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::add_inductive_fn::is_rec()::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+lean::find<lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1}>(lean::expr const&, lean::elim_nested_inductive_fn::is_nested_inductive_app(lean::expr const&)::{lambda(lean::expr const&, unsigned int)#1})::{lambda(lean::expr const&, unsigned int)#1}::operator()(lean::expr const&, unsigned int) const
+lean::fix_args(lean_object*, unsigned int, lean_object* const*)
+lean::fix_name(lean::name const&)
+lean::flet<lean::local_ctx>::~flet()
+lean::for_each(lean::expr const&, std::__1::function<bool (lean::expr const&)>&&)
+lean::for_each(lean::expr const&, std::__1::function<bool (lean::expr const&, unsigned int)>&&)
+lean::for_each_fn<false>::apply(lean::expr const&)
+lean::for_each_fn<false>::apply_fn(lean::expr const&)
+lean::for_each_fn<false>::~for_each_fn()
+lean::for_each_fn<true>::apply(lean::expr const&)
+lean::for_each_fn<true>::~for_each_fn()
+lean::for_each_level_fn::apply(lean::level const&)
+lean::for_each_offset_fn::apply(lean::expr const&, unsigned int)
+lean::for_each_offset_fn::~for_each_offset_fn()
+lean::function_expected_exception::function_expected_exception(lean::environment const&, lean::local_ctx const&, lean::expr const&)
+lean::function_expected_exception::~function_expected_exception()
+lean::fvar_subst_entry::~fvar_subst_entry()
+lean::gcd(lean::mpz&, lean::mpz const&, lean::mpz const&)
+lean::get_absurd_name()
+lean::get_all_inductive_names(lean::buffer<lean::inductive_type, 16ul> const&)
+lean::get_allocated_memory()
+lean::get_and_cases_on_name()
+lean::get_and_intro_name()
+lean::get_and_left_name()
+lean::get_and_name()
+lean::get_and_rec_name()
+lean::get_and_right_name()
+lean::get_app_args(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+lean::get_app_args_at_most(lean::expr const&, unsigned int, lean::buffer<lean::expr, 16ul>&)
+lean::get_app_fn(lean::expr const&)
+lean::get_app_num_args(lean::expr const&)
+lean::get_app_rev_args(lean::expr const&, lean::buffer<lean::expr, 16ul>&)
+lean::get_arity(lean::expr)
+lean::get_array_name()
+lean::get_array_sz_name()
+lean::get_array_to_list_name()
+lean::get_auto_param_name()
+lean::get_available_stack_size()
+lean::get_binary_op(lean::expr const&)
+lean::get_binary_op(lean::expr const&, lean::expr&, lean::expr&)
+lean::get_bit0_name()
+lean::get_bit1_name()
+lean::get_bool(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&)
+lean::get_bool_cases_on_name()
+lean::get_bool_false_name()
+lean::get_bool_name()
+lean::get_bool_true_name()
+lean::get_byte_array_data_name()
+lean::get_byte_array_name()
+lean::get_cast_name()
+lean::get_char_name()
+lean::get_congr_arg_name()
+lean::get_constructor_idx(lean::environment const&, lean::name const&)
+lean::get_constructor_inductive_type(lean::environment const&, lean::name const&)
+lean::get_constructor_names(lean::environment const&, lean::name const&, lean::buffer<lean::name, 16ul>&)
+lean::get_constructor_relevant_fields(lean::environment const&, lean::name const&, lean::buffer<bool, 16ul>&)
+lean::get_count_arg(lean::environment const&, lean::nat const&, char const*)
+lean::get_current_rss()
+lean::get_datatype_level(lean::environment const&, lean::expr const&)
+lean::get_decidable_decide_name()
+lean::get_decidable_is_false_name()
+lean::get_decidable_is_true_name()
+lean::get_decidable_name()
+lean::get_dep_cases_on(lean::environment const&, lean::name const&)
+lean::get_dep_recursor(lean::environment const&, lean::name const&)
+lean::get_depth(lean::level const&)
+lean::get_dummy()
+lean::get_empty_cases_on_name()
+lean::get_empty_name()
+lean::get_empty_rec_name()
+lean::get_eq_cases_on_name()
+lean::get_eq_name()
+lean::get_eq_ndrec_name()
+lean::get_eq_rec_name()
+lean::get_eq_rec_on_name()
+lean::get_eq_refl_name()
+lean::get_eq_subst_name()
+lean::get_eq_symm_name()
+lean::get_eq_trans_name()
+lean::get_exists_name()
+lean::get_false_cases_on_name()
+lean::get_false_name()
+lean::get_false_rec_name()
+lean::get_float32_name()
+lean::get_float_array_data_name()
+lean::get_float_array_name()
+lean::get_float_name()
+lean::get_has_add_add_name()
+lean::get_has_neg_neg_name()
+lean::get_has_of_nat_of_nat_name()
+lean::get_has_one_one_name()
+lean::get_has_zero_zero_name()
+lean::get_heq_name()
+lean::get_heq_refl_name()
+lean::get_iff_name()
+lean::get_iff_refl_name()
+lean::get_init_fn_name_for(lean::elab_environment const&, lean::name const&)
+lean::get_inline_name()
+lean::get_int_dec_lt_name()
+lean::get_int_name()
+lean::get_int_nat_abs_name()
+lean::get_int_of_nat_name()
+lean::get_io_name()
+lean::get_ite_name()
+lean::get_lc_proof_name()
+lean::get_lc_unreachable_name()
+lean::get_list_name()
+lean::get_loaded_libs()
+lean::get_loaded_libs()::$_1::__invoke(dl_phdr_info*, unsigned long, void*)
+lean::get_loose_bvar_range(lean::expr const&)
+lean::get_max_heartbeat()
+lean::get_max_memory_opt_name()
+lean::get_max_rec_depth()
+lean::get_mut_quot_name()
+lean::get_name(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&)
+lean::get_nat(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&)
+lean::get_nat_add_name()
+lean::get_nat_dec_eq_name()
+lean::get_nat_has_add_name()
+lean::get_nat_has_one_name()
+lean::get_nat_has_zero_name()
+lean::get_nat_name()
+lean::get_nat_sub_name()
+lean::get_nat_succ_name()
+lean::get_nat_zero_name()
+lean::get_ne_name()
+lean::get_not_name()
+lean::get_num_constructors(lean::environment const&, lean::name const&)
+lean::get_num_heartbeats()
+lean::get_opt_param_name()
+lean::get_option_declarations()
+lean::get_option_overrides()
+lean::get_or_name()
+lean::get_panic_name()
+lean::get_peak_rss()
+lean::get_pprod_fst_name()
+lean::get_pprod_mk_name()
+lean::get_pprod_name()
+lean::get_pprod_snd_name()
+lean::get_profiler(lean::options const&)
+lean::get_profiling_threshold(lean::options const&)
+lean::get_propext_name()
+lean::get_punit_name()
+lean::get_punit_unit_name()
+lean::get_quot_lift_name()
+lean::get_quot_mk_name()
+lean::get_rec_rule_for(lean::recursor_val const&, lean::expr const&)
+lean::get_shell_num_threads(lean::object_ref const&)
+lean::get_shell_profiler(lean::object_ref const&)
+lean::get_shell_run(lean::object_ref const&)
+lean::get_short_version_string()
+lean::get_sorry_ax_name()
+lean::get_stack_size(bool)
+lean::get_string(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&)
+lean::get_string_data_name()
+lean::get_string_name()
+lean::get_subsingleton_elim_name()
+lean::get_task_name()
+lean::get_thunk_get_name()
+lean::get_thunk_mk_name()
+lean::get_thunk_name()
+lean::get_timeout_opt_name()
+lean::get_true_intro_name()
+lean::get_true_name()
+lean::get_uint16_name()
+lean::get_uint32_name()
+lean::get_uint64_name()
+lean::get_uint8_name()
+lean::get_undef_param(lean::level const&, lean::list_ref<lean::name> const&)
+lean::get_unit_name()
+lean::get_unit_unit_name()
+lean::get_used_stack_size()
+lean::get_usize_name()
+lean::get_utf8_first_byte_opt(unsigned char)
+lean::get_utf8_last_char(char const*)
+lean::get_utf8_size(unsigned char)
+lean::get_verbose(lean::options const&)
+lean::get_verbose_opt_name()
+lean::handle_signal_event(uv_signal_s*, int)
+lean::handle_timer_event(uv_timer_s*)
+lean::has_and_decls(lean::environment const&)
+lean::has_constructor(lean::environment const&, lean::name const&, lean::name const&, unsigned int)
+lean::has_eq_decls(lean::environment const&)
+lean::has_expr_metavar_strict(lean::expr const&)
+lean::has_expr_mvar_core(lean::expr const&)
+lean::has_fvar_core(lean::expr const&)
+lean::has_heq_decls(lean::environment const&)
+lean::has_loose_bvar(lean::expr const&, unsigned int)
+lean::has_loose_bvars_in_domain(lean::expr const&, unsigned int, bool)
+lean::has_mvar(lean::level const&)
+lean::has_mvar(lean::list_ref<lean::level> const&)
+lean::has_no_block_profiling_task()
+lean::has_param(lean::level const&)
+lean::has_param(lean::list_ref<lean::level> const&)
+lean::has_pprod_decls(lean::environment const&)
+lean::has_punit_decls(lean::environment const&)
+lean::has_univ_mvar_core(lean::expr const&)
+lean::has_univ_param(lean::expr const&)
+lean::has_violations()
+lean::hash(lean::level const&)
+lean::hash_core(lean::expr const&)
+lean::hash_str(unsigned long, unsigned char const*, unsigned long)
+lean::hashmap_foreach(lean_object*, std::__1::function<void (lean_object*, lean_object*)> const&)
+lean::head_beta_reduce(lean::expr const&)
+lean::heartbeat_exception::what() const
+lean::heartbeat_exception::~heartbeat_exception()
+lean::in_thread_finalization()
+lean::inc_heartbeat()
+lean::inductive_decl::is_unsafe() const
+lean::inductive_type::inductive_type(lean::name const&, lean::expr const&, lean::list_ref<lean::pair_ref<lean::name, lean::expr> > const&)
+lean::inductive_val::inductive_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, unsigned int, unsigned int, lean::list_ref<lean::name> const&, lean::list_ref<lean::name> const&, unsigned int, bool, bool, bool)
+lean::inductive_val::is_rec() const
+lean::inductive_val::is_reflexive() const
+lean::inductive_val::is_unsafe() const
+lean::infer_implicit(lean::expr const&, bool)
+lean::infer_implicit(lean::expr const&, unsigned int, bool)
+lean::infer_implicit_params(lean::expr const&, unsigned int, lean::implicit_infer_kind)
+lean::init_default_print_fn()
+lean::init_search_path()
+lean::initialize_alloc()
+lean::initialize_ascii()
+lean::initialize_bool()
+lean::initialize_constants()
+lean::initialize_constructions_module()
+lean::initialize_constructions_util()
+lean::initialize_debug()
+lean::initialize_declaration()
+lean::initialize_dynlib()
+lean::initialize_environment()
+lean::initialize_expr()
+lean::initialize_formatter()
+lean::initialize_inductive()
+lean::initialize_io()
+lean::initialize_ir_interpreter()
+lean::initialize_kernel_module()
+lean::initialize_level()
+lean::initialize_library_core_module()
+lean::initialize_library_module()
+lean::initialize_library_util()
+lean::initialize_libuv_loop()
+lean::initialize_libuv_signal()
+lean::initialize_libuv_signal()::$_0::__invoke(void*, lean_object*)
+lean::initialize_libuv_tcp_socket()
+lean::initialize_libuv_tcp_socket()::$_0::__invoke(void*, lean_object*)
+lean::initialize_libuv_timer()
+lean::initialize_libuv_timer()::$_0::__invoke(void*, lean_object*)
+lean::initialize_libuv_udp_socket()
+lean::initialize_libuv_udp_socket()::$_0::__invoke(void*, lean_object*)
+lean::initialize_local_ctx()
+lean::initialize_mutex()
+lean::initialize_name()
+lean::initialize_name_generator()
+lean::initialize_num()
+lean::initialize_object()
+lean::initialize_openssl()
+lean::initialize_options()
+lean::initialize_print()
+lean::initialize_process()
+lean::initialize_profiling()
+lean::initialize_quot()
+lean::initialize_runtime_module()
+lean::initialize_stack_overflow()
+lean::initialize_thread()
+lean::initialize_time_task()
+lean::initialize_trace()
+lean::initialize_type_checker()
+lean::initialize_util_module()
+lean::initializer::initializer()
+lean::initializer::~initializer()
+lean::insert(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&, lean::data_value const&)
+lean::instantiate(lean::expr const&, lean::expr const&)
+lean::instantiate(lean::expr const&, std::initializer_list<lean::expr> const&)
+lean::instantiate(lean::expr const&, unsigned int, lean::expr const&)
+lean::instantiate(lean::expr const&, unsigned int, lean::expr const*)
+lean::instantiate(lean::expr const&, unsigned int, unsigned int, lean::expr const*)
+lean::instantiate(lean::level const&, lean::list_ref<lean::name> const&, lean::list_ref<lean::level> const&)
+lean::instantiate(lean::level const&, lean::list_ref<lean::name> const&, lean::list_ref<lean::level> const&)::$_0::~$_0()
+lean::instantiate_delayed_fn::get_assignment(lean::name const&)
+lean::instantiate_delayed_fn::instantiate_delayed_fn(lean::object_ref&)
+lean::instantiate_delayed_fn::is_resolvable_expr(lean::expr const&)
+lean::instantiate_delayed_fn::is_resolvable_expr_core(lean::expr const&)
+lean::instantiate_delayed_fn::is_resolvable_pending(lean::name const&)
+lean::instantiate_delayed_fn::visit(lean::expr const&)
+lean::instantiate_delayed_fn::visit_app(lean::expr const&)
+lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)
+lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry* std::__1::vector<lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry, std::__1::allocator<lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry> >::__emplace_back_slow_path[abi:nqe230100]<lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry>(lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry&&)
+lean::instantiate_delayed_fn::visit_delayed(lean::array_ref<lean::expr> const&, lean::name const&, lean::expr const&)::saved_entry::~saved_entry()
+lean::instantiate_delayed_fn::visit_fvar(lean::expr const&)
+lean::instantiate_delayed_fn::visit_nonmvar_app(lean::expr const&)
+lean::instantiate_delayed_fn::~instantiate_delayed_fn()
+lean::instantiate_direct_fn::get_assignment(lean::name const&)
+lean::instantiate_direct_fn::visit(lean::expr const&)
+lean::instantiate_direct_fn::visit_app(lean::expr const&)
+lean::instantiate_direct_fn::visit_app_beta(lean::expr const&, lean::expr const&)
+lean::instantiate_direct_fn::visit_mvar(lean::expr const&)
+lean::instantiate_direct_fn::visit_nonmvar_app(lean::expr const&)
+lean::instantiate_direct_fn::~instantiate_direct_fn()
+lean::instantiate_lmvars_all_fn::visit(lean::level const&)
+lean::instantiate_lmvars_all_fn::~instantiate_lmvars_all_fn()
+lean::instantiate_lparam(lean::expr const&, lean::name const&, lean::level const&)
+lean::instantiate_lparams(lean::expr const&, lean::list_ref<lean::name> const&, lean::list_ref<lean::level> const&)
+lean::instantiate_rev(lean::expr const&, unsigned int, lean::expr const*)
+lean::instantiate_type_lparams(lean::constant_info const&, lean::list_ref<lean::level> const&)
+lean::instantiate_value_lparams(lean::constant_info const&, lean::list_ref<lean::level> const&)
+lean::interrupted::what() const
+lean::interrupted::~interrupted()
+lean::invalid_proj_exception::invalid_proj_exception(lean::environment const&, lean::local_ctx const&, lean::expr const&)
+lean::invalid_proj_exception::~invalid_proj_exception()
+lean::invoke_debugger()
+lean::io_eprintln(lean_object*)
+lean::io_handle_finalizer(void*)
+lean::io_handle_foreach(void*, lean_object*)
+lean::io_result_mk_error(char const*)
+lean::io_result_mk_error(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::io_wrap_handle(_IO_FILE*)
+lean::ir::alt_core_ctor_cont(lean::object_ref const&)
+lean::ir::alt_core_ctor_info(lean::object_ref const&)
+lean::ir::alt_core_default_cont(lean::object_ref const&)
+lean::ir::alt_core_tag(lean::object_ref const&)
+lean::ir::arg_is_irrelevant(lean::object_ref const&)
+lean::ir::arg_var_id(lean::object_ref const&)
+lean::ir::box_t(lean::ir::value, lean::ir::type)
+lean::ir::cnstr_get_type(lean::object_ref const&, unsigned int)
+lean::ir::ctor_info_name(lean::object_ref const&)
+lean::ir::ctor_info_size(lean::object_ref const&)
+lean::ir::ctor_info_ssize(lean::object_ref const&)
+lean::ir::ctor_info_tag(lean::object_ref const&)
+lean::ir::ctor_info_usize(lean::object_ref const&)
+lean::ir::decl_fun_body(lean::object_ref const&)
+lean::ir::decl_fun_id(lean::object_ref const&)
+lean::ir::decl_params(lean::object_ref const&)
+lean::ir::decl_tag(lean::object_ref const&)
+lean::ir::decl_type(lean::object_ref const&)
+lean::ir::expr_ap_args(lean::object_ref const&)
+lean::ir::expr_ap_fun(lean::object_ref const&)
+lean::ir::expr_box_obj(lean::object_ref const&)
+lean::ir::expr_box_type(lean::object_ref const&)
+lean::ir::expr_ctor_args(lean::object_ref const&)
+lean::ir::expr_ctor_info(lean::object_ref const&)
+lean::ir::expr_fap_args(lean::object_ref const&)
+lean::ir::expr_fap_fun(lean::object_ref const&)
+lean::ir::expr_is_shared_obj(lean::object_ref const&)
+lean::ir::expr_is_tagged_ptr_obj(lean::object_ref const&)
+lean::ir::expr_lit_val(lean::object_ref const&)
+lean::ir::expr_pap_args(lean::object_ref const&)
+lean::ir::expr_pap_fun(lean::object_ref const&)
+lean::ir::expr_proj_idx(lean::object_ref const&)
+lean::ir::expr_proj_obj(lean::object_ref const&)
+lean::ir::expr_reset_num_objs(lean::object_ref const&)
+lean::ir::expr_reset_obj(lean::object_ref const&)
+lean::ir::expr_reuse_args(lean::object_ref const&)
+lean::ir::expr_reuse_ctor(lean::object_ref const&)
+lean::ir::expr_reuse_obj(lean::object_ref const&)
+lean::ir::expr_reuse_update_header(lean::object_ref const&)
+lean::ir::expr_sproj_idx(lean::object_ref const&)
+lean::ir::expr_sproj_obj(lean::object_ref const&)
+lean::ir::expr_sproj_offset(lean::object_ref const&)
+lean::ir::expr_tag(lean::object_ref const&)
+lean::ir::expr_unbox_obj(lean::object_ref const&)
+lean::ir::expr_uproj_idx(lean::object_ref const&)
+lean::ir::expr_uproj_obj(lean::object_ref const&)
+lean::ir::find_ir_decl(lean::elab_environment const&, lean::name const&)
+lean::ir::find_ir_decl_boxed(lean::elab_environment const&, lean::name const&)
+lean::ir::fn_body_case_alts(lean::object_ref const&)
+lean::ir::fn_body_case_tid(lean::object_ref const&)
+lean::ir::fn_body_case_var(lean::object_ref const&)
+lean::ir::fn_body_case_var_type(lean::object_ref const&)
+lean::ir::fn_body_dec_cont(lean::object_ref const&)
+lean::ir::fn_body_dec_maybe_scalar(lean::object_ref const&)
+lean::ir::fn_body_dec_val(lean::object_ref const&)
+lean::ir::fn_body_dec_var(lean::object_ref const&)
+lean::ir::fn_body_del_cont(lean::object_ref const&)
+lean::ir::fn_body_del_var(lean::object_ref const&)
+lean::ir::fn_body_inc_cont(lean::object_ref const&)
+lean::ir::fn_body_inc_maybe_scalar(lean::object_ref const&)
+lean::ir::fn_body_inc_val(lean::object_ref const&)
+lean::ir::fn_body_inc_var(lean::object_ref const&)
+lean::ir::fn_body_jdecl_body(lean::object_ref const&)
+lean::ir::fn_body_jdecl_cont(lean::object_ref const&)
+lean::ir::fn_body_jdecl_id(lean::object_ref const&)
+lean::ir::fn_body_jdecl_params(lean::object_ref const&)
+lean::ir::fn_body_jmp_args(lean::object_ref const&)
+lean::ir::fn_body_jmp_jp(lean::object_ref const&)
+lean::ir::fn_body_ret_arg(lean::object_ref const&)
+lean::ir::fn_body_set_arg(lean::object_ref const&)
+lean::ir::fn_body_set_cont(lean::object_ref const&)
+lean::ir::fn_body_set_idx(lean::object_ref const&)
+lean::ir::fn_body_set_tag_cidx(lean::object_ref const&)
+lean::ir::fn_body_set_tag_cont(lean::object_ref const&)
+lean::ir::fn_body_set_tag_var(lean::object_ref const&)
+lean::ir::fn_body_set_var(lean::object_ref const&)
+lean::ir::fn_body_sset_cont(lean::object_ref const&)
+lean::ir::fn_body_sset_idx(lean::object_ref const&)
+lean::ir::fn_body_sset_offset(lean::object_ref const&)
+lean::ir::fn_body_sset_source(lean::object_ref const&)
+lean::ir::fn_body_sset_target(lean::object_ref const&)
+lean::ir::fn_body_sset_type(lean::object_ref const&)
+lean::ir::fn_body_tag(lean::object_ref const&)
+lean::ir::fn_body_uset_cont(lean::object_ref const&)
+lean::ir::fn_body_uset_idx(lean::object_ref const&)
+lean::ir::fn_body_uset_source(lean::object_ref const&)
+lean::ir::fn_body_uset_target(lean::object_ref const&)
+lean::ir::fn_body_vdecl_cont(lean::object_ref const&)
+lean::ir::fn_body_vdecl_expr(lean::object_ref const&)
+lean::ir::fn_body_vdecl_type(lean::object_ref const&)
+lean::ir::fn_body_vdecl_var(lean::object_ref const&)
+lean::ir::format_fn_body_head(lean::object_ref const&)
+lean::ir::get_export_name_for(lean::elab_environment const&, lean::name const&)
+lean::ir::get_regular_init_fn_name_for(lean::elab_environment const&, lean::name const&)
+lean::ir::get_sorry_dep(lean::elab_environment const&, lean::name const&)
+lean::ir::get_symbol_stem(lean::elab_environment const&, lean::name const&)
+lean::ir::interpreter::alloc_ctor(lean::object_ref const&, lean::array_ref<lean::object_ref> const&)
+lean::ir::interpreter::call(lean::name const&, lean::array_ref<lean::object_ref> const&)
+lean::ir::interpreter::call_boxed(lean::name const&, unsigned int, lean_object**)
+lean::ir::interpreter::check_system()
+lean::ir::interpreter::eval_body(lean::object_ref const&)
+lean::ir::interpreter::eval_expr(lean::object_ref const&, lean::ir::type)
+lean::ir::interpreter::frame* std::__1::vector<lean::ir::interpreter::frame, std::__1::allocator<lean::ir::interpreter::frame> >::__emplace_back_slow_path[abi:nqe230100]<lean::name const&, unsigned long&, unsigned long>(lean::name const&, unsigned long&, unsigned long&&)
+lean::ir::interpreter::get_decl(lean::name const&)
+lean::ir::interpreter::interpreter(lean::elab_environment const&, lean::options const&)
+lean::ir::interpreter::load(lean::name const&, lean::ir::type)
+lean::ir::interpreter::lookup_symbol(lean::name const&)
+lean::ir::interpreter::mk_stub_closure(lean::object_ref const&, unsigned int, lean_object**)
+lean::ir::interpreter::run_init(lean::name const&, lean::name const&)
+lean::ir::interpreter::run_main(lean::list_ref<lean::string_ref> const&)
+lean::ir::interpreter::stub_10_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_11_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_12_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_13_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_14_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_15_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_16_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_1_aux(lean_object*)
+lean::ir::interpreter::stub_2_aux(lean_object*, lean_object*)
+lean::ir::interpreter::stub_3_aux(lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_4_aux(lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_5_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_6_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_7_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_8_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_9_aux(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*)
+lean::ir::interpreter::stub_m(lean_object**)
+lean::ir::interpreter::stub_m_aux(lean_object**)
+lean::ir::interpreter::symbol_cache_entry::~symbol_cache_entry()
+lean::ir::interpreter::~interpreter()
+lean::ir::lit_val_num(lean::object_ref const&)
+lean::ir::lit_val_str(lean::object_ref const&)
+lean::ir::lit_val_tag(lean::object_ref const&)
+lean::ir::lookup_symbol_in_cur_exe(char const*)
+lean::ir::mk_mangled_boxed_name(lean::string_ref const&)
+lean::ir::param_borrow(lean::object_ref const&)
+lean::ir::param_type(lean::object_ref const&)
+lean::ir::param_var(lean::object_ref const&)
+lean::ir::print_value(lean::tout const&, lean::ir::value const&, lean::ir::type)
+lean::ir::print_value(lean::tout&, lean::ir::value const&, lean::ir::type)
+lean::ir::run_boxed(lean::elab_environment const&, lean::options const&, lean::name const&, unsigned int, lean_object**)
+lean::ir::run_main(lean::elab_environment const&, lean::options const&, lean::list_ref<lean::string_ref> const&)
+lean::ir::to_type(lean_object*)
+lean::ir::unbox_t(lean_object*, lean::ir::type)
+lean::is_and(lean::expr const&)
+lean::is_and(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_app_of(lean::expr const&, lean::name const&)
+lean::is_app_of(lean::expr const&, lean::name const&, unsigned int)
+lean::is_arrow(lean::expr const&)
+lean::is_atomic(lean::expr const&)
+lean::is_auto_param(lean::expr const&)
+lean::is_bi_equal(lean::expr const&, lean::expr const&)
+lean::is_bit0(lean::expr const&)
+lean::is_bit1(lean::expr const&)
+lean::is_const_app(lean::expr const&, lean::name const&, unsigned int)
+lean::is_constructor(lean::environment const&, lean::name const&)
+lean::is_constructor_app(lean::environment const&, lean::expr const&)
+lean::is_constructor_app_ext(lean::environment const&, lean::expr const&)
+lean::is_debug_enabled(char const*)
+lean::is_default_var_name(lean::name const&)
+lean::is_empty(lean::expr const&)
+lean::is_eq(lean::expr const&)
+lean::is_eq(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_eq(lean::expr const&, lean::expr&, lean::expr&, lean::expr&)
+lean::is_eq_a_a(lean::expr const&)
+lean::is_eq_ndrec(lean::expr const&)
+lean::is_eq_ndrec_core(lean::expr const&)
+lean::is_eq_rec(lean::expr const&)
+lean::is_equal(lean::expr const&, lean::expr const&)
+lean::is_equivalent(lean::level const&, lean::level const&)
+lean::is_exists(lean::expr const&)
+lean::is_exists(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_explicit(lean::level const&)
+lean::is_false(lean::expr const&)
+lean::is_geq(lean::level const&, lean::level const&)
+lean::is_geq_core(lean::level, lean::level)
+lean::is_greek_unicode(unsigned int)
+lean::is_head_beta(lean::expr const&)
+lean::is_heq(lean::expr const&)
+lean::is_heq(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_heq(lean::expr const&, lean::expr&, lean::expr&, lean::expr&, lean::expr&)
+lean::is_id_first(unsigned char const*, unsigned char const*)
+lean::is_id_rest(unsigned char const*, unsigned char const*)
+lean::is_iff(lean::expr const&)
+lean::is_iff(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_inductive(lean::environment const&, lean::name const&)
+lean::is_inductive_predicate(lean::environment const&, lean::name const&)
+lean::is_int_type(lean::expr const&)
+lean::is_internal_name(lean::name const&)
+lean::is_ite(lean::expr const&)
+lean::is_ite(lean::expr const&, lean::expr&, lean::expr&, lean::expr&, lean::expr&, lean::expr&)
+lean::is_let_fvar(lean::local_ctx const&, lean::expr const&)
+lean::is_letter_like_unicode(unsigned int)
+lean::is_lt(lean::expr const&, lean::expr const&, bool, lean::local_ctx const*)
+lean::is_lt(lean::level const&, lean::level const&, bool)
+lean::is_lt(lean::list_ref<lean::level> const&, lean::list_ref<lean::level> const&, bool)
+lean::is_lt_no_level_params(lean::expr const&, lean::expr const&)
+lean::is_lt_no_level_params(lean::level const&, lean::level const&)
+lean::is_lt_no_level_params(lean::list_ref<lean::level> const&, lean::list_ref<lean::level> const&)
+lean::is_nat_succ(lean::expr const&)
+lean::is_nat_type(lean::expr const&)
+lean::is_neg(lean::expr const&)
+lean::is_non_rec_structure(lean::environment const&, lean::name const&)
+lean::is_norm_lt(lean::level const&, lean::level const&)
+lean::is_not(lean::expr const&, lean::expr&)
+lean::is_not_or_ne(lean::expr const&, lean::expr&)
+lean::is_not_zero(lean::level const&)
+lean::is_num(lean::expr const&)
+lean::is_num(lean::expr const&, bool)
+lean::is_num_leaf_constant(lean::name const&)
+lean::is_numeral_const_name(lean::name const&)
+lean::is_numerical_name(lean::name)
+lean::is_of_nat(lean::expr const&)
+lean::is_one(lean::expr const&)
+lean::is_one(lean::level const&)
+lean::is_optional_param(lean::expr const&)
+lean::is_or(lean::expr const&)
+lean::is_or(lean::expr const&, lean::expr&, lean::expr&)
+lean::is_part_of(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, lean::name)
+lean::is_prefix_of(lean::name const&, lean::name const&)
+lean::is_recursor(lean::environment const&, lean::name const&)
+lean::is_safe_ascii(char const*)
+lean::is_safe_ascii(char const*, unsigned long)
+lean::is_safe_ascii(char)
+lean::is_safe_ascii_str(char const*, unsigned long)
+lean::is_signed_num(lean::expr const&)
+lean::is_sub_script_alnum_unicode(unsigned int)
+lean::is_trace_class_enabled(lean::name const&)
+lean::is_true(lean::expr const&)
+lean::is_used_name(lean::expr const&, lean::name const&)
+lean::is_utf8_next(unsigned char)
+lean::is_within_stack_guard(void*)
+lean::is_zero(lean::expr const&)
+lean::kernel_exception::kernel_exception(lean::environment const&, char const*)
+lean::kernel_exception::kernel_exception(lean::environment const&, lean::sstream const&)
+lean::kernel_exception::~kernel_exception()
+lean::kernel_exception_with_lctx::~kernel_exception_with_lctx()
+lean::lean_del_core_other(lean_object*, unsigned char, lean_object*)
+lean::lean_expr_instantiate_core(lean_object*, unsigned long, lean_object**)
+lean::lean_expr_instantiate_rev_core(lean_object*, unsigned long, lean_object**)
+lean::lean_in6_addr_to_ipv6_addr(in6_addr const*)
+lean::lean_in_addr_storage_to_ip_addr(short, lean::in_addr_storage*)
+lean::lean_in_addr_to_ipv4_addr(in_addr const*)
+lean::lean_io_as_task_fn(lean_object*, lean_object*)
+lean::lean_io_bind_task_fn(lean_object*, lean_object*)
+lean::lean_ip_addr_ntop(lean_object*, char*, unsigned long)
+lean::lean_ip_addr_to_in_addr_storage(lean_object*, int*, lean::in_addr_storage*)
+lean::lean_ipv4_addr_to_in_addr(lean_object*, in_addr*)
+lean::lean_ipv6_addr_to_in6_addr(lean_object*, in6_addr*)
+lean::lean_mk_socketaddress(lean_object*, unsigned short)
+lean::lean_mk_string_lossy_recover(char const*, unsigned long, unsigned long, unsigned long)
+lean::lean_nat_to_size_t(lean_object*)
+lean::lean_panic_impl(char const*, unsigned long, bool)
+lean::lean_phys_addr_to_mac_addr(char*)
+lean::lean_promise_new()
+lean::lean_promise_resolve(lean_object*, lean_object*)
+lean::lean_promise_resolve_with_code(int, lean_object*)
+lean::lean_slice_base(lean_object*)
+lean::lean_slice_size(lean_object*)
+lean::lean_sockaddr_to_socketaddress(sockaddr const*)
+lean::lean_socket_address_to_sockaddr_storage(lean_object*, sockaddr_storage*)
+lean::lean_string_utf8_get_core(char const*, unsigned long, unsigned long, unsigned int&)
+lean::lean_uv_signal_finalizer(void*)
+lean::lean_uv_signal_finalizer(void*)::$_0::__invoke(uv_handle_s*)
+lean::lean_uv_tcp_socket_finalizer(void*)
+lean::lean_uv_tcp_socket_finalizer(void*)::$_0::__invoke(uv_handle_s*)
+lean::lean_uv_timer_finalizer(void*)
+lean::lean_uv_timer_finalizer(void*)::$_0::__invoke(uv_handle_s*)
+lean::lean_uv_udp_socket_finalizer(void*)
+lean::lean_uv_udp_socket_finalizer(void*)::$_0::__invoke(uv_handle_s*)
+lean::let_body_fresh(lean::expr const&, bool)
+lean::let_nondep_core(lean::expr const&)
+lean::level* std::__1::__partition_with_equals_on_left[abi:nqe230100]<std::__1::_ClassicAlgPolicy, lean::level*, bool (*&)(lean::level const&, lean::level const&)>(lean::level*, lean::level*, bool (*&)(lean::level const&, lean::level const&))
+lean::level* std::__1::vector<lean::level, std::__1::allocator<lean::level> >::__emplace_back_slow_path[abi:nqe230100]<lean::level const&>(lean::level const&)
+lean::level::hash() const
+lean::level::level()
+lean::levels_has_mvar(lean_object*)
+lean::levels_has_param(lean_object*)
+lean::lib_info* std::__1::vector<lean::lib_info, std::__1::allocator<lean::lib_info> >::__emplace_back_slow_path[abi:nqe230100]<lean::lib_info const&>(lean::lib_info const&)
+lean::lib_info* std::__1::vector<lean::lib_info, std::__1::allocator<lean::lib_info> >::__emplace_back_slow_path[abi:nqe230100]<lean::lib_info>(lean::lib_info&&)
+lean::lift_fn::apply(lean::expr const&, unsigned int, unsigned int)
+lean::lift_fn::~lift_fn()
+lean::lift_loose_bvars(lean::expr const&, unsigned int)
+lean::lift_loose_bvars(lean::expr const&, unsigned int, unsigned int)
+lean::list<lean::expr>::list(std::initializer_list<lean::expr> const&)
+lean::list<lean::expr>::~list()
+lean::list_ref<lean::inductive_type>::list_ref<lean::inductive_type const*>(lean::inductive_type const* const&, lean::inductive_type const* const&)
+lean::list_ref<lean::level> lean::map_reuse<lean::level, lean::instantiate_direct_fn::visit_levels(lean::list_ref<lean::level> const&)::{lambda(lean::level const&)#1}>(lean::list_ref<lean::level> const&, lean::instantiate_direct_fn::visit_levels(lean::list_ref<lean::level> const&)::{lambda(lean::level const&)#1}&&)
+lean::list_ref<lean::level>::list_ref<lean::level const*>(lean::level const* const&, lean::level const* const&)
+lean::list_ref<lean::name>::list_ref<lean::name const*>(lean::name const* const&, lean::name const* const&)
+lean::list_ref<lean::pair_ref<lean::name, lean::expr> >::list_ref<lean::pair_ref<lean::name, lean::expr> const*>(lean::pair_ref<lean::name, lean::expr> const* const&, lean::pair_ref<lean::name, lean::expr> const* const&)
+lean::list_ref<lean::recursor_rule>::list_ref<lean::recursor_rule const*>(lean::recursor_rule const* const&, lean::recursor_rule const* const&)
+lean::lit_type(lean::literal const&)
+lean::literal::literal(char const*)
+lean::literal::literal(lean::mpz const&)
+lean::literal::literal(lean::nat const&)
+lean::literal::literal(unsigned int)
+lean::load_dynlib(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >)
+lean::load_plugin(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >)
+lean::local_ctx::clear(lean::local_decl const&)
+lean::local_ctx::empty() const
+lean::local_ctx::find_local_decl(lean::name const&) const
+lean::local_ctx::get_local(lean::name const&) const
+lean::local_ctx::get_local_decl(lean::name const&) const
+lean::local_ctx::local_ctx()
+lean::local_ctx::mk_lambda(unsigned int, lean::expr const*, lean::expr const&, bool) const
+lean::local_ctx::mk_local_decl(lean::name const&, lean::name const&, lean::expr const&, lean::binder_info)
+lean::local_ctx::mk_local_decl(lean::name const&, lean::name const&, lean::expr const&, lean::expr const&)
+lean::local_ctx::mk_local_decl(lean::name_generator&, lean::name const&, lean::expr const&, lean::binder_info)
+lean::local_ctx::mk_local_decl(lean::name_generator&, lean::name const&, lean::expr const&, lean::expr const&)
+lean::local_ctx::mk_pi(unsigned int, lean::expr const*, lean::expr const&, bool) const
+lean::local_decl::get_info() const
+lean::local_decl::local_decl()
+lean::local_decl::local_decl(lean::local_decl const&, lean::expr const&)
+lean::local_decl::local_decl(lean::local_decl const&, lean::expr const&, lean::expr const&)
+lean::local_decl::local_decl(unsigned int, lean::name const&, lean::name const&, lean::expr const&, lean::binder_info)
+lean::local_decl::local_decl(unsigned int, lean::name const&, lean::name const&, lean::expr const&, lean::expr const&)
+lean::local_decl::mk_ref() const
+lean::lock_simple_atomic(std::__1::atomic<int>&)
+lean::lower_loose_bvars(lean::expr const&, unsigned int)
+lean::lower_loose_bvars(lean::expr const&, unsigned int, unsigned int)
+lean::lparams_to_levels(lean::list_ref<lean::name> const&)
+lean::lthread::get_thread_stack_size()
+lean::lthread::imp::_main(void*)
+lean::lthread::imp::imp(std::__1::function<void ()> const&)
+lean::lthread::join()
+lean::lthread::lthread(std::__1::function<void ()> const&)
+lean::lthread::set_thread_stack_size(unsigned long)
+lean::lthread::~lthread()
+lean::mark_mt_fn(lean_object*)
+lean::mark_persistent_fn(lean_object*)
+lean::memory_exception::memory_exception(char const*)
+lean::memory_exception::what() const
+lean::memory_exception::~memory_exception()
+lean::metadata_core(uv_stat_t const&)
+lean::mk_Prop()
+lean::mk_Type()
+lean::mk_and(lean::expr const&, lean::expr const&)
+lean::mk_app(lean::expr const&, lean::expr const&)
+lean::mk_app(lean::expr const&, lean::expr const&, lean::expr const&)
+lean::mk_app(lean::expr const&, lean::expr const&, lean::expr const&, lean::expr const&)
+lean::mk_app(lean::expr const&, lean::list<lean::expr> const&)
+lean::mk_app(lean::expr const&, unsigned int, lean::expr const*)
+lean::mk_app(unsigned int, lean::expr const*)
+lean::mk_arrow(lean::expr const&, lean::expr const&)
+lean::mk_ascii_string_unchecked(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::mk_axiom(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, bool)
+lean::mk_binding(lean::expr_kind, lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+lean::mk_bool()
+lean::mk_bool_false()
+lean::mk_bool_true()
+lean::mk_bvar(lean::nat const&)
+lean::mk_cases_on(lean::environment const&, lean::name const&)
+lean::mk_cases_on(lean::environment const&, lean::name const&)::$_0::operator()(lean::expr const&, bool) const
+lean::mk_char_type()
+lean::mk_cnstr(unsigned int, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, unsigned int)
+lean::mk_cnstr(unsigned int, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, unsigned int)
+lean::mk_cnstr(unsigned int, lean::object_ref const&, lean::object_ref const&, lean::object_ref const&, unsigned int)
+lean::mk_cnstr(unsigned int, lean::object_ref const&, lean::object_ref const&, unsigned int)
+lean::mk_cnstr(unsigned int, lean::object_ref const&, unsigned int)
+lean::mk_cnstr(unsigned int, unsigned int, lean_object**, unsigned int)
+lean::mk_compacted_region(lean_object*, lean_object*, char*, unsigned long, unsigned long, bool)
+lean::mk_const(lean::name const&, lean::list_ref<lean::level> const&)
+lean::mk_constructions_name_generator()
+lean::mk_data_value(lean::data_value_kind, char const*)
+lean::mk_definition(lean::environment const&, lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::definition_safety)
+lean::mk_definition(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::reducibility_hints const&, lean::definition_safety)
+lean::mk_definition_inferring_unsafe(lean::environment const&, lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&)
+lean::mk_definition_inferring_unsafe(lean::environment const&, lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::reducibility_hints const&)
+lean::mk_definition_val(lean::environment const&, lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::definition_safety)
+lean::mk_embedded_nul_error(lean_object*)
+lean::mk_empty()
+lean::mk_false()
+lean::mk_fresh_lp_name(lean::list_ref<lean::name> const&)
+lean::mk_fun_unit(lean::expr const&, lean::expr const&)
+lean::mk_fvar(lean::name const&)
+lean::mk_iff(lean::expr const&, lean::expr const&)
+lean::mk_iff_refl(lean::expr const&)
+lean::mk_imax(lean::level const&, lean::level const&)
+lean::mk_imax_core(lean::level const&, lean::level const&)
+lean::mk_inductive_decl(lean::list_ref<lean::name> const&, lean::nat const&, lean::list_ref<lean::inductive_type> const&, bool)
+lean::mk_int_type()
+lean::mk_lambda(lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+lean::mk_let(lean::name const&, lean::expr const&, lean::expr const&, lean::expr const&, bool)
+lean::mk_level_one()
+lean::mk_level_zero()
+lean::mk_lit(lean::literal const&)
+lean::mk_max(lean::buffer<lean::level, 16ul> const&)
+lean::mk_max(lean::level const&, lean::level const&)
+lean::mk_max_core(lean::level const&, lean::level const&)
+lean::mk_mdata(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::expr const&)
+lean::mk_mvar(lean::name const&)
+lean::mk_nary_app(lean::expr const&, lean::buffer<lean::expr, 16ul> const&)
+lean::mk_nary_app(lean::expr const&, unsigned int, lean::expr const*)
+lean::mk_nat_add(lean::expr const&, lean::expr const&)
+lean::mk_nat_bit0(lean::expr const&)
+lean::mk_nat_bit1(lean::expr const&)
+lean::mk_nat_one()
+lean::mk_nat_type()
+lean::mk_nat_zero()
+lean::mk_not(lean::expr const&)
+lean::mk_nullary_cnstr(lean::environment const&, lean::expr const&, unsigned int)
+lean::mk_opaque(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, bool)
+lean::mk_pi(lean::name const&, lean::expr const&, lean::expr const&, lean::binder_info)
+lean::mk_pi_unit(lean::expr const&, lean::expr const&)
+lean::mk_proj(lean::name const&, lean::nat const&, lean::expr const&)
+lean::mk_propext(lean::expr const&, lean::expr const&, lean::expr const&)
+lean::mk_rec_name(lean::name const&)
+lean::mk_rev_app(lean::expr const&, unsigned int, lean::expr const*)
+lean::mk_rev_app(unsigned int, lean::expr const*)
+lean::mk_shell_options()
+lean::mk_sort(lean::level const&)
+lean::mk_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::mk_succ(lean::level const&)
+lean::mk_succ(lean::level, unsigned int)
+lean::mk_theorem(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&)
+lean::mk_true()
+lean::mk_true_intro()
+lean::mk_unit()
+lean::mk_unit(lean::level const&)
+lean::mk_unit(lean::level const&, bool)
+lean::mk_unit_mk()
+lean::mk_unit_mk(lean::level const&)
+lean::mk_unit_mk(lean::level const&, bool)
+lean::mk_univ_mvar(lean::name const&)
+lean::mk_univ_param(lean::name const&)
+lean::mk_unused_name(lean::environment const&, lean::name const&)
+lean::mk_unused_name(lean::environment const&, lean::name const&, unsigned int&)
+lean::mpz::divexact(lean::mpz const&, lean::mpz const&)
+lean::mpz::ediv(lean::mpz const&, lean::mpz const&)
+lean::mpz::emod(lean::mpz const&, lean::mpz const&)
+lean::mpz::get_int() const
+lean::mpz::get_size_t() const
+lean::mpz::get_unsigned_int() const
+lean::mpz::is_int() const
+lean::mpz::is_size_t() const
+lean::mpz::is_unsigned_int() const
+lean::mpz::log2() const
+lean::mpz::mod16() const
+lean::mpz::mod32() const
+lean::mpz::mod64() const
+lean::mpz::mod8() const
+lean::mpz::mpz()
+lean::mpz::mpz(__mpz_struct*)
+lean::mpz::mpz(char const*)
+lean::mpz::mpz(int)
+lean::mpz::mpz(lean::mpz const&)
+lean::mpz::mpz(lean::mpz&&)
+lean::mpz::mpz(long)
+lean::mpz::mpz(unsigned int)
+lean::mpz::mpz(unsigned long)
+lean::mpz::operator%=(lean::mpz const&)
+lean::mpz::operator&=(lean::mpz const&)
+lean::mpz::operator*=(int)
+lean::mpz::operator*=(lean::mpz const&)
+lean::mpz::operator*=(unsigned int)
+lean::mpz::operator+=(int)
+lean::mpz::operator+=(lean::mpz const&)
+lean::mpz::operator+=(unsigned int)
+lean::mpz::operator-=(int)
+lean::mpz::operator-=(lean::mpz const&)
+lean::mpz::operator-=(unsigned int)
+lean::mpz::operator/=(lean::mpz const&)
+lean::mpz::operator/=(unsigned int)
+lean::mpz::operator=(char const*)
+lean::mpz::operator=(int)
+lean::mpz::operator=(lean::mpz const&)
+lean::mpz::operator=(unsigned int)
+lean::mpz::operator^=(lean::mpz const&)
+lean::mpz::operator|=(lean::mpz const&)
+lean::mpz::pow(unsigned int) const
+lean::mpz::powm(lean::mpz const&, lean::mpz const&) const
+lean::mpz::set(__mpz_struct*) const
+lean::mpz::sgn() const
+lean::mpz::size_in_bytes() const
+lean::mpz::smod16() const
+lean::mpz::smod32() const
+lean::mpz::smod64() const
+lean::mpz::smod8() const
+lean::mpz::to_string() const
+lean::mpz::~mpz()
+lean::mpz_to_int_core(lean::mpz const&)
+lean::mpz_to_nat_core(lean::mpz const&)
+lean::mul2k(lean::mpz&, lean::mpz const&, unsigned int)
+lean::name::anonymous()
+lean::name::append_after(char const*) const
+lean::name::append_after(unsigned int) const
+lean::name::append_before(char const*) const
+lean::name::cmp_core(lean_object*, lean_object*)
+lean::name::escape(char const*) const
+lean::name::get_root() const
+lean::name::get_subscript_base() const
+lean::name::is_safe_ascii() const
+lean::name::is_subscripted() const
+lean::name::mk_internal_unique_name()
+lean::name::name(char const*)
+lean::name::name(lean::name const&, char const*)
+lean::name::name(lean::name const&, lean::nat const&)
+lean::name::name(lean::name const&, lean::string_ref const&)
+lean::name::name(lean::name const&, unsigned int)
+lean::name::name(std::initializer_list<char const*> const&)
+lean::name::replace_prefix(lean::name const&, lean::name const&) const
+lean::name::size() const
+lean::name::size_core(bool) const
+lean::name::to_string(char const*) const
+lean::name::utf8_size() const
+lean::name_generator::name_generator()
+lean::name_generator::name_generator(lean::name const&)
+lean::name_generator::next()
+lean::name_generator::next_with(lean::name const&)
+lean::name_generator::~name_generator()
+lean::nat_add(lean_object*, lean_object*)
+lean::nat_div(lean_object*, lean_object*)
+lean::nat_eq(lean_object*, lean_object*)
+lean::nat_gcd(lean_object*, lean_object*)
+lean::nat_land(lean_object*, lean_object*)
+lean::nat_le(lean_object*, lean_object*)
+lean::nat_lit_to_constructor(lean::expr const&)
+lean::nat_lor(lean_object*, lean_object*)
+lean::nat_lxor(lean_object*, lean_object*)
+lean::nat_mod(lean_object*, lean_object*)
+lean::nat_mul(lean_object*, lean_object*)
+lean::nat_sub(lean_object*, lean_object*)
+lean::next_utf8(char const*, unsigned long, unsigned long&)
+lean::next_utf8(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, unsigned long&)
+lean::noop_finalizer(void*)
+lean::noop_foreach(void*, lean_object*)
+lean::normalize(lean::level const&)
+lean::normalizes_to_zero(lean::level const&)
+lean::notify_assertion_violation(char const*, int, char const*)
+lean::object_compactor::alloc(unsigned long)
+lean::object_compactor::compact(lean_object*)
+lean::object_compactor::copy_object(lean_object*, unsigned long)
+lean::object_compactor::insert_array(lean_object*)
+lean::object_compactor::insert_closure(lean_object*)
+lean::object_compactor::insert_constructor(lean_object*)
+lean::object_compactor::insert_mpz(lean_object*)
+lean::object_compactor::insert_promise(lean_object*)
+lean::object_compactor::insert_ref(lean_object*)
+lean::object_compactor::insert_sarray(lean_object*)
+lean::object_compactor::insert_string(lean_object*)
+lean::object_compactor::insert_task(lean_object*)
+lean::object_compactor::insert_thunk(lean_object*)
+lean::object_compactor::max_sharing_table::max_sharing_table(lean::object_compactor*)
+lean::object_compactor::object_compactor(void*, std::__1::vector<lean::region_view, std::__1::allocator<lean::region_view> >, bool)
+lean::object_compactor::operator()(lean_object*)
+lean::object_compactor::save(lean_object*, lean_object*)
+lean::object_compactor::save_max_sharing(lean_object*, lean_object*, unsigned long)
+lean::object_compactor::to_offset(lean_object*)
+lean::object_compactor::used_libs() const
+lean::object_compactor::~object_compactor()
+lean::object_ref* std::__1::vector<lean::object_ref, std::__1::allocator<lean::object_ref> >::__emplace_back_slow_path[abi:nqe230100]<lean::object_ref>(lean::object_ref&&)
+lean::object_ref::~object_ref()
+lean::occurs(lean::expr const&, lean::expr const&)
+lean::occurs(lean::level const&, lean::level const&)
+lean::occurs(lean::name const&, lean::expr const&)
+lean::opaque_val::is_unsafe() const
+lean::opaque_val::opaque_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, bool, lean::list_ref<lean::name> const&)
+lean::operator+(lean::name const&, lean::name const&)
+lean::operator-(lean::nat const&, lean::nat const&)
+lean::operator<(lean::data_value const&, lean::data_value const&)
+lean::operator<(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&)
+lean::operator<(lean::literal const&, lean::literal const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::display_profiling_time const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::escaped const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::expr const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::level const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::mpz const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::name const&)
+lean::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::tclass const&)
+lean::operator==(lean::data_value const&, lean::data_value const&)
+lean::operator==(lean::level const&, lean::level const&)
+lean::operator==(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&)
+lean::operator==(lean::literal const&, lean::literal const&)
+lean::operator==(lean::name const&, char const*)
+lean::option_declaration::operator=(lean::option_declaration const&)
+lean::option_declaration::option_declaration(lean::name const&, lean::data_value_kind, char const*, char const*)
+lean::option_declaration::~option_declaration()
+lean::options::get_bool(lean::name const&, bool) const
+lean::options::options()
+lean::options::update(lean::name const&, bool) const
+lean::panic_eprintln(char const*, unsigned long, bool)
+lean::phashmap_foreach(lean_object*, std::__1::function<void (lean_object*, lean_object*)> const&)
+lean::phashmap_visitor_fn::visit_node(lean_object*)
+lean::pick_unused_name(lean::expr const&, lean::name const&)
+lean::power(lean::mpz&, lean::mpz const&, unsigned int)
+lean::print(lean::expr const&)
+lean::print(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::level)
+lean::print_backtrace(bool)
+lean::print_child(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::level const&)
+lean::print_expr_fn::is_arrow(lean::expr const&)
+lean::print_expr_fn::print(lean::expr const&)
+lean::print_expr_fn::print_app(lean::expr const&)
+lean::print_expr_fn::print_binding(char const*, lean::expr, bool)
+lean::print_expr_fn::print_child(lean::expr const&)
+lean::print_expr_fn::print_const(lean::expr const&)
+lean::print_expr_fn::print_let(lean::expr const&)
+lean::print_expr_fn::print_mdata(lean::expr const&)
+lean::print_expr_fn::print_sort(lean::expr const&)
+lean::process_shell_option(lean::object_ref&, int, char const*, int&)
+lean::push_max_args(lean::level const&, lean::buffer<lean::level, 16ul>&)
+lean::push_unicode_scalar(char*, unsigned int)
+lean::push_unicode_scalar(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >&, unsigned int)
+lean::quot_val::get_quot_kind() const
+lean::quot_val::quot_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::quot_kind)
+lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::find(lean::name const&) const
+lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::insert(lean::name const&, lean::expr const&)
+lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::find(lean::name const&) const
+lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::insert(lean::name const&, lean::name const&)
+lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::insert(lean::name const&, lean::option_declaration const&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::fixup(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::flip_colors(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::insert(lean::name const&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::insert(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&, lean::name const&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::node::operator=(lean::rb_tree<lean::name, lean::name_quick_cmp>::node const&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::node::~node()
+lean::rb_tree<lean::name, lean::name_quick_cmp>::rotate_left(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::rotate_right(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+lean::rb_tree<lean::name, lean::name_quick_cmp>::set_black(lean::rb_tree<lean::name, lean::name_quick_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::fixup(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::flip_colors(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::insert(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&, std::__1::pair<lean::name, lean::expr> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::insert(std::__1::pair<lean::name, lean::expr> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node::~node()
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node_cell::dealloc()
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::rotate_left(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::rotate_right(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::set_black(lean::rb_tree<std::__1::pair<lean::name, lean::expr>, lean::rb_map<lean::name, lean::expr, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::fixup(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::flip_colors(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::insert(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&, std::__1::pair<lean::name, lean::name> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::insert(std::__1::pair<lean::name, lean::name> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node::~node()
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node_cell::dealloc()
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::rotate_left(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::rotate_right(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::set_black(lean::rb_tree<std::__1::pair<lean::name, lean::name>, lean::rb_map<lean::name, lean::name, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::ensure_unshared(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::fixup(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::flip_colors(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::insert(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&, std::__1::pair<lean::name, lean::option_declaration> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::insert(std::__1::pair<lean::name, lean::option_declaration> const&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node::~node()
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::rotate_left(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::rotate_right(lean::rb_tree<std::__1::pair<lean::name, lean::option_declaration>, lean::rb_map<lean::name, lean::option_declaration, lean::name_quick_cmp>::entry_cmp>::node&&)
+lean::rbmap_foreach(lean_object*, std::__1::function<void (lean_object*, lean_object*)> const&)
+lean::rbmap_visitor_fn::visit(lean_object*)
+lean::read_lib_table_from_buffer(char const*)
+lean::recursor_rule::recursor_rule(lean::name const&, unsigned int, lean::expr const&)
+lean::recursor_val::get_major_induct() const
+lean::recursor_val::is_k() const
+lean::recursor_val::is_unsafe() const
+lean::recursor_val::recursor_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::list_ref<lean::name> const&, unsigned int, unsigned int, unsigned int, unsigned int, lean::list_ref<lean::recursor_rule> const&, bool, bool)
+lean::reducibility_hints::get_height() const
+lean::reducibility_hints::mk_regular(unsigned int)
+lean::region_reader::fix_array(lean_object*)
+lean::region_reader::fix_closure(lean_object*)
+lean::region_reader::fix_constructor(lean_object*)
+lean::region_reader::fix_mpz(lean_object*)
+lean::region_reader::read()
+lean::region_reader::region_reader(unsigned long, void*, void*, std::__1::vector<lean::region_view, std::__1::allocator<lean::region_view> >, std::__1::vector<std::__1::pair<unsigned long, long>, std::__1::allocator<std::__1::pair<unsigned long, long> > >, std::__1::vector<unsigned long, std::__1::allocator<unsigned long> >)
+lean::region_reader::sort_and_validate_dep_regions()
+lean::region_reader::~region_reader()
+lean::register_name_generator_prefix(lean::name const&)
+lean::register_option(lean::name const&, lean::name const&, lean::data_value_kind, char const*, char const*)
+lean::register_post_thread_finalizer(void (*)(void*), void*)
+lean::register_thread_finalizer(void (*)(void*), void*)
+lean::register_thread_local_reset_fn(std::__1::function<void ()>)
+lean::register_trace_class(lean::name const&, lean::name const&)
+lean::replace(lean::expr const&, std::__1::function<std::__1::optional<lean::expr> (lean::expr const&, unsigned int)> const&, bool)
+lean::replace_base_prefix(lean::name const&, lean::name const&)
+lean::replace_fn::apply(lean::expr const&)
+lean::replace_fn::save_result(lean::expr const&, lean::expr const&, bool)
+lean::replace_fn::~replace_fn()
+lean::replace_level_fn::apply(lean::level const&)
+lean::replace_rec_fn::apply(lean::expr const&, unsigned int)
+lean::replace_rec_fn::save_result(lean::expr const&, unsigned int, lean::expr, bool)
+lean::replace_rec_fn::~replace_rec_fn()
+lean::report_profiling_time(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::chrono::duration<double, std::__1::ratio<1l, 1l> >)
+lean::reset_heartbeat()
+lean::reset_thread_local()
+lean::run_post_thread_finalizers()
+lean::run_shell_main(int, char**, lean::object_ref const&)
+lean::run_thread_finalizers()
+lean::run_thread_finalizers(std::__1::vector<std::__1::pair<void (*)(void*), void*>, std::__1::allocator<std::__1::pair<void (*)(void*), void*> > >*)
+lean::run_thread_finalizers_core(std::__1::vector<std::__1::pair<void (*)(void*), void*>, std::__1::allocator<std::__1::pair<void (*)(void*), void*> > >&)
+lean::run_with_thread_stack(std::__1::function<void ()> const&)
+lean::sanitize_name_generator_name(lean::name const&)
+lean::sanitize_name_generator_name(lean::sstream&, lean::name const&)
+lean::save_stack_info(bool)
+lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry* std::__1::vector<lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry, std::__1::allocator<lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry> >::__emplace_back_slow_path[abi:nqe230100]<lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry>(lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry&&)
+lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry::~cache_entry()
+lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::insert(std::__1::pair<lean_object*, unsigned int> const&, lean::expr const&, unsigned int)
+lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::rewind(std::__1::vector<lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry, std::__1::allocator<lean::scope_cache<std::__1::pair<lean_object*, unsigned int>, lean::expr, lean::instantiate_delayed_fn::key_hasher>::cache_entry> >&)
+lean::scope_cancel_tk::scope_cancel_tk(lean_object*)
+lean::scope_heartbeat::scope_heartbeat(unsigned long)
+lean::scope_max_heartbeat::scope_max_heartbeat(unsigned long)
+lean::scope_max_rec_depth::scope_max_rec_depth(unsigned long)
+lean::scope_rec_depth::scope_rec_depth()
+lean::scope_rec_depth::~scope_rec_depth()
+lean::scope_trace_env::scope_trace_env(lean::elab_environment const&, lean::options const&)
+lean::scope_trace_env::~scope_trace_env()
+lean::scoped_diagnostics::scoped_diagnostics(lean::environment const&, bool)
+lean::scoped_diagnostics::update(lean::environment const&) const
+lean::scoped_diagnostics::~scoped_diagnostics()
+lean::scoped_task_manager::scoped_task_manager(unsigned int)
+lean::scoped_task_manager::~scoped_task_manager()
+lean::set_bool(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&, bool)
+lean::set_heartbeats(unsigned long)
+lean::set_max_heartbeat(unsigned long)
+lean::set_max_heartbeat_thousands(unsigned int)
+lean::set_max_memory(unsigned long)
+lean::set_max_memory_megabyte(unsigned int)
+lean::set_max_rec_depth(unsigned long)
+lean::set_name(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&, lean::name const&)
+lean::set_nat(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&, lean::nat const&)
+lean::set_print_fn(std::__1::function<void (std::__1::basic_ostream<char, std::__1::char_traits<char> >&, lean::expr const&)> const&)
+lean::set_string(lean::list_ref<lean::pair_ref<lean::name, lean::data_value> > const&, lean::name const&, lean::string_ref const&)
+lean::set_thread_stack_size_from_env()
+lean::setup_stdio(lean::stdio)
+lean::sharecommon_fn::operator()(lean_object*)
+lean::sharecommon_fn::push_child(lean_object*)
+lean::sharecommon_fn::save(lean_object*, lean_object*)
+lean::sharecommon_fn::visit_array(lean_object*)
+lean::sharecommon_fn::visit_ctor(lean_object*)
+lean::sharecommon_fn::~sharecommon_fn()
+lean::sharecommon_persistent_fn::operator()(lean_object*)
+lean::sharecommon_persistent_fn::~sharecommon_persistent_fn()
+lean::sharecommon_quick_fn::check_cache(lean_object*)
+lean::sharecommon_quick_fn::save(lean_object*, lean_object*)
+lean::sharecommon_quick_fn::visit(lean_object*)
+lean::sharecommon_quick_fn::visit_array(lean_object*)
+lean::sharecommon_quick_fn::visit_ctor(lean_object*)
+lean::sharecommon_quick_fn::visit_terminal(lean_object*)
+lean::sharecommon_quick_fn::~sharecommon_quick_fn()
+lean::sleep_for(unsigned int, unsigned int)
+lean::smap_foreach(lean_object*, std::__1::function<void (lean_object*, lean_object*)> const&)
+lean::sstream& lean::sstream::operator<< <char const*>(char const* const&)
+lean::sstream::str() const
+lean::sstream::~sstream()
+lean::stack_guard::stack_guard()
+lean::stack_guard::~stack_guard()
+lean::stack_space_exception::stack_space_exception(char const*)
+lean::stack_space_exception::what() const
+lean::stack_space_exception::~stack_space_exception()
+lean::string_eq(lean_object*, char const*)
+lean::string_lit_to_constructor(lean::expr const&)
+lean::string_ref::to_std_string() const
+lean::string_to_name(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::string_to_std(lean_object*)
+lean::swap(lean::mpz&, lean::mpz&)
+lean::swap(lean::name_generator&, lean::name_generator&)
+lean::task_bind_fn1(lean_object*, lean_object*, lean_object*)
+lean::task_bind_fn2(lean_object*, lean_object*)
+lean::task_manager::add_dep(lean_task*, lean_task*)
+lean::task_manager::deactivate_task(lean_task*)
+lean::task_manager::deactivate_task_core(std::__1::unique_lock<std::__1::mutex>&, lean_task*)
+lean::task_manager::enqueue_core(std::__1::unique_lock<std::__1::mutex>&, lean_task*)
+lean::task_manager::resolve(lean_task*, lean_object*)
+lean::task_manager::resolve_core(std::__1::unique_lock<std::__1::mutex>&, lean_task*, lean_object*)
+lean::task_manager::run_task(std::__1::unique_lock<std::__1::mutex>&, lean_task*)
+lean::task_manager::spawn_worker()
+lean::task_manager::spawn_worker()::{lambda()#1}::operator()() const
+lean::task_manager::wait_any(lean_object*)
+lean::task_manager::wait_for(lean_task*)
+lean::task_manager::~task_manager()
+lean::task_map_fn(lean_object*, lean_object*, lean_object*)
+lean::theorem_type_is_not_prop::theorem_type_is_not_prop(lean::environment const&, lean::name const&, lean::expr const&)
+lean::theorem_type_is_not_prop::~theorem_type_is_not_prop()
+lean::theorem_val::theorem_val(lean::name const&, lean::list_ref<lean::name> const&, lean::expr const&, lean::expr const&, lean::list_ref<lean::name> const&)
+lean::throw_get_stack_size_failed()
+lean::throw_heartbeat_exception()
+lean::throw_memory_exception(char const*)
+lean::throw_stack_space_exception(char const*)
+lean::throwable::throwable(char const*)
+lean::throwable::throwable(lean::sstream const&)
+lean::throwable::throwable(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::throwable::what() const
+lean::throwable::~throwable()
+lean::time_task::time_task(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, lean::options const&, lean::name)
+lean::time_task::time_task(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, lean::options const&, lean::name)::$_0::~$_0()
+lean::time_task::~time_task()
+lean::to_bool_expr(bool)
+lean::to_explicit(lean::level const&)
+lean::to_nat_expr(lean::mpz const&)
+lean::to_nat_expr_core(lean::mpz const&)
+lean::to_num(lean::expr const&)
+lean::to_num(lean::expr const&, bool)
+lean::to_offset(lean::level)
+lean::to_optional_expr(lean_object*)
+lean::to_telescope(bool, lean::local_ctx&, lean::name_generator&, lean::expr, lean::buffer<lean::expr, 16ul>&, std::__1::optional<lean::binder_info> const&)
+lean::to_telescope(lean::environment const&, lean::local_ctx&, lean::name_generator&, lean::expr, lean::buffer<lean::expr, 16ul>&, std::__1::optional<lean::binder_info> const&)
+lean::to_telescope(lean::local_ctx&, lean::name_generator&, lean::expr const&, lean::buffer<lean::expr, 16ul>&, std::__1::optional<lean::binder_info> const&)
+lean::tout::~tout()
+lean::type_checker::cache_failure(lean::expr const&, lean::expr const&)
+lean::type_checker::cache_success(lean::expr const&, lean::expr const&)
+lean::type_checker::check(lean::expr const&, lean::list_ref<lean::name> const&)
+lean::type_checker::check_ignore_undefined_universes(lean::expr const&)
+lean::type_checker::check_level(lean::level const&)
+lean::type_checker::ensure_pi(lean::expr const&, lean::expr const&)
+lean::type_checker::ensure_pi_core(lean::expr, lean::expr const&)
+lean::type_checker::ensure_sort(lean::expr const&, lean::expr const&)
+lean::type_checker::ensure_sort_core(lean::expr, lean::expr const&)
+lean::type_checker::eta_expand(lean::expr const&)
+lean::type_checker::failed_before(lean::expr const&, lean::expr const&) const
+lean::type_checker::infer_app(lean::expr const&, bool)
+lean::type_checker::infer_constant(lean::expr const&, bool)
+lean::type_checker::infer_fvar(lean::expr const&)
+lean::type_checker::infer_lambda(lean::expr const&, bool)
+lean::type_checker::infer_let(lean::expr const&, bool)
+lean::type_checker::infer_lit(lean::expr const&)
+lean::type_checker::infer_pi(lean::expr const&, bool)
+lean::type_checker::infer_proj(lean::expr const&, bool)
+lean::type_checker::infer_type(lean::expr const&)
+lean::type_checker::infer_type_core(lean::expr const&, bool)
+lean::type_checker::is_def_eq(lean::expr const&, lean::expr const&)
+lean::type_checker::is_def_eq(lean::level const&, lean::level const&)
+lean::type_checker::is_def_eq(lean::list_ref<lean::level> const&, lean::list_ref<lean::level> const&)
+lean::type_checker::is_def_eq_app(lean::expr const&, lean::expr const&)
+lean::type_checker::is_def_eq_args(lean::expr, lean::expr)
+lean::type_checker::is_def_eq_binding(lean::expr, lean::expr)
+lean::type_checker::is_def_eq_core(lean::expr const&, lean::expr const&)
+lean::type_checker::is_def_eq_offset(lean::expr const&, lean::expr const&)
+lean::type_checker::is_def_eq_proof_irrel(lean::expr const&, lean::expr const&)
+lean::type_checker::is_def_eq_unit_like(lean::expr const&, lean::expr const&)
+lean::type_checker::is_delta(lean::expr const&) const
+lean::type_checker::is_prop(lean::expr const&)
+lean::type_checker::lazy_delta_proj_reduction(lean::expr&, lean::expr&, lean::name const&, lean::nat const&)
+lean::type_checker::lazy_delta_reduction(lean::expr&, lean::expr&)
+lean::type_checker::lazy_delta_reduction_step(lean::expr&, lean::expr&)
+lean::type_checker::quick_is_def_eq(lean::expr const&, lean::expr const&)
+lean::type_checker::reduce_nat(lean::expr const&)
+lean::type_checker::reduce_pow(lean::expr const&)
+lean::type_checker::reduce_proj(lean::expr const&, bool, bool)
+lean::type_checker::reduce_proj_core(lean::expr, lean::name const&, unsigned int)
+lean::type_checker::reduce_recursor(lean::expr const&, bool, bool)
+lean::type_checker::reduce_recursor(lean::expr const&, bool, bool)::$_1::operator()(lean::expr const&) const
+lean::type_checker::reduce_shiftLeft(lean::expr const&)
+lean::type_checker::state::state(lean::environment const&)
+lean::type_checker::state::~state()
+lean::type_checker::succeeded_before(lean::expr const&, lean::expr const&) const
+lean::type_checker::try_eta_expansion(lean::expr const&, lean::expr const&)
+lean::type_checker::try_eta_expansion_core(lean::expr const&, lean::expr const&)
+lean::type_checker::try_eta_struct(lean::expr const&, lean::expr const&)
+lean::type_checker::try_eta_struct_core(lean::expr const&, lean::expr const&)
+lean::type_checker::try_string_lit_expansion(lean::expr const&, lean::expr const&)
+lean::type_checker::try_string_lit_expansion_core(lean::expr const&, lean::expr const&)
+lean::type_checker::try_unfold_proj_app(lean::expr const&)
+lean::type_checker::type_checker(lean::environment const&, lean::local_ctx const&, lean::diagnostics*, lean::definition_safety)
+lean::type_checker::type_checker(lean::type_checker&&)
+lean::type_checker::type_checker(lean::type_checker::state&, lean::local_ctx const&, lean::definition_safety)
+lean::type_checker::unfold_definition(lean::expr const&)
+lean::type_checker::unfold_definition_core(lean::expr const&)
+lean::type_checker::whnf(lean::expr const&)
+lean::type_checker::whnf_core(lean::expr const&, bool, bool)
+lean::type_checker::whnf_fvar(lean::expr const&, bool, bool)
+lean::type_checker::~type_checker()
+lean::type_expected_exception::type_expected_exception(lean::environment const&, lean::local_ctx const&, lean::expr const&)
+lean::type_expected_exception::~type_expected_exception()
+lean::type_mismatch_exception::type_mismatch_exception(lean::environment const&, lean::local_ctx const&, lean::expr const&, lean::expr const&)
+lean::type_mismatch_exception::~type_mismatch_exception()
+lean::unfold_app(lean::environment const&, lean::expr const&)
+lean::unfold_num_app(lean::environment const&, lean::expr const&)
+lean::unfold_term(lean::environment const&, lean::expr const&)
+lean::unknown_constant_exception::unknown_constant_exception(lean::environment const&, lean::name const&)
+lean::unknown_constant_exception::~unknown_constant_exception()
+lean::unlock_simple_atomic(std::__1::atomic<int>&)
+lean::unreachable_reached::what() const
+lean::unreachable_reached::~unreachable_reached()
+lean::update_app(lean::expr const&, lean::expr const&, lean::expr const&)
+lean::update_binding(lean::expr const&, lean::expr const&, lean::expr const&)
+lean::update_binding(lean::expr const&, lean::expr const&, lean::expr const&, lean::binder_info)
+lean::update_const(lean::expr const&, lean::list_ref<lean::level> const&)
+lean::update_let(lean::expr const&, lean::expr const&, lean::expr const&, lean::expr const&)
+lean::update_max(lean::level const&, lean::level const&, lean::level const&)
+lean::update_mdata(lean::expr const&, lean::expr const&)
+lean::update_proj(lean::expr const&, lean::expr const&)
+lean::update_result_sort(lean::expr, lean::level const&)
+lean::update_sort(lean::expr const&, lean::level const&)
+lean::update_succ(lean::level const&, lean::level const&)
+lean::use_unsafe(lean::environment const&, lean::expr const&)
+lean::uses_name_generator_prefix(lean::name const&)
+lean::utf8_char_pos(char const*, unsigned long)
+lean::utf8_decode(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >&)
+lean::utf8_strlen(char const*)
+lean::utf8_strlen(char const*, unsigned long)
+lean::utf8_strlen(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::utf8_to_unicode(unsigned char const*, unsigned char const*)
+lean::utf8_trim(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+lean::validate_utf8(unsigned char const*, unsigned long, unsigned long&, unsigned long&)
+lean::validate_utf8_one(unsigned char const*, unsigned long, unsigned long&)
+lean_add_decl
+lean_add_decl_without_checking
+lean_alloc_mpz
+lean_alloc_object
+lean_alloc_small_object_core
+lean_apply_1
+lean_apply_10
+lean_apply_11
+lean_apply_12
+lean_apply_13
+lean_apply_14
+lean_apply_15
+lean_apply_16
+lean_apply_2
+lean_apply_3
+lean_apply_4
+lean_apply_5
+lean_apply_6
+lean_apply_7
+lean_apply_8
+lean_apply_9
+lean_apply_m
+lean_apply_n
+lean_array_fset
+lean_array_get
+lean_array_get_borrowed
+lean_array_get_panic
+lean_array_mk
+lean_array_pop
+lean_array_push
+lean_array_set
+lean_array_set_panic
+lean_array_to_list
+lean_array_to_list_impl
+lean_assign_lmvar
+lean_assign_mvar
+lean_axiom_val_is_unsafe
+lean_big_int64_to_int
+lean_big_int_to_int
+lean_big_int_to_nat
+lean_big_size_t_to_int
+lean_big_uint64_to_nat
+lean_big_usize_to_nat
+lean_byte_array_copy_slice
+lean_byte_array_data
+lean_byte_array_hash
+lean_byte_array_mk
+lean_byte_array_push
+lean_byteslice_beq
+lean_checked_assign
+lean_chmod
+lean_closure_max_args
+lean_compacted_region_free
+lean_compacted_region_read
+lean_compacted_region_save
+lean_constructor_val_is_unsafe
+lean_copy_expand_array
+lean_copy_expand_array_nonlinear
+lean_copy_sarray
+lean_copy_sarray_nonlinear
+lean_copy_string
+lean_copy_string_nonlinear
+lean_cstr_to_int
+lean_cstr_to_nat
+lean_cutsat_eq_cnstr_to_proof
+lean_cutsat_propagate_nonlinear
+lean_data_value_beq
+lean_data_value_bool
+lean_data_value_to_string
+lean_dbg_sleep
+lean_dbg_stack_trace
+lean_dbg_trace
+lean_dbg_trace_if_shared
+lean_dec_ref_cold
+lean_dec_ref_known
+lean_decl_get_sorry_dep
+lean_decode_io_error
+lean_decode_lossy_utf8
+lean_decode_uv_error
+lean_definition_val_get_safety
+lean_delayed_mvar_assignment_fvars
+lean_delayed_mvar_assignment_mvar_id_pending
+lean_demangle_bt_line_cstr
+lean_display_cumulative_profiling_times
+lean_dsimp
+lean_dynlib_get
+lean_dynlib_load
+lean_dynlib_symbol_run_as_init
+lean_elab_add_decl
+lean_elab_add_decl_without_checking
+lean_elab_environment_to_kernel_env
+lean_elab_environment_update_base_after_kernel_add
+lean_emit_llvm
+lean_enable_initializer_execution
+lean_environment_add
+lean_environment_find
+lean_environment_free_regions
+lean_environment_mark_quot_init
+lean_environment_quot_init
+lean_eval_check_meta
+lean_eval_const
+lean_eval_main
+lean_eval_suggest_tactic
+lean_expr_abstract
+lean_expr_abstract_range
+lean_expr_binder_info
+lean_expr_consume_type_annotations
+lean_expr_dbg_to_string
+lean_expr_equal
+lean_expr_eqv
+lean_expr_has_expr_mvar
+lean_expr_has_fvar
+lean_expr_has_level_mvar
+lean_expr_has_level_param
+lean_expr_has_loose_bvar
+lean_expr_hash
+lean_expr_instantiate
+lean_expr_instantiate1
+lean_expr_instantiate_range
+lean_expr_instantiate_rev
+lean_expr_instantiate_rev_range
+lean_expr_is_have
+lean_expr_lift_loose_bvars
+lean_expr_loose_bvar_range
+lean_expr_lower_loose_bvars
+lean_expr_lt
+lean_expr_mk_app
+lean_expr_mk_app_data
+lean_expr_mk_bvar
+lean_expr_mk_const
+lean_expr_mk_data
+lean_expr_mk_forall
+lean_expr_mk_fvar
+lean_expr_mk_lambda
+lean_expr_mk_let
+lean_expr_mk_lit
+lean_expr_mk_mdata
+lean_expr_mk_mvar
+lean_expr_mk_proj
+lean_expr_mk_sort
+lean_expr_quick_lt
+lean_extract_mpz_value
+lean_finalize_task_manager
+lean_finalize_thread
+lean_find_expr
+lean_find_ext_expr
+lean_float32_frexp
+lean_float32_isfinite
+lean_float32_isinf
+lean_float32_isnan
+lean_float32_of_bits
+lean_float32_of_nat
+lean_float32_once_cold
+lean_float32_scaleb
+lean_float32_to_bits
+lean_float32_to_string
+lean_float_array_data
+lean_float_array_mk
+lean_float_array_push
+lean_float_frexp
+lean_float_isfinite
+lean_float_isinf
+lean_float_isnan
+lean_float_of_bits
+lean_float_of_nat
+lean_float_once_cold
+lean_float_scaleb
+lean_float_to_bits
+lean_float_to_string
+lean_free_object
+lean_get_congr_match_equations_for
+lean_get_current_time
+lean_get_delayed_mvar_assignment
+lean_get_export_name_for
+lean_get_githash
+lean_get_init_fn_name_for
+lean_get_internal_linker_flags
+lean_get_ir_extra_const_names
+lean_get_leanc_extra_flags
+lean_get_leanc_internal_flags
+lean_get_linker_flags
+lean_get_lmvar_assignment
+lean_get_match_equations_for
+lean_get_mvar_assignment
+lean_get_num_attributes
+lean_get_option_decls_array
+lean_get_profiler
+lean_get_profiler_threshold
+lean_get_regular_init_fn_name_for
+lean_get_set_stderr
+lean_get_set_stdin
+lean_get_set_stdout
+lean_get_stderr
+lean_get_stdin
+lean_get_stdout
+lean_get_structural_rec_arg_pos
+lean_get_symbol_stem
+lean_get_windows_local_timezone_id_at
+lean_grind_cutsat_assert_eq
+lean_grind_cutsat_assert_le
+lean_grind_cutsat_mk_var
+lean_grind_internalize
+lean_grind_mk_eq_proof
+lean_grind_mk_heq_proof
+lean_grind_normalize
+lean_grind_preprocess
+lean_grind_process_new_facts
+lean_has_compile_error
+lean_idbg_client_loop
+lean_inc_heartbeat
+lean_inc_ref_huge_n
+lean_inductive_val_is_rec
+lean_inductive_val_is_reflexive
+lean_inductive_val_is_unsafe
+lean_infer_type
+lean_init_llvm
+lean_init_search_path
+lean_init_task_manager
+lean_init_task_manager_using
+lean_initialize
+lean_initialize_runtime_module
+lean_initialize_thread
+lean_instantiate_expr_mvars
+lean_instantiate_level_mvars
+lean_int16_of_big_int
+lean_int32_of_big_int
+lean_int64_of_big_int
+lean_int8_of_big_int
+lean_int_add
+lean_int_big_add
+lean_int_big_div
+lean_int_big_div_exact
+lean_int_big_ediv
+lean_int_big_emod
+lean_int_big_eq
+lean_int_big_le
+lean_int_big_lt
+lean_int_big_mod
+lean_int_big_mul
+lean_int_big_neg
+lean_int_big_nonneg
+lean_int_big_sub
+lean_int_dec_le
+lean_int_dec_lt
+lean_int_div
+lean_int_ediv
+lean_int_emod
+lean_int_mod
+lean_int_mul
+lean_int_neg
+lean_int_neg_succ_of_nat
+lean_int_sub
+lean_internal_enable_debug
+lean_internal_get_believer_trust_level
+lean_internal_get_build_type
+lean_internal_get_default_max_heartbeat
+lean_internal_get_default_max_memory
+lean_internal_get_default_verbose
+lean_internal_get_hardware_concurrency
+lean_internal_get_option_overrides
+lean_internal_has_address_sanitizer
+lean_internal_has_llvm_backend
+lean_internal_is_debug
+lean_internal_is_multi_thread
+lean_internal_panic
+lean_internal_panic_out_of_memory
+lean_internal_panic_overflow
+lean_internal_panic_rc_overflow
+lean_internal_panic_unreachable
+lean_internal_set_exit_on_panic
+lean_internal_set_max_heartbeat
+lean_internal_set_max_memory
+lean_internal_set_thread_stack_size
+lean_io_allocprof
+lean_io_app_path
+lean_io_as_task
+lean_io_basemutex_lock
+lean_io_basemutex_new
+lean_io_basemutex_try_lock
+lean_io_basemutex_unlock
+lean_io_baserecmutex_lock
+lean_io_baserecmutex_new
+lean_io_baserecmutex_try_lock
+lean_io_baserecmutex_unlock
+lean_io_basesharedmutex_new
+lean_io_basesharedmutex_read
+lean_io_basesharedmutex_try_read
+lean_io_basesharedmutex_try_write
+lean_io_basesharedmutex_unlock_read
+lean_io_basesharedmutex_unlock_write
+lean_io_basesharedmutex_write
+lean_io_bind_task
+lean_io_cancel
+lean_io_cancel_core
+lean_io_cancel_token_is_set
+lean_io_check_canceled
+lean_io_check_canceled_core
+lean_io_condvar_new
+lean_io_condvar_notify_all
+lean_io_condvar_notify_one
+lean_io_condvar_wait
+lean_io_create_dir
+lean_io_create_tempdir
+lean_io_create_tempfile
+lean_io_current_dir
+lean_io_eprint
+lean_io_eprintln
+lean_io_error_to_string
+lean_io_exit
+lean_io_force_exit
+lean_io_get_num_heartbeats
+lean_io_get_random_bytes
+lean_io_get_task_state
+lean_io_get_task_state_core
+lean_io_get_tid
+lean_io_getenv
+lean_io_hard_link
+lean_io_initializing
+lean_io_map_task
+lean_io_mark_end_initialization
+lean_io_metadata
+lean_io_mono_ms_now
+lean_io_mono_nanos_now
+lean_io_prim_handle_flush
+lean_io_prim_handle_get_line
+lean_io_prim_handle_is_eof
+lean_io_prim_handle_is_tty
+lean_io_prim_handle_lock
+lean_io_prim_handle_mk
+lean_io_prim_handle_put_str
+lean_io_prim_handle_read
+lean_io_prim_handle_rewind
+lean_io_prim_handle_truncate
+lean_io_prim_handle_try_lock
+lean_io_prim_handle_unlock
+lean_io_prim_handle_write
+lean_io_process_child_kill
+lean_io_process_child_pid
+lean_io_process_child_take_stdin
+lean_io_process_child_try_wait
+lean_io_process_child_wait
+lean_io_process_get_current_dir
+lean_io_process_get_pid
+lean_io_process_set_current_dir
+lean_io_process_spawn
+lean_io_promise_new
+lean_io_promise_resolve
+lean_io_promise_result_opt
+lean_io_read_dir
+lean_io_realpath
+lean_io_remove_dir
+lean_io_remove_file
+lean_io_rename
+lean_io_result_show_error
+lean_io_set_heartbeats
+lean_io_symlink_metadata
+lean_io_timeit
+lean_io_wait
+lean_io_wait_any
+lean_io_wait_any_core
+lean_ir_emit_llvm
+lean_ir_export_entries
+lean_ir_find_env_decl
+lean_ir_find_env_decl_boxed
+lean_ir_format_fn_body_head
+lean_is_expr_def_eq
+lean_is_level_def_eq
+lean_is_reserved_name
+lean_is_trace_class_enabled
+lean_is_unsafe_inductive_decl
+lean_isize_of_big_int
+lean_kernel_check
+lean_kernel_diag_is_enabled
+lean_kernel_get_diag
+lean_kernel_is_def_eq
+lean_kernel_record_unfold
+lean_kernel_set_diag
+lean_kernel_whnf
+lean_level_depth
+lean_level_eq
+lean_level_eqv
+lean_level_has_mvar
+lean_level_has_param
+lean_level_hash
+lean_level_mk_data
+lean_level_mk_imax
+lean_level_mk_max
+lean_level_mk_mvar
+lean_level_mk_param
+lean_level_mk_succ
+lean_level_mk_zero
+lean_libuv_version
+lean_list_to_array
+lean_lit_type
+lean_llvm_add_attribute_at_index
+lean_llvm_add_case
+lean_llvm_add_function
+lean_llvm_add_global
+lean_llvm_append_basic_block_in_context
+lean_llvm_array_type
+lean_llvm_build_add
+lean_llvm_build_alloca
+lean_llvm_build_br
+lean_llvm_build_call2
+lean_llvm_build_cond_br
+lean_llvm_build_gep2
+lean_llvm_build_global_string
+lean_llvm_build_icmp
+lean_llvm_build_inbounds_gep2
+lean_llvm_build_load2
+lean_llvm_build_mul
+lean_llvm_build_not
+lean_llvm_build_ptr_to_int
+lean_llvm_build_ret
+lean_llvm_build_ret_void
+lean_llvm_build_sext
+lean_llvm_build_sext_or_trunc
+lean_llvm_build_store
+lean_llvm_build_sub
+lean_llvm_build_switch
+lean_llvm_build_unreachable
+lean_llvm_build_zext
+lean_llvm_clear_insertion_position
+lean_llvm_const_array
+lean_llvm_const_int
+lean_llvm_const_pointer_null
+lean_llvm_const_string
+lean_llvm_count_basic_blocks
+lean_llvm_create_builder_in_context
+lean_llvm_create_context
+lean_llvm_create_memory_buffer_with_contents_of_file
+lean_llvm_create_module
+lean_llvm_create_string_attribute
+lean_llvm_create_target_machine
+lean_llvm_dispose_module
+lean_llvm_dispose_target_machine
+lean_llvm_double_type_in_context
+lean_llvm_float_type_in_context
+lean_llvm_function_type
+lean_llvm_get_basic_block_parent
+lean_llvm_get_default_target_triple
+lean_llvm_get_entry_basic_block
+lean_llvm_get_first_function
+lean_llvm_get_first_global
+lean_llvm_get_first_instruction
+lean_llvm_get_insert_block
+lean_llvm_get_named_function
+lean_llvm_get_named_global
+lean_llvm_get_next_function
+lean_llvm_get_next_global
+lean_llvm_get_target_from_triple
+lean_llvm_get_undef
+lean_llvm_get_value_name2
+lean_llvm_initialize_target_info
+lean_llvm_int_type_in_context
+lean_llvm_link_modules
+lean_llvm_module_to_string
+lean_llvm_opaque_pointer_type_in_context
+lean_llvm_parse_bitcode
+lean_llvm_pointer_type
+lean_llvm_position_builder_at_end
+lean_llvm_position_builder_before
+lean_llvm_print_module_to_file
+lean_llvm_print_module_to_string
+lean_llvm_set_dll_storage_class
+lean_llvm_set_initializer
+lean_llvm_set_linkage
+lean_llvm_set_tail_call
+lean_llvm_set_visibility
+lean_llvm_target_machine_emit_to_file
+lean_llvm_type_of
+lean_llvm_verify_module
+lean_llvm_void_type_in_context
+lean_llvm_write_bitcode_to_file
+lean_load_dynlib
+lean_load_plugin
+lean_local_ctx_erase
+lean_local_ctx_find
+lean_local_ctx_is_empty
+lean_local_ctx_mk_let_decl
+lean_local_ctx_mk_local_decl
+lean_local_ctx_num_indices
+lean_local_decl_binder_info
+lean_main
+lean_mark_mt
+lean_mark_persistent
+lean_max_small_nat
+lean_mi_theap_cache_init
+lean_mk_antiquot_formatter
+lean_mk_antiquot_parenthesizer
+lean_mk_array
+lean_mk_ascii_string_unchecked
+lean_mk_axiom_val
+lean_mk_bool_data_value
+lean_mk_cases_on
+lean_mk_constructor_val
+lean_mk_definition_val
+lean_mk_empty_array_with_capacity
+lean_mk_empty_local_ctx
+lean_mk_inductive_decl
+lean_mk_inductive_val
+lean_mk_io_error_already_exists
+lean_mk_io_error_already_exists_file
+lean_mk_io_error_eof
+lean_mk_io_error_hardware_fault
+lean_mk_io_error_illegal_operation
+lean_mk_io_error_inappropriate_type
+lean_mk_io_error_inappropriate_type_file
+lean_mk_io_error_interrupted
+lean_mk_io_error_invalid_argument
+lean_mk_io_error_invalid_argument_file
+lean_mk_io_error_no_file_or_directory
+lean_mk_io_error_no_such_thing
+lean_mk_io_error_no_such_thing_file
+lean_mk_io_error_other_error
+lean_mk_io_error_permission_denied
+lean_mk_io_error_permission_denied_file
+lean_mk_io_error_protocol_error
+lean_mk_io_error_resource_busy
+lean_mk_io_error_resource_exhausted
+lean_mk_io_error_resource_exhausted_file
+lean_mk_io_error_resource_vanished
+lean_mk_io_error_time_expired
+lean_mk_io_error_unsatisfied_constraints
+lean_mk_io_error_unsupported_operation
+lean_mk_io_user_error
+lean_mk_let_decl
+lean_mk_local_decl
+lean_mk_mangled_boxed_name
+lean_mk_opaque_val
+lean_mk_quot_val
+lean_mk_recursor_val
+lean_mk_reducibility_hints_regular
+lean_mk_string
+lean_mk_string_from_bytes
+lean_mk_string_from_bytes_unchecked
+lean_mk_string_unchecked
+lean_mk_theorem_val
+lean_name_append_after
+lean_name_append_before
+lean_name_append_index_after
+lean_name_eq
+lean_name_hash_exported
+lean_name_mk_numeral
+lean_name_mk_string
+lean_nat_abs
+lean_nat_big_add
+lean_nat_big_div
+lean_nat_big_div_exact
+lean_nat_big_eq
+lean_nat_big_land
+lean_nat_big_le
+lean_nat_big_lor
+lean_nat_big_lt
+lean_nat_big_mod
+lean_nat_big_mul
+lean_nat_big_shiftr
+lean_nat_big_sub
+lean_nat_big_succ
+lean_nat_big_xor
+lean_nat_div
+lean_nat_gcd
+lean_nat_log2
+lean_nat_mod
+lean_nat_overflow_mul
+lean_nat_pow
+lean_nat_powmod
+lean_nat_shiftl
+lean_nat_shiftr
+lean_nat_shiftr(lean_object*, lean_object*)
+lean_nat_size_in_bytes
+lean_notify_assert
+lean_obj_once_cold
+lean_object* lean::catch_kernel_exceptions<lean::declaration>(std::__1::function<lean::declaration ()> const&)
+lean_object* lean::catch_kernel_exceptions<lean::elab_environment>(std::__1::function<lean::elab_environment ()> const&)
+lean_object* lean::catch_kernel_exceptions<lean::environment>(std::__1::function<lean::environment ()> const&)
+lean_object* lean::catch_kernel_exceptions<lean_object*>(std::__1::function<lean_object* ()> const&)
+lean_object* lean::ir::interpreter::with_interpreter<lean_object*>(lean::elab_environment const&, lean::options const&, lean::name const&, std::__1::function<lean_object* (lean::ir::interpreter&)> const&)
+lean_object_byte_size
+lean_object_data_byte_size
+lean_opaque_val_is_unsafe
+lean_openssl_version
+lean_option_get_or_block
+lean_options_get_bool
+lean_options_get_empty
+lean_options_update_bool
+lean_panic
+lean_panic_fn
+lean_panic_fn_borrowed
+lean_pretty_printer_formatter_interpret_parser_descr
+lean_pretty_printer_parenthesizer_interpret_parser_descr
+lean_profileit
+lean_quot_val_kind
+lean_recursor_is_unsafe
+lean_recursor_k
+lean_reducibility_hints_get_height
+lean_register_external_class
+lean_register_option
+lean_replace_expr
+lean_run_init
+lean_run_init_attrs
+lean_run_main
+lean_run_mod_init_core
+lean_runtime_forget
+lean_runtime_mark_multi_threaded
+lean_runtime_mark_persistent
+lean_sarray_ensure_capacity
+lean_sarray_eq_cold
+lean_set_exit_on_panic
+lean_set_initializing
+lean_set_panic_messages
+lean_setup_args
+lean_sharecommon_eq
+lean_sharecommon_hash
+lean_sharecommon_quick
+lean_shell_main
+lean_shell_options_get_num_threads
+lean_shell_options_get_profiler
+lean_shell_options_get_run
+lean_shell_options_mk
+lean_shell_options_process
+lean_simp
+lean_slice_dec_lt
+lean_slice_hash
+lean_smap_foreach_test
+lean_sorry
+lean_st_mk_ref
+lean_st_ref_get
+lean_st_ref_ptr_eq
+lean_st_ref_put
+lean_st_ref_swap
+lean_st_ref_take
+lean_state_sharecommon
+lean_stream_of_handle
+lean_string_any
+lean_string_append
+lean_string_capitalize
+lean_string_compare
+lean_string_contains
+lean_string_data
+lean_string_drop
+lean_string_dropright
+lean_string_eq_cold
+lean_string_foldl
+lean_string_from_utf8_unchecked
+lean_string_front
+lean_string_hash
+lean_string_intercalate
+lean_string_is_valid_pos
+lean_string_isempty
+lean_string_isprefixof
+lean_string_lt
+lean_string_memcmp
+lean_string_mk
+lean_string_nextwhile
+lean_string_of_usize
+lean_string_offsetofpos
+lean_string_pos_min
+lean_string_pos_sub
+lean_string_posof
+lean_string_push
+lean_string_pushn
+lean_string_to_utf8
+lean_string_trim
+lean_string_utf8_extract
+lean_string_utf8_extract_fast
+lean_string_utf8_get
+lean_string_utf8_get_bang
+lean_string_utf8_get_fast_cold
+lean_string_utf8_get_opt
+lean_string_utf8_next
+lean_string_utf8_next_fast_cold
+lean_string_utf8_prev
+lean_string_utf8_set
+lean_string_validate_utf8
+lean_substring_all
+lean_substring_beq
+lean_substring_drop
+lean_substring_extract
+lean_substring_front
+lean_substring_get
+lean_substring_isempty
+lean_substring_prev
+lean_substring_takewhile
+lean_substring_tostring
+lean_sym_def_eq
+lean_sym_dsimp
+lean_sym_simp
+lean_synth_pending
+lean_system_platform_emscripten
+lean_system_platform_linux
+lean_system_platform_nbits
+lean_system_platform_osx
+lean_system_platform_windows
+lean_task_bind_core
+lean_task_get
+lean_task_get_own
+lean_task_map_core
+lean_task_pure
+lean_task_spawn_core
+lean_thunk_get_core
+lean_thunk_get_own
+lean_uint16_of_big_nat
+lean_uint16_of_nat_mk
+lean_uint16_once_cold
+lean_uint32_of_big_nat
+lean_uint32_of_nat_mk
+lean_uint32_once_cold
+lean_uint64_mix_hash
+lean_uint64_of_big_nat
+lean_uint64_of_nat_mk
+lean_uint64_once_cold
+lean_uint8_of_big_nat
+lean_uint8_of_nat_mk
+lean_uint8_once_cold
+lean_update_env_attributes
+lean_usize_of_big_nat
+lean_usize_once_cold
+lean_utf8_n_strlen
+lean_utf8_strlen
+lean_uv_chdir
+lean_uv_cpu_info
+lean_uv_cwd
+lean_uv_dns_get_info
+lean_uv_dns_get_info::$_0::__invoke(uv_getaddrinfo_s*, int, addrinfo*)
+lean_uv_dns_get_name
+lean_uv_dns_get_name::$_0::__invoke(uv_getnameinfo_s*, int, char const*, char const*)
+lean_uv_event_loop_alive
+lean_uv_event_loop_configure
+lean_uv_exepath
+lean_uv_get_available_memory
+lean_uv_get_constrained_memory
+lean_uv_get_free_memory
+lean_uv_get_process_title
+lean_uv_get_total_memory
+lean_uv_getrusage
+lean_uv_hrtime
+lean_uv_interface_addresses
+lean_uv_ntop_v4
+lean_uv_ntop_v6
+lean_uv_os_environ
+lean_uv_os_get_group
+lean_uv_os_get_passwd
+lean_uv_os_getenv
+lean_uv_os_gethostname
+lean_uv_os_getpid
+lean_uv_os_getppid
+lean_uv_os_getpriority
+lean_uv_os_homedir
+lean_uv_os_setenv
+lean_uv_os_setpriority
+lean_uv_os_tmpdir
+lean_uv_os_uname
+lean_uv_os_unsetenv
+lean_uv_pton_v4
+lean_uv_pton_v6
+lean_uv_random
+lean_uv_random::$_0::__invoke(uv_random_s*, int, void*, unsigned long)
+lean_uv_set_process_title
+lean_uv_signal_cancel
+lean_uv_signal_mk
+lean_uv_signal_next
+lean_uv_signal_next::$_1::operator()() const
+lean_uv_signal_stop
+lean_uv_tcp_accept
+lean_uv_tcp_bind
+lean_uv_tcp_cancel_accept
+lean_uv_tcp_cancel_recv
+lean_uv_tcp_connect
+lean_uv_tcp_connect::$_0::__invoke(uv_connect_s*, int)
+lean_uv_tcp_getpeername
+lean_uv_tcp_getsockname
+lean_uv_tcp_keepalive
+lean_uv_tcp_listen
+lean_uv_tcp_listen::$_0::__invoke(uv_stream_s*, int)
+lean_uv_tcp_new
+lean_uv_tcp_nodelay
+lean_uv_tcp_recv
+lean_uv_tcp_recv::$_0::__invoke(uv_handle_s*, unsigned long, uv_buf_t*)
+lean_uv_tcp_recv::$_1::__invoke(uv_stream_s*, long, uv_buf_t const*)
+lean_uv_tcp_send
+lean_uv_tcp_send::$_0::__invoke(uv_write_s*, int)
+lean_uv_tcp_shutdown
+lean_uv_tcp_shutdown::$_0::__invoke(uv_shutdown_s*, int)
+lean_uv_tcp_try_accept
+lean_uv_tcp_wait_readable
+lean_uv_tcp_wait_readable::$_0::__invoke(uv_handle_s*, unsigned long, uv_buf_t*)
+lean_uv_tcp_wait_readable::$_1::__invoke(uv_stream_s*, long, uv_buf_t const*)
+lean_uv_timer_cancel
+lean_uv_timer_mk
+lean_uv_timer_next
+lean_uv_timer_next::$_1::operator()() const
+lean_uv_timer_reset
+lean_uv_timer_stop
+lean_uv_udp_bind
+lean_uv_udp_cancel_recv
+lean_uv_udp_connect
+lean_uv_udp_getpeername
+lean_uv_udp_getsockname
+lean_uv_udp_new
+lean_uv_udp_recv
+lean_uv_udp_recv::$_0::__invoke(uv_handle_s*, unsigned long, uv_buf_t*)
+lean_uv_udp_recv::$_1::__invoke(uv_udp_s*, long, uv_buf_t const*, sockaddr const*, unsigned int)
+lean_uv_udp_send
+lean_uv_udp_send::$_0::__invoke(uv_udp_send_s*, int)
+lean_uv_udp_set_broadcast
+lean_uv_udp_set_membership
+lean_uv_udp_set_multicast_interface
+lean_uv_udp_set_multicast_loop
+lean_uv_udp_set_multicast_ttl
+lean_uv_udp_set_ttl
+lean_uv_udp_wait_readable
+lean_uv_udp_wait_readable::$_0::__invoke(uv_handle_s*, unsigned long, uv_buf_t*)
+lean_uv_udp_wait_readable::$_1::__invoke(uv_udp_s*, long, uv_buf_t const*, sockaddr const*, unsigned int)
+lean_uv_uptime
+lean_whnf
+lean_windows_get_next_transition
