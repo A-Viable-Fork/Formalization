@@ -228,12 +228,12 @@ if part B3; then
 CAN=comparator-canary-$$
 echo secret > "/var/tmp/$CAN"
 mkpkg "$WORK/b3" "$WEAK_SOL
-#eval show IO Unit from do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={(← System.FilePath.readDir \"/run\").size > 0} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
+#eval show IO Unit from do IO.println s!\"BUILD-PROBE var={← System.FilePath.pathExists \"/var/tmp/$CAN\"} run={!(← System.FilePath.readDir \"/run\").isEmpty} etc={← System.FilePath.pathExists \"/etc/passwd\"}\"" "$WEAK_CH"
 rm -f "$WORK/b3/lakefile.toml"
 cat > "$WORK/b3/lakefile.lean" <<EOF
 import Lake
 open Lake DSL
-#eval show IO Unit from do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={(← System.FilePath.readDir "/run").size > 0} etc={← System.FilePath.pathExists "/etc/passwd"}"
+#eval show IO Unit from do IO.eprintln s!"RESOLVE-PROBE var={← System.FilePath.pathExists "/var/tmp/$CAN"} run={!(← System.FilePath.readDir "/run").isEmpty} etc={← System.FilePath.pathExists "/etc/passwd"}"
 package neg
 @[default_target] lean_lib Solution
 lean_lib Challenge

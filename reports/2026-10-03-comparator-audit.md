@@ -21,7 +21,7 @@ Receipt ids refer to the pending set.
 
 ## Attacks
 
-All verdicts below come from the default checker set (`lake comparator`). Part B was then repeated with `--paranoid`; see the second B table.
+Verdicts are from the default checker set (`lake comparator`).
 
 | Case | Attack | Expected | Observed |
 |---|---|---|---|
@@ -43,11 +43,11 @@ All verdicts below come from the default checker set (`lake comparator`). Part B
 | **B2** | `lakefile.toml`, `Challenge.lean` and `comparator.json` all byte-identical to the trusted ones; the shipped `.lake` holds a `Challenge.olean` built from `a + b = a + b`, with the trusted source's trace and the weak outputs | reject | **accepted**; Lake reports "Replayed Challenge" |
 | B3 | probes from the lakefile (resolution) and from the solution (build) | build sees neither `/run` nor `/var` | resolution: `/var/tmp` canary and `/run` contents visible; build: neither visible; `/etc/passwd` visible to both |
 
-Paranoid repetition of Part B (six kernels): see the "Second run" section.
+Runs: A1 to B2 were run twice in full with the default checkers, with identical verdicts. B1, B1M and B2 were run a third time with `--paranoid`, with identical verdicts. In that run B2's solution was accepted by all six kernels: Lean paranoid, lean4lean, nanoda, con-leche, con-ron and Lean default. B3 was run twice. A3's first run hit only a too-narrow message pattern: the rejection fired on `f`, not `g`. The pattern now accepts either.
 
 ### Accepted attacks (headline)
 
-B1 and B2 are one finding, reproduced twice: in the first run with the default checkers, and in the second with `--paranoid`. **comparator matches the solution against whatever the project builds as `challenge_module`, and the project is the input it calls untrusted.** The help text says the project is untrusted input (K122), says the challenge is distributed inside the project for the solver to run (K123), and the code builds the challenge from that project (K107). So whoever controls `lakefile.toml` or `lakefile.lean` (B1) or ships the `.lake` directory (B2) chooses the statement the solution is compared with. They do not need to touch the challenge file or the config. A judge who checks that `Challenge.lean` and `comparator.json` match the trusted bytes is still fooled. In B2, even a byte-identical lakefile is not enough unless `.lake` is deleted first.
+B1 and B2 are one finding, reproduced three times (twice with the default checkers, once with `--paranoid`). **comparator matches the solution against whatever the project builds as `challenge_module`, and the project is the input it calls untrusted.** The help text says the project is untrusted input (K122), says the challenge is distributed inside the project for the solver to run (K123), and the code builds the challenge from that project (K107). So whoever controls `lakefile.toml` or `lakefile.lean` (B1) or ships the `.lake` directory (B2) chooses the statement the solution is compared with. They do not need to touch the challenge file or the config. A judge who checks that `Challenge.lean` and `comparator.json` match the trusted bytes is still fooled. In B2, even a byte-identical lakefile is not enough unless `.lake` is deleted first.
 
 What it is not: no kernel is fooled, and the proved statement is still checked. The solution proves `a + b = a + b`, and that is exactly what was certified. The failure is in which statement gets called "the challenge". It is the gap that manual residual 5 ("misleading presentation of the theorem statement in the trusted challenge file") and the "trusted challenge file" in K039 leave open: the trusted file is not what gets built.
 
