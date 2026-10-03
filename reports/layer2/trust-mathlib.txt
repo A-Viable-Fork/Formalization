@@ -1,0 +1,29 @@
+constants total: 803196
+modules: 11024
+pkg Std: decls 50973 unsafe 16 partial 317 implemented_by 15 extern 100
+pkg Qq: decls 635 unsafe 2 partial 37 implemented_by 2 extern 0
+pkg Lean: decls 73171 unsafe 387 partial 1733 implemented_by 233 extern 177
+pkg Plausible: decls 620 unsafe 2 partial 11 implemented_by 2 extern 0
+pkg Init: decls 65972 unsafe 79 partial 522 implemented_by 41 extern 679
+pkg Batteries: decls 10168 unsafe 50 partial 263 implemented_by 11 extern 0
+pkg Mathlib: decls 583213 unsafe 70 partial 1069 implemented_by 31 extern 0
+pkg LeanSearchClient: decls 202 unsafe 0 partial 0 implemented_by 0 extern 0
+pkg Aesop: decls 6494 unsafe 120 partial 61 implemented_by 15 extern 0
+pkg Lake: decls 8773 unsafe 35 partial 58 implemented_by 31 extern 1
+pkg ProofWidgets: decls 1179 unsafe 5 partial 8 implemented_by 5 extern 0
+pkg ImportGraph: decls 1796 unsafe 0 partial 9 implemented_by 0 extern 0
+axioms declared: 84
+  axiom Init lcAny
+  axiom Init isScalarObj
+  axiom Init Quot.lcInv
+  axiom Init lcUnreachable
+  axiom Init propext
+  axiom Init Quot.sound
+  axiom Init sorryAx
+  axiom Init lcProof
+  axiom Init lcErased
+  axiom Init lcCast
+  axiom Init lcVoid
+  axiom Init Classical.choice
+safe theorems+definitions outside core checked: 588500
+elapsed 545.411 s
