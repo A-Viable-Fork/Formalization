@@ -6,7 +6,7 @@ K095). It is sound; this file looks for pairs it misses: levels equal under ever
 whose normal forms differ. Three normalizers are compared:
 
 * `pin`: the mirror of the pinned C++ (`Formalization.Kernel.LevelGeq.normalize`);
-* `patched`: the proposed fix (`Blueprint.Kernel.LevelNormalizeComplete.normalizePatched`), which
+* `patched`: the proposed fix (`Formalization.Kernel.LevelEquivDecide.normalizePatched`), which
   sends a `max` returned by `mk_imax` back through the max case;
 * `split`: the patched normal forms of `l[z]` for every zero pattern `z` (parameters marked by
   `z` replaced by `0`, the others by `succ p`).
@@ -26,13 +26,12 @@ as `fun (f : Sort l2 → Prop) (X : Sort l1) => f X`, which type-checks iff
 `is_def_eq(Sort l1, Sort l2)`, which is `is_equivalent(l1, l2)` (type_checker.cpp). Finally a
 differential test of the `is_equivalent` mirror against the kernel on pairs of equal levels.
 
-Run: `lake build Blueprint && lake env lean tests/LevelNormalizeComplete.lean`. CI asserts
+Run: `lake build && lake env lean tests/LevelNormalizeComplete.lean`. CI asserts
 `patched failures 0`, `probe disagreements 0` and `equivalence disagreements 0`.
 -/
 import Lean
 import Std.Data.HashMap
 import Formalization
-import Blueprint.Kernel.LevelNormalizeComplete
 open Lean Meta
 
 set_option Elab.async false
@@ -40,7 +39,7 @@ set_option maxRecDepth 4000
 
 open Formalization.Kernel.LevelGeq
 open Formalization.Kernel.Level (eval)
-open Blueprint.Kernel.LevelNormalizeComplete (normalizePatched substZ imaxFree)
+open Formalization.Kernel.LevelEquivDecide (normalizePatched substZ imaxFree)
 
 abbrev KL := Formalization.Kernel.Level.Level
 deriving instance Hashable for Formalization.Kernel.Level.Level
