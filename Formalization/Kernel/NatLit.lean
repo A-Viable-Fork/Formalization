@@ -1186,3 +1186,156 @@ theorem reduceNat_succ (hk : uintMax < 2 ^ k) :
   simp only [reduceSucc, ha, ← canon_one hk, natAdd_canon hG, canon_val]
 
 end Reduce
+
+/-! ## `reduce_nat` fires only on literals, and its values are the Prelude's -/
+
+section Fires
+variable {k : Nat} {G : Gmp} {wb M : Nat} {whnf : Expr → Expr}
+
+theorem isConstNamed_false {g : Expr} {n : Name} (h : g ≠ .const n []) :
+    isConstNamed g n = false := by
+  cases hc : isConstNamed g n with
+  | false => rfl
+  | true => exact absurd (eq_const_of_isConstNamed hc) h
+
+theorem reduceNat2_none {g a b : Expr}
+    (hn : litExt (whnf a) = none ∨ litExt (whnf b) = none) :
+    reduceNat2 k G wb M whnf g a b = .none := by
+  unfold reduceNat2
+  rcases hn with hn | hn <;>
+  simp [reduceBin, reducePow, reduceShiftLeft, reduceShiftr, reducePred, hn]
+
+theorem reduceNat2_head {g a b : Expr} (h : ∀ n ∈ natOps, g ≠ .const n []) :
+    reduceNat2 k G wb M whnf g a b = .none := by
+  have f : ∀ n ∈ natOps, isConstNamed g n = false := fun n hn => isConstNamed_false (h n hn)
+  simp only [natOps, List.mem_cons, List.mem_nil_iff, or_false, forall_eq_or_imp,
+    forall_eq] at f
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := f
+  simp only [reduceNat2, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+    Bool.false_eq_true, ↓reduceIte]
+
+/-- `reduce_nat` returns something other than `none_expr()` only on `Nat.succ a` or `op a b` with
+`op` one of the fourteen constants, and only when every argument reduces under `whnf` to a
+literal or `Nat.zero`. -/
+theorem reduceNat_fires {e : Expr} (h : reduceNat k G wb M whnf e ≠ .none) :
+    (∃ a x, e = .app (.const natSuccN []) a ∧ litExt (whnf a) = some x) ∨
+    (∃ n a b x y, n ∈ natOps ∧ e = .app (.app (.const n []) a) b ∧
+      litExt (whnf a) = some x ∧ litExt (whnf b) = some y) := by
+  unfold reduceNat at h
+  split at h
+  · exact absurd rfl h
+  · rename_i g a b _
+    right
+    cases hx : litExt (whnf a) with
+    | none => exact absurd (reduceNat2_none (.inl hx)) h
+    | some x =>
+      cases hy : litExt (whnf b) with
+      | none => exact absurd (reduceNat2_none (.inr hy)) h
+      | some y =>
+        have : ∃ n ∈ natOps, g = .const n [] := by
+          apply Classical.byContradiction; intro hc
+          exact h (reduceNat2_head (fun n hn he => hc ⟨n, hn, he⟩))
+        obtain ⟨n, hn, rfl⟩ := this
+        exact ⟨n, a, b, x, y, hn, rfl, hx, hy⟩
+  · rename_i f a _ _
+    left
+    split at h
+    · rename_i hf
+      rw [eq_const_of_isConstNamed hf]
+      cases hx : litExt (whnf a) with
+      | none => simp [reduceSucc, hx] at h
+      | some x => exact ⟨a, x, rfl, hx⟩
+    · exact absurd rfl h
+  · exact absurd rfl h
+
+theorem natOps_cases {n : Name} (hn : n ∈ natOps) :
+    n = natAddN ∨ n = natSubN ∨ n = natMulN ∨ n = natPowN ∨ n = natGcdN ∨ n = natModN ∨
+    n = natDivN ∨ n = natBeqN ∨ n = natBleN ∨ n = natLandN ∨ n = natLorN ∨ n = natXorN ∨
+    n = natShiftLeftN ∨ n = natShiftRightN := by
+  simpa [natOps] using hn
+
+theorem out_val_inj {e r : Expr} (h : Out.val e = Out.val r) : r = e := by
+  injection h with h; exact h.symm
+
+theorem ite_exc_val {c : Prop} [Decidable c] {e r : Expr}
+    (h : (if c then Out.exc else Out.val e) = Out.val r) : ¬ c ∧ r = e := by
+  split at h
+  · cases h
+  · rename_i hc; exact ⟨hc, out_val_inj h⟩
+
+/-- When `reduce_nat` returns a term, it is the literal (or `Bool` constructor) that unfolding
+the Prelude definition computes: `Nat.succ x`, or `prelude2 n x y`. `hfit`: every numeral read
+has fewer than `2 ^ k` bits (GMP's limb count is an `int`). -/
+theorem reduceNat_val (hG : G.Spec k) (hk : uintMax < 2 ^ k)
+    (hfit : ∀ a x, litExt (whnf a) = some x → x < 2 ^ 2 ^ k) {e r : Expr}
+    (h : reduceNat k G wb M whnf e = .val r) :
+    (∃ a x, e = .app (.const natSuccN []) a ∧ litExt (whnf a) = some x ∧
+      r = .lit (Nat.succ x)) ∨
+    (∃ n a b x y, n ∈ natOps ∧ e = .app (.app (.const n []) a) b ∧
+      litExt (whnf a) = some x ∧ litExt (whnf b) = some y ∧ r = prelude2 n x y) := by
+  rcases reduceNat_fires (by rw [h]; intro h'; cases h') with
+    ⟨a, x, rfl, hx⟩ | ⟨n, a, b, x, y, hn, rfl, hx, hy⟩
+  · left
+    rw [reduceNat_succ hG hx hk] at h
+    exact ⟨a, x, rfl, hx, (ite_exc_val h).2⟩
+  · right
+    refine ⟨n, a, b, x, y, hn, rfl, hx, hy, ?_⟩
+    rcases natOps_cases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl
+    · rw [reduceNat_add hG hx hy] at h; exact (ite_exc_val h).2
+    · rw [reduceNat_sub hG hx hy] at h; exact (ite_exc_val h).2
+    · rw [reduceNat_mul hG hx hy] at h; exact (ite_exc_val h).2
+    · rw [reduceNat_pow hG hx hy hk] at h
+      split at h
+      · cases h
+      · exact (ite_exc_val h).2
+    · rw [reduceNat_gcd hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_mod hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_div hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_beq hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_ble hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_land hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_lor hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_xor hG hx hy] at h; exact out_val_inj h
+    · rw [reduceNat_shiftLeft hG hx hy hk] at h
+      split at h
+      · cases h
+      · exact (ite_exc_val h).2
+    · rcases reduceNat_shiftRight hG hx hy (hfit a x hx) with h' | ⟨h', _⟩ <;> rw [h'] at h
+      · exact out_val_inj h
+      · cases h
+
+/-- The process aborts only on `Nat.shiftRight x y` with `x ≥ 2 ^ (UINT_MAX + 1)`; the guards keep
+`Nat.pow` and `Nat.shiftLeft` off the runtime's panics. -/
+theorem reduceNat_abort (hG : G.Spec k) (hk : uintMax < 2 ^ k)
+    (hfit : ∀ a x, litExt (whnf a) = some x → x < 2 ^ 2 ^ k) {e : Expr}
+    (h : reduceNat k G wb M whnf e = .abort) :
+    ∃ a b x y, e = .app (.app (.const natShiftRightN []) a) b ∧
+      litExt (whnf a) = some x ∧ litExt (whnf b) = some y ∧ 2 ^ (uintMax + 1) ≤ x := by
+  rcases reduceNat_fires (by rw [h]; intro h'; cases h') with
+    ⟨a, x, rfl, hx⟩ | ⟨n, a, b, x, y, hn, rfl, hx, hy⟩
+  · rw [reduceNat_succ hG hx hk] at h; split at h <;> cases h
+  · rcases natOps_cases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl
+    · rw [reduceNat_add hG hx hy] at h; split at h <;> cases h
+    · rw [reduceNat_sub hG hx hy] at h; split at h <;> cases h
+    · rw [reduceNat_mul hG hx hy] at h; split at h <;> cases h
+    · rw [reduceNat_pow hG hx hy hk] at h; split at h
+      · cases h
+      · split at h <;> cases h
+    · rw [reduceNat_gcd hG hx hy] at h; cases h
+    · rw [reduceNat_mod hG hx hy] at h; cases h
+    · rw [reduceNat_div hG hx hy] at h; cases h
+    · rw [reduceNat_beq hG hx hy] at h; cases h
+    · rw [reduceNat_ble hG hx hy] at h; cases h
+    · rw [reduceNat_land hG hx hy] at h; cases h
+    · rw [reduceNat_lor hG hx hy] at h; cases h
+    · rw [reduceNat_xor hG hx hy] at h; cases h
+    · rw [reduceNat_shiftLeft hG hx hy hk] at h; split at h
+      · cases h
+      · split at h <;> cases h
+    · rcases reduceNat_shiftRight hG hx hy (hfit a x hx) with h' | ⟨_, hbig⟩
+      · rw [h'] at h; cases h
+      · exact ⟨a, b, x, y, rfl, hx, hy, hbig⟩
+
+end Fires
