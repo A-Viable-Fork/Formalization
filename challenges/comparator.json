@@ -55,7 +55,15 @@
     "Formalization.Kernel.LevelEquivDecide.decideEq_iff",
     "Formalization.Kernel.LevelEquivDecide.isEquivalentPatchedK_sound",
     "Formalization.Kernel.LevelEquivDecide.complete_imaxNZK",
-    "Formalization.Kernel.LevelEquivDecide.decideEqK_iff"
+    "Formalization.Kernel.LevelEquivDecide.decideEqK_iff",
+    "Formalization.Kernel.InductiveElim.elimOnlyAtZero_eq_false_iff",
+    "Formalization.Kernel.InductiveElim.largeElim_at",
+    "Formalization.Kernel.InductiveElim.kTarget_iff",
+    "Formalization.Kernel.InductiveElim.kTarget_largeElim",
+    "Formalization.Kernel.InductiveElim.fieldLevelOk_sound",
+    "Formalization.Kernel.InductiveUniform.checkUniform_sound",
+    "Formalization.Kernel.InductiveUniform.checkUniform_spec",
+    "Formalization.Kernel.InductiveUniform.uniform_instantiate"
   ],
   "definition_names": [],
   "permitted_axioms": [

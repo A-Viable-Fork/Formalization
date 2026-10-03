@@ -1,5 +1,5 @@
 /-
-Blueprint floor IND-UNIFORM: every occurrence of a type being declared is applied to the
+Floor IND-UNIFORM, closed: every occurrence of a type being declared is applied to the
 parameters (`check_uniform_ind_occs`, src/kernel/inductive.cpp at 470d5ce; receipt K062).
 
 This check is the structural fix that followed #14576 (#14582, receipt K009: "check that the
@@ -33,6 +33,9 @@ argument (Blueprint/Kernel/InductiveNested.lean says why it is not stated), and 
 metatheory. The mirror's faithfulness rests on reading the source; a differential test against
 the compiled kernel, as tests/LevelPredDiff.lean does for the level predicates, is the next step.
 
+Status: no sorry. Written in the blueprint (reports/2026-10-03-inductive-blueprint.md) and moved
+to the closed library with only its namespace changed (reports/2026-10-03-expr-data.md).
+
 Crux record (CONTRACT.md). Hard step of `checkUniform_sound`: the over-applied case, where the
 traversal descends through partial application spines (`args.size() > nparams` returns true) and
 the parameter check happens on a sub-spine, not on the occurrence the specification talks about.
@@ -43,11 +46,18 @@ Disposition: proved (`instantiateRevFV_param`), by `Nat` lemmas, without `omega`
 -/
 import Formalization.Kernel.Expr
 
-namespace Blueprint.Kernel.InductiveUniform
+namespace Formalization.Kernel.InductiveUniform
 
 open Formalization.Kernel.Level (Level)
 open Formalization.Kernel.Expr
 open Formalization.Kernel.Expr.Expr
+
+/-- `is_bvar(e, i)`: `e` is the bound variable `i` (an absent argument is not). Written by hand
+rather than through `==` on `Option Expr`, whose derived instance carries a module-hygienic
+auxiliary name that a challenge cannot restate. -/
+def isBVarAt (i : Nat) : Option Expr → Bool
+  | some (.bvar j) => j == i
+  | _ => false
 
 /-- The callback of `check_uniform_ind_occs` at a subterm `t` under `offset` binders:
 `none` throws, `some true` descends into the children, `some false` stops. -/
@@ -59,7 +69,7 @@ def uniformStep (ind : List Name) (np : Nat) (lvls : List Level) (t : Expr) (off
       let args := getAppArgs t
       if np < args.length then some true
       else if args.length == np && np ≤ offset && ls == lvls &&
-          (List.range np).all (fun i => args[i]? == some (.bvar (offset - 1 - i))) then some false
+          (List.range np).all (fun i => isBVarAt (offset - 1 - i) args[i]?) then some false
       else none
     else some true
   | _ => some true
@@ -147,6 +157,13 @@ inductive UniformFV (ind : List Name) (lvls : List Level) (ps : List Nat) : Expr
 section
 variable {ind : List Name} {np : Nat} {lvls : List Level}
 
+theorem isBVarAt_iff (i : Nat) : ∀ o : Option Expr, isBVarAt i o = true ↔ o = some (.bvar i)
+  | some (.bvar j) => by simp [isBVarAt]
+  | none => by simp [isBVarAt]
+  | some (.fvar _) | some (.sort _) | some (.const _ _) | some (.app _ _) | some (.lam _ _)
+  | some (.pi _ _) | some (.letE _ _ _) | some (.lit _) | some (.mdata _) | some (.proj _ _ _) => by
+      simp [isBVarAt]
+
 theorem uniform_inv {d : Nat} {g : Expr} (h : Uniform ind np lvls d g) {n : Name} {ls : List Level}
     (hg : getAppFn g = .const n ls) (hn : n ∈ ind) :
     ls = lvls ∧ np ≤ d ∧ np ≤ (getAppArgs g).length ∧
@@ -183,7 +200,7 @@ theorem step_ind {d : Nat} {e : Expr} {n : Name} {ls : List Level} (he : getAppF
     split
     · rename_i h2
       simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true,
-        List.mem_range] at h2
+        List.mem_range, isBVarAt_iff] at h2
       exact Or.inr (Or.inl ⟨rfl, h2.1.1.1, h2.1.1.2, h2.1.2, h2.2⟩)
     · exact Or.inr (Or.inr rfl)
 
@@ -394,4 +411,4 @@ example : checkUniform [T] 1 [] [.pi (.sort (.succ .zero))
 
 end Examples
 
-end Blueprint.Kernel.InductiveUniform
+end Formalization.Kernel.InductiveUniform

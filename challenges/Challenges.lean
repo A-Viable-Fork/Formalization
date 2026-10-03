@@ -24,3 +24,5 @@ import Challenges.Kernel.Expr
 import Challenges.Kernel.DefEqCache
 import Challenges.Kernel.NestedGuard
 import Challenges.Kernel.LevelEquivDecide
+import Challenges.Kernel.InductiveElim
+import Challenges.Kernel.InductiveUniform
