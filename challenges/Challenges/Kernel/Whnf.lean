@@ -29,6 +29,7 @@ import Challenges.Kernel.Expr
 import Challenges.Kernel.LevelInst
 import Challenges.Kernel.NatLit
 import Challenges.Kernel.RecReduce
+import Challenges.Kernel.DeBruijn
 
 namespace Formalization.Kernel.Whnf
 
@@ -88,8 +89,6 @@ structure Cfg where
   quotInit : Bool
   /-- The value of a `let` free variable in the local context (`is_let_fvar`, `whnf_fvar`). -/
   letVal : Nat → Option Expr
-  /-- `instantiate(e, n, s)` with `s` as a list: loose bound variable `i < n` becomes `s[i]`. -/
-  inst : Expr → List Expr → Expr
   /-- `infer_type`. -/
   infer : Expr → Expr
   /-- `is_def_eq`. -/
@@ -274,6 +273,21 @@ def reduceRecM (C : Cfg) (W : Expr → Option Expr) (e : Expr) : Option (Option 
             else some none
   | _ => some none
 
+/-- `expr ==` on terms, written out (structural; binder names are not in the mirror). -/
+def eqE : Expr → Expr → Bool
+  | .bvar i, .bvar j => i == j
+  | .fvar i, .fvar j => i == j
+  | .sort l, .sort l' => l == l'
+  | .const n ls, .const n' ls' => n == n' && ls == ls'
+  | .app f a, .app f' a' => eqE f f' && eqE a a'
+  | .lam t b, .lam t' b' => eqE t t' && eqE b b'
+  | .pi t b, .pi t' b' => eqE t t' && eqE b b'
+  | .letE t v b, .letE t' v' b' => eqE t t' && eqE v v' && eqE b b'
+  | .lit n, .lit m => n == m
+  | .mdata e, .mdata e' => eqE e e'
+  | .proj s i e, .proj s' i' e' => s == s' && i == i' && eqE e e'
+  | _, _ => false
+
 /-! ## `reduce_nat` in the option monad -/
 
 /-- `reduce_nat(e)` with an abortable `whnf`: the first argument through `whnf`, the second only
@@ -293,7 +307,7 @@ def reduceNatM (C : Cfg) (W : Expr → Option Expr) : Expr → Option Out
           match W b with
           | none => none
           | some wb' =>
-            some (reduceNat C.k C.G C.wb C.M (fun x => if x = a then wa else wb') (.app (.app g a) b))
+            some (reduceNat C.k C.G C.wb C.M (fun x => if eqE x a then wa else wb') (.app (.app g a) b))
     | false => some .none
   | .app f a =>
     match isConstNamed f natSuccN with
@@ -348,18 +362,10 @@ def reduceRecursor (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option (Optio
   | some (some r) => some (some r)
   | some none => reduceRecM C (recWhnf F cr cp) e
 
-/-- The lambdas beta consumes: starting at the head lambda, step under a further lambda while
-fewer than all `k + 1` arguments are used; the count and the body below. -/
-def peel : Nat → Expr → Nat × Expr
-  | k + 1, .lam _ (.lam t b) => ((peel k (.lam t b)).1 + 1, (peel k (.lam t b)).2)
-  | _, .lam _ b => (1, b)
-  | _, e => (0, e)
-
-/-- The beta step of `whnf_core` on the head lambda `f` and the arguments `args`, in
-application order: `mk_rev_app(instantiate(body, m, …), num_args - m, args)`. -/
-def beta (C : Cfg) (f : Expr) (args : List Expr) : Expr :=
-  mkAppN (C.inst (peel (args.length - 1) f).2 ((args.take (peel (args.length - 1) f).1).reverse))
-    (args.drop (peel (args.length - 1) f).1)
+/-- The beta step of `whnf_core` (type_checker.cpp 512-524) on the head lambda `f` and the
+arguments in application order: DeBruijn's `betaStep` on `get_app_rev_args`, the arguments last
+first. -/
+def beta (f : Expr) (args : List Expr) : Expr := DeBruijn.betaStep f args.reverse
 
 def isLam : Expr → Bool
   | .lam _ _ => true
@@ -368,9 +374,9 @@ def isLam : Expr → Bool
 /-- The application case of `whnf_core`, after the head `f0` went to `f`. -/
 def coreApp (C : Cfg) (F : Fns) (cr cp : Bool) (e f : Expr) : Option Expr :=
   match isLam f with
-  | true => F.core cr cp (beta C f (getAppArgs e))
+  | true => F.core cr cp (beta f (getAppArgs e))
   | false =>
-    match decide (f = getAppFn e) with
+    match eqE f (getAppFn e) with
     | true =>
       match reduceRecursor C F cr cp e with
       | none => none
@@ -395,7 +401,7 @@ def coreStep (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option Expr :=
     match F.core cr cp (getAppFn e) with
     | none => none
     | some f => coreApp C F cr cp e f
-  | .letE _ v b => F.core cr cp (C.inst b [v])
+  | .letE _ v b => F.core cr cp (DeBruijn.instantiate b 0 [v])
   | _ => some e
 
 /-- The `while` loop of `whnf` from `t`. -/
@@ -437,6 +443,11 @@ def whnfCore (C : Cfg) (n : Nat) (cr cp : Bool) (e : Expr) : Option Expr := (fns
 
 /-- `whnf` with fuel `n`. -/
 def whnf (C : Cfg) (n : Nat) (e : Expr) : Option Expr := (fns C n).whnf e
+
+/-! ## `expr ==` is equality -/
+
+theorem eqE_iff : ∀ {a b : Expr}, eqE a b = true ↔ a = b := by
+  sorry
 
 /-! ## Fuel monotonicity -/
 
@@ -486,7 +497,7 @@ theorem core_mdata (C : Cfg) (n : Nat) (cr cp : Bool) (x : Expr) :
 
 /-- Zeta: `let` substitutes its value into the body through `instantiate`. -/
 theorem core_let (C : Cfg) (n : Nat) (cr cp : Bool) (t v b : Expr) :
-    whnfCore C (n + 1) cr cp (.letE t v b) = whnfCore C n cr cp (C.inst b [v]) := by
+    whnfCore C (n + 1) cr cp (.letE t v b) = whnfCore C n cr cp (DeBruijn.instantiate b 0 [v]) := by
   sorry
 
 /-- Zeta of a `let` free variable: its value. -/
@@ -539,7 +550,7 @@ theorem reduceProjCore_other {C : Cfg} {n s I : Name} {us : List Level} {ci : Co
 /-- Beta: when the head reduces to a lambda, the result is `whnf_core` of the beta step. -/
 theorem core_beta {C : Cfg} {n : Nat} {cr cp : Bool} {g a f : Expr}
     (hf : whnfCore C n cr cp (getAppFn (.app g a)) = some f) (hl : isLam f = true) :
-    whnfCore C (n + 1) cr cp (.app g a) = whnfCore C n cr cp (beta C f (getAppArgs (.app g a))) := by
+    whnfCore C (n + 1) cr cp (.app g a) = whnfCore C n cr cp (beta f (getAppArgs (.app g a))) := by
   sorry
 
 /-- Iota and quotient reduction: when the head is already normal and not a lambda, the result is
@@ -569,19 +580,26 @@ theorem core_head {C : Cfg} {n : Nat} {cr cp : Bool} {g a f : Expr}
 
 /-! ### Beta, on a run of lambdas -/
 
-/-- `λ t₁. … λ tₖ. body`. -/
-def lams : List Expr → Expr → Expr
-  | [], b => b
-  | t :: ts, b => .lam t (lams ts b)
-
 /-- Beta takes as many leading lambdas as there are arguments, or all of them: the body is
 instantiated with the consumed arguments in reverse (the last one for bound variable 0), and the
-remaining arguments are re-applied. -/
-theorem beta_lams (C : Cfg) (t : Expr) (ts : List Expr) (body : Expr) (args : List Expr)
-    (hlen : (t :: ts).length ≤ args.length)
-    (hmax : (t :: ts).length = args.length ∨ isLam body = false) :
-    beta C (lams (t :: ts) body) args =
-      mkAppN (C.inst body ((args.take (t :: ts).length).reverse)) (args.drop (t :: ts).length) := by
+remaining arguments are re-applied (TB-K-DEBRUIJN, `betaStep_lams`). -/
+theorem beta_lams (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ DeBruijn.isLam body = false) :
+    beta (DeBruijn.lams (t :: ts) body) (pre ++ post) =
+      mkAppN (DeBruijn.instantiate body 0 pre.reverse) post := by
+  sorry
+
+/-- The same, as one-argument beta steps of the substitution semantics (`betaStep_betaSeq`). -/
+theorem beta_seq (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ DeBruijn.isLam body = false) :
+    beta (DeBruijn.lams (t :: ts) body) (pre ++ post) =
+      mkAppN (DeBruijn.betaSeq (DeBruijn.lams (t :: ts) body) pre) post := by
+  sorry
+
+/-- Zeta substitutes the value for bound variable 0 of the body (TB-K-DEBRUIJN,
+`instantiate_zero`). -/
+theorem zeta_subst (v b : Expr) :
+    DeBruijn.instantiate b 0 [v] = DeBruijn.subst (DeBruijn.scons [v] .bvar) b := by
   sorry
 
 /-! ### Every answer is reached by the rules -/
@@ -591,7 +609,7 @@ inductive Rule (C : Cfg) (F : Fns) (cr cp : Bool) : Expr → Expr → Prop
   /-- Metadata is stripped. -/
   | mdata (x : Expr) : Rule C F cr cp (.mdata x) x
   /-- Zeta: the value substituted into the body. -/
-  | zeta (t v b : Expr) : Rule C F cr cp (.letE t v b) (C.inst b [v])
+  | zeta (t v b : Expr) : Rule C F cr cp (.letE t v b) (DeBruijn.instantiate b 0 [v])
   /-- Zeta of a `let` free variable: its value. -/
   | fvar {x : Nat} {v : Expr} : C.letVal x = some v → Rule C F cr cp (.fvar x) v
   /-- A projection of a reduced constructor application of its structure: the field. -/
@@ -599,7 +617,7 @@ inductive Rule (C : Cfg) (F : Fns) (cr cp : Bool) : Expr → Expr → Prop
       reduceProj C F cr cp s i c = some (some x) → Rule C F cr cp (.proj s i c) x
   /-- Beta, when the head of the application is a lambda. -/
   | beta {e : Expr} : (∃ f a, e = .app f a) → isLam (getAppFn e) = true →
-      Rule C F cr cp e (beta C (getAppFn e) (getAppArgs e))
+      Rule C F cr cp e (beta (getAppFn e) (getAppArgs e))
   /-- Iota or quotient reduction, when the head is normal and not a lambda. -/
   | iota {e r : Expr} : (∃ f a, e = .app f a) →
       F.core cr cp (getAppFn e) = some (getAppFn e) → isLam (getAppFn e) = false →
@@ -915,11 +933,6 @@ def exGmp : Gmp where
   limb0 _ := 0
   ofU64 _ := 0
 
-/-- `instantiate` on closed substitutions, one variable at a time (enough for the examples, whose
-arguments have no loose bound variables). -/
-def instSeq (b : Expr) (s : List Expr) : Expr :=
-  s.foldl (fun acc v => Expr.Expr.instantiate1 v acc 0) b
-
 def exS : Name := ["S"]
 def exMk : Name := ["S", "mk"]
 def exDef : Name := ["d"]
@@ -943,7 +956,6 @@ def exCfg : Cfg where
   E := ⟨fun _ => none, fun _ => false, fun _ => none, fun _ => 0, fun _ => 0, fun _ => false⟩
   quotInit := true
   letVal _ := none
-  inst := instSeq
   infer _ := .sort .zero
   isDefEq _ _ := false
   isProp _ := false
