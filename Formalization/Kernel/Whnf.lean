@@ -1389,4 +1389,411 @@ theorem core_normal (C : Cfg) (n : Nat) {cr cp : Bool} {e r : Expr}
     exact (core_nf C n hh).no_rule
   | _ => exact hnf.no_rule
 
+/-! ### `whnf` -/
+
+/-- What `reduce_nat` returns: a literal or a `Bool` constructor. -/
+def NatShape (v : Expr) : Prop := (∃ n, v = .lit n) ∨ (∃ b, v = boolExpr b)
+
+section Shape
+variable {k : Nat} {G : Gmp} {wb M : Nat} {w : Expr → Expr} {a b g v : Expr}
+
+theorem reduceBin_shape {op : NatLit.Obj → NatLit.Obj → NatLit.Obj} {chk : Bool}
+    (h : NatLit.reduceBin k G wb M w op chk a b = .val v) : ∃ n, v = .lit n := by
+  unfold NatLit.reduceBin at h
+  split at h
+  · split at h
+    · cases h
+    · cases h; exact ⟨_, rfl⟩
+  · cases h
+
+theorem reduceShiftr_shape (h : NatLit.reduceShiftr k G w a b = .val v) : ∃ n, v = .lit n := by
+  unfold NatLit.reduceShiftr at h
+  split at h
+  · split at h
+    · cases h; exact ⟨_, rfl⟩
+    · cases h
+  · cases h
+
+theorem runShiftl_shape {x s : NatLit.Obj} (h : NatLit.runShiftl k G x s = .val v) :
+    ∃ n, v = .lit n := by
+  unfold NatLit.runShiftl at h
+  split at h
+  · cases h; exact ⟨_, rfl⟩
+  · cases h
+
+theorem reducePow_shape (h : NatLit.reducePow k G wb M w a b = .val v) : ∃ n, v = .lit n := by
+  unfold NatLit.reducePow at h
+  split at h
+  · split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · cases h; exact ⟨_, rfl⟩
+        · cases h
+  · cases h
+
+theorem reduceShiftLeft_shape (h : NatLit.reduceShiftLeft k G wb M w a b = .val v) :
+    ∃ n, v = .lit n := by
+  unfold NatLit.reduceShiftLeft at h
+  split at h
+  · split at h
+    · exact runShiftl_shape h
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · exact runShiftl_shape h
+  · cases h
+
+theorem reducePred_shape {p : NatLit.Obj → NatLit.Obj → Bool}
+    (h : NatLit.reducePred k w p a b = .val v) : ∃ c, v = boolExpr c := by
+  unfold NatLit.reducePred at h
+  split at h
+  · cases h; exact ⟨_, rfl⟩
+  · cases h
+
+theorem reduceSucc_shape (h : NatLit.reduceSucc k G wb M w a = .val v) : ∃ n, v = .lit n := by
+  unfold NatLit.reduceSucc at h
+  split at h
+  · split at h
+    · cases h
+    · cases h; exact ⟨_, rfl⟩
+  · cases h
+
+/-- Every value the outcome carries has the shape of a `reduce_nat` result. -/
+def OutGood (o : Out) : Prop := ∀ v, o = .val v → NatShape v
+
+theorem ite_good {c : Prop} [Decidable c] {x y : Out} (hx : OutGood x) (hy : OutGood y) :
+    OutGood (if c then x else y) := by
+  by_cases hc : c
+  · rw [if_pos hc]; exact hx
+  · rw [if_neg hc]; exact hy
+
+theorem reduceNat2_shape (h : NatLit.reduceNat2 k G wb M w g a b = .val v) : NatShape v := by
+  have hg : OutGood (NatLit.reduceNat2 k G wb M w g a b) := by
+    unfold NatLit.reduceNat2
+    repeat (first
+      | refine ite_good ?_ ?_
+      | exact fun _ h => Or.inl (reduceBin_shape h)
+      | exact fun _ h => Or.inl (reducePow_shape h)
+      | exact fun _ h => Or.inl (reduceShiftLeft_shape h)
+      | exact fun _ h => Or.inl (reduceShiftr_shape h)
+      | exact fun _ h => Or.inr (reducePred_shape h)
+      | exact fun _ h => nomatch h)
+  exact hg v h
+
+theorem reduceNat_shape {e : Expr} (h : reduceNat k G wb M w e = .val v) : NatShape v := by
+  unfold reduceNat at h
+  split at h
+  · cases h
+  · exact reduceNat2_shape h
+  · split at h
+    · exact Or.inl (reduceSucc_shape h)
+    · cases h
+  · cases h
+
+end Shape
+
+/-- No rule of `whnf` applies to `r`: no core rule (with both cheap flags off), no `Nat` literal
+rule, no delta. -/
+def WhnfNF (C : Cfg) (F : Fns) (r : Expr) : Prop :=
+  CoreNF C F false false r ∧ reduceNatM C F.whnf r = some .none ∧ unfoldDefinition C r = none
+
+theorem WhnfNF.mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {r : Expr} (h : WhnfNF C F r) :
+    WhnfNF C G r :=
+  ⟨h.1.mono hFG, reduceNatM_mono hFG.whnf h.2.1, h.2.2⟩
+
+/-- `Bool.true` and `Bool.false` are not unfolded (they are constructors). -/
+def BoolCtors (C : Cfg) : Prop := ∀ b, isDelta C (boolExpr b) = none
+
+theorem whnfNF_lit (C : Cfg) (F : Fns) (n : Nat) : WhnfNF C F (.lit n) :=
+  ⟨CoreNF.of_atom (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+    (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+    (fun _ _ h => Expr.noConfusion h), rfl, rfl⟩
+
+theorem whnfNF_bool {C : Cfg} (hb : BoolCtors C) (F : Fns) (c : Bool) : WhnfNF C F (boolExpr c) := by
+  have hd := hb c
+  refine ⟨?_, ?_, ?_⟩
+  · cases c <;>
+    exact CoreNF.of_atom (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+      (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+      (fun _ _ h => Expr.noConfusion h)
+  · cases c <;> rfl
+  · cases c
+    · have hd' : isDelta C (.const ["Bool", "false"] []) = none := hd
+      show unfoldCore C (.const ["Bool", "false"] []) = none
+      simp only [unfoldCore, hd']
+    · have hd' : isDelta C (.const ["Bool", "true"] []) = none := hd
+      show unfoldCore C (.const ["Bool", "true"] []) = none
+      simp only [unfoldCore, hd']
+
+theorem whnfNF_atom {C : Cfg} {F : Fns} {r : Expr} (h1 : ∀ x, r ≠ .mdata x)
+    (h2 : ∀ t v b, r ≠ .letE t v b) (h3 : ∀ x, r ≠ .fvar x) (h4 : ∀ s i c, r ≠ .proj s i c)
+    (h5 : ∀ f a, r ≠ .app f a) (h6 : ∀ n ls, r ≠ .const n ls) : WhnfNF C F r := by
+  refine ⟨CoreNF.of_atom h1 h2 h3 h4 h5, ?_, ?_⟩
+  · cases r with
+    | app f a => exact absurd rfl (h5 f a)
+    | _ => rfl
+  · cases r with
+    | app f a => exact absurd rfl (h5 f a)
+    | const n ls => exact absurd rfl (h6 n ls)
+    | _ => rfl
+
+/-- (c) When `whnf` (or its loop) answers, neither a core rule, nor `reduce_nat`, nor delta
+applies to the answer, provided `Bool.true` and `Bool.false` are not definitions. -/
+theorem whnf_nf_loop (C : Cfg) (hb : BoolCtors C) : ∀ n : Nat,
+    (∀ {e r : Expr}, (fns C n).whnf e = some r → WhnfNF C (fns C n) r) ∧
+    (∀ {t r : Expr}, (fns C n).loop t = some r → WhnfNF C (fns C n) r)
+  | 0 => ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+  | n + 1 => by
+      have le := fns_le_succ C n
+      have ih := whnf_nf_loop C hb n
+      refine ⟨fun {e r} h => ?_, fun {t r} h => ?_⟩
+      · change whnfStep C (fns C n) e = some r at h
+        unfold whnfStep at h
+        split at h
+        · cases h
+          exact whnfNF_atom (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ _ h => Expr.noConfusion h) (fun _ _ h => Expr.noConfusion h)
+        · cases h
+          exact whnfNF_atom (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ _ h => Expr.noConfusion h) (fun _ _ h => Expr.noConfusion h)
+        · cases h
+          exact whnfNF_atom (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ h => Expr.noConfusion h) (fun _ _ _ h => Expr.noConfusion h)
+            (fun _ _ h => Expr.noConfusion h) (fun _ _ h => Expr.noConfusion h)
+        · cases h; exact whnfNF_lit C _ _
+        · exact (ih.1 h).mono le
+        · split at h
+          · exact (ih.2 h).mono le
+          · rename_i x _ hx
+            cases h
+            have hc : CoreNF C (fns C (n + 1)) false false (.fvar x) := by
+              refine ⟨fun _ h => Expr.noConfusion h, fun _ _ _ h => Expr.noConfusion h, ?_,
+                fun _ _ _ h => Expr.noConfusion h, fun _ _ h => Expr.noConfusion h⟩
+              intro y hy; cases hy; exact hx
+            exact ⟨hc, rfl, rfl⟩
+        · exact (ih.2 h).mono le
+      · change loopStep C (fns C n) t = some r at h
+        unfold loopStep at h
+        split at h
+        · cases h
+        · rename_i t₁ ht
+          have hnf : CoreNF C (fns C (n + 1)) false false t₁ := (core_nf C n ht).mono le
+          split at h
+          · rename_i v hv
+            cases h
+            rcases reduceNat_shape (reduceNatM_sound hv).symm with ⟨m, rfl⟩ | ⟨c, rfl⟩
+            · exact whnfNF_lit C _ m
+            · exact whnfNF_bool hb _ c
+          · rename_i hv
+            split at h
+            · exact (ih.2 h).mono le
+            · rename_i hu
+              cases h
+              exact ⟨hnf, reduceNatM_mono le.whnf hv, hu⟩
+          · cases h
+
+/-- (c) When `whnf` answers, no rule applies to the answer. -/
+theorem whnf_nf (C : Cfg) (hb : BoolCtors C) {n : Nat} {e r : Expr} (h : whnf C n e = some r) :
+    WhnfNF C (fns C n) r :=
+  (whnf_nf_loop C hb n).1 h
+
+/-! ## (b) Delta -/
+
+theorem Kind.hasValue_iff (k : Kind) :
+    k.hasValue = true ↔ (∃ v h, k = .defn v h) ∨ (∃ v, k = .thm v) := by
+  cases k with
+  | defn v h => exact ⟨fun _ => Or.inl ⟨v, h, rfl⟩, fun _ => rfl⟩
+  | thm v => exact ⟨fun _ => Or.inr ⟨v, rfl⟩, fun _ => rfl⟩
+  | _ =>
+    refine ⟨fun h => (nomatch h), ?_⟩
+    rintro (⟨_, _, h⟩ | ⟨_, h⟩) <;> cases h
+
+theorem unfoldCore_eq_some_iff {C : Cfg} {x r : Expr} :
+    unfoldCore C x = some r ↔ ∃ n ls ci, x = .const n ls ∧ C.find n = some ci ∧
+      ci.kind.hasValue = true ∧ ls.length = ci.lparams.length ∧ r = instantiateValue ci ls := by
+  constructor
+  · intro h
+    unfold unfoldCore at h
+    split at h
+    · rename_i n ls
+      split at h
+      · rename_i ci hd
+        cases h
+        unfold isDelta at hd
+        simp only [getAppFn] at hd
+        split at hd
+        · rename_i ci' hf
+          split at hd
+          · rename_i hc
+            cases hd
+            simp only [Bool.and_eq_true, beq_iff_eq] at hc
+            exact ⟨n, ls, ci, rfl, hf, hc.1, hc.2, rfl⟩
+          · cases hd
+        · cases hd
+      · cases h
+    · cases h
+  · rintro ⟨n, ls, ci, rfl, hf, hv, hl, rfl⟩
+    simp only [unfoldCore, isDelta, getAppFn, hf, hv, hl, beq_self_eq_true, Bool.and_self,
+      ite_true]
+
+/-- (b) Delta unfolds exactly a head constant that the environment gives a value (a definition
+or a theorem) with the right number of universe levels: its value, instantiated at those levels,
+applied to the same arguments. -/
+theorem unfold_eq_some_iff {C : Cfg} {e r : Expr} :
+    unfoldDefinition C e = some r ↔ ∃ n ls ci, getAppFn e = .const n ls ∧ C.find n = some ci ∧
+      ci.kind.hasValue = true ∧ ls.length = ci.lparams.length ∧
+      r = mkAppN (instantiateValue ci ls) (getAppArgs e) := by
+  cases e with
+  | app f a =>
+    show (unfoldCore C (getAppFn (.app f a))).map (fun g => mkAppN g (getAppArgs (.app f a))) =
+      some r ↔ _
+    constructor
+    · intro h
+      cases hu : unfoldCore C (getAppFn (.app f a)) with
+      | none => rw [hu] at h; cases h
+      | some g =>
+        rw [hu] at h
+        cases h
+        obtain ⟨n, ls, ci, hx, hf, hv, hl, rfl⟩ := unfoldCore_eq_some_iff.1 hu
+        exact ⟨n, ls, ci, hx, hf, hv, hl, rfl⟩
+    · rintro ⟨n, ls, ci, hx, hf, hv, hl, rfl⟩
+      rw [unfoldCore_eq_some_iff.2 ⟨n, ls, ci, hx, hf, hv, hl, rfl⟩]
+      rfl
+  | const n ls =>
+    show unfoldCore C (.const n ls) = some r ↔ _
+    rw [unfoldCore_eq_some_iff]
+    constructor
+    · rintro ⟨n', ls', ci, hx, hf, hv, hl, rfl⟩
+      cases hx
+      exact ⟨n, ls, ci, rfl, hf, hv, hl, rfl⟩
+    · rintro ⟨n', ls', ci, hx, hf, hv, hl, rfl⟩
+      cases hx
+      exact ⟨n, ls, ci, rfl, hf, hv, hl, rfl⟩
+  | _ =>
+    constructor
+    · intro h; cases h
+    · rintro ⟨_, _, _, hx, _⟩; cases hx
+
+/-- (b) What delta unfolds is a definition or a theorem. -/
+theorem unfold_kind {C : Cfg} {e r : Expr} (h : unfoldDefinition C e = some r) :
+    ∃ n ls ci, getAppFn e = .const n ls ∧ C.find n = some ci ∧
+      ((∃ v hs, ci.kind = .defn v hs) ∨ (∃ v, ci.kind = .thm v)) := by
+  obtain ⟨n, ls, ci, hx, hf, hv, _⟩ := unfold_eq_some_iff.1 h
+  exact ⟨n, ls, ci, hx, hf, (Kind.hasValue_iff _).1 hv⟩
+
+/-- (b) A constant without a value (an opaque constant, an axiom, an inductive type, a
+constructor, a recursor, a quotient constant) is never unfolded. -/
+theorem unfold_noValue {C : Cfg} {e : Expr} {n : Name} {ls : List Level} {ci : ConstInfo}
+    (he : getAppFn e = .const n ls) (hf : C.find n = some ci) (hv : ci.kind.hasValue = false) :
+    unfoldDefinition C e = none := by
+  cases hu : unfoldDefinition C e with
+  | none => rfl
+  | some r =>
+    obtain ⟨n', ls', ci', hx, hf', hv', _⟩ := unfold_eq_some_iff.1 hu
+    rw [he] at hx
+    cases hx
+    rw [hf] at hf'
+    cases hf'
+    rw [hv] at hv'
+    cases hv'
+
+/-- (b) In particular an `opaque` constant is never unfolded, though it has a value. -/
+theorem unfold_opaque {C : Cfg} {e v : Expr} {n : Name} {ls : List Level} {ps : List Nat}
+    (he : getAppFn e = .const n ls) (hf : C.find n = some ⟨ps, .opaq v⟩) :
+    unfoldDefinition C e = none :=
+  unfold_noValue he hf rfl
+
+theorem unfold_axiom {C : Cfg} {e : Expr} {n : Name} {ls : List Level} {ps : List Nat}
+    (he : getAppFn e = .const n ls) (hf : C.find n = some ⟨ps, .axiom⟩) :
+    unfoldDefinition C e = none :=
+  unfold_noValue he hf rfl
+
+theorem lookup_nil (n : Nat) : LevelInst.lookup n [] [] = none := rfl
+
+theorem instT_nil : ∀ l : Level, instT [] [] l = none
+  | .zero => rfl
+  | .param _ => rfl
+  | .succ a => by simp only [instT, instT_nil a, Option.map_none]
+  | .max a b => by simp only [instT, instT_nil a, instT_nil b]
+  | .imax a b => by simp only [instT, instT_nil a, instT_nil b]
+
+theorem instantiateK_nil (l : Level) : instantiateK [] [] l = l := by
+  simp only [instantiateK, instT_nil, Option.getD_none]
+
+theorem map_instantiateK_nil : ∀ us : List Level, us.map (instantiateK [] []) = us
+  | [] => rfl
+  | u :: us => by rw [List.map_cons, instantiateK_nil, map_instantiateK_nil us]
+
+theorem instLParams_nil : ∀ e : Expr, instLParams [] [] e = e
+  | .sort l => by simp only [instLParams, instantiateK_nil]
+  | .const n us => by simp only [instLParams, map_instantiateK_nil]
+  | .app f a => by simp only [instLParams, instLParams_nil f, instLParams_nil a]
+  | .lam t b => by simp only [instLParams, instLParams_nil t, instLParams_nil b]
+  | .pi t b => by simp only [instLParams, instLParams_nil t, instLParams_nil b]
+  | .letE t v b => by
+      simp only [instLParams, instLParams_nil t, instLParams_nil v, instLParams_nil b]
+  | .mdata e => by simp only [instLParams, instLParams_nil e]
+  | .proj s i e => by simp only [instLParams, instLParams_nil e]
+  | .bvar _ | .fvar _ | .lit _ => rfl
+
+theorem length_eq_zero' {α : Type} {l : List α} (h : l.length = 0) : l = [] := by
+  cases l with
+  | nil => rfl
+  | cons _ _ => cases h
+
+/-- (b) The value is instantiated at the constant's universe levels: `instantiate_value_lparams`
+is `instantiate_lparams` of the value; its two shortcuts are identities. -/
+theorem instantiateValue_eq {ci : ConstInfo} {ls : List Level} {v : Expr}
+    (hl : ls.length = ci.lparams.length) (hv : ci.kind.value? = some v) :
+    instantiateValue ci ls = instLParams ci.lparams ls v := by
+  unfold instantiateValue
+  rw [hv]
+  dsimp only
+  cases hc : (ls.isEmpty || !hasParamUniv v)
+  · simp only [Bool.false_eq_true, ite_false]
+  · simp only [ite_true]
+    simp only [Bool.or_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true, List.isEmpty_iff] at hc
+    rcases hc with hc | hc
+    · subst hc
+      rw [length_eq_zero' (hl.symm.trans rfl)]
+      exact (instLParams_nil v).symm
+    · exact (RecReduce.instLParams_of_noParam _ _ v hc).symm
+
+/-- (b) A definition unfolds to its value at the constant's levels, whatever its reducibility
+hints: the result does not mention them. -/
+theorem unfold_defn {C : Cfg} {n : Name} {ls : List Level} {ps : List Nat} {v : Expr}
+    {hs : Hints} (hf : C.find n = some ⟨ps, .defn v hs⟩) (hl : ls.length = ps.length)
+    (args : List Expr) :
+    unfoldDefinition C (mkAppN (.const n ls) args) = some (mkAppN (instLParams ps ls v) args) := by
+  refine unfold_eq_some_iff.2 ⟨n, ls, _, getAppFn_mkAppN _ _, hf, rfl, hl, ?_⟩
+  rw [instantiateValue_eq hl rfl, getAppArgs_mkAppN]
+  rfl
+
+/-- (b) A theorem unfolds too, as the C++ does (`has_value` includes theorems). -/
+theorem unfold_thm {C : Cfg} {n : Name} {ls : List Level} {ps : List Nat} {v : Expr}
+    (hf : C.find n = some ⟨ps, .thm v⟩) (hl : ls.length = ps.length) (args : List Expr) :
+    unfoldDefinition C (mkAppN (.const n ls) args) = some (mkAppN (instLParams ps ls v) args) := by
+  refine unfold_eq_some_iff.2 ⟨n, ls, _, getAppFn_mkAppN _ _, hf, rfl, hl, ?_⟩
+  rw [instantiateValue_eq hl rfl, getAppArgs_mkAppN]
+  rfl
+
+/-- (b) With the wrong number of universe levels nothing unfolds. -/
+theorem unfold_levels {C : Cfg} {e : Expr} {n : Name} {ls : List Level} {ci : ConstInfo}
+    (he : getAppFn e = .const n ls) (hf : C.find n = some ci)
+    (hl : ls.length ≠ ci.lparams.length) : unfoldDefinition C e = none := by
+  cases hu : unfoldDefinition C e with
+  | none => rfl
+  | some r =>
+    obtain ⟨n', ls', ci', hx, hf', _, hl', _⟩ := unfold_eq_some_iff.1 hu
+    rw [he] at hx
+    cases hx
+    rw [hf] at hf'
+    cases hf'
+    exact absurd hl' hl
+
 end Formalization.Kernel.Whnf
