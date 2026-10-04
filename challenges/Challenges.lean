@@ -30,5 +30,6 @@ import Challenges.Kernel.LevelData
 import Challenges.Kernel.ExprData
 import Challenges.Kernel.LevelAdditive
 import Challenges.Kernel.NatLit
+import Challenges.Kernel.FVarCache
 import Challenges.Kernel.RecReduce
 import Challenges.Kernel.DeBruijn

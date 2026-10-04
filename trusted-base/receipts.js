@@ -2892,6 +2892,306 @@ const RECEIPTS = [
     "end": 291,
     "quote": "for (unsigned i = 0; i < num_args; i++)\n        r = mk_app(r, args[i]);",
     "note": "mk_app(f, num_args, args): left to right (mkAppN)."
+  },
+  {
+    "id": "K360",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 220,
+    "end": 315,
+    "quote": "type_checker::state::state(environment const & env):\n    m_env(env), m_ngen(*g_kernel_fresh) {}",
+    "note": "Every type_checker::state starts its generator at the same prefix, index 0: every checker draws _kernel_fresh.0, .1, ... (kernelName)."
+  },
+  {
+    "id": "K361",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 5342,
+    "end": 5385,
+    "quote": "g_kernel_fresh = new name(\"_kernel_fresh\");",
+    "note": "The prefix is the one-component name _kernel_fresh (kernelFresh)."
+  },
+  {
+    "id": "K362",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 5834,
+    "end": 5882,
+    "quote": "register_name_generator_prefix(*g_kernel_fresh);",
+    "note": "The prefix is registered once, at initialization."
+  },
+  {
+    "id": "K363",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 764,
+    "end": 934,
+    "quote": "if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {\n        return decl->get_type();\n    } else {\n        throw kernel_exception(env(), \"unknown free variable\");",
+    "note": "infer_fvar: the context check, reached only on a cache miss (findType; unscoped_stale)."
+  },
+  {
+    "id": "K364",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 1383,
+    "end": 1688,
+    "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));\n        fvars.push_back(fvar);\n        e = binding_body(e);\n    }\n    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);\n    r = cheap_beta_reduce(r);\n    return m_lctx.mk_pi(fvars, r);",
+    "note": "infer_lambda: one name drawn per binder from the state generator, the body opened with instantiate_rev, the result abstracted (Op.push; scoped_open)."
+  },
+  {
+    "id": "K365",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 2050,
+    "end": 2173,
+    "quote": "us.push_back(sort_level(t1));\n        expr fvar  = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));",
+    "note": "infer_pi: the same, after the domain is checked (Op.push)."
+  },
+  {
+    "id": "K366",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 2622,
+    "end": 2693,
+    "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, let_name(e), type, val);",
+    "note": "infer_let: a let declaration carries its value (Decl.val)."
+  },
+  {
+    "id": "K367",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 3142,
+    "end": 3195,
+    "quote": "m_st->m_infer_type[infer_only].insert(mk_pair(e, r));",
+    "note": "The inference cache is written with the answer computed in the current context and never cleared while the state lives (step, query)."
+  },
+  {
+    "id": "K368",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 3644,
+    "end": 3743,
+    "quote": "subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));",
+    "note": "is_def_eq_binding draws names from the same generator."
+  },
+  {
+    "id": "K369",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 4192,
+    "end": 4283,
+    "quote": "fvars.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(it), d, binding_info(it)));",
+    "note": "eta_expand draws names from the same generator."
+  },
+  {
+    "id": "K370",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 4732,
+    "end": 4893,
+    "quote": "type_checker::type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag, definition_safety ds):\n    m_st_owner(true), m_st(new state(env))",
+    "note": "A checker built from an environment owns a new state: new caches, generator restarted (init)."
+  },
+  {
+    "id": "K371",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 220,
+    "end": 304,
+    "quote": "name_generator            m_ngen;\n        infer_cache               m_infer_type[2];",
+    "note": "The generator and the two inference caches live in the state, together (St.next, St.cache)."
+  },
+  {
+    "id": "K372",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 753,
+    "end": 860,
+    "quote": "state *                   m_st;\n    diagnostics *             m_diag;\n    local_ctx                 m_lctx;",
+    "note": "The local context belongs to the checker object, not to the state (St.lctx)."
+  },
+  {
+    "id": "K373",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 1309,
+    "end": 1507,
+    "quote": "// The following two constructor are used only by the old compiler and should be deleted with it\n    type_checker(state & st, local_ctx const & lctx, definition_safety ds = definition_safety::safe);",
+    "note": "The only way to share a state between checkers; not used by the kernel paths (assumed: no two checkers share a state; restart_stale)."
+  },
+  {
+    "id": "K374",
+    "source": "lean4-470d5ce-local_ctx_h",
+    "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+    "sha256": "8ac56b9c2963c26c11260bb88106c9e8dfab7cb4f7ec4b70b80b8eb3d9741584",
+    "start": 220,
+    "end": 394,
+    "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, binder_info bi = mk_binder_info()) {\n        return mk_local_decl(g.next(), un, type, bi).mk_ref();",
+    "note": "A free variable is named by g.next() (Op.push)."
+  },
+  {
+    "id": "K375",
+    "source": "lean4-470d5ce-local_ctx_h",
+    "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+    "sha256": "8ac56b9c2963c26c11260bb88106c9e8dfab7cb4f7ec4b70b80b8eb3d9741584",
+    "start": 406,
+    "end": 568,
+    "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, expr const & value) {\n        return mk_local_decl(g.next(), un, type, value).mk_ref();",
+    "note": "The let form, likewise."
+  },
+  {
+    "id": "K376",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 220,
+    "end": 305,
+    "quote": "name_generator::name_generator(name const & prefix):m_prefix(prefix), m_next_idx(0) {",
+    "note": "A generator starts at index 0 (nameAt)."
+  },
+  {
+    "id": "K377",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 470,
+    "end": 732,
+    "quote": "name name_generator::next() {\n    if (m_next_idx == std::numeric_limits<unsigned>::max()) {\n        // avoid overflow\n        m_prefix   = name(m_prefix, m_next_idx);\n        m_next_idx = 0;\n    }\n    name r(m_prefix, m_next_idx);\n    m_next_idx++;\n    return r;",
+    "note": "next(): prefix.idx, with the rollover at UINT_MAX (next; nameAt_injective)."
+  },
+  {
+    "id": "K378",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 1181,
+    "end": 1282,
+    "quote": "void register_name_generator_prefix(name const & n) {\n    lean_assert(!g_ngen_prefixes->contains(n));",
+    "note": "Prefix uniqueness is a debug assertion only; the four kernel prefixes are distinct strings (kernel_ne_ind, kernel_ne_nested)."
+  },
+  {
+    "id": "K379",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 1731,
+    "end": 1767,
+    "quote": "g_tmp_prefix    = new name(\"_uniq\");",
+    "note": "The default prefix, used by quot.cpp, which builds no checker."
+  },
+  {
+    "id": "K380",
+    "source": "lean4-470d5ce-name_generator_h",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator_h/excerpt.txt",
+    "sha256": "115dd714f93f09dedf5b1564fe15eae4233a37c14973ff12db1312f8e9cd5775",
+    "start": 220,
+    "end": 327,
+    "quote": "If the initial prefix is independent of all other names in the system, then all generated names are unique.",
+    "note": "The design contract: names are unique given an independent prefix (nameAt_injective, nameAt_ne_of_not_prefix)."
+  },
+  {
+    "id": "K381",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 710,
+    "end": 861,
+    "quote": "} else {\n        if (check) {\n            type_checker checker(*this, diag.get());\n            check_constant_val(*this, v.to_constant_val(), checker);",
+    "note": "A safe definition: one checker for type and value; the value draws after the type (tests/FVarCacheDiff.lean)."
+  },
+  {
+    "id": "K382",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 220,
+    "end": 367,
+    "quote": "environment new_env = add(constant_info(d));\n        if (check) {\n            type_checker checker(new_env, diag.get(), definition_safety::unsafe);",
+    "note": "An unsafe definition: a second checker for the value; its names restart at _kernel_fresh.0."
+  },
+  {
+    "id": "K383",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 1310,
+    "end": 1402,
+    "quote": "check_constant_val(*this, v.to_constant_val(), checker);\n        if (!checker.is_prop(type))",
+    "note": "A theorem: is_prop infers the type again with infer_only, through the other inference cache."
+  },
+  {
+    "id": "K384",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 626,
+    "end": 758,
+    "quote": "type_checker tc() { return type_checker(m_env, m_lctx, m_diag, m_is_unsafe ? definition_safety::unsafe : definition_safety::safe); }",
+    "note": "Every call builds a new checker, with new caches, over the module context holding the _ind_fresh parameters (init Γ0)."
+  },
+  {
+    "id": "K385",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 220,
+    "end": 252,
+    "quote": "m_env(env), m_ngen(*g_ind_fresh)",
+    "note": "The module draws its own names from _ind_fresh."
+  },
+  {
+    "id": "K386",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 1207,
+    "end": 1249,
+    "quote": "g_ind_fresh      = new name(\"_ind_fresh\");",
+    "note": "The prefix (indFresh)."
+  },
+  {
+    "id": "K387",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 1295,
+    "end": 1340,
+    "quote": "g_nested_fresh   = new name(\"_nested_fresh\");",
+    "note": "The nested-elimination prefix (nestedFresh)."
+  },
+  {
+    "id": "K388",
+    "source": "lean4-470d5ce-expr_maps_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt",
+    "sha256": "1d4d918dfce8a323c7cf58a138cd52d1107f9caa7374e7bd6ace6eba6a60a1e3",
+    "start": 220,
+    "end": 307,
+    "quote": "using expr_map = typename lean::unordered_map<expr, T, expr_hash, std::equal_to<expr>>;",
+    "note": "The caches compare keys with operator== on expr."
+  },
+  {
+    "id": "K389",
+    "source": "lean4-470d5ce-expr_eq_fn_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn_h/excerpt.txt",
+    "sha256": "54d55a1e0bdb0e05809ea939018835853744e5b356e352adf95181358e0c1547",
+    "start": 220,
+    "end": 301,
+    "quote": "inline bool operator==(expr const & a, expr const & b) { return is_equal(a, b); }",
+    "note": "operator== is is_equal, equality up to binder names and information (TB-K-EXPRDATA): cache keys are compared up to those; the mirror has neither."
   }
 ];
 
