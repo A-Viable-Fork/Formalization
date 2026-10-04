@@ -1482,4 +1482,354 @@ theorem range_abstract (e : Expr) (ps : List Nat) : range (abstract e ps) ≤ ma
   rw [Nat.zero_add] at this
   exact this
 
+
+/-! ## Beta reduction -/
+
+/-- `get_app_rev_args` (expr.cpp 257-264): the arguments, last first. -/
+def getAppRevArgs : Expr → List Expr
+  | .app f a => a :: getAppRevArgs f
+  | _ => []
+
+/-- The loop of `mk_rev_app(f, n, args)` (expr.cpp 216-224): `r := app(r, args[i])` for `i` from
+`n - 1` down to 0. -/
+def mkRevAppLoop (args : List Expr) : Expr → Nat → Expr
+  | r, 0 => r
+  | r, i + 1 => mkRevAppLoop args (.app r (nth (.bvar 0) args i)) i
+
+/-- `mk_rev_app(f, n, args)`. -/
+def mkRevApp (f : Expr) (n : Nat) (args : List Expr) : Expr := mkRevAppLoop args f n
+
+def isApp : Expr → Bool
+  | .app _ _ => true
+  | _ => false
+
+def isLam : Expr → Bool
+  | .lam _ _ => true
+  | _ => false
+
+/-- The lambda-counting loop of `whnf_core`'s beta step (type_checker.cpp 515-520): from the
+head lambda with `m = 1`, step into the body while it is a lambda and `m < n`. -/
+def peel (n : Nat) : Expr → Nat → Expr × Nat
+  | .lam t b, m => if isLam b && decide (m < n) then peel n b (m + 1) else (.lam t b, m)
+  | e, m => (e, m)
+
+/-- The rest of the beta step (type_checker.cpp 523): instantiate the body of the last lambda
+with the sub-array of `m` arguments starting at `n - m`, then `mk_rev_app` the first `n - m`. -/
+def betaFin (rargs : List Expr) : Expr × Nat → Expr
+  | (.lam _ b, m) =>
+      mkRevApp (instantiate b 0 (rargs.drop (rargs.length - m))) (rargs.length - m) rargs
+  | (g, _) => g
+
+/-- The beta step of `whnf_core` (type_checker.cpp 512-523) on its head `f`, a lambda, and the
+arguments `rargs` as `get_app_rev_args` leaves them. -/
+def betaStep (f : Expr) (rargs : List Expr) : Expr := betaFin rargs (peel rargs.length f 1)
+
+/-- Lambdas with the given binder types around a body. -/
+def lams : List Expr → Expr → Expr
+  | [], b => b
+  | t :: ts, b => .lam t (lams ts b)
+
+/-- One beta step in the substitution semantics: `(λ x. b) a ↦ b[a/x]`. -/
+def beta1 (b a : Expr) : Expr := subst (scons [a] .bvar) b
+
+/-- Beta steps one argument at a time while the head is a lambda; then the rest applied. -/
+def betaSeq : Expr → List Expr → Expr
+  | .lam _ b, a :: as => betaSeq (beta1 b a) as
+  | f, as => mkAppN f as
+
+theorem getAppRevArgs_eq : ∀ e : Expr, getAppRevArgs e = (getAppArgs e).reverse
+  | .app f a => by
+      show a :: getAppRevArgs f = (getAppArgs f ++ [a]).reverse
+      rw [reverse_append', getAppRevArgs_eq f]; rfl
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => rfl
+
+/-- On `f a₁ … aₙ` with `f` not an application, `get_app_rev_args` gives `[aₙ, …, a₁]`. -/
+theorem getAppRevArgs_mkAppN (f : Expr) (as : List Expr) (hf : getAppArgs f = []) :
+    getAppRevArgs (mkAppN f as) = as.reverse := by
+  rw [getAppRevArgs_eq, Formalization.Kernel.Expr.Expr.getAppArgs_mkAppN, hf, List.nil_append]
+
+theorem take_succ' {α : Type} (d : α) : ∀ (l : List α) (n : Nat), n < l.length →
+    l.take (n + 1) = l.take n ++ [nth d l n]
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => rfl
+  | a :: l, n + 1, h => congrArg (a :: ·) (take_succ' d l n (Nat.lt_of_succ_lt_succ h))
+
+/-- `mk_rev_app(f, n, args)` is `f args[n-1] … args[0]`: it applies the first `n` entries in
+reverse. -/
+theorem mkRevApp_eq : ∀ (f : Expr) (n : Nat) (args : List Expr), n ≤ args.length →
+    mkRevApp f n args = mkAppN f (args.take n).reverse
+  | f, 0, _, _ => rfl
+  | f, n + 1, args, h => by
+      show mkRevAppLoop args (.app f (nth (.bvar 0) args n)) n = _
+      rw [take_succ' (.bvar 0) args n (Nat.lt_of_succ_le h), reverse_append']
+      exact mkRevApp_eq _ n args (Nat.le_of_succ_le h)
+
+theorem peel_lams (n : Nat) (body : Expr) : ∀ (ts : List Expr) (t : Expr) (c : Nat),
+    c + ts.length ≤ n → (isLam body = false ∨ c + ts.length = n) →
+    ∃ t', peel n (lams (t :: ts) body) c = (.lam t' body, c + ts.length)
+  | [], t, c, _, hs => by
+      refine ⟨t, ?_⟩
+      show peel n (.lam t body) c = (.lam t body, c)
+      unfold peel
+      rcases hs with hs | hs
+      · rw [hs, Bool.false_and, ite_eq_right Bool.false_ne_true]
+      · rw [show decide (c < n) = false from decide_eq_false (hs ▸ Nat.lt_irrefl c),
+          Bool.and_false, ite_eq_right Bool.false_ne_true]
+  | t' :: ts, t, c, hl, hs => by
+      have hc : c < n := Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos _)) hl
+      have e1 : c + (t' :: ts).length = (c + 1) + ts.length := Nat.add_right_comm _ _ _ ▸ rfl
+      rw [e1] at hl hs ⊢
+      obtain ⟨u, hu⟩ := peel_lams n body ts t' (c + 1) hl hs
+      refine ⟨u, ?_⟩
+      show peel n (.lam t (.lam t' (lams ts body))) c = _
+      unfold peel
+      rw [show (isLam (.lam t' (lams ts body)) && decide (c < n)) = true by simp [isLam, hc],
+        ite_eq_left rfl]
+      exact hu
+
+/-- The beta step of `whnf_core` on `(λ x₁ … xₘ. b) a₁ … aₘ a'₁ … a'ₖ`: `b` is instantiated with
+`[aₘ, …, a₁]` (the last argument for bound variable 0), and the remaining arguments are applied in
+their original order. The step stops at `m` lambdas because `b` is not a lambda or no argument is
+left. -/
+theorem betaStep_lams (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ isLam body = false) :
+    betaStep (lams (t :: ts) body) (pre ++ post).reverse = mkAppN (instantiate body 0 pre.reverse) post := by
+  have hn : (pre ++ post).reverse.length = pre.length + post.length := by rw [len_reverse, len_append]
+  have hm : 1 + ts.length = pre.length := by rw [hlen, Nat.add_comm]
+  obtain ⟨t', hp⟩ := peel_lams (pre ++ post).reverse.length body ts t 1
+    (by rw [hm, hn]; exact Nat.le_add_right _ _)
+    (by rcases hstop with h | h
+        · right; rw [hm, hn, h]; rfl
+        · left; exact h)
+  unfold betaStep
+  rw [hp, hm]
+  show mkRevApp (instantiate body 0 ((pre ++ post).reverse.drop ((pre ++ post).reverse.length - pre.length)))
+    ((pre ++ post).reverse.length - pre.length) (pre ++ post).reverse = _
+  rw [hn, Nat.add_sub_cancel_left]
+  rw [reverse_append', mkRevApp_eq _ _ _ (by rw [len_append, len_reverse]; exact Nat.le_add_right _ _)]
+  have h1 := drop_left post.reverse pre.reverse
+  have h2 := take_left post.reverse pre.reverse
+  rw [len_reverse] at h1 h2
+  rw [h1, h2, reverse_reverse']
+
+theorem upN_up : ∀ (n : Nat) (σ : Nat → Expr), upN n (up σ) = upN (n + 1) σ
+  | 0, _ => rfl
+  | n + 1, σ => congrArg up (upN_up n σ)
+
+theorem subst_lams : ∀ (ts : List Expr) (σ : Nat → Expr) (b : Expr),
+    ∃ us : List Expr, us.length = ts.length ∧ subst σ (lams ts b) = lams us (subst (upN ts.length σ) b)
+  | [], _, _ => ⟨[], rfl, rfl⟩
+  | t :: ts, σ, b => by
+      obtain ⟨us, hl, he⟩ := subst_lams ts (up σ) b
+      refine ⟨subst σ t :: us, congrArg (· + 1) hl, ?_⟩
+      show Expr.lam (subst σ t) (subst (up σ) (lams ts b)) = _
+      rw [he, upN_up]; rfl
+
+theorem scons_append : ∀ (l l' : List Expr) (σ : Nat → Expr) (i : Nat),
+    scons (l ++ l') σ i = scons l (scons l' σ) i
+  | [], _, _, _ => rfl
+  | _ :: _, _, _, 0 => rfl
+  | _ :: l, l', σ, i + 1 => scons_append l l' σ i
+
+theorem subst_scons_upN (R : List Expr) (τ : Nat → Expr) (i : Nat) :
+    subst (scons R .bvar) (upN R.length τ i) = scons R τ i := by
+  by_cases h : i < R.length
+  · rw [upN_lt _ _ _ h]; show scons R .bvar i = _; rw [scons_lt _ _ _ h, scons_lt _ _ _ h]
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt h)
+    rw [upN_add, rename_eq_subst, subst_subst, scons_ge _ _ _ (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
+    refine (subst_congr _ (τ := .bvar) (fun x => ?_)).trans (subst_bvar _)
+    show scons R .bvar (x + R.length) = _
+    rw [scons_ge _ _ _ (Nat.le_add_left _ _), Nat.add_sub_cancel]
+
+/-- `m` successive one-argument beta steps on `m` lambdas substitute the arguments at once, the
+last argument for bound variable 0. -/
+theorem betaSeq_lams : ∀ (pre ts : List Expr) (body : Expr), ts.length = pre.length →
+    betaSeq (lams ts body) pre = subst (scons pre.reverse .bvar) body
+  | [], [], body, _ => by
+      refine Eq.trans ?_ (subst_bvar body).symm
+      cases body <;> rfl
+  | [], _ :: _, _, h => nomatch h
+  | _ :: _, [], _, h => nomatch h
+  | a :: pre, t :: ts, body, h => by
+      obtain ⟨us, hl, he⟩ := subst_lams ts (scons [a] .bvar) body
+      show betaSeq (beta1 (lams ts body) a) pre = _
+      rw [beta1, he, betaSeq_lams pre us _ (hl.trans (Nat.succ.inj h)), subst_subst, List.reverse_cons]
+      refine subst_congr body (fun i => ?_)
+      rw [scons_append, ← subst_scons_upN, len_reverse, ← Nat.succ.inj h]
+
+/-- The beta step of `whnf_core` is `m` successive one-argument beta steps. -/
+theorem betaStep_betaSeq (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ isLam body = false) :
+    betaStep (lams (t :: ts) body) (pre ++ post).reverse = mkAppN (betaSeq (lams (t :: ts) body) pre) post := by
+  rw [betaStep_lams t ts body pre post hlen hstop, instantiate_zero,
+    betaSeq_lams pre (t :: ts) body hlen.symm]
+
+/-! ### `apply_beta`, `is_head_beta`, `head_beta_reduce` (instantiate.cpp 164-209) -/
+
+/-- The fallback branch of `apply_beta_rec`: instantiate with the first `i` arguments and apply
+the rest. -/
+def betaRest (rargs : List Expr) (e : Expr) (i : Nat) : Expr :=
+  mkRevApp (instantiate e 0 (rargs.drop (rargs.length - i))) (rargs.length - i) rargs
+
+/-- `apply_beta_rec` (instantiate.cpp 168-193) with `zeta = false`; `pd` is `preserve_data`. -/
+def applyBetaRec (pd : Bool) (rargs : List Expr) : Expr → Nat → Expr
+  | .lam t b, i => if i + 1 < rargs.length then applyBetaRec pd rargs b (i + 1) else instantiate b 0 rargs
+  | .mdata e, i => if pd then betaRest rargs (.mdata e) i else applyBetaRec pd rargs e i
+  | e, i => betaRest rargs e i
+
+/-- `apply_beta(f, n, rev_args, preserve_data, false)`. -/
+def applyBeta (f : Expr) (rargs : List Expr) (pd : Bool := true) : Expr :=
+  if rargs.length = 0 then f else applyBetaRec pd rargs f 0
+
+/-- `is_head_beta`. -/
+def isHeadBeta (t : Expr) : Bool := isApp t && isLam (getAppFn t)
+
+/-- One round of `head_beta_reduce`; the C++ repeats it while `is_head_beta` holds. -/
+def headBetaStep (t : Expr) : Expr :=
+  if isHeadBeta t then applyBeta (getAppFn t) (getAppRevArgs t) else t
+
+theorem applyBetaRec_lam (rargs : List Expr) : ∀ (b t : Expr) (i : Nat), i + 1 ≤ rargs.length →
+    applyBetaRec true rargs (.lam t b) i = betaFin rargs (peel rargs.length (.lam t b) (i + 1)) := by
+  intro b
+  induction b with
+  | lam t' b' _ ihb =>
+      intro t i hi
+      unfold applyBetaRec peel
+      by_cases h : i + 1 < rargs.length
+      · rw [ite_eq_left h, show (isLam (.lam t' b') && decide (i + 1 < rargs.length)) = true by
+          simp [isLam, h], ite_eq_left rfl]
+        exact ihb t' (i + 1) h
+      · have he : i + 1 = rargs.length := Nat.le_antisymm hi (Nat.le_of_not_lt h)
+        rw [ite_eq_right h, show (isLam (.lam t' b') && decide (i + 1 < rargs.length)) = false by
+          simp [h], ite_eq_right Bool.false_ne_true]
+        show _ = mkRevApp _ _ _
+        rw [← he, Nat.sub_self]; rfl
+  | _ =>
+      intro t i hi
+      unfold applyBetaRec peel
+      rw [show (isLam _ && decide (i + 1 < rargs.length)) = false by simp [isLam],
+        ite_eq_right Bool.false_ne_true]
+      by_cases h : i + 1 < rargs.length
+      · rw [ite_eq_left h]; first | rfl | (simp only [applyBetaRec]; rfl)
+      · have he : i + 1 = rargs.length := Nat.le_antisymm hi (Nat.le_of_not_lt h)
+        rw [ite_eq_right h]
+        show _ = mkRevApp _ _ _
+        rw [← he, Nat.sub_self]; rfl
+
+/-- `apply_beta` with its default flags computes `whnf_core`'s beta step. -/
+theorem applyBeta_eq_betaStep (t b : Expr) (rargs : List Expr) (h : rargs ≠ []) :
+    applyBeta (.lam t b) rargs = betaStep (.lam t b) rargs := by
+  have hl : 0 < rargs.length := by
+    cases rargs with
+    | nil => exact absurd rfl h
+    | cons => exact Nat.succ_pos _
+  unfold applyBeta
+  rw [ite_eq_right (Nat.ne_of_gt hl)]
+  exact applyBetaRec_lam rargs b t 0 hl
+
+theorem isApp_mkAppN : ∀ (f a : Expr) (as : List Expr), isApp (mkAppN f (a :: as)) = true
+  | f, a, [] => rfl
+  | f, a, b :: as => isApp_mkAppN (.app f a) b as
+
+theorem getAppFn_lams (t : Expr) (ts : List Expr) (body : Expr) :
+    getAppFn (lams (t :: ts) body) = lams (t :: ts) body := rfl
+
+/-- One round of `head_beta_reduce` on a redex. -/
+theorem headBetaStep_lams (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ isLam body = false) :
+    headBetaStep (mkAppN (lams (t :: ts) body) (pre ++ post)) = mkAppN (instantiate body 0 pre.reverse) post := by
+  obtain ⟨a, pre', rfl⟩ : ∃ a pre', pre = a :: pre' := by
+    cases pre with
+    | nil => exact nomatch hlen
+    | cons a pre' => exact ⟨a, pre', rfl⟩
+  unfold headBetaStep isHeadBeta
+  rw [List.cons_append, isApp_mkAppN, Formalization.Kernel.Expr.Expr.getAppFn_mkAppN,
+    getAppRevArgs_mkAppN _ _ rfl, ← List.cons_append, getAppFn_lams]
+  rw [ite_eq_left (show (true && isLam (lams (t :: ts) body)) = true from rfl)]
+  show applyBeta (.lam t (lams ts body)) _ = _
+  rw [applyBeta_eq_betaStep _ _ _ (by
+    rw [reverse_append']; intro hc
+    have := congrArg List.length hc
+    rw [len_append, len_reverse, len_reverse] at this
+    exact Nat.noConfusion (Nat.eq_zero_of_add_eq_zero_left this))]
+  exact betaStep_lams t ts body _ post hlen hstop
+
+/-! ### `cheap_beta_reduce` (instantiate.cpp 211-230), called by `infer_lambda` and `infer_let` -/
+
+/-- Its lambda-counting loop. -/
+def cheapPeel (n : Nat) : Expr → Nat → Expr × Nat
+  | .lam t b, i => if i < n then cheapPeel n b (i + 1) else (.lam t b, i)
+  | e, i => (e, i)
+
+/-- `cheap_beta_reduce`: reduce only when the remaining body is closed or a bound variable. -/
+def cheapBeta (e : Expr) : Expr :=
+  if isApp e && isLam (getAppFn e) then
+    match cheapPeel (getAppArgs e).length (getAppFn e) 0 with
+    | (fn, i) =>
+      if range fn = 0 then mkAppN fn ((getAppArgs e).drop i)
+      else match fn with
+        | .bvar j => mkAppN (nth (.bvar 0) (getAppArgs e) (i - j - 1)) ((getAppArgs e).drop i)
+        | _ => e
+  else e
+
+theorem cheapPeel_lams (n : Nat) (body : Expr) : ∀ (ts : List Expr) (c : Nat),
+    c + ts.length ≤ n → (isLam body = false ∨ c + ts.length = n) →
+    cheapPeel n (lams ts body) c = (body, c + ts.length)
+  | [], c, _, hs => by
+      show cheapPeel n body c = (body, c)
+      cases body with
+      | lam t b =>
+          rcases hs with hs | hs
+          · exact nomatch hs
+          · unfold cheapPeel; rw [ite_eq_right (hs ▸ Nat.lt_irrefl c)]
+      | _ => rfl
+  | t :: ts, c, hl, hs => by
+      have hc : c < n := Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos _)) hl
+      have e1 : c + (t :: ts).length = (c + 1) + ts.length := Nat.add_right_comm _ _ _ ▸ rfl
+      rw [e1] at hl hs ⊢
+      show cheapPeel n (.lam t (lams ts body)) c = _
+      unfold cheapPeel
+      rw [ite_eq_left hc]
+      exact cheapPeel_lams n body ts (c + 1) hl hs
+
+/-- `cheap_beta_reduce` returns its input or the beta reduct, on a redex whose body's loose
+variables are all bound by the redex's lambdas (as on the closed types it is given). -/
+theorem cheapBeta_sound (t : Expr) (ts : List Expr) (body : Expr) (pre post : List Expr)
+    (hlen : pre.length = ts.length + 1) (hstop : post = [] ∨ isLam body = false)
+    (hr : range body ≤ pre.length) :
+    cheapBeta (mkAppN (lams (t :: ts) body) (pre ++ post)) = mkAppN (lams (t :: ts) body) (pre ++ post) ∨
+    cheapBeta (mkAppN (lams (t :: ts) body) (pre ++ post)) = mkAppN (instantiate body 0 pre.reverse) post := by
+  obtain ⟨a, pre', rfl⟩ : ∃ a pre', pre = a :: pre' := by
+    cases pre with
+    | nil => exact nomatch hlen
+    | cons a pre' => exact ⟨a, pre', rfl⟩
+  have hfn := Formalization.Kernel.Expr.Expr.getAppFn_mkAppN (lams (t :: ts) body) ((a :: pre') ++ post)
+  have hargs : getAppArgs (mkAppN (lams (t :: ts) body) ((a :: pre') ++ post)) = (a :: pre') ++ post := by
+    rw [Formalization.Kernel.Expr.Expr.getAppArgs_mkAppN]; rfl
+  have hpeel := cheapPeel_lams ((a :: pre') ++ post).length body (t :: ts) 0
+    (by rw [Nat.zero_add, len_append]; exact Nat.le_trans (Nat.le_of_eq hlen.symm) (Nat.le_add_right _ _))
+    (by rcases hstop with h | h
+        · right; rw [Nat.zero_add, len_append, h]; exact hlen.symm
+        · left; exact h)
+  rw [Nat.zero_add, show (t :: ts).length = (a :: pre').length from hlen.symm] at hpeel
+  unfold cheapBeta
+  rw [List.cons_append, isApp_mkAppN, ← List.cons_append, hfn, hargs, getAppFn_lams]
+  rw [ite_eq_left (show (true && isLam (lams (t :: ts) body)) = true from rfl)]
+  simp only [hpeel]
+  have hd := drop_left (a :: pre') post
+  by_cases h0 : range body = 0
+  · right
+    rw [ite_eq_left h0, hd, instantiate, ite_eq_left (Or.inl (by rw [h0]; exact Nat.le_refl 0))]
+  · rw [ite_eq_right h0]
+    cases body with
+    | bvar j =>
+        right
+        simp only
+        have hj : j < (a :: pre').length := Nat.lt_of_succ_le hr
+        rw [hd, instantiate_zero, Nat.sub_right_comm, nth_append_left _ _ _ _ (sub_one_sub_lt hj)]
+        show _ = mkAppN (scons (a :: pre').reverse .bvar j) post
+        rw [scons_lt _ _ _ (by rw [len_reverse]; exact hj), nth_reverse _ _ _ hj]
+    | _ => left; rfl
+
 end Formalization.Kernel.DeBruijn
