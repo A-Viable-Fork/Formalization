@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-expr_maps_h",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr_maps.h",
+    "sha256": "9407344e004017991dbcd91bde689aa78be2e012254899c49aafc2f531272f2d",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt",
+      "sha256": "1d4d918dfce8a323c7cf58a138cd52d1107f9caa7374e7bd6ace6eba6a60a1e3",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel term maps. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr_maps.h, sha256 9407344e004017991dbcd91bde689aa78be2e012254899c49aafc2f531272f2d."
+    }
+  ]
+}

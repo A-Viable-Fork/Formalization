@@ -2892,6 +2892,586 @@ const RECEIPTS = [
     "end": 291,
     "quote": "for (unsigned i = 0; i < num_args; i++)\n        r = mk_app(r, args[i]);",
     "note": "mk_app(f, num_args, args): left to right (mkAppN)."
+  },
+  {
+    "id": "K360",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 220,
+    "end": 315,
+    "quote": "type_checker::state::state(environment const & env):\n    m_env(env), m_ngen(*g_kernel_fresh) {}",
+    "note": "Every type_checker::state starts its generator at the same prefix, index 0: every checker draws _kernel_fresh.0, .1, ... (kernelName)."
+  },
+  {
+    "id": "K361",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 5342,
+    "end": 5385,
+    "quote": "g_kernel_fresh = new name(\"_kernel_fresh\");",
+    "note": "The prefix is the one-component name _kernel_fresh (kernelFresh)."
+  },
+  {
+    "id": "K362",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 5834,
+    "end": 5882,
+    "quote": "register_name_generator_prefix(*g_kernel_fresh);",
+    "note": "The prefix is registered once, at initialization."
+  },
+  {
+    "id": "K363",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 764,
+    "end": 934,
+    "quote": "if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {\n        return decl->get_type();\n    } else {\n        throw kernel_exception(env(), \"unknown free variable\");",
+    "note": "infer_fvar: the context check, reached only on a cache miss (findType; unscoped_stale)."
+  },
+  {
+    "id": "K364",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 1383,
+    "end": 1688,
+    "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));\n        fvars.push_back(fvar);\n        e = binding_body(e);\n    }\n    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);\n    r = cheap_beta_reduce(r);\n    return m_lctx.mk_pi(fvars, r);",
+    "note": "infer_lambda: one name drawn per binder from the state generator, the body opened with instantiate_rev, the result abstracted (Op.push; scoped_open)."
+  },
+  {
+    "id": "K365",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 2050,
+    "end": 2173,
+    "quote": "us.push_back(sort_level(t1));\n        expr fvar  = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));",
+    "note": "infer_pi: the same, after the domain is checked (Op.push)."
+  },
+  {
+    "id": "K366",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 2622,
+    "end": 2693,
+    "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, let_name(e), type, val);",
+    "note": "infer_let: a let declaration carries its value (Decl.val)."
+  },
+  {
+    "id": "K367",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 3142,
+    "end": 3195,
+    "quote": "m_st->m_infer_type[infer_only].insert(mk_pair(e, r));",
+    "note": "The inference cache is written with the answer computed in the current context and never cleared while the state lives (step, query)."
+  },
+  {
+    "id": "K368",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 3644,
+    "end": 3743,
+    "quote": "subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));",
+    "note": "is_def_eq_binding draws names from the same generator."
+  },
+  {
+    "id": "K369",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 4192,
+    "end": 4283,
+    "quote": "fvars.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(it), d, binding_info(it)));",
+    "note": "eta_expand draws names from the same generator."
+  },
+  {
+    "id": "K370",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+    "sha256": "fa81da05cbd8b72228d4427e0538eeba0597f87e5050b24795947d622daec38d",
+    "start": 4732,
+    "end": 4893,
+    "quote": "type_checker::type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag, definition_safety ds):\n    m_st_owner(true), m_st(new state(env))",
+    "note": "A checker built from an environment owns a new state: new caches, generator restarted (init)."
+  },
+  {
+    "id": "K371",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 220,
+    "end": 304,
+    "quote": "name_generator            m_ngen;\n        infer_cache               m_infer_type[2];",
+    "note": "The generator and the two inference caches live in the state, together (St.next, St.cache)."
+  },
+  {
+    "id": "K372",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 753,
+    "end": 860,
+    "quote": "state *                   m_st;\n    diagnostics *             m_diag;\n    local_ctx                 m_lctx;",
+    "note": "The local context belongs to the checker object, not to the state (St.lctx)."
+  },
+  {
+    "id": "K373",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+    "sha256": "ef25a9b0a0856c8ca67cff87b61c5f0dc59142ccdccd1b74d50e3a20dc229725",
+    "start": 1309,
+    "end": 1507,
+    "quote": "// The following two constructor are used only by the old compiler and should be deleted with it\n    type_checker(state & st, local_ctx const & lctx, definition_safety ds = definition_safety::safe);",
+    "note": "The only way to share a state between checkers; not used by the kernel paths (assumed: no two checkers share a state; restart_stale)."
+  },
+  {
+    "id": "K374",
+    "source": "lean4-470d5ce-local_ctx_h",
+    "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+    "sha256": "8ac56b9c2963c26c11260bb88106c9e8dfab7cb4f7ec4b70b80b8eb3d9741584",
+    "start": 220,
+    "end": 394,
+    "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, binder_info bi = mk_binder_info()) {\n        return mk_local_decl(g.next(), un, type, bi).mk_ref();",
+    "note": "A free variable is named by g.next() (Op.push)."
+  },
+  {
+    "id": "K375",
+    "source": "lean4-470d5ce-local_ctx_h",
+    "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+    "sha256": "8ac56b9c2963c26c11260bb88106c9e8dfab7cb4f7ec4b70b80b8eb3d9741584",
+    "start": 406,
+    "end": 568,
+    "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, expr const & value) {\n        return mk_local_decl(g.next(), un, type, value).mk_ref();",
+    "note": "The let form, likewise."
+  },
+  {
+    "id": "K376",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 220,
+    "end": 305,
+    "quote": "name_generator::name_generator(name const & prefix):m_prefix(prefix), m_next_idx(0) {",
+    "note": "A generator starts at index 0 (nameAt)."
+  },
+  {
+    "id": "K377",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 470,
+    "end": 732,
+    "quote": "name name_generator::next() {\n    if (m_next_idx == std::numeric_limits<unsigned>::max()) {\n        // avoid overflow\n        m_prefix   = name(m_prefix, m_next_idx);\n        m_next_idx = 0;\n    }\n    name r(m_prefix, m_next_idx);\n    m_next_idx++;\n    return r;",
+    "note": "next(): prefix.idx, with the rollover at UINT_MAX (next; nameAt_injective)."
+  },
+  {
+    "id": "K378",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 1181,
+    "end": 1282,
+    "quote": "void register_name_generator_prefix(name const & n) {\n    lean_assert(!g_ngen_prefixes->contains(n));",
+    "note": "Prefix uniqueness is a debug assertion only; the four kernel prefixes are distinct strings (kernel_ne_ind, kernel_ne_nested)."
+  },
+  {
+    "id": "K379",
+    "source": "lean4-470d5ce-name_generator",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+    "sha256": "575a1dcb7e90f039e62219ecc94433a671e36e6f1593daafa8a7ac117f256be2",
+    "start": 1731,
+    "end": 1767,
+    "quote": "g_tmp_prefix    = new name(\"_uniq\");",
+    "note": "The default prefix, used by quot.cpp, which builds no checker."
+  },
+  {
+    "id": "K380",
+    "source": "lean4-470d5ce-name_generator_h",
+    "file": "trusted-base/sources/lean4-470d5ce-name_generator_h/excerpt.txt",
+    "sha256": "115dd714f93f09dedf5b1564fe15eae4233a37c14973ff12db1312f8e9cd5775",
+    "start": 220,
+    "end": 327,
+    "quote": "If the initial prefix is independent of all other names in the system, then all generated names are unique.",
+    "note": "The design contract: names are unique given an independent prefix (nameAt_injective, nameAt_ne_of_not_prefix)."
+  },
+  {
+    "id": "K381",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 710,
+    "end": 861,
+    "quote": "} else {\n        if (check) {\n            type_checker checker(*this, diag.get());\n            check_constant_val(*this, v.to_constant_val(), checker);",
+    "note": "A safe definition: one checker for type and value; the value draws after the type (tests/FVarCacheDiff.lean)."
+  },
+  {
+    "id": "K382",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 220,
+    "end": 367,
+    "quote": "environment new_env = add(constant_info(d));\n        if (check) {\n            type_checker checker(new_env, diag.get(), definition_safety::unsafe);",
+    "note": "An unsafe definition: a second checker for the value; its names restart at _kernel_fresh.0."
+  },
+  {
+    "id": "K383",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+    "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+    "start": 1310,
+    "end": 1402,
+    "quote": "check_constant_val(*this, v.to_constant_val(), checker);\n        if (!checker.is_prop(type))",
+    "note": "A theorem: is_prop infers the type again with infer_only, through the other inference cache."
+  },
+  {
+    "id": "K384",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 626,
+    "end": 758,
+    "quote": "type_checker tc() { return type_checker(m_env, m_lctx, m_diag, m_is_unsafe ? definition_safety::unsafe : definition_safety::safe); }",
+    "note": "Every call builds a new checker, with new caches, over the module context holding the _ind_fresh parameters (init Γ0)."
+  },
+  {
+    "id": "K385",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 220,
+    "end": 252,
+    "quote": "m_env(env), m_ngen(*g_ind_fresh)",
+    "note": "The module draws its own names from _ind_fresh."
+  },
+  {
+    "id": "K386",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 1207,
+    "end": 1249,
+    "quote": "g_ind_fresh      = new name(\"_ind_fresh\");",
+    "note": "The prefix (indFresh)."
+  },
+  {
+    "id": "K387",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+    "sha256": "14bbadedf48faf3eb59fe51eb1af2de69fc14ff5fda03ec1ef3a5ca5cc1cd5bf",
+    "start": 1295,
+    "end": 1340,
+    "quote": "g_nested_fresh   = new name(\"_nested_fresh\");",
+    "note": "The nested-elimination prefix (nestedFresh)."
+  },
+  {
+    "id": "K388",
+    "source": "lean4-470d5ce-expr_maps_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt",
+    "sha256": "1d4d918dfce8a323c7cf58a138cd52d1107f9caa7374e7bd6ace6eba6a60a1e3",
+    "start": 220,
+    "end": 307,
+    "quote": "using expr_map = typename lean::unordered_map<expr, T, expr_hash, std::equal_to<expr>>;",
+    "note": "The caches compare keys with operator== on expr."
+  },
+  {
+    "id": "K389",
+    "source": "lean4-470d5ce-expr_eq_fn_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn_h/excerpt.txt",
+    "sha256": "54d55a1e0bdb0e05809ea939018835853744e5b356e352adf95181358e0c1547",
+    "start": 220,
+    "end": 301,
+    "quote": "inline bool operator==(expr const & a, expr const & b) { return is_equal(a, b); }",
+    "note": "operator== is is_equal, equality up to binder names and information (TB-K-EXPRDATA): cache keys are compared up to those; the mirror has neither."
+  },
+  {
+    "id": "K400",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 220,
+    "end": 364,
+    "quote": "expr instantiate(expr const & a, unsigned s, unsigned n, expr const * subst) {\n    if (s >= get_loose_bvar_range(a) || n == 0)\n        return a;",
+    "note": "instantiate(e, s, n, subst): exits when s reaches the loose range or n = 0 (instantiate, instantiate_eq)."
+  },
+  {
+    "id": "K401",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 369,
+    "end": 1277,
+    "quote": "return replace(a, [=](expr const & m, unsigned offset) -> optional<expr> {\n            unsigned s1 = s + offset;\n            if (s1 < s)\n                return some_expr(m); // overflow, vidx can't be >= max unsigned\n            if (s1 >= get_loose_bvar_range(m))\n                return some_expr(m); // expression m does not contain loose bound variables with idx >= s1\n            if (is_bvar(m)) {\n                nat const & vidx = bvar_idx(m);\n                if (vidx >= s1) {\n                    unsigned h = s1 + n;\n                    if (h < s1 /* overflow, h is bigger than any vidx */ || vidx < h) {\n                        return some_expr(lift_loose_bvars(subst[vidx.get_small_value() - s1], offset));\n                    } else {\n                        return some_expr(mk_bvar(vidx - nat(n)));\n                    }\n                }\n            }\n            return none_expr();\n        });",
+    "note": "instantiate: the replace callback; bound variable s1 + j becomes subst[j] lifted by the offset, those above drop by n (instCb, instantiate_eq, upN_add)."
+  },
+  {
+    "id": "K402",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 1281,
+    "end": 1678,
+    "quote": "expr instantiate(expr const & e, unsigned n, expr const * s) { return instantiate(e, 0, n, s); }\nexpr instantiate(expr const & e, std::initializer_list<expr> const & l) {  return instantiate(e, l.size(), l.begin()); }\nexpr instantiate(expr const & e, unsigned i, expr const & s) { return instantiate(e, i, 1, &s); }\nexpr instantiate(expr const & e, expr const & s) { return instantiate(e, 0, s); }",
+    "note": "instantiate overloads: every kernel call has s = 0 (instantiate_zero)."
+  },
+  {
+    "id": "K403",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 1680,
+    "end": 2014,
+    "quote": "extern \"C\" LEAN_EXPORT object * lean_expr_instantiate1(object * a0, object * e0) {\n    expr const & a = reinterpret_cast<expr const &>(a0);\n    if (!has_loose_bvars(a)) {\n        lean_inc(a0);\n        return a0;\n    }\n    expr const & e = reinterpret_cast<expr const &>(e0);\n    expr r = instantiate(a, 1, &e);\n    return r.steal();\n}",
+    "note": "lean_expr_instantiate1 (Expr.instantiate1): the kernel instantiate with n = 1 (instantiate1_eq_instantiate; tests/DeBruijnDiff.lean)."
+  },
+  {
+    "id": "K404",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 2016,
+    "end": 3168,
+    "quote": "static object * lean_expr_instantiate_core(b_obj_arg a0, size_t n, object** subst) {\n    expr const & a = reinterpret_cast<expr const &>(a0);\n    if (!has_loose_bvars(a) || n == 0) {\n        lean_inc(a0);\n        return a0;\n    }\n    expr r = replace(a, [=](expr const & m, unsigned offset) -> optional<expr> {\n            if (offset >= get_loose_bvar_range(m))\n                return some_expr(m); // expression m does not contain loose bound variables with idx >= offset\n            if (is_bvar(m)) {\n                nat const & vidx = bvar_idx(m);\n                if (vidx >= offset) {\n                    size_t h = offset + n;\n                    if (h < offset /* overflow, h is bigger than any vidx */ || (vidx.is_small() && vidx.get_small_value() < h)) {\n                        object * v = subst[vidx.get_small_value() - offset];\n                        return some_expr(lift_loose_bvars(TO_REF(expr, v), offset));\n                    } else {\n                        return some_expr(mk_bvar(vidx - nat::of_size_t(n)));\n                    }\n                }\n            }\n            return none_expr();\n        });\n    return r.steal();\n}",
+    "note": "lean_expr_instantiate_core (Expr.instantiate, instantiateRange): the kernel callback at offset 0 (tests/DeBruijnDiff.lean)."
+  },
+  {
+    "id": "K405",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 3617,
+    "end": 4578,
+    "quote": "expr instantiate_rev(expr const & a, unsigned n, expr const * subst) {\n    if (!has_loose_bvars(a))\n        return a;\n    return replace(a, [=](expr const & m, unsigned offset) -> optional<expr> {\n            if (offset >= get_loose_bvar_range(m))\n                return some_expr(m); // expression m does not contain loose bound variables with idx >= offset\n            if (is_bvar(m)) {\n                nat const & vidx = bvar_idx(m);\n                if (vidx >= offset) {\n                    size_t h = offset + n;\n                    if (h < offset /* overflow, h is bigger than any vidx */ || (vidx.is_small() && vidx.get_small_value() < h)) {\n                        return some_expr(lift_loose_bvars(subst[n - (vidx.get_small_value() - offset) - 1], offset));\n                    } else {\n                        return some_expr(mk_bvar(vidx - nat(n)));\n                    }\n                }\n            }\n            return none_expr();\n        });\n}",
+    "note": "instantiate_rev: bound variable j becomes subst[n - j - 1] (instRevCb, instantiateRev_eq)."
+  },
+  {
+    "id": "K406",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 4580,
+    "end": 5736,
+    "quote": "static object * lean_expr_instantiate_rev_core(object * a0, size_t n, object ** subst) {\n    expr const & a = reinterpret_cast<expr const &>(a0);\n    if (!has_loose_bvars(a)) {\n        lean_inc(a0);\n        return a0;\n    }\n    expr r = replace(a, [=](expr const & m, unsigned offset) -> optional<expr> {\n            if (offset >= get_loose_bvar_range(m))\n                return some_expr(m); // expression m does not contain loose bound variables with idx >= offset\n            if (is_bvar(m)) {\n                nat const & vidx = bvar_idx(m);\n                if (vidx >= offset) {\n                    size_t h = offset + n;\n                    if (h < offset /* overflow, h is bigger than any vidx */ || (vidx.is_small() && vidx.get_small_value() < h)) {\n                        object * v = subst[n - (vidx.get_small_value() - offset) - 1];\n                        return some_expr(lift_loose_bvars(TO_REF(expr, v), offset));\n                    } else {\n                        return some_expr(mk_bvar(vidx - nat::of_size_t(n)));\n                    }\n                }\n            }\n            return none_expr();\n        });\n    return r.steal();\n}",
+    "note": "lean_expr_instantiate_rev_core (Expr.instantiateRev, instantiateRevRange) (tests/DeBruijnDiff.lean)."
+  },
+  {
+    "id": "K407",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 6185,
+    "end": 7657,
+    "quote": "bool is_head_beta(expr const & t) {\n    return is_app(t) && is_lambda(get_app_fn(t));\n}\n\nstatic expr apply_beta_rec(expr e, unsigned i, unsigned num_rev_args, expr const * rev_args, bool preserve_data, bool zeta) {\n    if (is_lambda(e)) {\n        if (i + 1 < num_rev_args) {\n            return apply_beta_rec(binding_body(e), i+1, num_rev_args, rev_args, preserve_data, zeta);\n        } else {\n            return instantiate(binding_body(e), num_rev_args, rev_args);\n        }\n    } else if (is_let(e)) {\n        if (zeta && i < num_rev_args) {\n            return apply_beta_rec(instantiate(let_body(e), let_value(e)), i, num_rev_args, rev_args, preserve_data, zeta);\n        } else {\n            unsigned n = num_rev_args - i;\n            return mk_rev_app(instantiate(e, i, rev_args + n), n, rev_args);\n        }\n    } else if (is_mdata(e)) {\n        if (preserve_data) {\n            unsigned n = num_rev_args - i;\n            return mk_rev_app(instantiate(e, i, rev_args + n), n, rev_args);\n        } else {\n            return apply_beta_rec(mdata_expr(e), i, num_rev_args, rev_args, preserve_data, zeta);\n        }\n    } else {\n        unsigned n = num_rev_args - i;\n        return mk_rev_app(instantiate(e, i, rev_args + n), n, rev_args);\n    }\n}\n\nexpr apply_beta(expr f, unsigned num_rev_args, expr const * rev_args, bool preserve_data, bool zeta) {\n    if (num_rev_args == 0) return f;\n    return apply_beta_rec(f, 0, num_rev_args, rev_args, preserve_data, zeta);\n}",
+    "note": "is_head_beta, apply_beta_rec, apply_beta: instantiate with the first i reversed arguments, mk_rev_app the rest (applyBetaRec, applyBeta_eq_betaStep)."
+  },
+  {
+    "id": "K408",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 7659,
+    "end": 7953,
+    "quote": "expr head_beta_reduce(expr const & t) {\n    if (!is_head_beta(t)) {\n        return t;\n    } else {\n        buffer<expr> args;\n        expr const & f = get_app_rev_args(t, args);\n        lean_assert(is_lambda(f));\n        return head_beta_reduce(apply_beta(f, args.size(), args.data()));\n    }\n}",
+    "note": "head_beta_reduce: apply_beta on get_app_rev_args, repeated (headBetaStep, headBetaStep_lams)."
+  },
+  {
+    "id": "K409",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+    "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+    "start": 7955,
+    "end": 8559,
+    "quote": "expr cheap_beta_reduce(expr const & e) {\n    if (!is_app(e)) return e;\n    expr fn = get_app_fn(e);\n    if (!is_lambda(fn)) return e;\n    buffer<expr> args;\n    get_app_args(e, args);\n    unsigned i = 0;\n    while (is_lambda(fn) && i < args.size()) {\n        i++;\n        fn = binding_body(fn);\n    }\n    if (!has_loose_bvars(fn)) {\n        return mk_app(fn, args.size() - i, args.data() + i);\n    } else if (is_bvar(fn)) {\n        lean_assert(bvar_idx(fn) < i);\n        return mk_app(args[i - bvar_idx(fn).get_small_value() - 1], args.size() - i, args.data() + i);\n    } else {\n        return e;\n    }\n}",
+    "note": "cheap_beta_reduce: reduce only when the remaining body is closed or a bound variable, asserted below i (cheapBeta, cheapBeta_sound; tests/CheapBetaLooseProbe.lean)."
+  },
+  {
+    "id": "K410",
+    "source": "lean4-470d5ce-instantiate_h",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate_h/excerpt.txt",
+    "sha256": "c29b2f1b20f69143de452266a9a3a74adcee7ae5e3fa1130464f297e6eabe25a",
+    "start": 220,
+    "end": 383,
+    "quote": "/** \\brief Replace the loose bound variables with indices 0, ..., n-1 with s[0], ..., s[n-1] in e. */\nexpr instantiate(expr const & e, unsigned n, expr const * s);",
+    "note": "instantiate: bound variables 0..n-1 become s[0]..s[n-1] (instantiate_zero)."
+  },
+  {
+    "id": "K411",
+    "source": "lean4-470d5ce-instantiate_h",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate_h/excerpt.txt",
+    "sha256": "c29b2f1b20f69143de452266a9a3a74adcee7ae5e3fa1130464f297e6eabe25a",
+    "start": 704,
+    "end": 864,
+    "quote": "/** \\brief Replace the free variables with indices 0, ..., n-1 with s[n-1], ..., s[0] in e. */\nexpr instantiate_rev(expr const & e, unsigned n, expr const * s);",
+    "note": "instantiate_rev: bound variables 0..n-1 become s[n-1]..s[0] (instantiateRev_eq_instantiate)."
+  },
+  {
+    "id": "K412",
+    "source": "lean4-470d5ce-instantiate_h",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate_h/excerpt.txt",
+    "sha256": "c29b2f1b20f69143de452266a9a3a74adcee7ae5e3fa1130464f297e6eabe25a",
+    "start": 989,
+    "end": 1105,
+    "quote": "expr apply_beta(expr f, unsigned num_rev_args, expr const * rev_args, bool preserve_data = true, bool zeta = false);",
+    "note": "apply_beta defaults: preserve_data = true, zeta = false (applyBeta)."
+  },
+  {
+    "id": "K413",
+    "source": "lean4-470d5ce-abstract",
+    "file": "trusted-base/sources/lean4-470d5ce-abstract/excerpt.txt",
+    "sha256": "444e682a286b07d3d959bda4991cc6ca39e90e97a3f5153cda78032ec7490201",
+    "start": 220,
+    "end": 994,
+    "quote": "expr abstract(expr const & e, unsigned n, expr const * subst) {\n    lean_assert(std::all_of(subst, subst+n, [](expr const & e) { return !has_loose_bvars(e) && is_fvar(e); }));\n    if (!has_fvar(e))\n        return e;\n    return replace(e, [=](expr const & m, unsigned offset) -> optional<expr> {\n            if (!has_fvar(m))\n                return some_expr(m); // expression m does not contain free variables\n            if (is_fvar(m)) {\n                unsigned i = n;\n                while (i > 0) {\n                    --i;\n                    if (fvar_name(subst[i]) == fvar_name(m))\n                        return some_expr(mk_bvar(offset + n - i - 1));\n                }\n                return none_expr();\n            }\n            return none_expr();\n        });\n}",
+    "note": "abstract: free variable subst[i] becomes bvar(offset + n - i - 1), scanning i from n - 1 down; exit on has_fvar (absLoop, abstract_eq)."
+  },
+  {
+    "id": "K414",
+    "source": "lean4-470d5ce-abstract",
+    "file": "trusted-base/sources/lean4-470d5ce-abstract/excerpt.txt",
+    "sha256": "444e682a286b07d3d959bda4991cc6ca39e90e97a3f5153cda78032ec7490201",
+    "start": 1109,
+    "end": 2755,
+    "quote": "static object * lean_expr_abstract_core(object * e0, size_t n, object * subst) {\n    lean_assert(n <= lean_array_size(subst));\n    expr const & e = reinterpret_cast<expr const &>(e0);\n    if (!has_fvar(e) && !has_mvar(e)) {\n        lean_inc(e0);\n        return e0;\n    }\n    expr r = replace(e, [=](expr const & m, unsigned offset) -> optional<expr> {\n            if (!has_fvar(m) && !has_mvar(m))\n                return some_expr(m); // expression m does not contain free/meta variables\n            bool fv = is_fvar(m);\n            bool mv = is_mvar(m);\n            if (fv || mv) {\n                size_t i = n;\n                while (i > 0) {\n                    --i;\n                    object * v = lean_array_get_core(subst, i);\n                    if (fv && is_fvar_core(v) && fvar_name_core(v) == fvar_name(m))\n                        return some_expr(mk_bvar(offset + n - i - 1));\n                    if (mv && is_mvar_core(v) && mvar_name_core(v) == mvar_name(m))\n                        return some_expr(mk_bvar(offset + n - i - 1));\n                }\n                return none_expr();\n            }\n            return none_expr();\n        });\n    return r.steal();\n}\n\nextern \"C\" LEAN_EXPORT object * lean_expr_abstract_range(object * e, object * n, object * subst) {\n    if (!lean_is_scalar(n))\n        return lean_expr_abstract_core(e, lean_array_size(subst), subst);\n    else\n        return lean_expr_abstract_core(e, std::min(lean_unbox(n), lean_array_size(subst)), subst);\n}\n\nextern \"C\" LEAN_EXPORT object * lean_expr_abstract(object * e, object * subst) {\n    return lean_expr_abstract_core(e, lean_array_size(subst), subst);\n}",
+    "note": "lean_expr_abstract_core (Expr.abstract, abstractRange): the same scan, also over metavariables (tests/DeBruijnDiff.lean)."
+  },
+  {
+    "id": "K415",
+    "source": "lean4-470d5ce-abstract_h",
+    "file": "trusted-base/sources/lean4-470d5ce-abstract_h/excerpt.txt",
+    "sha256": "784bdc0284ee2b749c1a1913f87735ffa216d5bde0f210294e3571938ed945da",
+    "start": 220,
+    "end": 388,
+    "quote": "/** \\brief Replace the free variables s[0], ..., s[n-1] in e with bound variables bvar(n-1), ..., bvar(0). */\nexpr abstract(expr const & e, unsigned n, expr const * s);",
+    "note": "abstract: s[0]..s[n-1] become bvar(n-1)..bvar(0) (instantiateRev_abstract)."
+  },
+  {
+    "id": "K416",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
+    "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
+    "start": 220,
+    "end": 421,
+    "quote": "expr mk_rev_app(expr const & f, unsigned num_args, expr const * args) {\n    expr r = f;\n    unsigned i = num_args;\n    while (i > 0) {\n        --i;\n        r = mk_app(r, args[i]);\n    }\n    return r;\n}",
+    "note": "mk_rev_app(f, n, args): applies args[n-1] first, args[0] last (mkRevApp, mkRevApp_eq)."
+  },
+  {
+    "id": "K417",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
+    "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
+    "start": 870,
+    "end": 1081,
+    "quote": "expr const & get_app_rev_args(expr const & e, buffer<expr> & args) {\n    expr const * it = &e;\n    while (is_app(*it)) {\n        args.push_back(app_arg(*it));\n        it = &(app_fn(*it));\n    }\n    return *it;\n}",
+    "note": "get_app_rev_args: the arguments, last first (getAppRevArgs, getAppRevArgs_mkAppN)."
+  },
+  {
+    "id": "K418",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
+    "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
+    "start": 1530,
+    "end": 2487,
+    "quote": "bool has_loose_bvar(expr const & e, unsigned i) {\n    if (!has_loose_bvars(e))\n        return false;\n    bool found = false;\n    for_each(e, [&](expr const & e, unsigned offset) {\n            if (found)\n                return false; // already found\n            unsigned n_i = i + offset;\n            if (n_i < i)\n                return false; // overflow, vidx can't be >= max unsigned\n            if (n_i >= get_loose_bvar_range(e))\n                return false; // expression e does not contain bound variables with idx >= n_i\n            if (is_var(e)) {\n                nat const & vidx = bvar_idx(e);\n                if (vidx == n_i)\n                    found = true;\n            }\n            return true; // continue search\n        });\n    return found;\n}\n\nextern \"C\" LEAN_EXPORT uint8 lean_expr_has_loose_bvar(b_obj_arg e, b_obj_arg i) {\n    if (!lean_is_scalar(i))\n        return false;\n    return has_loose_bvar(TO_REF(expr, e), lean_unbox(i));\n}",
+    "note": "has_loose_bvar: for_each search with the range exit (looseAt, hasLooseBVar_iff)."
+  },
+  {
+    "id": "K419",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
+    "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
+    "start": 2489,
+    "end": 3684,
+    "quote": "expr lower_loose_bvars(expr const & e, unsigned s, unsigned d) {\n    if (d == 0 || s >= get_loose_bvar_range(e))\n        return e;\n    lean_assert(s >= d);\n    return replace(e, [=](expr const & e, unsigned offset) -> optional<expr> {\n            unsigned s1 = s + offset;\n            if (s1 < s)\n                return some_expr(e); // overflow, vidx can't be >= max unsigned\n            if (s1 >= get_loose_bvar_range(e))\n                return some_expr(e); // expression e does not contain bound variables with idx >= s1\n            if (is_bvar(e) && bvar_idx(e) >= s1) {\n                lean_assert(bvar_idx(e) >= offset + d);\n                return some_expr(mk_bvar(bvar_idx(e) - nat(d)));\n            } else {\n                return none_expr();\n            }\n        });\n}\n\nexpr lower_loose_bvars(expr const & e, unsigned d) {\n    return lower_loose_bvars(e, d, d);\n}\n\nextern \"C\" LEAN_EXPORT object * lean_expr_lower_loose_bvars(b_obj_arg e, b_obj_arg s, b_obj_arg d) {\n    if (!lean_is_scalar(s) || !lean_is_scalar(d) || lean_unbox(s) < lean_unbox(d)) {\n        lean_inc(e);\n        return e;\n    }\n    return lower_loose_bvars(TO_REF(expr, e), lean_unbox(s), lean_unbox(d)).steal();\n}",
+    "note": "lower_loose_bvars with its range exit and assertion s >= d; the export returns e when s < d (lower, lower_eq, lower_needs_precondition)."
+  },
+  {
+    "id": "K420",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
+    "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
+    "start": 3686,
+    "end": 4769,
+    "quote": "expr lift_loose_bvars(expr const & e, unsigned s, unsigned d) {\n    if (d == 0 || s >= get_loose_bvar_range(e))\n        return e;\n    return replace(e, [=](expr const & e, unsigned offset) -> optional<expr> {\n            unsigned s1 = s + offset;\n            if (s1 < s)\n                return some_expr(e); // overflow, vidx can't be >= max unsigned\n            if (s1 >= get_loose_bvar_range(e))\n                return some_expr(e); // expression e does not contain bound variables with idx >= s1\n            if (is_var(e) && bvar_idx(e) >= s + offset) {\n                return some_expr(mk_bvar(bvar_idx(e) + nat(d)));\n            } else {\n                return none_expr();\n            }\n        });\n}\n\nexpr lift_loose_bvars(expr const & e, unsigned d) {\n    return lift_loose_bvars(e, 0, d);\n}\n\nextern \"C\" LEAN_EXPORT object * lean_expr_lift_loose_bvars(b_obj_arg e, b_obj_arg s, b_obj_arg d) {\n    if (!lean_is_scalar(s) || !lean_is_scalar(d)) {\n        lean_inc(e);\n        return e;\n    }\n    return lift_loose_bvars(TO_REF(expr, e), lean_unbox(s), lean_unbox(d)).steal();\n}",
+    "note": "lift_loose_bvars with its range exits (lift, lift_eq)."
+  },
+  {
+    "id": "K421",
+    "source": "lean4-470d5ce-expr_h",
+    "file": "trusted-base/sources/lean4-470d5ce-expr_h/excerpt-debruijn.txt",
+    "sha256": "b963f3932ddb749256976840c0f5293d16416a1e70d1de9a324e7eefc2bcfe1c",
+    "start": 220,
+    "end": 1004,
+    "quote": "/** \\brief Return true iff the given expression has loose bound variables. */\ninline bool has_loose_bvars(expr const & e) { return get_loose_bvar_range(e) > 0; }\n\n/** \\brief Return true iff \\c e contains the loose bound variable <tt>(var i)</tt>. */\nbool has_loose_bvar(expr const & e, unsigned i);\n\n/** \\brief Lower the loose bound variables >= s in \\c e by \\c d. That is, a loose bound variable <tt>(var i)</tt> s.t.\n    <tt>i >= s</tt> is mapped into <tt>(var i-d)</tt>.\n\n    \\pre s >= d */\nexpr lower_loose_bvars(expr const & e, unsigned s, unsigned d);\nexpr lower_loose_bvars(expr const & e, unsigned d);\n\n/** \\brief Lift loose bound variables >= s in \\c e by d. */\nexpr lift_loose_bvars(expr const & e, unsigned s, unsigned d);\nexpr lift_loose_bvars(expr const & e, unsigned d);",
+    "note": "has_loose_bvars is a range test; lower_loose_bvars precondition s >= d (hasLooseBVar, lower_eq)."
+  },
+  {
+    "id": "K422",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-debruijn.txt",
+    "sha256": "cf0d78d59deb29a10fc3c793604284d3941a07747fd109a2bbd49955a7f6db9a",
+    "start": 819,
+    "end": 1430,
+    "quote": "}\n    case expr_kind::App: {\n        buffer<expr> args;\n        expr f0 = get_app_rev_args(e, args);\n        expr f = whnf_core(f0, cheap_rec, cheap_proj);\n        if (is_lambda(f)) {\n            unsigned m = 1;\n            unsigned num_args = args.size();\n            while (is_lambda(binding_body(f)) && m < num_args) {\n                f = binding_body(f);\n                m++;\n            }\n            lean_assert(m <= num_args);\n            r = whnf_core(mk_rev_app(instantiate(binding_body(f), m, args.data() + (num_args - m)), num_args - m, args.data()),\n                          cheap_rec, cheap_proj);",
+    "note": "whnf_core beta step: m leading lambdas, instantiate with args[n-m..n-1] of the reversed buffer, mk_rev_app the rest (peel, betaStep, betaStep_lams)."
+  },
+  {
+    "id": "K423",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-debruijn.txt",
+    "sha256": "cf0d78d59deb29a10fc3c793604284d3941a07747fd109a2bbd49955a7f6db9a",
+    "start": 1879,
+    "end": 2000,
+    "quote": "case expr_kind::Let:\n        r = whnf_core(instantiate(let_body(e), let_value(e)), cheap_rec, cheap_proj);\n        break;",
+    "note": "whnf_core let: zeta by instantiate (tests/DeBruijnDiff.lean)."
+  },
+  {
+    "id": "K424",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-debruijn.txt",
+    "sha256": "cf0d78d59deb29a10fc3c793604284d3941a07747fd109a2bbd49955a7f6db9a",
+    "start": 220,
+    "end": 370,
+    "quote": "expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);\n    r = cheap_beta_reduce(r);\n    return m_lctx.mk_pi(fvars, r);",
+    "note": "infer_lambda: cheap_beta_reduce of the inferred body type (cheapBeta; tests/DeBruijnDiff.lean part C)."
+  },
+  {
+    "id": "K425",
+    "source": "lean4-470d5ce-local_ctx",
+    "file": "trusted-base/sources/lean4-470d5ce-local_ctx/excerpt.txt",
+    "sha256": "fda0c7b7b2495d29f831340a3486e6d646009c3921bd822ebb2eca9ba8b98fb0",
+    "start": 220,
+    "end": 901,
+    "quote": "expr local_ctx::mk_binding(unsigned num, expr const * fvars, expr const & b, bool remove_dead_let) const {\n    expr r     = abstract(b, num, fvars);\n    unsigned i = num;\n    while (i > 0) {\n        --i;\n        local_decl const & decl = get_local_decl(fvar_name(fvars[i]));\n        if (optional<expr> const & opt_val = decl.get_value()) {\n            if (!remove_dead_let || has_loose_bvar(r, 0)) {\n                expr type  = abstract(decl.get_type(), i, fvars);\n                expr value = abstract(*opt_val, i, fvars);\n                r = ::lean::mk_let(decl.get_user_name(), type, value, r);\n            } else {\n                r = lower_loose_bvars(r, 1, 1);\n            }",
+    "note": "mk_binding: abstract, then lower_loose_bvars(r, 1, 1) for a dead let (range_abstract, lower_eq_instantiate)."
+  },
+  {
+    "id": "K426",
+    "source": "lean4-470d5ce-replace_fn",
+    "file": "trusted-base/sources/lean4-470d5ce-replace_fn/excerpt.txt",
+    "sha256": "e33f1c8f23b2835d2ffe8500c000b3e14a25d7b7bde92cce283a86585f484141",
+    "start": 220,
+    "end": 2143,
+    "quote": "expr apply(expr const & e, unsigned offset) {\n        bool shared = false;\n        if (m_use_cache && !is_likely_unshared(e)) {\n            auto it = m_cache.find(mk_pair(e.raw(), offset));\n            if (it != m_cache.end())\n                return it->second;\n            shared = true;\n        }\n        if (optional<expr> r = m_f(e, offset)) {\n            return save_result(e, offset, std::move(*r), shared);\n        } else {\n            switch (e.kind()) {\n            case expr_kind::Const: case expr_kind::Sort:\n            case expr_kind::BVar:  case expr_kind::Lit:\n            case expr_kind::MVar:  case expr_kind::FVar:\n                return save_result(e, offset, e, shared);\n            case expr_kind::MData: {\n                expr new_e = apply(mdata_expr(e), offset);\n                return save_result(e, offset, update_mdata(e, new_e), shared);\n            }\n            case expr_kind::Proj: {\n                expr new_e = apply(proj_expr(e), offset);\n                return save_result(e, offset, update_proj(e, new_e), shared);\n            }\n            case expr_kind::App: {\n                expr new_f = apply(app_fn(e), offset);\n                expr new_a = apply(app_arg(e), offset);\n                return save_result(e, offset, update_app(e, new_f, new_a), shared);\n            }\n            case expr_kind::Pi: case expr_kind::Lambda: {\n                expr new_d = apply(binding_domain(e), offset);\n                expr new_b = apply(binding_body(e), offset+1);\n                return save_result(e, offset, update_binding(e, new_d, new_b), shared);\n            }\n            case expr_kind::Let: {\n                expr new_t = apply(let_type(e), offset);\n                expr new_v = apply(let_value(e), offset);\n                expr new_b = apply(let_body(e), offset+1);\n                return save_result(e, offset, update_let(e, new_t, new_v, new_b), shared);\n            }\n            }",
+    "note": "replace_rec_fn::apply: callback at each subterm with the offset, children otherwise, binder bodies at offset + 1 (replaceOff, replaceOff_eq)."
+  },
+  {
+    "id": "K427",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-debruijn.txt",
+    "sha256": "ff9d53046b4a5776c110b18d48f43b213ce56eb42539f1e0e128a5afad620905",
+    "start": 220,
+    "end": 312,
+    "quote": "return instantiate_rev(abstract(e, As.size(), As.data()), m_params.size(), m_params.data());",
+    "note": "replace_params: instantiate_rev of abstract over the parameters (instantiateRev_abstract, abstract_instantiateRev)."
   }
 ];
 

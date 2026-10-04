@@ -1,0 +1,43 @@
+hecker {
+public:
+    class state {
+        typedef expr_map<expr> infer_cache;
+        typedef lean::unordered_set<expr_pair, expr_pair_hash, expr_pair_eq> expr_pair_set;
+        environment               m_env;
+        name_generator            m_ngen;
+        infer_cache               m_infer_type[2];
+        expr_map<expr>            m_whnf_core;
+        expr_map<expr>            m_whnf;
+        /* Positive and negative caches for `is_def_eq`. Since kernel expressions contain no
+           metavariables and free var
+
+[...]
+
+);
+        environment & env() { return m_env; }
+        environment const & env() const { return m_env; }
+        name_generator & ngen() { return m_ngen; }
+    };
+private:
+    bool                      m_st_owner;
+    state *                   m_st;
+    diagnostics *             m_diag;
+    local_ctx                 m_lctx;
+    definition_safety         m_definition_safety;
+    /*
+    `m_eager_reduce` is set to true whenever we are type checking an application argument that has been
+    wrapped with `eagerReduce`.
+    */
+    bool          
+
+[...]
+
+onal<expr> reduce_bin_nat_pred(F const & f, expr const & e);
+    optional<expr> reduce_pow(expr const & e);
+    optional<expr> reduce_shiftLeft(expr const & e);
+    optional<expr> reduce_nat(expr const & e);
+public:
+    // The following two constructor are used only by the old compiler and should be deleted with it
+    type_checker(state & st, local_ctx const & lctx, definition_safety ds = definition_safety::safe);
+    type_checker(state & st, definition_safety ds = definition_safety::safe):type_checker(st, local_ctx(), ds) {}
+    type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag = nullptr, definitio

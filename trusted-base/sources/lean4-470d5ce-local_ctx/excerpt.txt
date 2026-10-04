@@ -1,0 +1,28 @@
+   lean_assert(find_local_decl(n));
+    return get_local_decl(n).mk_ref();
+}
+
+void local_ctx::clear(local_decl const & d) {
+    m_obj = lean_local_ctx_erase(m_obj, d.get_name().to_obj_arg());
+}
+
+template<bool is_lambda>
+expr local_ctx::mk_binding(unsigned num, expr const * fvars, expr const & b, bool remove_dead_let) const {
+    expr r     = abstract(b, num, fvars);
+    unsigned i = num;
+    while (i > 0) {
+        --i;
+        local_decl const & decl = get_local_decl(fvar_name(fvars[i]));
+        if (optional<expr> const & opt_val = decl.get_value()) {
+            if (!remove_dead_let || has_loose_bvar(r, 0)) {
+                expr type  = abstract(decl.get_type(), i, fvars);
+                expr value = abstract(*opt_val, i, fvars);
+                r = ::lean::mk_let(decl.get_user_name(), type, value, r);
+            } else {
+                r = lower_loose_bvars(r, 1, 1);
+            }
+        } else if (is_lambda) {
+            expr type = abstract(decl.get_type(), i, fvars);
+            r = ::lean::mk_lambda(decl.get_user_name(), type, r, decl.get_info());
+        } else {
+            expr type = ab

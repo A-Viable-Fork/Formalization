@@ -1,0 +1,188 @@
+    = nullptr;
+static expr * g_nat_land     = nullptr;
+static expr * g_nat_lor      = nullptr;
+static expr * g_nat_xor      = nullptr;
+static expr * g_nat_shiftLeft  = nullptr;
+static expr * g_nat_shiftRight = nullptr;
+
+type_checker::state::state(environment const & env):
+    m_env(env), m_ngen(*g_kernel_fresh) {}
+
+/** \brief Make sure \c e "is" a sort, and return the corresponding sort.
+    If \c e is not a sort, then the whnf procedure is invoked.
+
+    \remark \c s is used to extract position (line number information) when an
+ 
+
+[...]
+
+     throw kernel_exception(env(), sstream() << "invalid reference to undefined universe level parameter '"
+                                   << *n2 << "'");
+    }
+}
+
+expr type_checker::infer_fvar(expr const & e) {
+    if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {
+        return decl->get_type();
+    } else {
+        throw kernel_exception(env(), "unknown free variable");
+    }
+}
+
+expr type_checker::infer_constant(expr const & e, bool infer_only) {
+    constant_info info = env().get(const_name(e));
+    auto const & ps = info.get_lparams();
+    auto const & ls = const_levels(e);
+    if (l
+
+[...]
+
+), fvars.data());
+        if (!infer_only) {
+            ensure_sort_core(infer_type_core(d, infer_only), d);
+        }
+        /* Extend the local context only after `d` has been checked, as `infer_pi` does. */
+        expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));
+        fvars.push_back(fvar);
+        e = binding_body(e);
+    }
+    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);
+    r = cheap_beta_reduce(r);
+    return m_lctx.mk_pi(fvars, r);
+}
+
+expr type_checker::infer_pi(expr const & _e, bool infer_only) {
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    buffer<level> us;
+    expr e = _e;
+    while (is_pi(e)) {
+        expr d  = instantiate_rev(binding_domain(e), fvars.size(), fvars.data());
+        expr t1 = ensure_sort_core(infer_type_core(d, infer_only), d);
+        us.push_back(sort_level(t1));
+        expr fvar  = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));
+        fvars.push_back(fvar);
+        e = binding_body(e);
+    }
+    e = instantiate_rev(e, fvars.size(), fvars.data());
+    expr s  = ensure_sort_core(infer_type_core(e, infer_only), e);
+    level r = sort_level(s);
+ 
+
+[...]
+
+   throw def_type_mismatch_exception(env(), m_lctx, let_name(e), val_type, type);
+            }
+        }
+        /* Extend the local context only after `type` and `val` have been checked, as `infer_pi` does. */
+        expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, let_name(e), type, val);
+        fvars.push_back(fvar);
+        e = let_body(e);
+    }
+    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);
+    r = cheap_beta_reduce(r); // use `cheap_beta_reduce` (to try) t
+
+[...]
+
+     r = infer_pi(e, infer_only);             break;
+    case expr_kind::App:      r = infer_app(e, infer_only);            break;
+    case expr_kind::Let:      r = infer_let(e, infer_only);            break;
+    }
+
+    m_st->m_infer_type[infer_only].insert(mk_pair(e, r));
+    return r;
+}
+
+expr type_checker::infer_type(expr const & e) {
+    return infer_type_core(e, true);
+}
+
+expr type_checker::check(expr const & e, names const & lps) {
+    flet<names const *> updt(m_lparams, &lps);
+    r
+
+[...]
+
+as_loose_bvars(binding_body(s))) {
+            // free variable is used inside t or s
+            if (!var_s_type)
+                var_s_type = instantiate_rev(binding_domain(s), subst.size(), subst.data());
+            subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));
+        } else {
+            subst.push_back(*g_dont_care); // don't care
+        }
+        t = binding_body(t);
+        s = binding_body(s);
+    } while (t.kind() == k && s.kind() == k);
+    return is_def_eq(instantiat
+
+[...]
+
+ const & e) {
+    buffer<expr> fvars;
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    expr it = e;
+    while (is_lambda(it)) {
+        expr d = instantiate_rev(binding_domain(it), fvars.size(), fvars.data());
+        fvars.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(it), d, binding_info(it)));
+        it     = binding_body(it);
+    }
+    it = instantiate_rev(it, fvars.size(), fvars.data());
+    expr it_type = whnf(infer(it));
+    if (!is_pi(it_type)) return e;
+    buffer<expr> args;
+    while (is_pi(it_type))
+
+[...]
+
+info(it_type));
+        args.push_back(arg);
+        fvars.push_back(arg);
+        it_type  = whnf(instantiate(binding_body(it_type), arg));
+    }
+    expr r = mk_app(it, args);
+    return m_lctx.mk_lambda(fvars, r);
+}
+
+type_checker::type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag, definition_safety ds):
+    m_st_owner(true), m_st(new state(env)), m_diag(diag),
+    m_lctx(lctx), m_definition_safety(ds), m_lparams(nullptr) {
+}
+
+type_checker::type_checker(state & st, local_ctx const & lctx, definition_safety ds):
+    m_st_owner(false), m_st(&st), m_diag(nullptr), 
+
+[...]
+
+(end == s || *end != '\0')
+        return default_value;
+    return static_cast<size_t>(v);
+}
+
+void initialize_type_checker() {
+    g_nat_max_size = read_nat_size_env("LEAN_NAT_MAX_SIZE", LEAN_NAT_MAX_SIZE_DEFAULT);
+    g_kernel_fresh = new name("_kernel_fresh");
+    mark_persistent(g_kernel_fresh->raw());
+    g_bool_true    = new name{"Bool", "true"};
+    mark_persistent(g_bool_true->raw());
+    g_eager_reduce = new name{"eagerReduce"};
+    g_dont_care    = new_persistent_expr_
+
+[...]
+
+
+    g_nat_shiftLeft  = new_persistent_expr_const({"Nat", "shiftLeft"});
+    g_nat_shiftRight = new_persistent_expr_const({"Nat", "shiftRight"});
+    g_string_mk    = new_persistent_expr_const({"String", "ofList"});
+    register_name_generator_prefix(*g_kernel_fresh);
+}
+
+void finalize_type_checker() {
+    delete g_kernel_fresh;
+    delete g_bool_true;
+    delete g_eager_reduce;
+    delete g_dont_care;
+    delete g_nat_succ;
+    delete g_nat_zero;
+    delete g_nat_add;
+    delete g_na

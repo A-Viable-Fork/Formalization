@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-local_ctx",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/local_ctx.cpp",
+    "sha256": "cc34d02060a8a98118550f5f75c81b51cd05765a455819ed2a1cb2963b4ee7f7",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-local_ctx/excerpt.txt",
+      "sha256": "fda0c7b7b2495d29f831340a3486e6d646009c3921bd822ebb2eca9ba8b98fb0",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel local context. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/local_ctx.cpp, sha256 cc34d02060a8a98118550f5f75c81b51cd05765a455819ed2a1cb2963b4ee7f7."
+    }
+  ]
+}

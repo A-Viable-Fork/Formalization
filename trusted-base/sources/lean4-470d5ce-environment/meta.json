@@ -25,6 +25,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-4.txt",
       "sha256": "f7c572ee57378ea13242c8afa37c9233af3547c6411a3c5b5b0ca5d1b672ed23",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (fourth excerpt: the closure check). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+      "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (checker lifetime per declaration). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
     }
   ]
 }
