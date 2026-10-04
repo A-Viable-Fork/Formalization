@@ -542,4 +542,222 @@ theorem range_subst_le : ∀ (e : Expr) (σ : Nat → Expr) (r : Nat),
   | mdata e ih => intro σ r h; exact ih σ r (fun i hi => h i (.mdata hi))
   | proj _ _ e ih => intro σ r h; exact ih σ r (fun i hi => h i (.proj hi))
 
+
+/-! ## The code: `replace` and the callbacks -/
+
+/-- `replace_rec_fn::apply` (replace_fn.cpp), without its cache: the callback sees each subterm
+with the number of binders crossed; `some r` replaces it, `none` descends into the children. -/
+def replaceOff (f : Expr → Nat → Option Expr) : Expr → Nat → Expr
+  | .app a b, k => (f (.app a b) k).getD (.app (replaceOff f a k) (replaceOff f b k))
+  | .lam t b, k => (f (.lam t b) k).getD (.lam (replaceOff f t k) (replaceOff f b (k + 1)))
+  | .pi t b, k => (f (.pi t b) k).getD (.pi (replaceOff f t k) (replaceOff f b (k + 1)))
+  | .letE t v b, k => (f (.letE t v b) k).getD
+      (.letE (replaceOff f t k) (replaceOff f v k) (replaceOff f b (k + 1)))
+  | .mdata e, k => (f (.mdata e) k).getD (.mdata (replaceOff f e k))
+  | .proj s i e, k => (f (.proj s i e) k).getD (.proj s i (replaceOff f e k))
+  | e, k => (f e k).getD e
+
+/-- Terms without children. -/
+def isAtom : Expr → Bool
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .lit _ => true
+  | _ => false
+
+/-- `replace` computes `F` when `F` commutes with the constructors (crossing a binder adds one to
+the offset), every replacement the callback makes is `F`'s value, and `F` fixes the leaves the
+callback does not replace. -/
+theorem replaceOff_eq (f : Expr → Nat → Option Expr) (F : Expr → Nat → Expr)
+    (happ : ∀ a b k, F (.app a b) k = .app (F a k) (F b k))
+    (hlam : ∀ t b k, F (.lam t b) k = .lam (F t k) (F b (k + 1)))
+    (hpi : ∀ t b k, F (.pi t b) k = .pi (F t k) (F b (k + 1)))
+    (hlet : ∀ t v b k, F (.letE t v b) k = .letE (F t k) (F v k) (F b (k + 1)))
+    (hmd : ∀ e k, F (.mdata e) k = .mdata (F e k))
+    (hproj : ∀ s i e k, F (.proj s i e) k = .proj s i (F e k))
+    (hsome : ∀ m k r, f m k = some r → r = F m k)
+    (hatom : ∀ m k, isAtom m = true → f m k = none → F m k = m) :
+    ∀ e k, replaceOff f e k = F e k := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro k; cases h : f (.bvar i) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; exact (hatom _ _ rfl h).symm
+  | fvar x =>
+      intro k; cases h : f (.fvar x) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; exact (hatom _ _ rfl h).symm
+  | sort l =>
+      intro k; cases h : f (.sort l) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; exact (hatom _ _ rfl h).symm
+  | const n ls =>
+      intro k; cases h : f (.const n ls) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; exact (hatom _ _ rfl h).symm
+  | lit v =>
+      intro k; cases h : f (.lit v) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; exact (hatom _ _ rfl h).symm
+  | app a b iha ihb =>
+      intro k; cases h : f (.app a b) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [iha, ihb, happ]
+  | lam t b iht ihb =>
+      intro k; cases h : f (.lam t b) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [iht, ihb, hlam]
+  | pi t b iht ihb =>
+      intro k; cases h : f (.pi t b) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [iht, ihb, hpi]
+  | letE t v b iht ihv ihb =>
+      intro k; cases h : f (.letE t v b) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [iht, ihv, ihb, hlet]
+  | mdata e ih =>
+      intro k; cases h : f (.mdata e) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [ih, hmd]
+  | proj s i e ih =>
+      intro k; cases h : f (.proj s i e) k with
+      | some r => simp only [replaceOff, h, Option.getD]; exact hsome _ _ _ h
+      | none => simp only [replaceOff, h, Option.getD]; rw [ih, hproj]
+
+/-- The case of a family of substitutions, one per offset, each the previous one under a binder. -/
+theorem replaceOff_subst (f : Expr → Nat → Option Expr) (S : Nat → Nat → Expr)
+    (hup : ∀ k i, S (k + 1) i = up (S k) i)
+    (hsome : ∀ m k r, f m k = some r → r = subst (S k) m)
+    (hbvar : ∀ i k, f (.bvar i) k = none → S k i = .bvar i) :
+    ∀ e k, replaceOff f e k = subst (S k) e :=
+  replaceOff_eq f (fun e k => subst (S k) e) (fun _ _ _ => rfl)
+    (fun t b k => by simp only [subst]; rw [subst_congr b (hup k)])
+    (fun t b k => by simp only [subst]; rw [subst_congr b (hup k)])
+    (fun t v b k => by simp only [subst]; rw [subst_congr b (hup k)])
+    (fun _ _ => rfl) (fun _ _ _ _ => rfl) hsome
+    (fun m k ha h => by
+      cases m with
+      | bvar i => exact hbvar i k h
+      | fvar | sort | const | lit => rfl
+      | _ => simp [isAtom] at ha)
+
+theorem up_ren (ρ : Nat → Nat) : ∀ i, up (fun j => .bvar (ρ j)) i = .bvar (upRen ρ i)
+  | 0 => rfl
+  | _ + 1 => rfl
+
+/-! ### `lift_loose_bvars` and `lower_loose_bvars` (expr.cpp 417-463) -/
+
+/-- The callback of `lift_loose_bvars` (expr.cpp 451-461). -/
+def liftCb (s d : Nat) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off ≤ i then some (.bvar (i + d)) else none
+    | _ => none
+
+/-- `lift_loose_bvars(e, s, d)`: add `d` to the loose bound variables at or above `s`. -/
+def lift (e : Expr) (s d : Nat) : Expr :=
+  if d = 0 ∨ range e ≤ s then e else replaceOff (liftCb s d) e 0
+
+/-- The callback of `lower_loose_bvars` (expr.cpp 421-433). -/
+def lowerCb (s d : Nat) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off ≤ i then some (.bvar (i - d)) else none
+    | _ => none
+
+/-- `lower_loose_bvars(e, s, d)`: subtract `d` from the loose bound variables at or above `s`
+(precondition `s ≥ d`, asserted). -/
+def lower (e : Expr) (s d : Nat) : Expr :=
+  if d = 0 ∨ range e ≤ s then e else replaceOff (lowerCb s d) e 0
+
+theorem liftRen_up (s d : Nat) : ∀ i, liftRen (s + 1) d i = upRen (liftRen s d) i
+  | 0 => by show liftRen (s + 1) d 0 = 0; rw [liftRen, ite_eq_left (Nat.zero_lt_succ s)]
+  | i + 1 => by
+      show liftRen (s + 1) d (i + 1) = liftRen s d i + 1
+      by_cases h : i < s
+      · rw [liftRen, liftRen, ite_eq_left (Nat.succ_lt_succ h), ite_eq_left h]
+      · rw [liftRen, liftRen, ite_eq_right (fun h' => h (Nat.lt_of_succ_lt_succ h')), ite_eq_right h]
+        exact Nat.add_right_comm _ _ _
+
+theorem lowerRen_up {s d : Nat} (hd : d ≤ s) : ∀ i, lowerRen (s + 1) d i = upRen (lowerRen s d) i
+  | 0 => by show lowerRen (s + 1) d 0 = 0; rw [lowerRen, ite_eq_left (Nat.zero_lt_succ s)]
+  | i + 1 => by
+      show lowerRen (s + 1) d (i + 1) = lowerRen s d i + 1
+      by_cases h : i < s
+      · rw [lowerRen, lowerRen, ite_eq_left (Nat.succ_lt_succ h), ite_eq_left h]
+      · rw [lowerRen, lowerRen, ite_eq_right (fun h' => h (Nat.lt_of_succ_lt_succ h')), ite_eq_right h]
+        exact Nat.sub_add_comm (Nat.le_trans hd (Nat.le_of_not_lt h))
+
+/-- `lift_loose_bvars` is the renaming `liftRen`, early exits included. -/
+theorem lift_eq (e : Expr) (s d : Nat) : lift e s d = rename (liftRen s d) e := by
+  unfold lift
+  split
+  · next h =>
+      refine (rename_id_of_range (fun i hi => ?_)).symm
+      unfold liftRen
+      rcases h with h | h
+      · subst h; split <;> rfl
+      · rw [ite_eq_left (Nat.lt_of_lt_of_le hi h)]
+  · rw [rename_eq_subst]
+    refine replaceOff_subst _ (fun k i => .bvar (liftRen (s + k) d i)) ?_ ?_ ?_ e 0
+    · intro k i
+      rw [up_ren]; exact congrArg Expr.bvar (liftRen_up (s + k) d i)
+    · intro m k r h
+      unfold liftCb at h
+      split at h
+      · next hr =>
+          cases h
+          exact (subst_id_of_range (fun i hi => by
+            show Expr.bvar (liftRen (s + k) d i) = _
+            rw [liftRen, ite_eq_left (Nat.lt_of_lt_of_le hi hr)])).symm
+      · split at h
+        · next i _ =>
+            split at h
+            · next hi => cases h; show _ = Expr.bvar (liftRen (s + k) d i); rw [liftRen, ite_eq_right (Nat.not_lt_of_le hi)]
+            · cases h
+        · cases h
+    · intro i k h
+      unfold liftCb at h
+      split at h
+      · cases h
+      · simp only at h
+        split at h
+        · cases h
+        · next hi => show Expr.bvar (liftRen (s + k) d i) = _; rw [liftRen, ite_eq_left (Nat.lt_of_not_le hi)]
+
+/-- `lower_loose_bvars` is the renaming `lowerRen`, given its precondition `d ≤ s`. -/
+theorem lower_eq (e : Expr) {s d : Nat} (hd : d ≤ s) : lower e s d = rename (lowerRen s d) e := by
+  unfold lower
+  split
+  · next h =>
+      refine (rename_id_of_range (fun i hi => ?_)).symm
+      unfold lowerRen
+      rcases h with h | h
+      · subst h; split <;> rfl
+      · rw [ite_eq_left (Nat.lt_of_lt_of_le hi h)]
+  · rw [rename_eq_subst]
+    refine replaceOff_subst _ (fun k i => .bvar (lowerRen (s + k) d i)) ?_ ?_ ?_ e 0
+    · intro k i
+      rw [up_ren]; exact congrArg Expr.bvar (lowerRen_up (Nat.le_trans hd (Nat.le_add_right s k)) i)
+    · intro m k r h
+      unfold lowerCb at h
+      split at h
+      · next hr =>
+          cases h
+          exact (subst_id_of_range (fun i hi => by
+            show Expr.bvar (lowerRen (s + k) d i) = _
+            rw [lowerRen, ite_eq_left (Nat.lt_of_lt_of_le hi hr)])).symm
+      · split at h
+        · next i _ =>
+            split at h
+            · next hi => cases h; show _ = Expr.bvar (lowerRen (s + k) d i); rw [lowerRen, ite_eq_right (Nat.not_lt_of_le hi)]
+            · cases h
+        · cases h
+    · intro i k h
+      unfold lowerCb at h
+      split at h
+      · cases h
+      · simp only at h
+        split at h
+        · cases h
+        · next hi => show Expr.bvar (lowerRen (s + k) d i) = _; rw [lowerRen, ite_eq_left (Nat.lt_of_not_le hi)]
+
 end Formalization.Kernel.DeBruijn
