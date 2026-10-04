@@ -80,6 +80,10 @@ jobs:
         run: |
           lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
           grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
+      - name: Differential test of the whnf mirror against Kernel.whnf (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/WhnfDiff.lean | tee whnf.log && grep -q "whnf disagreements 0" whnf.log && grep -q "kernel errors 0, mirror aborts 0;" whnf.log
+          grep -Eq "projection field without parameters [1-9][0-9]*, delta unfolding opaque [1-9][0-9]*, Quot.lift premise at 4 [1-9]" whnf.log
       - name: Differential test of the de Bruijn mirrors against the kernel (must report 0 disagreements; wrong mirrors must be caught)
         run: |
           lake env lean tests/DeBruijnDiff.lean | tee debruijn.log && grep -q "debruijn disagreements 0;" debruijn.log

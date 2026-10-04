@@ -16,7 +16,7 @@ definition and a theorem unfolding to the identity), and projections of every in
 range) and of a wrong structure name over those.
 
 Comparison: the mirror's `whnf` (fuel 4096), with the kernel's own inference, `is_def_eq` and
-`is_prop` as its oracles, Lean's `Expr.instantiate` as `inst`, and the environment read through
+`is_prop` as its oracles, the de Bruijn mirror (DeBruijn.lean) for instantiation and beta, and the environment read through
 `Environment.find?`, against `Kernel.whnf`, exactly (after the shared conversion, which drops
 binder names and metadata contents). Wrong mirrors: projections reading field `idx` without the
 parameters (the environment reporting no constructor parameters), a delta that also unfolds
@@ -189,7 +189,7 @@ def mkCfg (env : Environment) (lctx : LocalContext) (t : Tab) (view : EnvView) :
       | some d => if d.isLet then some (toM t d.value) else none
       | none => none
     | none => none
-  inst b s := toM t ((ofM t b).instantiate (s.map (ofM t)).toArray)
+
   infer e := match Kernel.check env lctx (ofM t e) with | .ok r => toM t r | .error _ => .bvar 77777
   isDefEq a b := match Kernel.isDefEq env lctx (ofM t a) (ofM t b) with | .ok r => r | .error _ => false
   isProp := isPropK env lctx t
@@ -216,10 +216,6 @@ def fuel : Nat := 4096
 
 abbrev mwhnf := @Formalization.Kernel.Whnf.whnf
 
-
-/-- `Quot.lift` with its premise at position 4. -/
-def quotPosWrong (n : List String) : Option (Nat × Nat) :=
-  if n = quotLiftN then some (4, 3) else quotPos n
 
 def check1 (t : Tab) (st : Stats) (e : Expr) : MetaM Stats := do
   let env ← getEnv

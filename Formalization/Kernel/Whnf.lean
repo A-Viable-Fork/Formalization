@@ -34,14 +34,13 @@ Interface. The environment, the local context and the type checker's other judgm
 fields of `Cfg`, unconstrained: `find` (constant kinds, universe parameters, values, a
 constructor's inductive and parameter count), RecReduce's `Env` for recursors, `quotInit`,
 `letVal` (the value of a `let` free variable), `infer`, `isDefEq`, `isProp`, the GMP model and
-size limit of NatLit.lean, and `inst`, the kernel's `instantiate(e, n, s)`.
+size limit of NatLit.lean.
 
-Assumed of `inst` (the de Bruijn calculus is TB-K-DEFEQ's other open item, mirrored elsewhere):
-nothing. `inst b [s₀, …, sₙ₋₁]` stands for `instantiate(b, n, s)`, which replaces loose bound
-variable `i < n` by `sᵢ` and lowers the rest by `n`; every theorem here holds for every `inst`,
-and states the beta and zeta results in terms of it. So beta and zeta are proved to call
-`instantiate` on exactly the right body and arguments, in the right order; that `instantiate`
-substitutes correctly is not claimed.
+De Bruijn operations. `instantiate` and the beta step are TB-K-DEBRUIJN's mirrors
+(Formalization/Kernel/DeBruijn.lean: `instantiate`, `betaStep` over `get_app_rev_args`), proved
+there to be parallel substitution with the right lifting (`instantiate_eq`, `betaStep_lams`).
+Zeta here is `instantiate b 0 [v]` and beta is `betaStep` on the reversed arguments; `beta_lams`,
+`beta_seq` and `zeta_subst` restate DeBruijn's results at the call sites.
 
 Fuel. The C++ recursion is unbounded (it throws on deep recursion or interruption). Here
 `whnf_core`, `whnf` and the loop are one family indexed by fuel (`fns C n`): every recursive call
@@ -53,7 +52,7 @@ more fuel never changes an answer.
 
 Modelling choices.
 * Terms are Expr.lean's: no metavariables, no string literals (so `string_lit_to_constructor` in
-  `reduce_proj_core` is not mirrored), no binder names. `expr ==` is structural equality.
+  `reduce_proj_core` is not mirrored), no binder names. `expr ==` is `eqE`, written out and proved to be equality (`eqE_iff`).
 * The caches are left out of the mirror, and treated separately (`cachedCore_cases`,
   `unfoldCache_eq`). `m_diag` (diagnostics) and `check_system` do not change results.
 * `to_proj_idx` succeeds exactly on indices at most `UINT_MAX`.
@@ -66,11 +65,11 @@ Modelling choices.
 What is proved.
 * (a) The rules, exactly (`core_mdata`, `core_let`, `core_fvar_let`, `core_proj`, `core_beta`,
   `core_iota`, `core_stuck`, `core_head`): metadata is stripped, `let` substitutes its value
-  through `inst`, a projection takes argument `nparams + idx` of a constructor application of
+  for bound variable 0 (`zeta_subst`), a projection takes argument `nparams + idx` of a constructor application of
   the projection's own structure and nothing from another inductive's constructor
   (`reduceProj_eq_some_some`, `reduceProjCore_eq_some_iff`, `reduceProjCore_ctorApp`,
   `reduceProjCore_other`), beta instantiates the body under the maximal run of lambdas with the
-  matching arguments in reverse and re-applies the rest (`beta_lams`), iota is RecReduce's
+  matching arguments in reverse and re-applies the rest (`beta_lams`, `beta_seq`), iota is RecReduce's
   `reduceRec` on the values its `whnf` returned (`reduceRecursor_cases`, `reduceRecM_sound`).
   Every answer of `whnf_core` is reached from its input by a chain of these rules, applied at
   the top or in the function of an application (`core_steps`).
@@ -103,8 +102,8 @@ normality through inner calls (`whnf_core` of the head, `reduce_proj`, `reduce_r
 `reduce_nat`) made at other recursion depths than the answer. Disposition: proved, through fuel
 monotonicity (`fns_mono`): every inner verdict the C++ reached on the way persists at the
 answer's fuel. The meaning of the rules (that beta and zeta substitute correctly, that a
-recursor's rules are sound) is pre-empted by choice of object: `instantiate` is a parameter and
-recursor rules are data (TB-K-RECREDUCE).
+recursor's rules are sound) is cited: substitution from TB-K-DEBRUIJN, and recursor rules are
+data (TB-K-RECREDUCE).
 -/
 import Formalization.Kernel.Expr
 import Formalization.Kernel.LevelInst
