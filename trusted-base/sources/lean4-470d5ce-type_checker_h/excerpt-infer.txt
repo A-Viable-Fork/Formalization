@@ -1,0 +1,20 @@
+    type_checker(state & st, local_ctx const & lctx, definition_safety ds = definition_safety::safe);
+    type_checker(state & st, definition_safety ds = definition_safety::safe):type_checker(st, local_ctx(), ds) {}
+    type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe);
+    type_checker(environment const & env, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe):type_checker(env, local_ctx(), diag, ds) {}
+    type_checker(type_checker &&) noexcept;
+    type_ch
+
+[...]
+
+en expression, and return the type of \c t.
+        Throw an exception if a type error is found.  */
+    expr check(expr const & t, names const & ps);
+    /** \brief Like \c check, but ignores undefined universes */
+    expr check(expr const & t) { return check_ignore_undefined_universes(t); }
+
+    /** \brief Return true iff t is definitionally equal to s. */
+    bool is_def_eq(expr const & t, expr const & s);
+    /** \brief Return true iff t is a proposition. */
+    bool is_prop(expr const & t);
+    /** \bri

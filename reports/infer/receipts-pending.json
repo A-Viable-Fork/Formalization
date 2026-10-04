@@ -1,0 +1,240 @@
+[
+ {
+  "id": "K460",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr type_checker::ensure_pi_core(expr e, expr const & s) {\n    if (is_pi(e))\n        return e;\n    auto new_e = whnf(e);\n    if (is_pi(new_e)) {\n        return new_e;\n    } else {\n        throw function_expected_exception(env(), m_lctx, s);",
+  "note": "ensure_pi_core: the term itself if it is a Pi, else its whnf if that is, else a throw (ensurePi)."
+ },
+ {
+  "id": "K461",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "void type_checker::check_level(level const & l) {\n    if (m_lparams) {\n        if (auto n2 = get_undef_param(l, *m_lparams))",
+  "note": "check_level: only when the checker has level parameters, no parameter outside them (checkLevel, undefParam)."
+ },
+ {
+  "id": "K462",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (!infer_only) {\n        if (info.is_unsafe() && m_definition_safety != definition_safety::unsafe) {",
+  "note": "infer_constant: the unsafe check runs only in checking mode (safetyOK; constCheck against constOnly)."
+ },
+ {
+  "id": "K463",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (info.is_definition() && info.to_definition_val().get_safety() == definition_safety::partial && m_definition_safety == definition_safety::safe) {",
+  "note": "infer_constant: the partial check, checking mode only (safetyOK)."
+ },
+ {
+  "id": "K464",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "for (level const & l : ls) {\n            check_level(l);\n        }",
+  "note": "infer_constant: check_level on every level, checking mode only (constCheck)."
+ },
+ {
+  "id": "K465",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (!infer_only) {\n            ensure_sort_core(infer_type_core(d, infer_only), d);\n        }",
+  "note": "infer_lambda: the binder domain must have a sort as type, checking mode only (lamStepCheck against lamStepOnly)."
+ },
+ {
+  "id": "K466",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr t1 = ensure_sort_core(infer_type_core(d, infer_only), d);",
+  "note": "infer_pi: the domain is inferred and ensure_sort-ed in both modes, because its level is needed (piStep has no mode condition)."
+ },
+ {
+  "id": "K467",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "e = instantiate_rev(e, fvars.size(), fvars.data());\n    expr s  = ensure_sort_core(infer_type_core(e, infer_only), e);\n    level r = sort_level(s);\n    unsigned i = fvars.size();\n    while (i > 0) {\n        --i;\n        r = mk_imax(us[i], r);\n    }\n    return mk_sort(r);",
+  "note": "infer_pi: Sort of mk_imax folded from the last domain level out over the codomain level (piEnd, us.foldr mkImax l; pi_imax_example)."
+ },
+ {
+  "id": "K468",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "return is_const(get_app_fn(e), *g_eager_reduce) && get_app_num_args(e) == 2;",
+  "note": "is_eager_reduce: eagerReduce applied to two arguments (isEagerReduce)."
+ },
+ {
+  "id": "K469",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (!infer_only) {\n        expr f_type = ensure_pi_core(infer_type_core(app_fn(e), infer_only), e);\n        expr a_type = infer_type_core(app_arg(e), infer_only);\n        expr d_type = binding_domain(f_type);",
+  "note": "infer_app, checking path: the function type through ensure_pi, the argument inferred (appCheck)."
+ },
+ {
+  "id": "K470",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "} else if (!is_def_eq(a_type, d_type)) {\n            throw app_type_mismatch_exception(env(), m_lctx, e, f_type, a_type);\n        }\n        return instantiate(binding_body(f_type), app_arg(e));",
+  "note": "infer_app, checking path: the argument type is_def_eq to the domain, the result the body instantiated with the argument (appCheck, app_check_iff)."
+ },
+ {
+  "id": "K471",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr f_type    = infer_type_core(f, true);\n        unsigned j        = 0;\n        unsigned nargs    = args.size();\n        for (unsigned i = 0; i < nargs; i++) {\n            if (is_pi(f_type)) {\n                f_type = binding_body(f_type);\n            } else {\n                f_type = instantiate_rev(f_type, i-j, args.data()+j);\n                f_type = ensure_pi_core(f_type, e);\n                f_type = binding_body(f_type);\n                j = i;\n            }\n        }\n        return instantiate_rev(f_type, nargs-j, args.data()+j);",
+  "note": "infer_app, infer-only path: one pass over the spine, the arguments never inferred, the codomain instantiated in batches (appLoop, appOnlyType; appOnly_snoc)."
+ },
+ {
+  "id": "K472",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (!infer_only) {\n            ensure_sort_core(infer_type_core(type, infer_only), type);\n            expr val_type = infer_type_core(val, infer_only);\n            if (!is_def_eq(val_type, type)) {",
+  "note": "infer_let: the declared type has a sort as type and the value type is_def_eq to it, checking mode only (letStepCheck)."
+ },
+ {
+  "id": "K473",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "r = cheap_beta_reduce(r); // use `cheap_beta_reduce` (to try) to reduce number of dependencies\n    return m_lctx.mk_pi(fvars, r, true);",
+  "note": "infer_let: mk_pi with remove_dead_let, so a let the type does not use is dropped (letEnd, let_type)."
+ },
+ {
+  "id": "K474",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (v > std::numeric_limits<unsigned>::max())\n        return false;",
+  "note": "to_proj_idx: the field index must fit in 32 bits (the premise idx < 2^32 of Derive.proj)."
+ },
+ {
+  "id": "K475",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr type = whnf(infer_type_core(proj_expr(e), infer_only));",
+  "note": "infer_proj: the projected term is inferred in the current mode and its type whnf-ed (Derive.proj)."
+ },
+ {
+  "id": "K476",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (I_name != proj_sname(e))\n        throw invalid_proj_exception(env(), m_lctx, e);",
+  "note": "infer_proj: the head constant must be the projection structure (I = s)."
+ },
+ {
+  "id": "K477",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (length(I_val.get_cnstrs()) != 1 || args.size() != I_val.get_nparams() + I_val.get_nindices())",
+  "note": "infer_proj: one constructor, and all parameters and indices applied (ind.ctors = [k], the length premise)."
+ },
+ {
+  "id": "K478",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr r = instantiate_type_lparams(c_info, const_levels(I));\n    for (unsigned i = 0; i < I_val.get_nparams(); i++) {\n        lean_assert(i < args.size());\n        r = whnf(r);\n        if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);\n        r = instantiate(binding_body(r), args[i]);\n    }",
+  "note": "infer_proj: the constructor type at the structure levels, instantiated with the parameters (paramsLoop)."
+ },
+ {
+  "id": "K479",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (has_loose_bvars(binding_body(r))) {\n            if (is_prop_type && !is_prop(binding_domain(r)))\n                throw invalid_proj_exception(env(), m_lctx, e);\n            r = instantiate(binding_body(r), mk_proj(I_name, i, proj_expr(e)));\n        } else {\n            r = binding_body(r);\n        }",
+  "note": "infer_proj: a dependent earlier field is replaced by its projection, and out of a proof it must be a proof (fieldsDep, fieldsNonDep; proj_example)."
+ },
+ {
+  "id": "K480",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "r = whnf(r);\n    if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);\n    r = binding_domain(r);",
+  "note": "infer_proj: the answer is the domain of the remaining Pi (Derive.proj, proj_inv)."
+ },
+ {
+  "id": "K481",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "if (has_loose_bvars(e))\n        throw kernel_exception(env(), \"type checker does not support loose bound variables, replace them with free variables before invoking it\");",
+  "note": "infer_type_core: a term with a loose bound variable is rejected at entry (the range premise of every non-atomic rule)."
+ },
+ {
+  "id": "K482",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "case expr_kind::Lit:      r = infer_lit(e); break;\n    case expr_kind::MData:    r = infer_type_core(mdata_expr(e), infer_only); break;\n    case expr_kind::Proj:     r = infer_proj(e, infer_only); break;\n    case expr_kind::FVar:     r = infer_fvar(e);  break;",
+  "note": "The dispatch: literals, metadata (transparent, same mode), projections, free variables (lit, mdata, proj, fvar)."
+ },
+ {
+  "id": "K483",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "case expr_kind::Sort:\n        if (!infer_only) check_level(sort_level(e));\n        r = mk_sort(mk_succ(sort_level(e)));\n        break;",
+  "note": "Sort l : Sort (succ l); check_level only in checking mode (sortCheck against sortOnly)."
+ },
+ {
+  "id": "K484",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "case expr_kind::Const:    r = infer_constant(e, infer_only);       break;\n    case expr_kind::Lambda:   r = infer_lambda(e, infer_only);         break;\n    case expr_kind::Pi:       r = infer_pi(e, infer_only);             break;\n    case expr_kind::App:      r = infer_app(e, infer_only);            break;\n    case expr_kind::Let:      r = infer_let(e, infer_only);            break;",
+  "note": "The dispatch: constants, lambdas, Pis, applications and lets, the mode passed down (const, lam, pi, app, letIn)."
+ },
+ {
+  "id": "K485",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr type_checker::infer_type(expr const & e) {\n    return infer_type_core(e, true);\n}",
+  "note": "infer_type is the infer-only mode (is_prop, proof irrelevance and the inductive module call it)."
+ },
+ {
+  "id": "K486",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+  "quote": "expr type_checker::check_ignore_undefined_universes(expr const & e) {\n    flet<names const *> updt(m_lparams, nullptr);\n    return infer_type_core(e, false);",
+  "note": "check_ignore_undefined_universes: checking mode with no level parameters, so check_level passes (Checker.lparams = none)."
+ },
+ {
+  "id": "K487",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-infer.txt",
+  "quote": "expr check(expr const & t) { return check_ignore_undefined_universes(t); }",
+  "note": "check(e) with no level parameters is check_ignore_undefined_universes (what Lean.Kernel.check reaches)."
+ },
+ {
+  "id": "K488",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-infer.txt",
+  "quote": "type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe);",
+  "note": "A checker built from an environment and a local context defaults to definition_safety::safe (Checker.safety in tests/InferDiff.lean)."
+ },
+ {
+  "id": "K489",
+  "source": "lean4-470d5ce-elab_environment",
+  "file": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
+  "quote": "return type_checker(env.to_kernel_env(), local_ctx(lctx)).check(expr(a)).steal();",
+  "note": "Lean.Kernel.check builds a fresh checker over the given context and calls check(e): checking mode, no level parameters, safe (tests/InferDiff.lean)."
+ },
+ {
+  "id": "K490",
+  "source": "lean4-470d5ce-elab_environment",
+  "file": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
+  "quote": "return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));",
+  "note": "Lean.Kernel.isDefEq: a fresh checker, is_def_eq; the oracle of the differential test and its probe of the infer-only path through proof irrelevance."
+ },
+ {
+  "id": "K491",
+  "source": "lean4-470d5ce-elab_environment",
+  "file": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
+  "quote": "return type_checker(env.to_kernel_env(), local_ctx(lctx)).whnf(expr(a)).steal();",
+  "note": "Lean.Kernel.whnf: a fresh checker, whnf; the oracle of the differential test."
+ },
+ {
+  "id": "K492",
+  "source": "lean4-470d5ce-Expr_lean",
+  "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt",
+  "quote": "def Literal.type : Literal → Expr\n  | .natVal _ => mkConst `Nat\n  | .strVal _ => mkConst `String",
+  "note": "lit_type: Nat for a Nat literal, String for a string literal (natType; string literals are not modelled)."
+ },
+ {
+  "id": "K493",
+  "source": "lean4-470d5ce-Expr_lean",
+  "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt",
+  "quote": "@[export lean_lit_type]\ndef Literal.typeEx : Literal → Expr := Literal.type",
+  "note": "The C++ lit_type calls this export."
+ }
+]

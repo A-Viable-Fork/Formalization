@@ -1,0 +1,26 @@
+derInfo := binderInfo
+
+end Expr
+
+/-- `mkConst declName us` return `.const declName us`. -/
+def mkConst (declName : Name) (us : List Level := []) : Expr :=
+  .const declName us
+
+/-- Return the type of a literal value. -/
+def Literal.type : Literal → Expr
+  | .natVal _ => mkConst `Nat
+  | .strVal _ => mkConst `String
+
+@[export lean_lit_type]
+def Literal.typeEx : Literal → Expr := Literal.type
+
+/-- `.bvar idx` is now the preferred form. -/
+def mkBVar (idx : Nat) : Expr :=
+  .bvar idx
+
+/-- `.sort u` is now the preferred form. -/
+def mkSort (u : Level) : Expr :=
+  .sort u
+
+/--
+`.fvar fvarId` is now the preferre

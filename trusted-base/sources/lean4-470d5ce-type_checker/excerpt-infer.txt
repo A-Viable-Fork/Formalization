@@ -1,0 +1,285 @@
+uto new_e = whnf(e);
+    if (is_sort(new_e)) {
+        return new_e;
+    } else {
+        throw type_expected_exception(env(), m_lctx, s);
+    }
+}
+
+/** \brief Similar to \c ensure_sort, but makes sure \c e "is" a Pi. */
+expr type_checker::ensure_pi_core(expr e, expr const & s) {
+    if (is_pi(e))
+        return e;
+    auto new_e = whnf(e);
+    if (is_pi(new_e)) {
+        return new_e;
+    } else {
+        throw function_expected_exception(env(), m_lctx, s);
+    }
+}
+
+void type_checker::check_level(level const & l) {
+    if (m_lparams) {
+        if (auto n2 = get_undef_param(l, *m_lparams))
+            throw kernel_exception(env(), sstream() << "invalid reference to undefined universe level parameter '"
+                                   << *n2 << "'");
+    }
+}
+
+expr type_checker::infer_fvar(expr const & e
+
+[...]
+
+am() << "incorrect number of universe levels parameters for '"
+                               << const_name(e) << "', #"
+                               << length(ps)  << " expected, #" << length(ls) << " provided");
+    if (!infer_only) {
+        if (info.is_unsafe() && m_definition_safety != definition_safety::unsafe) {
+            throw kernel_exception(env(), sstream() << "invalid declaration, it uses unsafe declaration '"
+                                   << const_name(e) << "'");
+        }
+        if (info.is_definition() && info.to_definition_val().get_safety() == definition_safety::partial && m_definition_safety == definition_safety::safe) {
+            throw kernel_exception(env(), sstream() << "invalid declaration, safe declaration must not contain partial declaration '"
+                                   << const_name(e) << "'");
+        }
+        for (level const & l : ls) {
+            check_level(l);
+        }
+    }
+    return instantiate_type_lparams(info, ls);
+}
+
+expr type_checker::infer_lambda(expr const & _e, bool infer_only) {
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    expr e = _e;
+    while (is_lambda(e)) {
+        expr d    = instantiate_rev(binding_domain(e), fvars.size(), fvars.data());
+        if (!infer_only) {
+            ensure_sort_core(infer_type_core(d, infer_only), d);
+        }
+        /* Extend the local context only after `d` has been checked, as `infer_pi` does. */
+        expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));
+        fvars.push_back(fvar);
+   
+
+[...]
+
+ flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    buffer<level> us;
+    expr e = _e;
+    while (is_pi(e)) {
+        expr d  = instantiate_rev(binding_domain(e), fvars.size(), fvars.data());
+        expr t1 = ensure_sort_core(infer_type_core(d, infer_only), d);
+        us.push_back(sort_level(t1));
+        expr fvar  = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));
+        fvars.push_back(fvar);
+        e = binding_body(e);
+    }
+    e = instantiate_rev(e, fvars.size(), fvars.data());
+    expr s  = ensure_sort_core(infer_type_core(e, infer_only), e);
+    level r = sort_level(s);
+    unsigned i = fvars.size();
+    while (i > 0) {
+        --i;
+        r = mk_imax(us[i], r);
+    }
+    return mk_sort(r);
+}
+
+/* Returns `true` if `e` is of the form `eagerReduce _ _` */
+static bool is_eager_reduce(expr const & e) {
+    return is_const(get_app_fn(e), *g_eager_reduce) && get_app_num_args(e) == 2;
+}
+
+expr type_checker::infer_app(expr const & e, bool infer_only) {
+    if (!infer_only) {
+        expr f_type = ensure_pi_core(infer_type_core(app_fn(e), infer_only), e);
+        expr a_type = infer_type_core(app_arg(e), infer_only);
+        expr d_type = binding_domain(f_type);
+        if (is_eager_reduce(app_arg(e))) {
+            // If argument is of the form `eagerReduce`, set m_eager_reduction mode
+            flet<bool> scope(m_eager_reduce, true);
+            if (!is_def_eq(a_type, d_type)) {
+                throw app_type_mismatch_exception(env(), m_lctx, e, f_type, a_type);
+            }
+        } else if (!is_def_eq(a_type, d_type)) {
+            throw app_type_mismatch_exception(env(), m_lctx, e, f_type, a_type);
+        }
+        return instantiate(binding_body(f_type), app_arg(e));
+    } else {
+        buffer<expr> args;
+        expr const & f = get_app_args(e, args);
+        expr f_type    = infer_type_core(f, true);
+        unsigned j        = 0;
+        unsigned nargs    = args.size();
+        for (unsigned i = 0; i < nargs; i++) {
+            if (is_pi(f_type)) {
+                f_type = binding_body(f_type);
+            } else {
+                f_type = instantiate_rev(f_type, i-j, args.data()+j);
+                f_type = ensure_pi_core(f_type, e);
+                f_type = binding_body(f_type);
+                j = i;
+            }
+        }
+        return instantiate_rev(f_type, nargs-j, args.data()+j);
+    }
+}
+
+expr type_checker::infer_let(expr const & _e, bool infer_only) {
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    expr e = _e;
+    while (is_let(e)) {
+        expr type = instantiate_rev(let_type(e), fvars.size(), fvars.data());
+        expr val  = instantiate_rev(let_value(e), fvars.size(), fvars.data());
+        if (!infer_only) {
+            ensure_sort_core(infer_type_core(type, infer_only), type);
+            expr val_type = infer_type_core(val, infer_only);
+            if (!is_def_eq(val_type, type)) {
+                throw def_type_mismatch_exception(env(), m_lctx, let_name(e), val_type, type);
+            }
+        }
+        /* Extend the local context only after `type` and `val` have been checked, as `infer_pi` doe
+
+[...]
+
+r = m_lctx.mk_local_decl(m_st->m_ngen, let_name(e), type, val);
+        fvars.push_back(fvar);
+        e = let_body(e);
+    }
+    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);
+    r = cheap_beta_reduce(r); // use `cheap_beta_reduce` (to try) to reduce number of dependencies
+    return m_lctx.mk_pi(fvars, r, true);
+}
+
+/*
+Store the projection index in `result`, and return `false` if it does not fit.
+`nat::is_small` admits up to 63 bits, but projection indices are consumed as `unsigned`, so
+without the upper bound `.proj S 2^32 c` would be silently truncated into `.proj S 0 c`.
+*/
+static bool to_proj_idx(nat const & idx, unsigned & result) {
+    if (!idx.is_small())
+        return false;
+    size_t v = idx.get_small_value();
+    if (v > std::numeric_limits<unsigned>::max())
+        return false;
+    result = static_cast<unsigned>(v);
+    return true;
+}
+
+expr type_checker::infer_proj(expr const & e, bool infer_only) {
+    expr type = whnf(infer_type_core(proj_expr(e), infer_only));
+    unsigned idx;
+    if (!to_proj_idx(proj_idx(e), idx))
+        throw invalid_proj_exception(env(), m_lctx, e);
+    buffer<expr> args;
+    expr const & I = get_app_args(type, args);
+    if (!is_constant(I))
+        throw invalid_proj_exception(env(), m_lctx, e);
+    name const & I_name  = const_name(I);
+    if (I_name != proj_sname(e))
+        throw invalid_proj_exception(env(), m_lctx, e);
+    constant_info I_info = env().get(I_name);
+    if (!I_info.is_inductive())
+        throw invalid_proj_exception(env(), m_lctx, e);
+    inductive_val I_val = I_info.to_inductive_val();
+    if (length(I_val.get_cnstrs()) != 1 || args.size() != I_val.get_nparams() + I_val.get_nindices())
+        throw invalid_proj_exception(env(), m_lctx, e);
+
+    constant_info c_info = env().get(head(I_val.get_cnstrs()));
+    expr r = instantiate_type_lparams(c_info, const_levels(I));
+    for (unsigned i = 0; i < I_val.get_nparams(); i++) {
+        lean_assert(i < args.size());
+        r = whnf(r);
+        if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);
+        r = instantiate(binding_body(r), args[i]);
+    }
+    bool is_prop_type = is_prop(type);
+    for (unsigned i = 0; i < idx; i++) {
+        r = whnf(r);
+        if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);
+        if (has_loose_bvars(binding_body(r))) {
+            if (is_prop_type && !is_prop(binding_domain(r)))
+                throw invalid_proj_exception(env(), m_lctx, e);
+            r = instantiate(binding_body(r), mk_proj(I_name, i, proj_expr(e)));
+        } else {
+            r = binding_body(r);
+        }
+    }
+    r = whnf(r);
+    if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);
+    r = binding_domain(r);
+    if (is_prop_type && !is_prop(r))
+        throw invalid_proj_exception(env(), m_lctx, e);
+    return r;
+}
+
+static size_t nat_size_in_bytes(nat const & n) { return lean_nat_size_in_bytes(n.raw()); }
+
+/* Throw a kernel
+
+[...]
+
+* \brief Return type of expression \c e, if \c infer_only is false, then it also check whether \c e is type correct or not.
+    \pre closed(e) */
+expr type_checker::infer_type_core(expr const & e, bool infer_only) {
+    if (has_loose_bvars(e))
+        throw kernel_exception(env(), "type checker does not support loose bound variables, replace them with free variables before invoking it");
+
+    scope_rec_depth guard;
+    check_system("type checker", /* do_check_interrupted */ true);
+
+    auto it = m_st->m_infer_type[infer_only].find(e);
+    if (it != m_st->m_infer_type[infer_only].end())
+        return it->second;
+
+    expr r;
+    switch (e.kind()) {
+    case expr_kind::Lit:      r = infer_lit(e); break;
+    case expr_kind::MData:    r = infer_type_core(mdata_expr(e), infer_only); break;
+    case expr_kind::Proj:     r = infer_proj(e, infer_only); break;
+    case expr_kind::FVar:     r = infer_fvar(e);  break;
+    case expr_kind::MVar:     throw kernel_exception(env(), "kernel type checker does not support meta variables");
+    case expr_kind::BVar:
+        lean_unreachable();  // LCOV_EXCL_LINE
+    case expr_kind::Sort:
+        if (!infer_only) check_level(sort_level(e));
+        r = mk_sort(mk_succ(sort_level(e)));
+        break;
+    case expr_kind::Const:    r = infer_constant(e, infer_only);       break;
+    case expr_kind::Lambda:   r = infer_lambda(e, infer_only);         break;
+    case expr_kind::Pi:       r = infer_pi(e, infer_only);             break;
+    case expr_kind::App:      r = infer_app(e, infer_only);            break;
+    case expr_kind::Let:      r = infer_let(e, infer_only);            break;
+    }
+
+    m_st->m_infer_type[infer_only].insert(mk_pair(e, r));
+    return r;
+}
+
+expr type_checker::infer_type(expr const & e) {
+    return infer_type_core(e, true);
+}
+
+expr type_checker::check(expr const & e, names const & lps) {
+    flet<names const *> updt(m_lparams, &lps);
+    return infer_type_core(e, false);
+}
+
+expr type_checker::check_ignore_undefined_universes(expr const & e) {
+    flet<names const *> updt(m_lparams, nullptr);
+    return infer_type_core(e, false);
+}
+
+expr type_checker::ensure_sort(expr const & e, expr const & s) {
+    return ensure_sort_core(e, s);
+}
+
+expr type_checker::ensure_pi(expr const & e, expr const & s) {
+    return ensure_pi_core(e, s);
+}
+
+/** \brief Ret
