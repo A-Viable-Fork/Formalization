@@ -65,28 +65,38 @@ Modelling choices.
 
 What is proved.
 * (a) The rules, exactly (`core_mdata`, `core_let`, `core_fvar_let`, `core_proj`, `core_beta`,
-  `core_iota`, `core_head`): metadata is stripped, `let` substitutes its value through `inst`,
-  a projection takes argument `nparams + idx` of a constructor application of the projection's
-  own structure (`reduceProjCore_eq_some_iff`, `reduceProjCore_ctorApp`), beta instantiates the
-  body under the maximal run of lambdas with the matching arguments in reverse and re-applies
-  the rest (`beta_lams`). Every answer of `whnf_core` is reached from its input by a chain of
-  these rules (`core_steps`).
-* (b) Delta unfolds exactly the definitions and theorems whose universe level count matches,
-  never an opaque constant, an axiom, an inductive type, a constructor, a recursor or a quotient
-  constant, whatever the reducibility hints (`unfold_eq_some_iff`, `unfold_kind`,
-  `unfold_opaque`, `unfold_hints`), and the value is instantiated at the constant's levels
-  (`instantiateValue_eq`).
-* (c) When `whnf_core` answers, no core rule applies to the answer (`core_nf`); when `whnf`
-  answers, moreover neither `reduce_nat` nor delta applies (`whnf_nf`), given that `Bool.true`
-  and `Bool.false` are not definitions.
+  `core_iota`, `core_stuck`, `core_head`): metadata is stripped, `let` substitutes its value
+  through `inst`, a projection takes argument `nparams + idx` of a constructor application of
+  the projection's own structure and nothing from another inductive's constructor
+  (`reduceProj_eq_some_some`, `reduceProjCore_eq_some_iff`, `reduceProjCore_ctorApp`,
+  `reduceProjCore_other`), beta instantiates the body under the maximal run of lambdas with the
+  matching arguments in reverse and re-applies the rest (`beta_lams`), iota is RecReduce's
+  `reduceRec` on the values its `whnf` returned (`reduceRecursor_cases`, `reduceRecM_sound`).
+  Every answer of `whnf_core` is reached from its input by a chain of these rules, applied at
+  the top or in the function of an application (`core_steps`).
+* (b) Delta unfolds exactly the definitions and theorems whose universe level count matches
+  (`unfold_eq_some_iff`, `unfold_kind`, `unfold_levels`), never a constant without a value: an
+  opaque constant, an axiom, an inductive type, a constructor, a recursor or a quotient constant
+  (`unfold_noValue`, `unfold_opaque`, `unfold_axiom`); a definition unfolds whatever its
+  reducibility hints and a theorem unfolds too (`unfold_defn`, `unfold_thm`); the value is
+  instantiated at the constant's levels (`instantiateValue_eq`).
+* (c) When `whnf_core` answers, no rule applies at the top of the answer or at its head
+  (`core_nf`, `CoreNF.no_rule`, `core_normal`); when `whnf` answers, moreover neither
+  `reduce_nat` nor delta applies (`whnf_nf`), given that `Bool.true` and `Bool.false` are not
+  definitions. Answers do not depend on the fuel (`fns_mono`, `whnfCore_det`, `whnf_det`).
 * (d) Quotient reduction fires exactly on `Quot.lift` (premise 5, function 3) and `Quot.ind`
-  (premise 4, function 3) whose premise reduces to `Quot.mk` with three arguments
-  (`quotReduce_eq_some_iff`), and only when the environment has `Quot` (`reduceRecursor_quot`).
-* Caches: a cached cheap `whnf_core` answers either the cheap or the full result
-  (`cachedCore_cases`), and the two differ (`cheap_ne_full`).
+  (premise 4, function 3) whose premise reduces to `Quot.mk` with three arguments, and returns
+  the function applied to `Quot.mk`'s last argument and the extra arguments
+  (`quotReduce_eq_some_iff`, `quotPos_eq_some_iff`, `isQuotMk_iff`, `quotReduce_lift`,
+  `quotReduce_ind`); it is consulted only when the environment has `Quot`, and always with the
+  full `whnf` (`reduceRecursor_noQuot`, `reduceRecursor_quot`).
+* Caches: with both flags off the whnf_core cache is invisible (`cachedCore_full`); a cached
+  cheap call answers either the cheap or a full result (`cachedCore_cases`), and the two differ
+  (`cheap_ne_full`); the unfold cache changes nothing (`unfoldCache_eq`).
 * Non-degeneracy: a projection reading field `idx` without the parameters, a delta that unfolds
   opaque constants, and quotient reduction with `Quot.lift`'s premise at 4 are each refuted on a
-  concrete term.
+  concrete term (`projNoParams_refuted`, `unfoldOpaque_refuted`, `quotWrongPos_refuted`); the
+  right mirror computes the expected terms (`examples`).
 
 Crux record (CONTRACT.md). Hard step: (c), that an answer is normal, because the C++ decides
 normality through inner calls (`whnf_core` of the head, `reduce_proj`, `reduce_recursor`,
