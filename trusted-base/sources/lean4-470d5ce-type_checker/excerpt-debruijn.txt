@@ -1,0 +1,72 @@
+ only after `d` has been checked, as `infer_pi` does. */
+        expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));
+        fvars.push_back(fvar);
+        e = binding_body(e);
+    }
+    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);
+    r = cheap_beta_reduce(r);
+    return m_lctx.mk_pi(fvars, r);
+}
+
+expr type_checker::infer_pi(expr const & _e, bool infer_only) {
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    buffer<expr> fvars;
+    buffer<level> us;
+    expr e = _e;
+    while (is_pi(e)) {
+        expr d  = i
+
+[...]
+
+e, cheap_rec, cheap_proj);
+    case expr_kind::Proj: {
+        if (auto m = reduce_proj(e, cheap_rec, cheap_proj))
+            r = whnf_core(*m, cheap_rec, cheap_proj);
+        else
+            r = e;
+        break;
+    }
+    case expr_kind::App: {
+        buffer<expr> args;
+        expr f0 = get_app_rev_args(e, args);
+        expr f = whnf_core(f0, cheap_rec, cheap_proj);
+        if (is_lambda(f)) {
+            unsigned m = 1;
+            unsigned num_args = args.size();
+            while (is_lambda(binding_body(f)) && m < num_args) {
+                f = binding_body(f);
+                m++;
+            }
+            lean_assert(m <= num_args);
+            r = whnf_core(mk_rev_app(instantiate(binding_body(f), m, args.data() + (num_args - m)), num_args - m, args.data()),
+                          cheap_rec, cheap_proj);
+        } else if (f == f0) {
+            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {
+                if (m_diag) {
+                    auto f = get_app_fn(e);
+                    if (is_constant(f))
+     
+
+[...]
+
+c, cheap_proj);
+            } else {
+                return e;
+            }
+        } else {
+            r = whnf_core(mk_rev_app(f, args.size(), args.data()), cheap_rec, cheap_proj);
+        }
+        break;
+    }
+    case expr_kind::Let:
+        r = whnf_core(instantiate(let_body(e), let_value(e)), cheap_rec, cheap_proj);
+        break;
+    }
+
+    if (!cheap_rec && !cheap_proj) {
+        m_st->m_whnf_core.insert(mk_pair(e, r));
+    }
+    return r;
+}
+
+/** \brief Return some definition \c d iff \c e is a target for delta-reduction, and the given definiti
