@@ -248,11 +248,12 @@ def isQuotMk (mk : Expr) : Bool :=
   | .const n _ => decide (n = quotMkN) && (getAppArgs mk).length == 3
   | _ => false
 
-/-- `quot_reduce_rec(e, whnf)` (quot.h 39-68). -/
-def quotReduce (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) :=
+/-- `quot_reduce_rec(e, whnf)` (quot.h 39-68), with the table of positions as a parameter. -/
+def quotReduceG (pos : Name → Option (Nat × Nat)) (W : Expr → Option Expr) (e : Expr) :
+    Option (Option Expr) :=
   match getAppFn e with
   | .const n _ =>
-    match quotPos n with
+    match pos n with
     | none => some none
     | some (mkPos, argPos) =>
       match nth? (getAppArgs e) mkPos with
@@ -267,6 +268,9 @@ def quotReduce (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) :=
             | none => some none
           else some none
   | _ => some none
+
+/-- `quot_reduce_rec(e, whnf)`. -/
+def quotReduce (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) := quotReduceG quotPos W e
 
 /-! ## `inductive_reduce_rec` in the option monad -/
 
