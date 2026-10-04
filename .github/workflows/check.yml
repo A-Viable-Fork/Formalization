@@ -78,6 +78,12 @@ jobs:
         run: |
           lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
           grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
+      - name: Differential test of the de Bruijn mirrors against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/DeBruijnDiff.lean | tee debruijn.log && grep -q "debruijn disagreements 0;" debruijn.log
+          grep -q "part A: [0-9]* comparisons .*; disagreements 0" debruijn.log && grep -q "kernel errors 0; whnf disagreements 0" debruijn.log && grep -q "kernel errors 0; cheap_beta disagreements 0" debruijn.log
+          grep -Eq "instantiate strict [1-9][0-9]*, lift by one more [1-9][0-9]*, instantiate_rev off by one [1-9][0-9]*, lift strict [1-9][0-9]*, abstract from the front [1-9]" debruijn.log
+          grep -Eq "instantiate in application order [1-9][0-9]*, mk_app on the reversed buffer [1-9]" debruijn.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
