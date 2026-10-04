@@ -3472,6 +3472,256 @@ const RECEIPTS = [
     "end": 312,
     "quote": "return instantiate_rev(abstract(e, As.size(), As.data()), m_params.size(), m_params.data());",
     "note": "replace_params: instantiate_rev of abstract over the parameters (instantiateRev_abstract, abstract_instantiateRev)."
+  },
+  {
+    "id": "K430",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 736,
+    "end": 864,
+    "quote": "if (env().is_quot_initialized()) {\n        if (optional<expr> r = quot_reduce_rec(e, [&](expr const & e) { return whnf(e); })) {",
+    "note": "reduce_recursor: quot_reduce_rec first, only when Quot is initialized, always with the full whnf (quotStep, reduceRecursor_quot)."
+  },
+  {
+    "id": "K431",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 1009,
+    "end": 1099,
+    "quote": "[&](expr const & e) { return cheap_rec ? whnf_core(e, cheap_rec, cheap_proj) : whnf(e); },",
+    "note": "reduce_recursor: inductive_reduce_rec receives whnf_core when cheap_rec, whnf otherwise (recWhnf)."
+  },
+  {
+    "id": "K432",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 1548,
+    "end": 1689,
+    "quote": "if (optional<expr> const & v = decl->get_value()) {\n            /* zeta-reduction */\n            return whnf_core(*v, cheap_rec, cheap_proj);",
+    "note": "whnf_fvar: a let free variable reduces to whnf_core of its value (core_fvar_let)."
+  },
+  {
+    "id": "K433",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 2138,
+    "end": 2328,
+    "quote": "if (mk_val.get_induct() != sname)\n        return none_expr();\n    unsigned nparams = mk_val.get_nparams();\n    if (nparams + idx < args.size())\n        return some_expr(args[nparams + idx]);",
+    "note": "reduce_proj_core: only a constructor of the projection's structure, and the field is argument nparams + idx (reduceProjCore_eq_some_iff, reduceProjCore_ctorApp, reduceProjCore_other)."
+  },
+  {
+    "id": "K434",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 2656,
+    "end": 2772,
+    "quote": "if (cheap_proj)\n        c = whnf_core(proj_expr(e), cheap_rec, cheap_proj);\n    else\n        c = whnf(proj_expr(e));",
+    "note": "reduce_proj: the structure through whnf_core when cheap_proj, whnf otherwise (projWhnf)."
+  },
+  {
+    "id": "K435",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 220,
+    "end": 287,
+    "quote": "if (v > std::numeric_limits<unsigned>::max())\n        return false;",
+    "note": "to_proj_idx: indices above UINT_MAX are refused (toProjIdx)."
+  },
+  {
+    "id": "K436",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 3221,
+    "end": 3307,
+    "quote": "case expr_kind::MData:\n        return whnf_core(mdata_expr(e), cheap_rec, cheap_proj);",
+    "note": "whnf_core: metadata is stripped (core_mdata)."
+  },
+  {
+    "id": "K437",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 3541,
+    "end": 3643,
+    "quote": "auto it = m_st->m_whnf_core.find(e);\n    if (it != m_st->m_whnf_core.end())\n        return it->second;",
+    "note": "whnf_core: the cache is read by every call, keyed on the term alone, whatever the cheap flags (cachedCore)."
+  },
+  {
+    "id": "K438",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 4092,
+    "end": 4216,
+    "quote": "while (is_lambda(binding_body(f)) && m < num_args) {\n                f = binding_body(f);\n                m++;\n            }",
+    "note": "whnf_core beta: as many leading lambdas as there are arguments (beta, DeBruijn.peel)."
+  },
+  {
+    "id": "K439",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 4269,
+    "end": 4384,
+    "quote": "r = whnf_core(mk_rev_app(instantiate(binding_body(f), m, args.data() + (num_args - m)), num_args - m, args.data()),",
+    "note": "whnf_core beta: instantiate the body with the consumed arguments, re-apply the rest (beta, beta_lams)."
+  },
+  {
+    "id": "K440",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 4443,
+    "end": 4534,
+    "quote": "} else if (f == f0) {\n            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {",
+    "note": "whnf_core: recursor and quotient reduction only when the head did not change (core_iota, core_stuck)."
+  },
+  {
+    "id": "K441",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 4946,
+    "end": 5024,
+    "quote": "r = whnf_core(mk_rev_app(f, args.size(), args.data()), cheap_rec, cheap_proj);",
+    "note": "whnf_core: a changed head re-applied to the arguments (core_head)."
+  },
+  {
+    "id": "K442",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 5089,
+    "end": 5166,
+    "quote": "r = whnf_core(instantiate(let_body(e), let_value(e)), cheap_rec, cheap_proj);",
+    "note": "whnf_core: zeta through instantiate (core_let, zeta_subst)."
+  },
+  {
+    "id": "K443",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 5193,
+    "end": 5274,
+    "quote": "if (!cheap_rec && !cheap_proj) {\n        m_st->m_whnf_core.insert(mk_pair(e, r));",
+    "note": "whnf_core: the cache is written only with both cheap flags off (FullCache, cachedCore_cases)."
+  },
+  {
+    "id": "K444",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 5723,
+    "end": 5799,
+    "quote": "if (info->has_value() && length(const_levels(f)) == info->get_num_lparams())",
+    "note": "is_delta: a constant with a value and the right number of universe levels (isDelta, unfold_eq_some_iff, unfold_levels)."
+  },
+  {
+    "id": "K445",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 6228,
+    "end": 6424,
+    "quote": "auto it = m_st->m_unfold.find(e);\n                if (it != m_st->m_unfold.end())\n                    return some_expr(it->second);\n                expr result = instantiate_value_lparams(*d, us);",
+    "note": "unfold_definition_core: the unfold cache, keyed on the constant (unfoldCoreCached, unfoldCache_eq)."
+  },
+  {
+    "id": "K446",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 6841,
+    "end": 7006,
+    "quote": "if (auto f  = unfold_definition_core(f0)) {\n            buffer<expr> args;\n            get_app_rev_args(e, args);\n            return some_expr(mk_rev_app(*f, args));",
+    "note": "unfold_definition: the head unfolded, the arguments re-applied (unfoldDefinition)."
+  },
+  {
+    "id": "K447",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 7932,
+    "end": 8149,
+    "quote": "expr t1 = whnf_core(t);\n        if (auto v = reduce_nat(t1)) {\n            m_st->m_whnf.insert(mk_pair(e, *v));\n            return *v;\n        } else if (auto next_t = unfold_definition(t1)) {\n            t = *next_t;",
+    "note": "whnf: the loop of whnf_core, reduce_nat and unfold_definition (loopStep, whnf_nf)."
+  },
+  {
+    "id": "K448",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+    "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+    "start": 7455,
+    "end": 7513,
+    "quote": "case expr_kind::MData:\n        return whnf(mdata_expr(e));",
+    "note": "whnf: the easy cases, metadata stripped (whnfStep)."
+  },
+  {
+    "id": "K449",
+    "source": "lean4-470d5ce-declaration_h",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration_h/excerpt-whnf.txt",
+    "sha256": "284449213c39eb46156fddf0b3d83c79d488e30c626825cdce0abb4ba6b3105d",
+    "start": 220,
+    "end": 350,
+    "quote": "bool has_value(bool allow_opaque = false) const {\n        return is_theorem() || is_definition() || (allow_opaque && is_opaque());",
+    "note": "has_value: theorems and definitions, opaque constants only on request, which is_delta never makes (Kind.hasValue, unfold_kind, unfold_opaque, unfold_thm)."
+  },
+  {
+    "id": "K450",
+    "source": "lean4-470d5ce-quot_h",
+    "file": "trusted-base/sources/lean4-470d5ce-quot_h/excerpt.txt",
+    "sha256": "3a5bc3dce416240c193a74a3bdf1a027aff8c8225f083b9f33d136c4fad29553",
+    "start": 220,
+    "end": 415,
+    "quote": "if (const_name(fn) == *quot_consts::g_quot_lift) {\n        mk_pos  = 5;\n        arg_pos = 3;\n    } else if (const_name(fn) == *quot_consts::g_quot_ind) {\n        mk_pos  = 4;\n        arg_pos = 3;",
+    "note": "quot_reduce_rec: Quot.lift has its premise at 5 and its function at 3, Quot.ind at 4 and 3 (quotPos, quotPos_eq_some_iff)."
+  },
+  {
+    "id": "K451",
+    "source": "lean4-470d5ce-quot_h",
+    "file": "trusted-base/sources/lean4-470d5ce-quot_h/excerpt.txt",
+    "sha256": "3a5bc3dce416240c193a74a3bdf1a027aff8c8225f083b9f33d136c4fad29553",
+    "start": 577,
+    "end": 753,
+    "quote": "expr mk = whnf(args[mk_pos]);\n    expr const & mk_fn = get_app_fn(mk);\n    if (!is_constant(mk_fn) || const_name(mk_fn) != *quot_consts::g_quot_mk || get_app_num_args(mk) != 3)",
+    "note": "quot_reduce_rec: the premise through whnf must be Quot.mk with exactly three arguments (isQuotMk_iff)."
+  },
+  {
+    "id": "K452",
+    "source": "lean4-470d5ce-quot_h",
+    "file": "trusted-base/sources/lean4-470d5ce-quot_h/excerpt.txt",
+    "sha256": "3a5bc3dce416240c193a74a3bdf1a027aff8c8225f083b9f33d136c4fad29553",
+    "start": 823,
+    "end": 891,
+    "quote": "expr r = mk_app(f, app_arg(mk));\n    unsigned elim_arity = mk_pos+1;",
+    "note": "quot_reduce_rec: the function applied to Quot.mk's last argument, then the arguments after the premise (quotReduce_eq_some_iff)."
+  },
+  {
+    "id": "K453",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt.txt",
+    "sha256": "05dda1f641003a2738a191a8024f39c85f29743f2883ff2b2e151d82a558b010",
+    "start": 220,
+    "end": 272,
+    "quote": "quot_consts::g_quot_lift = new name{\"Quot\", \"lift\"};",
+    "note": "The quotient constants are named Quot, Quot.mk, Quot.lift, Quot.ind (quotLiftN, quotIndN, quotMkN)."
+  },
+  {
+    "id": "K454",
+    "source": "lean4-470d5ce-instantiate",
+    "file": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-whnf.txt",
+    "sha256": "3b1bfb47f86a3309606bc1b6bfa6ac0a57dba8fdec6eabf35829048c4e92b397",
+    "start": 220,
+    "end": 379,
+    "quote": "if (is_nil(ls) || !has_param_univ(info.get_value()))\n        return info.get_value();\n    return instantiate_lparams(info.get_value(), info.get_lparams(), ls);",
+    "note": "instantiate_value_lparams: the value at the constant's levels; the two shortcuts are identities (instantiateValue, instantiateValue_eq)."
   }
 ];
 
