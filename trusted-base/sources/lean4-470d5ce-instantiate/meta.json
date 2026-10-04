@@ -15,6 +15,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-2.txt",
       "sha256": "17fdd4bdda987dda595c151b0ce9b944e43fa2b58bb2acd6b9e1fdab7bf85dd5",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel instantiation (second excerpt: range early exit). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/instantiate.cpp, sha256 42527c96f4053fb3cbf4c26fbd544b1c4e0399e5c41b0fd792935d1d42f8916a."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-instantiate/excerpt-debruijn.txt",
+      "sha256": "fbe0190cfe5e499b12e6139239dbcf7da219e0d74a9fcdc7254f3a2f0fdc2725",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel instantiation (de Bruijn operations). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/instantiate.cpp, sha256 42527c96f4053fb3cbf4c26fbd544b1c4e0399e5c41b0fd792935d1d42f8916a."
     }
   ]
 }

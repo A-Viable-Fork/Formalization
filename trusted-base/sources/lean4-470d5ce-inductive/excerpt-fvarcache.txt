@@ -1,0 +1,42 @@
+d,
+       and for nested inductive datatypes. */
+    buffer<rec_info>       m_rec_infos;
+
+public:
+    add_inductive_fn(environment const & env, diagnostics * diag, inductive_decl const & decl, unsigned nnested):
+        m_env(env), m_ngen(*g_ind_fresh), m_diag(diag), m_lparams(decl.get_lparams()), m_is_unsafe(decl.is_unsafe()),
+        m_nnested(nnested) {
+        if (!decl.get_nparams().is_small())
+            throw kernel_exception(env, "invalid inductive datatype, number of parameters is too big");
+        m_nparams = decl.get_nparams().get_small_value();
+        to_buffer(decl.get_types(), m_ind_types);
+    }
+
+    type_checker tc() { return type_checker(m_env, m_lctx, m_diag, m_is_unsafe ? definition_safety::unsafe : definition_safety::safe); }
+
+    /** Return type of the parameter at position `i` */
+    expr get_param_type(unsigned i) const {
+        return m_lctx.get_local_decl(m_params[i]).get_type();
+    }
+
+    expr mk_local_decl(name const & n, expr const
+
+[...]
+
+char, mk_app(*g_char_of_nat, mk_lit(literal(cs[i]))), r);
+    }
+    return mk_app(*g_string_mk, r);
+}
+
+
+void initialize_inductive() {
+    g_nested         = new name("_nested");
+    mark_persistent(g_nested->raw());
+    g_ind_fresh      = new name("_ind_fresh");
+    mark_persistent(g_ind_fresh->raw());
+    g_nested_fresh   = new name("_nested_fresh");
+    mark_persistent(g_nested_fresh->raw());
+    g_nat_zero       = new expr(mk_constant(name{"Nat", "zero"}));
+    mark_persistent(g_nat_zero->raw());
+    g_nat_succ       = new expr(mk_constant(name{"Nat", "succ"}));
+ 

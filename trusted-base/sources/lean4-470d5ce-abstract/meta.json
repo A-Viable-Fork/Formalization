@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-abstract",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/abstract.cpp",
+    "sha256": "64d90a1d952b8c67fa382b820f7dc3173735c5300d80a946e1ebf4952875fcc2",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-abstract/excerpt.txt",
+      "sha256": "444e682a286b07d3d959bda4991cc6ca39e90e97a3f5153cda78032ec7490201",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel abstraction of free variables. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/abstract.cpp, sha256 64d90a1d952b8c67fa382b820f7dc3173735c5300d80a946e1ebf4952875fcc2."
+    }
+  ]
+}

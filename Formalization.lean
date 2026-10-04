@@ -18,4 +18,6 @@ import Formalization.Kernel.LevelData
 import Formalization.Kernel.ExprData
 import Formalization.Kernel.LevelAdditive
 import Formalization.Kernel.NatLit
+import Formalization.Kernel.FVarCache
 import Formalization.Kernel.RecReduce
+import Formalization.Kernel.DeBruijn

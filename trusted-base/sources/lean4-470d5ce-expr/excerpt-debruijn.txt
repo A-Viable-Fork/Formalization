@@ -1,0 +1,167 @@
+rgs >= 2);
+    return mk_app(mk_app(args[0], args[1]), num_args - 2, args+2);
+}
+
+expr mk_app(expr const & f, list<expr> const & args) {
+    buffer<expr> _args;
+    to_buffer(args, _args);
+    return mk_app(f, _args);
+}
+
+expr mk_rev_app(expr const & f, unsigned num_args, expr const * args) {
+    expr r = f;
+    unsigned i = num_args;
+    while (i > 0) {
+        --i;
+        r = mk_app(r, args[i]);
+    }
+    return r;
+}
+
+expr mk_rev_app(unsigned num_args, expr const * args) {
+    lean_assert(num_args >= 2);
+    return mk_rev_app(mk_app(args[num_args-1], args[num_args-2]), num_args-2, args);
+}
+
+expr const & get_app_args(expr const & e, 
+
+[...]
+
+   while (is_app(*it)) {
+        if (i == num)
+            break;
+        args.push_back(app_arg(*it));
+        it = &(app_fn(*it));
+        i++;
+    }
+    std::reverse(args.begin() + sz, args.end());
+    return *it;
+}
+
+expr const & get_app_rev_args(expr const & e, buffer<expr> & args) {
+    expr const * it = &e;
+    while (is_app(*it)) {
+        args.push_back(app_arg(*it));
+        it = &(app_fn(*it));
+    }
+    return *it;
+}
+
+expr const & get_app_fn(expr const & e) {
+    expr const * it = &e;
+    while (is_app(*it)) {
+        it = &(app_fn(*it));
+    }
+    return *it;
+}
+
+unsigned get_app_num_args(expr const & e) {
+    expr const * it = &e;
+
+
+[...]
+
+lly we search for vidx in the body
+        return has_loose_bvars_in_domain(binding_body(b), vidx+1, strict);
+    } else if (!strict) {
+        return has_loose_bvar(b, vidx);
+    } else {
+        return false;
+    }
+}
+
+bool has_loose_bvar(expr const & e, unsigned i) {
+    if (!has_loose_bvars(e))
+        return false;
+    bool found = false;
+    for_each(e, [&](expr const & e, unsigned offset) {
+            if (found)
+                return false; // already found
+            unsigned n_i = i + offset;
+            if (n_i < i)
+                return false; // overflow, vidx can't be >= max unsigned
+            if (n_i >= get_loose_bvar_range(e))
+                return false; // expression e does not contain bound variables with idx >= n_i
+            if (is_var(e)) {
+                nat const & vidx = bvar_idx(e);
+                if (vidx == n_i)
+                    found = true;
+            }
+            return true; // continue search
+        });
+    return found;
+}
+
+extern "C" LEAN_EXPORT uint8 lean_expr_has_loose_bvar(b_obj_arg e, b_obj_arg i) {
+    if (!lean_is_scalar(i))
+        return false;
+    return has_loose_bvar(TO_REF(expr, e), lean_unbox(i));
+}
+
+expr lower_loose_bvars(expr const & e, unsigned s, unsigned d) {
+    if (d == 0 || s >= get_loose_bvar_range(e))
+        return e;
+    lean_assert(s >= d);
+    return replace(e, [=](expr const & e, unsigned offset) -> optional<expr> {
+            unsigned s1 = s + offset;
+            if (s1 < s)
+                return some_expr(e); // overflow, vidx can't be >= max unsigned
+            if (s1 >= get_loose_bvar_range(e))
+                return some_expr(e); // expression e does not contain bound variables with idx >= s1
+            if (is_bvar(e) && bvar_idx(e) >= s1) {
+                lean_assert(bvar_idx(e) >= offset + d);
+                return some_expr(mk_bvar(bvar_idx(e) - nat(d)));
+            } else {
+                return none_expr();
+            }
+        });
+}
+
+expr lower_loose_bvars(expr const & e, unsigned d) {
+    return lower_loose_bvars(e, d, d);
+}
+
+extern "C" LEAN_EXPORT object * lean_expr_lower_loose_bvars(b_obj_arg e, b_obj_arg s, b_obj_arg d) {
+    if (!lean_is_scalar(s) || !lean_is_scalar(d) || lean_unbox(s) < lean_unbox(d)) {
+        lean_inc(e);
+        return e;
+    }
+    return lower_loose_bvars(TO_REF(expr, e), lean_unbox(s), lean_unbox(d)).steal();
+}
+
+expr lift_loose_bvars(expr const & e, unsigned s, unsigned d) {
+    if (d == 0 || s >= get_loose_bvar_range(e))
+        return e;
+    return replace(e, [=](expr const & e, unsigned offset) -> optional<expr> {
+            unsigned s1 = s + offset;
+            if (s1 < s)
+                return some_expr(e); // overflow, vidx can't be >= max unsigned
+            if (s1 >= get_loose_bvar_range(e))
+                return some_expr(e); // expression e does not contain bound variables with idx >= s1
+            if (is_var(e) && bvar_idx(e) >= s + offset) {
+                return some_expr(mk_bvar(bvar_idx(e) + nat(d)));
+            } else {
+                return none_expr();
+            }
+        });
+}
+
+expr lift_loose_bvars(expr const & e, unsigned d) {
+    return lift_loose_bvars(e, 0, d);
+}
+
+extern "C" LEAN_EXPORT object * lean_expr_lift_loose_bvars(b_obj_arg e, b_obj_arg s, b_obj_arg d) {
+    if (!lean_is_scalar(s) || !lean_is_scalar(d)) {
+        lean_inc(e);
+        return e;
+    }
+    return lift_loose_bvars(TO_REF(expr, e), lean_unbox(s), lean_unbox(d)).steal();
+}
+
+// =======================================
+// Implicit argument inference
+
+expr infer_implicit(expr const & t, unsigned num_params, bool strict) {
+    if (num_params == 0) {
+        return t;
+    } else if (is_pi(t)) {

@@ -56,6 +56,8 @@ jobs:
         run: lake env lean tests/LevelDataDiff.lean | tee data.log && grep -q "exactness failures 0, data disagreements 0" data.log && grep -q "operator== disagreements 0" data.log
       - name: Differential test of the cached term data, expr_eq_fn and closure-check mirrors (must report 0 disagreements)
         run: lake env lean tests/ExprDataDiff.lean | tee exprdata.log && grep -q "data disagreements 0, exactness failures 0" exprdata.log && grep -q "equal true [0-9]*, disagreements 0" exprdata.log && grep -q "closure rejections [0-9]*, disagreements 0" exprdata.log
+      - name: Observational test of fresh free-variable names in the kernel (must report 0 disagreements)
+        run: lake env lean tests/FVarCacheDiff.lean | tee fvarcache.log && grep -q "unobserved 0, distinct names [0-9]*, disagreements 0" fvarcache.log && grep -q "with a repeated name 0" fvarcache.log
       - name: Differential test of the inductive universe-gate mirrors against the kernel (must report 0 disagreements)
         run: lake env lean tests/InductiveGateDiff.lean | tee gates.log && grep -q "field-universe disagreements 0, large-elimination disagreements 0, K disagreements 0" gates.log
       - name: Differential test of the is_prop mirror against the kernel (must report 0 disagreements)
@@ -78,6 +80,12 @@ jobs:
         run: |
           lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
           grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
+      - name: Differential test of the de Bruijn mirrors against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/DeBruijnDiff.lean | tee debruijn.log && grep -q "debruijn disagreements 0;" debruijn.log
+          grep -q "part A: [0-9]* comparisons .*; disagreements 0" debruijn.log && grep -q "kernel errors 0; whnf disagreements 0" debruijn.log && grep -q "kernel errors 0; cheap_beta disagreements 0" debruijn.log
+          grep -Eq "instantiate strict [1-9][0-9]*, lift by one more [1-9][0-9]*, instantiate_rev off by one [1-9][0-9]*, lift strict [1-9][0-9]*, abstract from the front [1-9]" debruijn.log
+          grep -Eq "instantiate in application order [1-9][0-9]*, mk_app on the reversed buffer [1-9]" debruijn.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid

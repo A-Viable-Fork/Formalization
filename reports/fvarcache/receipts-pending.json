@@ -1,0 +1,212 @@
+[
+ {
+  "id": "K360",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "type_checker::state::state(environment const & env):\n    m_env(env), m_ngen(*g_kernel_fresh) {}",
+  "note": "Every type_checker::state starts its generator at the same prefix, index 0: every checker draws _kernel_fresh.0, .1, ... (kernelName)."
+ },
+ {
+  "id": "K361",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "g_kernel_fresh = new name(\"_kernel_fresh\");",
+  "note": "The prefix is the one-component name _kernel_fresh (kernelFresh)."
+ },
+ {
+  "id": "K362",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "register_name_generator_prefix(*g_kernel_fresh);",
+  "note": "The prefix is registered once, at initialization."
+ },
+ {
+  "id": "K363",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {\n        return decl->get_type();\n    } else {\n        throw kernel_exception(env(), \"unknown free variable\");",
+  "note": "infer_fvar: the context check, reached only on a cache miss (findType; unscoped_stale)."
+ },
+ {
+  "id": "K364",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));\n        fvars.push_back(fvar);\n        e = binding_body(e);\n    }\n    expr r = infer_type_core(instantiate_rev(e, fvars.size(), fvars.data()), infer_only);\n    r = cheap_beta_reduce(r);\n    return m_lctx.mk_pi(fvars, r);",
+  "note": "infer_lambda: one name drawn per binder from the state generator, the body opened with instantiate_rev, the result abstracted (Op.push; scoped_open)."
+ },
+ {
+  "id": "K365",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "us.push_back(sort_level(t1));\n        expr fvar  = m_lctx.mk_local_decl(m_st->m_ngen, binding_name(e), d, binding_info(e));",
+  "note": "infer_pi: the same, after the domain is checked (Op.push)."
+ },
+ {
+  "id": "K366",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "expr fvar = m_lctx.mk_local_decl(m_st->m_ngen, let_name(e), type, val);",
+  "note": "infer_let: a let declaration carries its value (Decl.val)."
+ },
+ {
+  "id": "K367",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "m_st->m_infer_type[infer_only].insert(mk_pair(e, r));",
+  "note": "The inference cache is written with the answer computed in the current context and never cleared while the state lives (step, query)."
+ },
+ {
+  "id": "K368",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));",
+  "note": "is_def_eq_binding draws names from the same generator."
+ },
+ {
+  "id": "K369",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "fvars.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(it), d, binding_info(it)));",
+  "note": "eta_expand draws names from the same generator."
+ },
+ {
+  "id": "K370",
+  "source": "lean4-470d5ce-type_checker",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-fvarcache.txt",
+  "quote": "type_checker::type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag, definition_safety ds):\n    m_st_owner(true), m_st(new state(env))",
+  "note": "A checker built from an environment owns a new state: new caches, generator restarted (init)."
+ },
+ {
+  "id": "K371",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+  "quote": "name_generator            m_ngen;\n        infer_cache               m_infer_type[2];",
+  "note": "The generator and the two inference caches live in the state, together (St.next, St.cache)."
+ },
+ {
+  "id": "K372",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+  "quote": "state *                   m_st;\n    diagnostics *             m_diag;\n    local_ctx                 m_lctx;",
+  "note": "The local context belongs to the checker object, not to the state (St.lctx)."
+ },
+ {
+  "id": "K373",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-fvarcache.txt",
+  "quote": "// The following two constructor are used only by the old compiler and should be deleted with it\n    type_checker(state & st, local_ctx const & lctx, definition_safety ds = definition_safety::safe);",
+  "note": "The only way to share a state between checkers; not used by the kernel paths (assumed: no two checkers share a state; restart_stale)."
+ },
+ {
+  "id": "K374",
+  "source": "lean4-470d5ce-local_ctx_h",
+  "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+  "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, binder_info bi = mk_binder_info()) {\n        return mk_local_decl(g.next(), un, type, bi).mk_ref();",
+  "note": "A free variable is named by g.next() (Op.push)."
+ },
+ {
+  "id": "K375",
+  "source": "lean4-470d5ce-local_ctx_h",
+  "file": "trusted-base/sources/lean4-470d5ce-local_ctx_h/excerpt.txt",
+  "quote": "expr mk_local_decl(name_generator & g, name const & un, expr const & type, expr const & value) {\n        return mk_local_decl(g.next(), un, type, value).mk_ref();",
+  "note": "The let form, likewise."
+ },
+ {
+  "id": "K376",
+  "source": "lean4-470d5ce-name_generator",
+  "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+  "quote": "name_generator::name_generator(name const & prefix):m_prefix(prefix), m_next_idx(0) {",
+  "note": "A generator starts at index 0 (nameAt)."
+ },
+ {
+  "id": "K377",
+  "source": "lean4-470d5ce-name_generator",
+  "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+  "quote": "name name_generator::next() {\n    if (m_next_idx == std::numeric_limits<unsigned>::max()) {\n        // avoid overflow\n        m_prefix   = name(m_prefix, m_next_idx);\n        m_next_idx = 0;\n    }\n    name r(m_prefix, m_next_idx);\n    m_next_idx++;\n    return r;",
+  "note": "next(): prefix.idx, with the rollover at UINT_MAX (next; nameAt_injective)."
+ },
+ {
+  "id": "K378",
+  "source": "lean4-470d5ce-name_generator",
+  "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+  "quote": "void register_name_generator_prefix(name const & n) {\n    lean_assert(!g_ngen_prefixes->contains(n));",
+  "note": "Prefix uniqueness is a debug assertion only; the four kernel prefixes are distinct strings (kernel_ne_ind, kernel_ne_nested)."
+ },
+ {
+  "id": "K379",
+  "source": "lean4-470d5ce-name_generator",
+  "file": "trusted-base/sources/lean4-470d5ce-name_generator/excerpt.txt",
+  "quote": "g_tmp_prefix    = new name(\"_uniq\");",
+  "note": "The default prefix, used by quot.cpp, which builds no checker."
+ },
+ {
+  "id": "K380",
+  "source": "lean4-470d5ce-name_generator_h",
+  "file": "trusted-base/sources/lean4-470d5ce-name_generator_h/excerpt.txt",
+  "quote": "If the initial prefix is independent of all other names in the system, then all generated names are unique.",
+  "note": "The design contract: names are unique given an independent prefix (nameAt_injective, nameAt_ne_of_not_prefix)."
+ },
+ {
+  "id": "K381",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+  "quote": "} else {\n        if (check) {\n            type_checker checker(*this, diag.get());\n            check_constant_val(*this, v.to_constant_val(), checker);",
+  "note": "A safe definition: one checker for type and value; the value draws after the type (tests/FVarCacheDiff.lean)."
+ },
+ {
+  "id": "K382",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+  "quote": "environment new_env = add(constant_info(d));\n        if (check) {\n            type_checker checker(new_env, diag.get(), definition_safety::unsafe);",
+  "note": "An unsafe definition: a second checker for the value; its names restart at _kernel_fresh.0."
+ },
+ {
+  "id": "K383",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
+  "quote": "check_constant_val(*this, v.to_constant_val(), checker);\n        if (!checker.is_prop(type))",
+  "note": "A theorem: is_prop infers the type again with infer_only, through the other inference cache."
+ },
+ {
+  "id": "K384",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+  "quote": "type_checker tc() { return type_checker(m_env, m_lctx, m_diag, m_is_unsafe ? definition_safety::unsafe : definition_safety::safe); }",
+  "note": "Every call builds a new checker, with new caches, over the module context holding the _ind_fresh parameters (init Γ0)."
+ },
+ {
+  "id": "K385",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+  "quote": "m_env(env), m_ngen(*g_ind_fresh)",
+  "note": "The module draws its own names from _ind_fresh."
+ },
+ {
+  "id": "K386",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+  "quote": "g_ind_fresh      = new name(\"_ind_fresh\");",
+  "note": "The prefix (indFresh)."
+ },
+ {
+  "id": "K387",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt",
+  "quote": "g_nested_fresh   = new name(\"_nested_fresh\");",
+  "note": "The nested-elimination prefix (nestedFresh)."
+ },
+ {
+  "id": "K388",
+  "source": "lean4-470d5ce-expr_maps_h",
+  "file": "trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt",
+  "quote": "using expr_map = typename lean::unordered_map<expr, T, expr_hash, std::equal_to<expr>>;",
+  "note": "The caches compare keys with operator== on expr."
+ },
+ {
+  "id": "K389",
+  "source": "lean4-470d5ce-expr_eq_fn_h",
+  "file": "trusted-base/sources/lean4-470d5ce-expr_eq_fn_h/excerpt.txt",
+  "quote": "inline bool operator==(expr const & a, expr const & b) { return is_equal(a, b); }",
+  "note": "operator== is is_equal, equality up to binder names and information (TB-K-EXPRDATA): cache keys are compared up to those; the mirror has neither."
+ }
+]

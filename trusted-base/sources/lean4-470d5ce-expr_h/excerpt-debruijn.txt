@@ -1,0 +1,32 @@
+ metavariable */
+inline bool is_mvar_app(expr const & e) { return is_mvar(get_app_fn(e)); }
+
+expr consume_type_annotations(expr const & e);
+
+// =======================================
+// Loose bound variable management
+
+/** \brief Return true iff the given expression has loose bound variables. */
+inline bool has_loose_bvars(expr const & e) { return get_loose_bvar_range(e) > 0; }
+
+/** \brief Return true iff \c e contains the loose bound variable <tt>(var i)</tt>. */
+bool has_loose_bvar(expr const & e, unsigned i);
+
+/** \brief Lower the loose bound variables >= s in \c e by \c d. That is, a loose bound variable <tt>(var i)</tt> s.t.
+    <tt>i >= s</tt> is mapped into <tt>(var i-d)</tt>.
+
+    \pre s >= d */
+expr lower_loose_bvars(expr const & e, unsigned s, unsigned d);
+expr lower_loose_bvars(expr const & e, unsigned d);
+
+/** \brief Lift loose bound variables >= s in \c e by d. */
+expr lift_loose_bvars(expr const & e, unsigned s, unsigned d);
+expr lift_loose_bvars(expr const & e, unsigned d);
+// =======================================
+
+
+// =======================================
+// Implicit argument inference
+/**
+   \brief Given \c t of the form <tt>Pi (x_1 : A_1) ... (x_k : A_k), B</tt>,
+   mark the first \
