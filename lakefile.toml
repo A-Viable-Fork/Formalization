@@ -9,3 +9,8 @@ name = "Formalization"
 # scripts/sorries.lean, never part of `lake check`.
 [[lean_lib]]
 name = "Blueprint"
+
+# Proofs written for a learner (Tutor's practice topics), not part of the trusted-base work. Built and
+# checked like the closed library: no sorries, standard axioms only (tests/TeachingAxioms.lean).
+[[lean_lib]]
+name = "Teaching"

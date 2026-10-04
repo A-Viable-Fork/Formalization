@@ -12,6 +12,8 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`);
 
 **4. Ledger** (planned). The claim statuses of CONTRACT.md for every node, generated from the libraries and the receipts.
 
+**Teaching** (`Teaching/`, its own library). Proofs written to be read by a learner: each theorem is the fact one of Tutor's practice topics rests on (A-Viable-Fork/Tutor, `courses/math-foundations`), proved step by step with each step a named core lemma and a comment saying what it does, then by one automatic tactic for comparison, with a crux record per theorem. Not part of the trusted-base work, and held to the same floor: no `sorry`, only the three standard axioms (`tests/TeachingAxioms.lean`). Core Lean only until Mathlib arrives with layer 2. Tutor links each topic to its theorems (its `blueprint.json`) and shows the proofs in its tutorials; it never runs Lean itself.
+
 ## Documents
 
 - `CONTRACT.md`: what each status means, the crux record, statement fidelity, subsumption and sublation, accountability.
