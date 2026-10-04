@@ -19,25 +19,37 @@ tests/InferDiff.lean against the compiled kernel; `inferF_sound` proves every an
 derivable, so the test exercises the relation the theorems are about.
 
 What is proved.
-(a) Each rule returns exactly its documented type (`*_inv` lemmas, with `derive_det`: the
-    relation is a function). Pi: `Sort` of the right fold of `mk_imax` over the domain levels and
-    the codomain level. App: the codomain instantiated with the argument. Let: a type whose zeta
-    step is the body type instantiated with the value (`let_zeta`). Proj: the field type after
-    the parameters and the earlier projections are substituted (`proj_inv`).
-(b) In checking mode (`infer_only = false`) each rule performs its checks: the argument's type is
-    `is_def_eq` to the domain, lambda and let binder types are sorts, the let value's type is
-    `is_def_eq` to the declared type, constants pass the level count, safety and `check_level`,
-    sorts pass `check_level` (`*_check` lemmas).
-(c) `infer_only = true` skips exactly those checks: `derive_only` (whatever checking mode derives,
-    infer-only mode derives with the same type), and per rule the converse given the skipped
-    checks (`*_check_of_only`). The infer-only application path is a different algorithm
-    (one pass over the spine, instantiating lazily); its agreement is `appOnly_snoc`.
+(a) Each rule returns exactly its documented type: the `_iff` characterizations, with
+    `derive_det` (the relation is a function). `fvar_iff`, `lit_iff`, `sort_iff`, `const_iff`
+    (`instantiate_type_lparams` at the given levels), `mdata_iff`. Pi: `pi_one_iff` gives
+    `Sort (mk_imax l₁ l₂)` for one binder, `pi_sort` the right fold of `mk_imax` for any
+    telescope. App: `app_check_iff` (checking) and `app_only_type` (infer-only) give the codomain
+    instantiated with the argument. Lambda: `lam_one_iff`, the Pi over the same domain of the
+    opened body's type with the fresh variable abstracted (`mkBinding_one_pi`). Let:
+    `let_one_iff` and `let_type`, a `let` around the abstracted body type when it uses the
+    variable, the body type with the value substituted when it does not; either way its zeta step
+    is the body type instantiated with the value. Proj: `proj_inv`, the domain left after the
+    parameters (`paramsLoop`) and the projections of the earlier dependent fields (`fields`) are
+    substituted. `isProp_iff`.
+(b) In checking mode (`infer_only = false`) each rule performs its checks, read off the same
+    lemmas: the argument's type is `is_def_eq` to the domain (`app_check_iff`), lambda and let
+    binder types have sorts as types and the let value's type is `is_def_eq` to the declared type
+    (`lam_one_iff`, `let_one_iff`), constants pass the level count, safety and `check_level`
+    (`const_iff`), sorts pass `check_level` (`sort_iff`).
+(c) `infer_only = true` skips exactly those checks and nothing else: `derive_only` and
+    `check_infer_only` (whatever checking mode derives, infer-only mode derives, with the same
+    type, by `derive_det` the only one), and per rule the converse given the skipped checks
+    (`app_check_of_only`, `const_check_of_only`, `sort_check_of_only`; for lambda and let the
+    `_iff` lemmas show the check as the only difference). Two checks are not skipped: the level
+    count of a constant and the domain sorts of a Pi (needed for the level) are made in both
+    modes. The infer-only application path is a different algorithm (one pass over the spine,
+    never inferring the arguments, instantiating in batches); its agreement is `appOnly_snoc`.
 (d) Closed in, closed out: `derive_closed`, given a closed context, closed constant types and a
     `whnf` that keeps terms closed.
 
-Non-degeneracy: `imax` against `max` in `infer_pi`, argument order in `infer_app`, and a skipped
-argument check are refuted on concrete checkers (`pi_imax_example`, `app_order_example`,
-`skip_arg_check_example`).
+Non-degeneracy, on a concrete checker (`exC`): `imax` against `max` (`pi_imax_example`), argument
+order (`app_order_example`), a skipped argument check (`skip_arg_check_example`), the level count
+in infer-only mode (`const_count_example`), a dependent projection (`proj_example`).
 
 Modelling. Fresh free variables are `Checker.fresh Γ`, a function of the local context; the
 kernel draws them from one name generator per checker (TB-K-FVARCACHE), so its names depend on
@@ -62,8 +74,9 @@ only when the pending type is not syntactically a Pi. Disposition: proved (`appO
 terms, because instantiation commutes with peeling a Pi (`instRev_pi`) and batch instantiation is
 successive one-argument instantiation (`instantiate_up`). Second: the loose-variable bookkeeping of
 the telescopes. Disposition: proved for closedness (`derive_closed`) through DeBruijn's range
-lemmas; the round trip that makes `mk_pi` give back the original binder types is DeBruijn's
-`abstract_instantiateRev`, which needs the fresh names to be fresh (assumed, TB-K-FVARCACHE).
+lemmas. That `mk_pi` gives back the original binder types is proved for one binder
+(`lam_one_iff`); for a telescope it is DeBruijn's `abstract_instantiateRev`, which needs distinct
+fresh names (TB-K-FVARCACHE), and is not restated here.
 -/
 import Formalization.Kernel.DeBruijn
 import Formalization.Kernel.LevelInst
