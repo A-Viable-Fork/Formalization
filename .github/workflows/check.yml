@@ -86,6 +86,13 @@ jobs:
           grep -q "part A: [0-9]* comparisons .*; disagreements 0" debruijn.log && grep -q "kernel errors 0; whnf disagreements 0" debruijn.log && grep -q "kernel errors 0; cheap_beta disagreements 0" debruijn.log
           grep -Eq "instantiate strict [1-9][0-9]*, lift by one more [1-9][0-9]*, instantiate_rev off by one [1-9][0-9]*, lift strict [1-9][0-9]*, abstract from the front [1-9]" debruijn.log
           grep -Eq "instantiate in application order [1-9][0-9]*, mk_app on the reversed buffer [1-9]" debruijn.log
+      - name: Differential test of the infer_type_core mirror against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/InferDiff.lean | tee infer.log && grep -q "infer disagreements 0;" infer.log
+          grep -q "check disagreements 0; infer-only differs from check 0" infer.log && grep -q "mutant disagreements 0" infer.log
+          grep -q "universe disagreements 0" infer.log && grep -q "proof-irrelevance disagreements 0" infer.log
+          grep -Eq "infer-only answers on kernel-rejected mutants [1-9]" infer.log && grep -Eq "a max fold caught [1-9]" infer.log
+          grep -Eq "\(([1-9][0-9]*) types keep a let\)" infer.log && grep -Eq "infer-only type P [1-9]" infer.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
