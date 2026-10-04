@@ -168,4 +168,378 @@ theorem nodup_nth {α : Type} (d : α) : ∀ {l : List α}, l.Nodup → ∀ i j,
           exact congrArg (· + 1) (nodup_nth d h.2 i j (Nat.lt_of_succ_lt_succ hi)
             (Nat.lt_of_succ_lt_succ hj) he)
 
+/-! ## The loose range, and the substitution semantics -/
+
+/-- One more than the largest loose bound-variable index: `get_loose_bvar_range`. -/
+def range : Expr → Nat
+  | .bvar i => i + 1
+  | .app f a => max (range f) (range a)
+  | .lam t b | .pi t b => max (range t) (range b - 1)
+  | .letE t v b => max (max (range t) (range v)) (range b - 1)
+  | .mdata e | .proj _ _ e => range e
+  | _ => 0
+
+/-- The cached `has_fvar` flag (exact by TB-K-EXPRDATA, `occFVar_ofExpr`). -/
+def hasFVar (e : Expr) : Bool := anyFVar (fun _ => true) e
+
+/-- The range is TB-K-EXPRDATA's `lbr`, which the cached word holds exactly (`range_data`). -/
+theorem range_eq_lbr : ∀ e : Expr, range e = lbr (ofExpr e) := by
+  intro e
+  induction e with
+  | bvar | fvar | sort | const | lit => rfl
+  | app f a ihf iha => simp only [range, ofExpr, lbr, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb => simp only [range, ofExpr, lbr, iht, ihb]
+  | letE t v b iht ihv ihb => simp only [range, ofExpr, lbr, iht, ihv, ihb]
+  | mdata e ih | proj _ _ e ih => simp only [range, ofExpr, lbr, ih]
+
+theorem looseIn_range {i : Nat} {e : Expr} (h : LooseIn i (ofExpr e)) : i < range e := by
+  rw [range_eq_lbr]; exact looseIn_lt h
+
+/-- Renaming under a binder. -/
+def upRen (ρ : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | i + 1 => ρ i + 1
+
+/-- Renaming of bound variables: `bvar i` becomes `bvar (ρ i)`, adjusted under binders. -/
+def rename (ρ : Nat → Nat) : Expr → Expr
+  | .bvar i => .bvar (ρ i)
+  | .app f a => .app (rename ρ f) (rename ρ a)
+  | .lam t b => .lam (rename ρ t) (rename (upRen ρ) b)
+  | .pi t b => .pi (rename ρ t) (rename (upRen ρ) b)
+  | .letE t v b => .letE (rename ρ t) (rename ρ v) (rename (upRen ρ) b)
+  | .mdata e => .mdata (rename ρ e)
+  | .proj s i e => .proj s i (rename ρ e)
+  | e => e
+
+/-- A substitution under a binder: variable 0 is the binder's, the others are shifted past it. -/
+def up (σ : Nat → Expr) : Nat → Expr
+  | 0 => .bvar 0
+  | i + 1 => rename Nat.succ (σ i)
+
+/-- Parallel substitution: `bvar i` becomes `σ i`, adjusted under binders. -/
+def subst (σ : Nat → Expr) : Expr → Expr
+  | .bvar i => σ i
+  | .app f a => .app (subst σ f) (subst σ a)
+  | .lam t b => .lam (subst σ t) (subst (up σ) b)
+  | .pi t b => .pi (subst σ t) (subst (up σ) b)
+  | .letE t v b => .letE (subst σ t) (subst σ v) (subst (up σ) b)
+  | .mdata e => .mdata (subst σ e)
+  | .proj s i e => .proj s i (subst σ e)
+  | e => e
+
+/-- `up` applied `k` times: the substitution seen under `k` binders. -/
+def upN : Nat → (Nat → Expr) → Nat → Expr
+  | 0, σ => σ
+  | k + 1, σ => up (upN k σ)
+
+/-- `vs[0], vs[1], …` for the first variables, then `σ` for the rest, renumbered from 0. -/
+def scons : List Expr → (Nat → Expr) → Nat → Expr
+  | [], σ, i => σ i
+  | v :: _, _, 0 => v
+  | _ :: vs, σ, i + 1 => scons vs σ i
+
+/-- The specification of `instantiate(e, s, n, vs)`: the variables below `s` stay, the next `n`
+are `vs`, the ones above drop by `n`. -/
+def instSubst (s : Nat) (vs : List Expr) (i : Nat) : Expr :=
+  if i < s then .bvar i else scons vs (fun j => .bvar (j + s)) (i - s)
+
+/-- The specification of `lift_loose_bvars(e, s, d)`. -/
+def liftRen (s d i : Nat) : Nat := if i < s then i else i + d
+
+/-- The specification of `lower_loose_bvars(e, s, d)`. -/
+def lowerRen (s d i : Nat) : Nat := if i < s then i else i - d
+
+/-! ### The calculus -/
+
+theorem upRen_congr {ρ ρ' : Nat → Nat} (h : ∀ i, ρ i = ρ' i) : ∀ i, upRen ρ i = upRen ρ' i
+  | 0 => rfl
+  | i + 1 => congrArg (· + 1) (h i)
+
+theorem rename_congr : ∀ (e : Expr) {ρ ρ' : Nat → Nat}, (∀ i, ρ i = ρ' i) → rename ρ e = rename ρ' e := by
+  intro e
+  induction e with
+  | bvar i => intro ρ ρ' h; simp only [rename, h]
+  | fvar | sort | const | lit => intro _ _ _; rfl
+  | app f a ihf iha => intro ρ ρ' h; simp only [rename, ihf h, iha h]
+  | lam t b iht ihb | pi t b iht ihb => intro ρ ρ' h; simp only [rename, iht h, ihb (upRen_congr h)]
+  | letE t v b iht ihv ihb => intro ρ ρ' h; simp only [rename, iht h, ihv h, ihb (upRen_congr h)]
+  | mdata e ih | proj _ _ e ih => intro ρ ρ' h; simp only [rename, ih h]
+
+theorem up_congr {σ τ : Nat → Expr} (h : ∀ i, σ i = τ i) : ∀ i, up σ i = up τ i
+  | 0 => rfl
+  | i + 1 => congrArg (rename Nat.succ) (h i)
+
+theorem subst_congr : ∀ (e : Expr) {σ τ : Nat → Expr}, (∀ i, σ i = τ i) → subst σ e = subst τ e := by
+  intro e
+  induction e with
+  | bvar i => intro σ τ h; exact h i
+  | fvar | sort | const | lit => intro _ _ _; rfl
+  | app f a ihf iha => intro σ τ h; simp only [subst, ihf h, iha h]
+  | lam t b iht ihb | pi t b iht ihb => intro σ τ h; simp only [subst, iht h, ihb (up_congr h)]
+  | letE t v b iht ihv ihb => intro σ τ h; simp only [subst, iht h, ihv h, ihb (up_congr h)]
+  | mdata e ih | proj _ _ e ih => intro σ τ h; simp only [subst, ih h]
+
+theorem rename_eq_subst : ∀ (e : Expr) (ρ : Nat → Nat), rename ρ e = subst (fun i => .bvar (ρ i)) e := by
+  intro e
+  induction e with
+  | bvar i => intro ρ; rfl
+  | fvar | sort | const | lit => intro _; rfl
+  | app f a ihf iha => intro ρ; simp only [rename, subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro ρ
+      simp only [rename, subst, iht, ihb]
+      exact congrArg _ (subst_congr b (fun i => by cases i <;> rfl))
+  | letE t v b iht ihv ihb =>
+      intro ρ
+      simp only [rename, subst, iht, ihv, ihb]
+      exact congrArg _ (subst_congr b (fun i => by cases i <;> rfl))
+  | mdata e ih | proj _ _ e ih => intro ρ; simp only [rename, subst, ih]
+
+theorem rename_rename : ∀ (e : Expr) (ρ ρ' : Nat → Nat),
+    rename ρ (rename ρ' e) = rename (fun i => ρ (ρ' i)) e := by
+  intro e
+  induction e with
+  | bvar i => intro _ _; rfl
+  | fvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha => intro ρ ρ'; simp only [rename, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro ρ ρ'
+      simp only [rename, iht, ihb]
+      exact congrArg _ (rename_congr b (fun i => by cases i <;> rfl))
+  | letE t v b iht ihv ihb =>
+      intro ρ ρ'
+      simp only [rename, iht, ihv, ihb]
+      exact congrArg _ (rename_congr b (fun i => by cases i <;> rfl))
+  | mdata e ih | proj _ _ e ih => intro ρ ρ'; simp only [rename, ih]
+
+theorem subst_rename : ∀ (e : Expr) (σ : Nat → Expr) (ρ : Nat → Nat),
+    subst σ (rename ρ e) = subst (fun i => σ (ρ i)) e := by
+  intro e
+  induction e with
+  | bvar i => intro _ _; rfl
+  | fvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha => intro σ ρ; simp only [rename, subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro σ ρ
+      simp only [rename, subst, iht, ihb]
+      exact congrArg _ (subst_congr b (fun i => by cases i <;> rfl))
+  | letE t v b iht ihv ihb =>
+      intro σ ρ
+      simp only [rename, subst, iht, ihv, ihb]
+      exact congrArg _ (subst_congr b (fun i => by cases i <;> rfl))
+  | mdata e ih | proj _ _ e ih => intro σ ρ; simp only [rename, subst, ih]
+
+theorem up_rename (ρ : Nat → Nat) (σ : Nat → Expr) :
+    ∀ i, rename (upRen ρ) (up σ i) = up (fun j => rename ρ (σ j)) i
+  | 0 => rfl
+  | i + 1 => by
+      show rename (upRen ρ) (rename Nat.succ (σ i)) = rename Nat.succ (rename ρ (σ i))
+      rw [rename_rename, rename_rename]; rfl
+
+theorem rename_subst : ∀ (e : Expr) (ρ : Nat → Nat) (σ : Nat → Expr),
+    rename ρ (subst σ e) = subst (fun i => rename ρ (σ i)) e := by
+  intro e
+  induction e with
+  | bvar i => intro _ _; rfl
+  | fvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha => intro ρ σ; simp only [rename, subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro ρ σ
+      simp only [rename, subst, iht, ihb]
+      exact congrArg _ (subst_congr b (up_rename ρ σ))
+  | letE t v b iht ihv ihb =>
+      intro ρ σ
+      simp only [rename, subst, iht, ihv, ihb]
+      exact congrArg _ (subst_congr b (up_rename ρ σ))
+  | mdata e ih | proj _ _ e ih => intro ρ σ; simp only [rename, subst, ih]
+
+theorem up_subst (σ τ : Nat → Expr) :
+    ∀ i, subst (up τ) (up σ i) = up (fun j => subst τ (σ j)) i
+  | 0 => rfl
+  | i + 1 => by
+      show subst (up τ) (rename Nat.succ (σ i)) = rename Nat.succ (subst τ (σ i))
+      rw [subst_rename, rename_subst]; rfl
+
+/-- Composition of substitutions. -/
+theorem subst_subst : ∀ (e : Expr) (σ τ : Nat → Expr),
+    subst τ (subst σ e) = subst (fun i => subst τ (σ i)) e := by
+  intro e
+  induction e with
+  | bvar i => intro _ _; rfl
+  | fvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha => intro σ τ; simp only [subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro σ τ
+      simp only [subst, iht, ihb]
+      exact congrArg _ (subst_congr b (up_subst σ τ))
+  | letE t v b iht ihv ihb =>
+      intro σ τ
+      simp only [subst, iht, ihv, ihb]
+      exact congrArg _ (subst_congr b (up_subst σ τ))
+  | mdata e ih | proj _ _ e ih => intro σ τ; simp only [subst, ih]
+
+/-- Substitutions that agree on the loose variables of `e` agree on `e`. -/
+theorem subst_congr_loose : ∀ (e : Expr) {σ τ : Nat → Expr},
+    (∀ i, LooseIn i (ofExpr e) → σ i = τ i) → subst σ e = subst τ e := by
+  intro e
+  induction e with
+  | bvar i => intro σ τ h; exact h i (.bvar i)
+  | fvar | sort | const | lit => intro _ _ _; rfl
+  | app f a ihf iha =>
+      intro σ τ h
+      simp only [subst, ihf (fun i hi => h i (.appF hi)), iha (fun i hi => h i (.appA hi))]
+  | lam t b iht ihb =>
+      intro σ τ h
+      simp only [subst, iht (fun i hi => h i (.lamT hi))]
+      refine congrArg _ (ihb (fun i hi => ?_))
+      cases i with
+      | zero => rfl
+      | succ i => exact congrArg (rename Nat.succ) (h i (.lamB hi))
+  | pi t b iht ihb =>
+      intro σ τ h
+      simp only [subst, iht (fun i hi => h i (.piT hi))]
+      refine congrArg _ (ihb (fun i hi => ?_))
+      cases i with
+      | zero => rfl
+      | succ i => exact congrArg (rename Nat.succ) (h i (.piB hi))
+  | letE t v b iht ihv ihb =>
+      intro σ τ h
+      simp only [subst, iht (fun i hi => h i (.letT hi)), ihv (fun i hi => h i (.letV hi))]
+      refine congrArg _ (ihb (fun i hi => ?_))
+      cases i with
+      | zero => rfl
+      | succ i => exact congrArg (rename Nat.succ) (h i (.letB hi))
+  | mdata e ih => intro σ τ h; simp only [subst, ih (fun i hi => h i (.mdata hi))]
+  | proj _ _ e ih => intro σ τ h; simp only [subst, ih (fun i hi => h i (.proj hi))]
+
+theorem subst_bvar : ∀ e : Expr, subst .bvar e = e := by
+  intro e
+  induction e with
+  | bvar i => rfl
+  | fvar | sort | const | lit => rfl
+  | app f a ihf iha => simp only [subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      simp only [subst, iht]
+      rw [subst_congr b (σ := up .bvar) (τ := .bvar) (fun i => by cases i <;> rfl), ihb]
+  | letE t v b iht ihv ihb =>
+      simp only [subst, iht, ihv]
+      rw [subst_congr b (σ := up .bvar) (τ := .bvar) (fun i => by cases i <;> rfl), ihb]
+  | mdata e ih | proj _ _ e ih => simp only [subst, ih]
+
+/-- A substitution that fixes every variable below the range fixes the term. -/
+theorem subst_id_of_range {e : Expr} {σ : Nat → Expr} (h : ∀ i, i < range e → σ i = .bvar i) :
+    subst σ e = e := by
+  rw [subst_congr_loose e (τ := .bvar) (fun i hi => h i (looseIn_range hi)), subst_bvar]
+
+theorem rename_id_of_range {e : Expr} {ρ : Nat → Nat} (h : ∀ i, i < range e → ρ i = i) :
+    rename ρ e = e := by
+  rw [rename_eq_subst]; exact subst_id_of_range (fun i hi => by rw [h i hi])
+
+theorem upN_lt : ∀ (k : Nat) (σ : Nat → Expr) (i : Nat), i < k → upN k σ i = .bvar i
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | _ + 1, _, 0, _ => rfl
+  | k + 1, σ, i + 1, h => by
+      show rename Nat.succ (upN k σ i) = _
+      rw [upN_lt k σ i (Nat.lt_of_succ_lt_succ h)]; rfl
+
+/-- Under `k` binders, the substituted term is lifted by exactly `k`. -/
+theorem upN_add : ∀ (k : Nat) (σ : Nat → Expr) (j : Nat), upN k σ (k + j) = rename (· + k) (σ j)
+  | 0, σ, j => by
+      show σ (0 + j) = _
+      rw [Nat.zero_add]; exact (rename_id_of_range (fun _ _ => rfl)).symm
+  | k + 1, σ, j => by
+      rw [Nat.add_right_comm]
+      show rename Nat.succ (upN k σ (k + j)) = _
+      rw [upN_add k σ j, rename_rename]; rfl
+
+theorem scons_lt : ∀ (vs : List Expr) (σ : Nat → Expr) (j : Nat), j < vs.length →
+    scons vs σ j = nth (.bvar 0) vs j
+  | [], _, _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, _, 0, _ => rfl
+  | _ :: vs, σ, j + 1, h => scons_lt vs σ j (Nat.lt_of_succ_lt_succ h)
+
+theorem scons_ge : ∀ (vs : List Expr) (σ : Nat → Expr) (j : Nat), vs.length ≤ j →
+    scons vs σ j = σ (j - vs.length)
+  | [], _, _, _ => rfl
+  | _ :: _, _, 0, h => absurd h (Nat.not_succ_le_zero _)
+  | _ :: vs, σ, j + 1, h => by
+      show scons vs σ j = σ (j + 1 - (vs.length + 1))
+      rw [Nat.add_sub_add_right]
+      exact scons_ge vs σ j (Nat.le_of_succ_le_succ h)
+
+/-! ### The range after a substitution -/
+
+theorem max_le_of {a b c : Nat} (ha : a ≤ c) (hb : b ≤ c) : max a b ≤ c := Nat.max_le.2 ⟨ha, hb⟩
+
+theorem range_rename_le : ∀ (e : Expr) (ρ : Nat → Nat) (r : Nat),
+    (∀ i, LooseIn i (ofExpr e) → ρ i < r) → range (rename ρ e) ≤ r := by
+  intro e
+  induction e with
+  | bvar i => intro ρ r h; exact Nat.succ_le_of_lt (h i (.bvar i))
+  | fvar | sort | const | lit => intro _ _ _; exact Nat.zero_le _
+  | app f a ihf iha =>
+      intro ρ r h
+      exact max_le_of (ihf ρ r (fun i hi => h i (.appF hi))) (iha ρ r (fun i hi => h i (.appA hi)))
+  | lam t b iht ihb =>
+      intro ρ r h
+      refine max_le_of (iht ρ r (fun i hi => h i (.lamT hi))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.zero_lt_succ _
+      | succ i => exact Nat.succ_lt_succ (h i (.lamB hi))
+  | pi t b iht ihb =>
+      intro ρ r h
+      refine max_le_of (iht ρ r (fun i hi => h i (.piT hi))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.zero_lt_succ _
+      | succ i => exact Nat.succ_lt_succ (h i (.piB hi))
+  | letE t v b iht ihv ihb =>
+      intro ρ r h
+      refine max_le_of (max_le_of (iht ρ r (fun i hi => h i (.letT hi)))
+        (ihv ρ r (fun i hi => h i (.letV hi)))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.zero_lt_succ _
+      | succ i => exact Nat.succ_lt_succ (h i (.letB hi))
+  | mdata e ih => intro ρ r h; exact ih ρ r (fun i hi => h i (.mdata hi))
+  | proj _ _ e ih => intro ρ r h; exact ih ρ r (fun i hi => h i (.proj hi))
+
+theorem range_rename_succ (e : Expr) : range (rename Nat.succ e) ≤ range e + 1 :=
+  range_rename_le e _ _ (fun _ hi => Nat.succ_lt_succ (looseIn_range hi))
+
+theorem range_subst_le : ∀ (e : Expr) (σ : Nat → Expr) (r : Nat),
+    (∀ i, LooseIn i (ofExpr e) → range (σ i) ≤ r) → range (subst σ e) ≤ r := by
+  intro e
+  induction e with
+  | bvar i => intro σ r h; exact h i (.bvar i)
+  | fvar | sort | const | lit => intro _ _ _; exact Nat.zero_le _
+  | app f a ihf iha =>
+      intro σ r h
+      exact max_le_of (ihf σ r (fun i hi => h i (.appF hi))) (iha σ r (fun i hi => h i (.appA hi)))
+  | lam t b iht ihb =>
+      intro σ r h
+      refine max_le_of (iht σ r (fun i hi => h i (.lamT hi))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.succ_le_succ (Nat.zero_le _)
+      | succ i => exact Nat.le_trans (range_rename_succ _) (Nat.succ_le_succ (h i (.lamB hi)))
+  | pi t b iht ihb =>
+      intro σ r h
+      refine max_le_of (iht σ r (fun i hi => h i (.piT hi))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.succ_le_succ (Nat.zero_le _)
+      | succ i => exact Nat.le_trans (range_rename_succ _) (Nat.succ_le_succ (h i (.piB hi)))
+  | letE t v b iht ihv ihb =>
+      intro σ r h
+      refine max_le_of (max_le_of (iht σ r (fun i hi => h i (.letT hi)))
+        (ihv σ r (fun i hi => h i (.letV hi)))) (Nat.sub_le_of_le_add ?_)
+      refine ihb _ (r + 1) (fun i hi => ?_)
+      cases i with
+      | zero => exact Nat.succ_le_succ (Nat.zero_le _)
+      | succ i => exact Nat.le_trans (range_rename_succ _) (Nat.succ_le_succ (h i (.letB hi)))
+  | mdata e ih => intro σ r h; exact ih σ r (fun i hi => h i (.mdata hi))
+  | proj _ _ e ih => intro σ r h; exact ih σ r (fun i hi => h i (.proj hi))
+
 end Formalization.Kernel.DeBruijn
