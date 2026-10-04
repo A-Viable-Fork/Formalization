@@ -531,4 +531,234 @@ def isPropF (C : Checker) : Nat → LCtx → Expr → Option Bool
     | none => none
 end
 
+/-! ## The executable mirror answers only derivable types -/
+
+/-- Every answer of the executable mirror, at every fuel, is derivable: `inferF` and its loops
+are sound for the relation. -/
+theorem sound_all (C : Checker) : ∀ n : Nat,
+    (∀ Γ m e T, inferF C n Γ m e = some T → Derive C (.infer Γ m e T)) ∧
+    (∀ Γ m fv e T, lamF C n Γ m fv e = some T → Derive C (.lam Γ m fv e T)) ∧
+    (∀ Γ m fv us e T, piF C n Γ m fv us e = some T → Derive C (.pi Γ m fv us e T)) ∧
+    (∀ Γ m fv e T, letF C n Γ m fv e = some T → Derive C (.letE Γ m fv e T)) ∧
+    (∀ Γ m s idx c T, projF C n Γ m s idx c = some T → Derive C (.infer Γ m (.proj s idx c) T)) ∧
+    (∀ Γ pt I c i idx r T, fieldsF C n Γ pt I c i idx r = some T → Derive C (.fields Γ pt I c i idx r T)) ∧
+    (∀ Γ e b, isPropF C n Γ e = some b → Derive C (.isProp Γ e b))
+  | 0 => by
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;> simp_all [inferF, lamF, piF, letF, projF, fieldsF, isPropF]
+  | n + 1 => by
+      obtain ⟨hI, hL, hP, hE, hJ, hF, hB⟩ := sound_all C n
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · intro Γ m e T h
+        simp only [inferF] at h
+        split at h
+        · next hr =>
+          cases e with
+          | bvar i => simp at h
+          | lit v =>
+              simp only at h; split at h
+              · next hv => cases h; exact .lit hv
+              · cases h
+          | mdata e' => exact .mdata hr (hI _ _ _ _ h)
+          | fvar x =>
+              simp only at h; split at h
+              · next d hd => cases h; exact .fvar hd
+              · cases h
+          | sort l =>
+              simp only at h
+              cases m
+              · simp only [Bool.false_eq_true, ite_false] at h
+                split at h
+                · next hl => cases h; exact .sortCheck hl
+                · cases h
+              · simp only [ite_true] at h; cases h; exact .sortOnly
+          | const k ls =>
+              simp only at h; split at h
+              · next info hk =>
+                split at h
+                · next hlen =>
+                  cases m
+                  · simp only [Bool.false_eq_true, ite_false] at h
+                    split at h
+                    · next hc =>
+                      cases h
+                      rw [Bool.and_eq_true] at hc
+                      exact .constCheck hk hlen hc.1 hc.2
+                    · cases h
+                  · simp only [ite_true] at h; cases h; exact .constOnly hk hlen
+                · cases h
+              · cases h
+          | lam t b => exact .lam hr (hL _ _ _ _ _ h)
+          | pi t b => exact .pi hr (hP _ _ _ _ _ _ h)
+          | letE t v b => exact .letI hr (hE _ _ _ _ _ h)
+          | proj s idx c => exact hJ _ _ _ _ _ _ h
+          | app f a =>
+              simp only at h
+              cases m
+              · simp only [Bool.false_eq_true, ite_false] at h
+                split at h
+                · next F hf =>
+                  split at h
+                  · next d b hp =>
+                    split at h
+                    · next A ha =>
+                      split at h
+                      · next hd => cases h; exact .appCheck hr (hI _ _ _ _ hf) hp (hI _ _ _ _ ha) hd
+                      · cases h
+                    · cases h
+                  · cases h
+                · cases h
+              · simp only [ite_true] at h
+                split at h
+                · next F hf => exact .appOnly hr (hI _ _ _ _ hf) h
+                · cases h
+        · cases h
+      · intro Γ m fv e T h
+        simp only [lamF] at h
+        split at h
+        · next t b =>
+          cases m
+          · simp only [Bool.false_eq_true, ite_false] at h
+            split at h
+            · next S hS =>
+              split at h
+              · next l hl => exact .lamStepCheck (hI _ _ _ _ hS) hl (hL _ _ _ _ _ h)
+              · cases h
+            · cases h
+          · simp only [ite_true] at h
+            exact .lamStepOnly (hL _ _ _ _ _ h)
+        · next hne =>
+          split at h
+          · next R hR => cases h; exact .lamEnd hne (hI _ _ _ _ hR)
+          · cases h
+      · intro Γ m fv us e T h
+        simp only [piF] at h
+        split at h
+        · next t b =>
+          split at h
+          · next S hS =>
+            split at h
+            · next l hl => exact .piStep (hI _ _ _ _ hS) hl (hP _ _ _ _ _ _ h)
+            · cases h
+          · cases h
+        · next hne =>
+          split at h
+          · next S hS =>
+            split at h
+            · next l hl => cases h; exact .piEnd hne (hI _ _ _ _ hS) hl
+            · cases h
+          · cases h
+      · intro Γ m fv e T h
+        simp only [letF] at h
+        split at h
+        · next t v b =>
+          cases m
+          · simp only [Bool.false_eq_true, ite_false] at h
+            split at h
+            · next S hS =>
+              split at h
+              · next l hl =>
+                split at h
+                · next V hV =>
+                  split at h
+                  · next hd => exact .letStepCheck (hI _ _ _ _ hS) hl (hI _ _ _ _ hV) hd (hE _ _ _ _ _ h)
+                  · cases h
+                · cases h
+              · cases h
+            · cases h
+          · simp only [ite_true] at h
+            exact .letStepOnly (hE _ _ _ _ _ h)
+        · next hne =>
+          split at h
+          · next R hR => cases h; exact .letEnd hne (hI _ _ _ _ hR)
+          · cases h
+      · intro Γ m s idx c T h
+        simp only [projF] at h
+        split at h
+        · next hc =>
+          split at h
+          · next E hE' =>
+            split at h
+            · next I ls hW =>
+              split at h
+              · next hIs =>
+                split at h
+                · next info hinfo =>
+                  split at h
+                  · next ind hind =>
+                    split at h
+                    · next k hk =>
+                      split at h
+                      · next hlen =>
+                        split at h
+                        · next kinfo hkinfo =>
+                          split at h
+                          · next hkl =>
+                            split at h
+                            · next r hr =>
+                              split at h
+                              · next pt hpt =>
+                                split at h
+                                · next r' hr' =>
+                                  split at h
+                                  · next dom b hw =>
+                                    split at h
+                                    · next hpt' =>
+                                      split at h
+                                      · next hdp =>
+                                        cases h
+                                        exact .proj hc.1 hc.2 (hI _ _ _ _ hE') hW hIs hinfo hind hk hlen hkinfo
+                                          hkl hr (hB _ _ _ hpt) (hF _ _ _ _ _ _ _ _ hr') hw
+                                          (fun _ => hB _ _ _ hdp)
+                                      · cases h
+                                    · next hpt' =>
+                                      cases h
+                                      exact .proj hc.1 hc.2 (hI _ _ _ _ hE') hW hIs hinfo hind hk hlen hkinfo
+                                        hkl hr (hB _ _ _ hpt) (hF _ _ _ _ _ _ _ _ hr') hw
+                                        (fun h' => absurd h' hpt')
+                                  · cases h
+                                · cases h
+                              · cases h
+                            · cases h
+                          · cases h
+                        · cases h
+                      · cases h
+                    · cases h
+                  · cases h
+                · cases h
+              · cases h
+            · cases h
+          · cases h
+        · cases h
+      · intro Γ pt I c i idx r T h
+        simp only [fieldsF] at h
+        split at h
+        · next hi =>
+          split at h
+          · next d b hw =>
+            split at h
+            · next hb => exact .fieldsNonDep hi hw hb (hF _ _ _ _ _ _ _ _ h)
+            · next hb =>
+              split at h
+              · next hpt =>
+                split at h
+                · next hd => exact .fieldsDep hi hw hb (fun _ => hB _ _ _ hd) (hF _ _ _ _ _ _ _ _ h)
+                · cases h
+              · next hpt =>
+                exact .fieldsDep hi hw hb (fun h' => absurd h' hpt) (hF _ _ _ _ _ _ _ _ h)
+          · cases h
+        · next hi => cases h; exact .fieldsDone hi
+      · intro Γ e b h
+        simp only [isPropF] at h
+        split at h
+        · next S hS =>
+          split at h
+          · next l hl => cases h; exact .isProp (hI _ _ _ _ hS) hl
+          · cases h
+        · cases h
+
+/-- What the executable mirror answers is derivable. -/
+theorem inferF_sound {C : Checker} {n : Nat} {Γ : LCtx} {m : Bool} {e T : Expr}
+    (h : inferF C n Γ m e = some T) : Derive C (.infer Γ m e T) :=
+  (sound_all C n).1 Γ m e T h
+
 end Formalization.Kernel.Infer
