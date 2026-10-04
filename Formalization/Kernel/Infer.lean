@@ -967,4 +967,110 @@ theorem check_infer_only {C : Checker} {Γ : LCtx} {e T : Expr} (h : Derive C (.
     Derive C (.infer Γ true e T) :=
   derive_only h
 
+/-! ## The relation is a function -/
+
+/-- The output of a judgment is determined by its inputs. -/
+def Goal.Det (C : Checker) : Goal → Prop
+  | .infer Γ m e T => ∀ T', Derive C (.infer Γ m e T') → T = T'
+  | .lam Γ m fv e T => ∀ T', Derive C (.lam Γ m fv e T') → T = T'
+  | .pi Γ m fv us e T => ∀ T', Derive C (.pi Γ m fv us e T') → T = T'
+  | .letE Γ m fv e T => ∀ T', Derive C (.letE Γ m fv e T') → T = T'
+  | .fields Γ pt I c i idx r T => ∀ T', Derive C (.fields Γ pt I c i idx r T') → T = T'
+  | .isProp Γ e b => ∀ b', Derive C (.isProp Γ e b') → b = b'
+
+theorem some_inj {α : Type} {a b : α} (h : some a = some b) : a = b := Option.some.inj h
+
+/-- Every judgment has at most one output: the kernel's type is a function of the checker, the
+context, the mode and the term. -/
+theorem derive_det_all {C : Checker} {g : Goal} (h : Derive C g) : g.Det C := by
+  induction h with
+  | lit _ => intro T' h'; cases h'; rfl
+  | mdata _ _ ih => intro T' h'; cases h' with | mdata _ h' => exact ih _ h'
+  | fvar hd => intro T' h'; cases h' with | fvar hd' => rw [hd] at hd'; cases hd'; rfl
+  | sortOnly => intro T' h'; cases h'; rfl
+  | sortCheck _ => intro T' h'; cases h'; rfl
+  | constOnly hk _ => intro T' h'; cases h' with | constOnly hk' _ => rw [hk] at hk'; cases hk'; rfl
+  | constCheck hk _ _ _ => intro T' h'; cases h' with | constCheck hk' _ _ _ => rw [hk] at hk'; cases hk'; rfl
+  | lam _ _ ih => intro T' h'; cases h' with | lam _ h' => exact ih _ h'
+  | lamStepOnly _ ih =>
+      intro T' h'; cases h' with
+      | lamStepOnly h' => exact ih _ h'
+      | lamEnd hne _ => exact absurd rfl (hne _ _)
+  | lamStepCheck _ _ _ _ ih =>
+      intro T' h'; cases h' with
+      | lamStepCheck _ _ h' => exact ih _ h'
+      | lamEnd hne _ => exact absurd rfl (hne _ _)
+  | lamEnd hne _ ih =>
+      intro T' h'; cases h' with
+      | lamStepOnly _ => exact absurd rfl (hne _ _)
+      | lamStepCheck _ _ _ => exact absurd rfl (hne _ _)
+      | lamEnd _ h' => rw [ih _ h']
+  | pi _ _ ih => intro T' h'; cases h' with | pi _ h' => exact ih _ h'
+  | piStep _ hl _ ih1 ih2 =>
+      intro T' h'; cases h' with
+      | piStep h1 hl' h2 =>
+          cases ih1 _ h1; rw [hl] at hl'; cases hl'; exact ih2 _ h2
+      | piEnd hne _ _ => exact absurd rfl (hne _ _)
+  | piEnd hne _ hl ih =>
+      intro T' h'; cases h' with
+      | piStep _ _ _ => exact absurd rfl (hne _ _)
+      | piEnd _ h1 hl' => cases ih _ h1; rw [hl] at hl'; cases hl'; rfl
+  | appCheck _ _ hp _ _ ihf iha =>
+      intro T' h'; cases h' with
+      | appCheck _ hf' hp' ha' _ =>
+          cases ihf _ hf'; rw [hp] at hp'; cases hp'; rfl
+  | appOnly _ _ ht ih =>
+      intro T' h'; cases h' with
+      | appOnly _ hh' ht' => cases ih _ hh'; rw [ht] at ht'; cases ht'; rfl
+  | letIn _ _ ih => intro T' h'; cases h' with | letIn _ h' => exact ih _ h'
+  | letStepOnly _ ih =>
+      intro T' h'; cases h' with
+      | letStepOnly h' => exact ih _ h'
+      | letEnd hne _ => exact absurd rfl (hne _ _ _)
+  | letStepCheck _ _ _ _ _ _ _ ih =>
+      intro T' h'; cases h' with
+      | letStepCheck _ _ _ _ h' => exact ih _ h'
+      | letEnd hne _ => exact absurd rfl (hne _ _ _)
+  | letEnd hne _ ih =>
+      intro T' h'; cases h' with
+      | letStepOnly _ => exact absurd rfl (hne _ _ _)
+      | letStepCheck _ _ _ _ _ => exact absurd rfl (hne _ _ _)
+      | letEnd _ h' => rw [ih _ h']
+  | proj _ _ _ hW _ hinfo hind hk _ hkinfo _ hr _ _ hw _ ihc ihpt ihf _ =>
+      intro T' h'; cases h' with
+      | proj _ _ hc' hW' _ hinfo' hind' hk' _ hkinfo' _ hr' hpt' hf' hw' _ =>
+          cases ihc _ hc'
+          rw [hW] at hW'; cases hW'
+          rw [hinfo] at hinfo'; cases hinfo'
+          rw [hind] at hind'; cases hind'
+          rw [hk] at hk'; cases hk'
+          rw [hkinfo] at hkinfo'; cases hkinfo'
+          rw [hr] at hr'; cases hr'
+          cases ihpt _ hpt'
+          cases ihf _ hf'
+          rw [hw] at hw'; cases hw'; rfl
+  | fieldsDone hi =>
+      intro T' h'; cases h' with
+      | fieldsDone _ => rfl
+      | fieldsDep hi' _ _ _ _ => exact absurd hi' hi
+      | fieldsNonDep hi' _ _ _ => exact absurd hi' hi
+  | fieldsDep hi hw hb _ _ _ ih =>
+      intro T' h'; cases h' with
+      | fieldsDone hi' => exact absurd hi hi'
+      | fieldsDep _ hw' _ _ h' => rw [hw] at hw'; cases hw'; exact ih _ h'
+      | fieldsNonDep _ hw' hb' _ => rw [hw] at hw'; cases hw'; exact absurd hb' hb
+  | fieldsNonDep hi hw hb _ ih =>
+      intro T' h'; cases h' with
+      | fieldsDone hi' => exact absurd hi hi'
+      | fieldsDep _ hw' hb' _ _ => rw [hw] at hw'; cases hw'; exact absurd hb hb'
+      | fieldsNonDep _ hw' _ h' => rw [hw] at hw'; cases hw'; exact ih _ h'
+  | isProp _ hl ih =>
+      intro b' h'; cases h' with
+      | isProp hS' hl' => cases ih _ hS'; rw [hl] at hl'; cases hl'; rfl
+
+/-- The inferred type is unique, in each mode. -/
+theorem derive_det {C : Checker} {Γ : LCtx} {m : Bool} {e T T' : Expr}
+    (h : Derive C (.infer Γ m e T)) (h' : Derive C (.infer Γ m e T')) : T = T' :=
+  derive_det_all h T' h'
+
 end Formalization.Kernel.Infer
