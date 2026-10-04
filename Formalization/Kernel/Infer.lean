@@ -314,7 +314,7 @@ inductive Derive (C : Checker) : Goal → Prop where
       appOnlyType C Γ (getAppArgs (.app f a)) F = some T →
       Derive C (.infer Γ true (.app f a) T)
   /-- `infer_let`: run the telescope loop. -/
-  | letI {Γ m t v b T} : range (.letE t v b) = 0 → Derive C (.letE Γ m [] (.letE t v b) T) →
+  | letIn {Γ m t v b T} : range (.letE t v b) = 0 → Derive C (.letE Γ m [] (.letE t v b) T) →
       Derive C (.infer Γ m (.letE t v b) T)
   /-- One `let` of `infer_let`, infer-only: declare it, no check. -/
   | letStepOnly {Γ fv t v b T} :
@@ -591,7 +591,7 @@ theorem sound_all (C : Checker) : ∀ n : Nat,
               · cases h
           | lam t b => exact .lam hr (hL _ _ _ _ _ h)
           | pi t b => exact .pi hr (hP _ _ _ _ _ _ h)
-          | letE t v b => exact .letI hr (hE _ _ _ _ _ h)
+          | letE t v b => exact .letIn hr (hE _ _ _ _ _ h)
           | proj s idx c => exact hJ _ _ _ _ _ _ h
           | app f a =>
               simp only at h
@@ -908,5 +908,63 @@ theorem appOnly_snoc (C : Checker) (Γ : LCtx) (args : List Expr) (a F0 F d b : 
         rw [hlen, slice_single, instantiateRev_eq_instantiate]
         rfl
   · cases h
+
+/-- The same judgment with `infer_only` set. -/
+def Goal.only : Goal → Goal
+  | .infer Γ _ e T => .infer Γ true e T
+  | .lam Γ _ fv e T => .lam Γ true fv e T
+  | .pi Γ _ fv us e T => .pi Γ true fv us e T
+  | .letE Γ _ fv e T => .letE Γ true fv e T
+  | g => g
+
+/-- An infer-only type of `f` comes from its head and the infer-only spine walk. -/
+theorem spine_only {C : Checker} {Γ : LCtx} {f F : Expr} (h : Derive C (.infer Γ true f F)) :
+    ∃ F0, Derive C (.infer Γ true (getAppFn f) F0) ∧ appOnlyType C Γ (getAppArgs f) F0 = some F := by
+  cases f with
+  | app f a =>
+      cases h with
+      | appOnly _ hh ht => exact ⟨_, hh, ht⟩
+  | _ => exact ⟨F, h, appOnlyType_nil C Γ F⟩
+
+/-- (c) Whatever checking mode derives, infer-only mode derives, with the same type: setting
+`infer_only` only removes checks. For the application this is the agreement of the two
+algorithms (`appOnly_snoc`); for every other rule the infer-only rule has a subset of the
+premises. No hypothesis on `whnf` or `is_def_eq`. -/
+theorem derive_only {C : Checker} {g : Goal} (h : Derive C g) : Derive C g.only := by
+  induction h with
+  | lit hv => exact .lit hv
+  | mdata hr _ ih => exact .mdata hr ih
+  | fvar hd => exact .fvar hd
+  | sortOnly => exact .sortOnly
+  | sortCheck _ => exact .sortOnly
+  | constOnly hk hl => exact .constOnly hk hl
+  | constCheck hk hl _ _ => exact .constOnly hk hl
+  | lam hr _ ih => exact .lam hr ih
+  | lamStepOnly _ ih => exact .lamStepOnly ih
+  | lamStepCheck _ _ _ _ ih => exact .lamStepOnly ih
+  | lamEnd hne _ ih => exact .lamEnd hne ih
+  | pi hr _ ih => exact .pi hr ih
+  | piStep _ hl _ ih1 ih2 => exact .piStep ih1 hl ih2
+  | piEnd hne _ hl ih => exact .piEnd hne ih hl
+  | @appCheck Γ f a F d b A hr _ hp _ _ ihf _ =>
+      obtain ⟨F0, hh, ht⟩ := spine_only ihf
+      exact .appOnly hr hh (appOnly_snoc C Γ (getAppArgs f) a F0 F d b ht hp)
+  | appOnly hr hh ht _ => exact .appOnly hr hh ht
+  | letIn hr _ ih => exact .letIn hr ih
+  | letStepOnly _ ih => exact .letStepOnly ih
+  | letStepCheck _ _ _ _ _ _ _ ih => exact .letStepOnly ih
+  | letEnd hne _ ih => exact .letEnd hne ih
+  | proj hc hidx _ hW hIs hinfo hind hk hlen hkinfo hkl hr hpt hf hw hdp ihc _ _ _ =>
+      exact .proj hc hidx ihc hW hIs hinfo hind hk hlen hkinfo hkl hr hpt hf hw hdp
+  | fieldsDone hi => exact .fieldsDone hi
+  | fieldsDep hi hw hb hd hrest _ _ => exact .fieldsDep hi hw hb hd hrest
+  | fieldsNonDep hi hw hb hrest _ => exact .fieldsNonDep hi hw hb hrest
+  | isProp hS hl _ => exact .isProp hS hl
+
+/-- (c), at the entry point: if `check` (infer_only = false) returns `T`, `infer_type`
+(infer_only = true) returns `T`. -/
+theorem check_infer_only {C : Checker} {Γ : LCtx} {e T : Expr} (h : Derive C (.infer Γ false e T)) :
+    Derive C (.infer Γ true e T) :=
+  derive_only h
 
 end Formalization.Kernel.Infer
