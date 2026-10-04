@@ -74,6 +74,8 @@ open Formalization.Kernel.Level (Level normalizesToZero)
 open Formalization.Kernel.Expr (Expr Name)
 open Formalization.Kernel.Expr.Expr (mkAppN getAppFn getAppArgs)
 open Formalization.Kernel.DeBruijn (range instantiate instantiateRev abstract lower hasLooseBVar
+  instantiateRev_eq instantiate_zero instantiateRev_eq_instantiate instSubst instSubst_zero subst_congr
+  subst_bvar subst_subst subst_rename reverse_append' len_append drop_left
   cheapBeta nth fvars subst scons up rename)
 open Formalization.Kernel.LevelGeq (mkImax mkMax2)
 open Formalization.Kernel.LevelInst (instantiateK)
@@ -760,5 +762,151 @@ theorem sound_all (C : Checker) : ∀ n : Nat,
 theorem inferF_sound {C : Checker} {n : Nat} {Γ : LCtx} {m : Bool} {e T : Expr}
     (h : inferF C n Γ m e = some T) : Derive C (.infer Γ m e T) :=
   (sound_all C n).1 Γ m e T h
+
+/-! ## Substitution and list facts for the application spine -/
+
+theorem instantiateRev_nil (e : Expr) : instantiateRev e [] = e := by
+  rw [instantiateRev_eq]
+  refine (subst_congr e (fun i => ?_)).trans (subst_bvar e)
+  exact instSubst_zero [] i
+
+/-- Instantiating a Pi instantiates its body under one binder. -/
+theorem instRev_pi (t b : Expr) (vs : List Expr) :
+    instantiateRev (.pi t b) vs = .pi (instantiateRev t vs) (subst (up (instSubst 0 vs.reverse)) b) := by
+  rw [instantiateRev_eq, instantiateRev_eq]; rfl
+
+/-- Instantiating the body of an instantiated Pi with one more argument is instantiating the
+original body with all of them: batch instantiation is successive instantiation. -/
+theorem instantiate_up (b a : Expr) (vs : List Expr) :
+    instantiate (subst (up (instSubst 0 vs.reverse)) b) 0 [a] = instantiateRev b (vs ++ [a]) := by
+  rw [instantiate_zero, subst_subst, instantiateRev_eq]
+  refine subst_congr b (fun i => ?_)
+  cases i with
+  | zero => rw [instSubst_zero, reverse_append']; rfl
+  | succ i =>
+      show subst (scons [a] .bvar) (rename Nat.succ (instSubst 0 vs.reverse i)) = _
+      rw [subst_rename, instSubst_zero, instSubst_zero, reverse_append']
+      exact subst_bvar _
+
+theorem take_append_le {α : Type} : ∀ (l l' : List α) (n : Nat), n ≤ l.length → (l ++ l').take n = l.take n
+  | _, _, 0, _ => rfl
+  | [], _, _ + 1, h => absurd h (Nat.not_succ_le_zero _)
+  | x :: l, l', n + 1, h => by
+      show x :: (l ++ l').take n = x :: l.take n
+      rw [take_append_le l l' n (Nat.le_of_succ_le_succ h)]
+
+theorem take_len {α : Type} : ∀ (l : List α), l.take l.length = l
+  | [] => rfl
+  | x :: l => by show x :: l.take l.length = x :: l; rw [take_len l]
+
+theorem len_drop {α : Type} : ∀ (l : List α) (j : Nat), (l.drop j).length = l.length - j
+  | [], j => by rw [List.drop_nil]; exact (Nat.zero_sub j).symm
+  | _ :: _, 0 => rfl
+  | _ :: l, j + 1 => by
+      show (l.drop j).length = l.length + 1 - (j + 1)
+      rw [len_drop l j, Nat.add_sub_add_right]
+
+theorem drop_append_le {α : Type} : ∀ (l l' : List α) (j : Nat), j ≤ l.length → (l ++ l').drop j = l.drop j ++ l'
+  | _, _, 0, _ => rfl
+  | [], _, _ + 1, h => absurd h (Nat.not_succ_le_zero _)
+  | _ :: l, l', j + 1, h => drop_append_le l l' j (Nat.le_of_succ_le_succ h)
+
+/-- The buffers read before the last argument do not see it. -/
+theorem slice_append {l l' : List Expr} {j i : Nat} (h : i ≤ l.length) : slice (l ++ l') j i = slice l j i := by
+  unfold slice
+  by_cases hj : j ≤ l.length
+  · rw [drop_append_le l l' j hj, take_append_le _ _ _ (by rw [len_drop]; exact Nat.sub_le_sub_right h j)]
+  · have hz : i - j = 0 := Nat.sub_eq_zero_of_le (Nat.le_trans h (Nat.le_of_lt (Nat.lt_of_not_le hj)))
+    rw [hz]; rfl
+
+theorem slice_last (l : List Expr) (a : Expr) {j : Nat} (h : j ≤ l.length) :
+    slice (l ++ [a]) j (l.length + 1) = slice l j l.length ++ [a] := by
+  unfold slice
+  rw [drop_append_le l [a] j h, Nat.succ_sub h, ← len_drop l j, take_len]
+  show _ = l.drop j ++ [a]
+  have := take_len (l.drop j ++ [a])
+  rw [len_append] at this
+  exact this
+
+theorem slice_single (l : List Expr) (a : Expr) : slice (l ++ [a]) l.length (l.length + 1) = [a] := by
+  unfold slice
+  rw [drop_left, Nat.add_sub_cancel_left]; rfl
+
+/-! ## The infer-only application path agrees with the checking path -/
+
+/-- The last step of the infer-only loop, on the argument appended last. -/
+def appStep (C : Checker) (Γ : LCtx) (args : List Expr) (a : Expr) : Option (Expr × Nat) → Option (Expr × Nat)
+  | some (fT, j) => appLoop C Γ (args ++ [a]) [a] fT args.length j
+  | none => none
+
+theorem appLoop_snoc (C : Checker) (Γ : LCtx) (args : List Expr) (a : Expr) :
+    ∀ (rest : List Expr) (fT : Expr) (i j : Nat), i + rest.length = args.length →
+      appLoop C Γ (args ++ [a]) (rest ++ [a]) fT i j = appStep C Γ args a (appLoop C Γ args rest fT i j)
+  | [], fT, i, j, h => by
+      have h' : i = args.length := h
+      subst h'; rfl
+  | x :: rest, fT, i, j, h => by
+      have hi : (i + 1) + rest.length = args.length := by
+        rw [Nat.add_assoc, Nat.add_comm 1]; exact h
+      have hle : i ≤ args.length := Nat.le_trans (Nat.le_add_right i _) (Nat.le_of_eq h)
+      have hs : slice (args ++ [a]) j i = slice args j i := slice_append hle
+      rw [List.cons_append]
+      cases fT with
+      | pi d b => exact appLoop_snoc C Γ args a rest b (i + 1) j hi
+      | _ =>
+          simp only [appLoop, hs]
+          split
+          · exact appLoop_snoc C Γ args a rest _ (i + 1) i hi
+          · rfl
+
+theorem appLoop_j_le (C : Checker) (Γ : LCtx) (args : List Expr) :
+    ∀ (rest : List Expr) (fT : Expr) (i j : Nat) {fT' : Expr} {j' : Nat}, j ≤ i →
+      appLoop C Γ args rest fT i j = some (fT', j') → j' ≤ i + rest.length
+  | [], fT, i, j, _, _, hj, h => by cases h; exact hj
+  | x :: rest, fT, i, j, fT', j', hj, h => by
+      have e1 : i + (x :: rest).length = (i + 1) + rest.length := by
+        show i + (rest.length + 1) = _; rw [Nat.add_assoc, Nat.add_comm 1]
+      rw [e1]
+      cases fT with
+      | pi d b => exact appLoop_j_le C Γ args rest b (i + 1) j (Nat.le_succ_of_le hj) h
+      | _ =>
+          simp only [appLoop] at h
+          split at h
+          · exact appLoop_j_le C Γ args rest _ (i + 1) i (Nat.le_succ i) h
+          · cases h
+
+theorem appOnlyType_nil (C : Checker) (Γ : LCtx) (F : Expr) : appOnlyType C Γ [] F = some F := by
+  show some (instantiateRev F []) = some F
+  rw [instantiateRev_nil]
+
+/-- The crux: if the infer-only path gives `F` for `f args` and `F` is (or reduces to) a Pi with
+body `b`, it gives `b[a]` for `f args a`, which is what the checking path returns. -/
+theorem appOnly_snoc (C : Checker) (Γ : LCtx) (args : List Expr) (a F0 F d b : Expr)
+    (h : appOnlyType C Γ args F0 = some F) (hp : ensurePi C Γ F = some (d, b)) :
+    appOnlyType C Γ (args ++ [a]) F0 = some (instantiate b 0 [a]) := by
+  unfold appOnlyType at h ⊢
+  have hl := appLoop_snoc C Γ args a args F0 0 0 (Nat.zero_add _)
+  rw [hl]
+  split at h
+  · next fT j hloop =>
+    cases h
+    have hj : j ≤ args.length := by
+      have := appLoop_j_le C Γ args args F0 0 0 (Nat.le_refl 0) hloop
+      rw [Nat.zero_add] at this; exact this
+    rw [hloop]
+    have hlen : (args ++ [a]).length = args.length + 1 := len_append args [a]
+    cases fT with
+    | pi t c =>
+        simp only [appStep, appLoop]
+        rw [hlen, slice_last args a hj, ← instantiate_up]
+        rw [instRev_pi] at hp
+        cases hp; rfl
+    | _ =>
+        simp only [appStep, appLoop, slice_append (Nat.le_refl args.length)]
+        rw [hp]
+        simp only
+        rw [hlen, slice_single, instantiateRev_eq_instantiate]
+        rfl
+  · cases h
 
 end Formalization.Kernel.Infer
