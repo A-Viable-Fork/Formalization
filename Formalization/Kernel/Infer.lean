@@ -1742,4 +1742,96 @@ theorem isProp_iff {C : Checker} {Γ : LCtx} {e : Expr} {b : Bool} :
   · intro h; cases h with | isProp hS hl => exact ⟨_, _, hS, hl, rfl⟩
   · rintro ⟨S, l, hS, hl, rfl⟩; exact .isProp hS hl
 
+/-! ## Non-degeneracy: wrong mirrors refuted on a concrete checker -/
+
+/-- A small environment: `Nat`, `Bool : Type`, `P : (α β : Type) → α`, `Q.{u} : Sort u`, and the
+structure `Sig : Type` with one constructor `Sig.mk : (n : Nat) → F n → Sig`, `F : Nat → Type`. -/
+def exEnv (n : Name) : Option ConstInfo :=
+  if n = ["Nat"] then some ⟨[], .sort (.succ .zero), false, false, none⟩
+  else if n = ["Bool"] then some ⟨[], .sort (.succ .zero), false, false, none⟩
+  else if n = ["P"] then some ⟨[], .pi (.sort (.succ .zero)) (.pi (.sort (.succ .zero)) (.bvar 1)), false, false, none⟩
+  else if n = ["Q"] then some ⟨[0], .sort (.param 0), false, false, none⟩
+  else if n = ["F"] then some ⟨[], .pi natType (.sort (.succ .zero)), false, false, none⟩
+  else if n = ["Sig"] then some ⟨[], .sort (.succ .zero), false, false, some ⟨0, 0, [["Sig", "mk"]]⟩⟩
+  else if n = ["Sig", "mk"] then
+    some ⟨[], .pi natType (.pi (.app (.const ["F"] []) (.bvar 0)) (.const ["Sig"] [])), false, false, none⟩
+  else if n = ["s"] then some ⟨[], .const ["Sig"] [], false, false, none⟩
+  else none
+
+/-- A concrete checker: `whnf` the identity, `is_def_eq` syntactic equality, fresh names the
+context length. Enough to tell the rules apart. -/
+def exC : Checker where
+  env := exEnv
+  safety := .safe
+  lparams := none
+  natOK := fun _ => true
+  whnf := fun _ e => e
+  isDefEq := fun _ _ a b => a == b
+  fresh := fun Γ => Γ.length
+
+def lv1 : Level := .succ .zero
+def lv2 : Level := .succ lv1
+
+/-- `∀ (α : Type) (p : Prop), p`. -/
+def ePi : Expr := .pi (.sort lv1) (.pi (.sort .zero) (.bvar 0))
+
+/-- `infer_pi` folds `mk_imax`: `∀ (α : Type) (p : Prop), p` is a `Prop`, in both modes; a fold
+with `max` would make it a `Sort 2`, which neither mode derives. -/
+theorem pi_imax_example :
+    Derive exC (.infer [] false ePi (.sort .zero)) ∧ Derive exC (.infer [] true ePi (.sort .zero)) ∧
+    [lv2, lv1].foldr mkImax .zero = .zero ∧ [lv2, lv1].foldr mkMax2 .zero = lv2 ∧
+    ∀ m, ¬ Derive exC (.infer [] m ePi (.sort lv2)) := by
+  have h : Derive exC (.infer [] false ePi (.sort .zero)) := inferF_sound (n := 10) rfl
+  refine ⟨h, derive_only h, rfl, rfl, fun m h' => ?_⟩
+  have h0 : Derive exC (.infer [] m ePi (.sort .zero)) := by
+    cases m
+    · exact h
+    · exact derive_only h
+  have := derive_det h0 h'
+  cases this
+
+/-- `P Nat Bool`. -/
+def eApp : Expr := .app (.app (.const ["P"] []) (.const ["Nat"] [])) (.const ["Bool"] [])
+
+/-- `infer_app` instantiates in argument order: `P Nat Bool : Nat`, in both modes, not `Bool`. -/
+theorem app_order_example :
+    Derive exC (.infer [] false eApp (.const ["Nat"] [])) ∧ Derive exC (.infer [] true eApp (.const ["Nat"] [])) ∧
+    ∀ m, ¬ Derive exC (.infer [] m eApp (.const ["Bool"] [])) := by
+  have h : Derive exC (.infer [] false eApp (.const ["Nat"] [])) := inferF_sound (n := 10) rfl
+  refine ⟨h, derive_only h, fun m h' => ?_⟩
+  have h0 : Derive exC (.infer [] m eApp (.const ["Nat"] [])) := by
+    cases m
+    · exact h
+    · exact derive_only h
+  have := derive_det h0 h'
+  exact absurd this (by decide)
+
+/-- `P 0 Bool`: the first argument is a number where a type is expected. -/
+def eBad : Expr := .app (.app (.const ["P"] []) (.lit 0)) (.const ["Bool"] [])
+
+/-- Skipping the argument check is observable: infer-only mode gives `P 0 Bool` the "type" `0`;
+checking mode derives nothing, because `Nat` is not `is_def_eq` to `Type`. -/
+theorem skip_arg_check_example :
+    Derive exC (.infer [] true eBad (.lit 0)) ∧ ∀ T, ¬ Derive exC (.infer [] false eBad T) := by
+  refine ⟨inferF_sound (n := 10) rfl, fun T h => ?_⟩
+  obtain ⟨_, F, d, b, A, hf, hp, _, _, _⟩ := app_check_iff.1 h
+  obtain ⟨_, F', d', b', A', hf', hp', ha', hd', rfl⟩ := app_check_iff.1 hf
+  obtain ⟨info, hk, _, _, rfl⟩ := const_iff.1 hf'
+  obtain ⟨_, rfl⟩ := lit_iff.1 ha'
+  cases hk
+  cases hp'
+  cases hd'
+
+/-- The level count is checked in infer-only mode too: `Q` takes one level. -/
+theorem const_count_example (m : Bool) (T : Expr) : ¬ Derive exC (.infer [] m (.const ["Q"] []) T) := by
+  intro h
+  obtain ⟨info, hk, hl, _, _⟩ := const_iff.1 h
+  cases hk
+  cases hl
+
+/-- `Sig.2 s : F (Sig.1 s)`: the earlier field is substituted by its projection. -/
+theorem proj_example :
+    Derive exC (.infer [] false (.proj ["Sig"] 1 (.const ["s"] []))
+      (.app (.const ["F"] []) (.proj ["Sig"] 0 (.const ["s"] [])))) := inferF_sound (n := 10) rfl
+
 end Formalization.Kernel.Infer

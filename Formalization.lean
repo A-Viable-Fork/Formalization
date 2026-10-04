@@ -21,3 +21,4 @@ import Formalization.Kernel.NatLit
 import Formalization.Kernel.FVarCache
 import Formalization.Kernel.RecReduce
 import Formalization.Kernel.DeBruijn
+import Formalization.Kernel.Infer
