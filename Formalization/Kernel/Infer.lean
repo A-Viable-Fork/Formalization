@@ -1450,4 +1450,296 @@ theorem derive_closed {C : Checker} (hE : EnvClosed C) (hW : WhnfClosed C) {Γ :
     {e T : Expr} (hΓ : CtxClosed Γ) (h : Derive C (.infer Γ m e T)) : range T = 0 :=
   derive_closed_all hE hW h hΓ
 
+/-! ## (a), (b): each rule, in each mode -/
+
+theorem abstractAt_nil : ∀ (e : Expr) (k : Nat), Formalization.Kernel.DeBruijn.abstractAt [] e k = e := by
+  intro e
+  induction e with
+  | fvar | bvar | sort | const | lit => intro _; rfl
+  | app f a ihf iha => intro k; simp only [Formalization.Kernel.DeBruijn.abstractAt, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k; simp only [Formalization.Kernel.DeBruijn.abstractAt, iht, ihb]
+  | letE t v b iht ihv ihb => intro k; simp only [Formalization.Kernel.DeBruijn.abstractAt, iht, ihv, ihb]
+  | mdata e ih | proj _ _ e ih => intro k; simp only [Formalization.Kernel.DeBruijn.abstractAt, ih]
+
+theorem abstract_nil (e : Expr) : abstract e [] = e := by
+  rw [Formalization.Kernel.DeBruijn.abstract_eq, abstractAt_nil]
+
+/-- `infer_fvar`: the declared type; an unknown free variable throws. -/
+theorem fvar_iff {C : Checker} {Γ : LCtx} {m : Bool} {x : Nat} {T : Expr} :
+    Derive C (.infer Γ m (.fvar x) T) ↔ ∃ d, find Γ x = some d ∧ T = d.type := by
+  constructor
+  · intro h; cases h with | fvar hd => exact ⟨_, hd, rfl⟩
+  · rintro ⟨d, hd, rfl⟩; exact .fvar hd
+
+/-- `infer_lit`: `Nat`, within the size guard (in both modes). -/
+theorem lit_iff {C : Checker} {Γ : LCtx} {m : Bool} {n : Nat} {T : Expr} :
+    Derive C (.infer Γ m (.lit n) T) ↔ C.natOK n = true ∧ T = natType := by
+  constructor
+  · intro h; cases h with | lit hv => exact ⟨hv, rfl⟩
+  · rintro ⟨hv, rfl⟩; exact .lit hv
+
+/-- `Sort l : Sort (succ l)`; `check_level` only in checking mode. -/
+theorem sort_iff {C : Checker} {Γ : LCtx} {m : Bool} {l : Level} {T : Expr} :
+    Derive C (.infer Γ m (.sort l) T) ↔ (m = true ∨ checkLevel C l = true) ∧ T = .sort (.succ l) := by
+  constructor
+  · intro h
+    cases h with
+    | sortOnly => exact ⟨Or.inl rfl, rfl⟩
+    | sortCheck hl => exact ⟨Or.inr hl, rfl⟩
+  · rintro ⟨hm, rfl⟩
+    cases m
+    · exact .sortCheck (hm.resolve_left Bool.false_ne_true)
+    · exact .sortOnly
+
+/-- `infer_constant`: the type instantiated at the given levels. The level count is checked in
+both modes; safety and `check_level` only in checking mode. -/
+theorem const_iff {C : Checker} {Γ : LCtx} {m : Bool} {n : Name} {ls : List Level} {T : Expr} :
+    Derive C (.infer Γ m (.const n ls) T) ↔ ∃ info, C.env n = some info ∧ info.lparams.length = ls.length ∧
+      (m = false → safetyOK C info = true ∧ ls.all (checkLevel C) = true) ∧ T = instType info ls := by
+  constructor
+  · intro h
+    cases h with
+    | constOnly hk hl => exact ⟨_, hk, hl, (fun h => by cases h), rfl⟩
+    | constCheck hk hl hs ha => exact ⟨_, hk, hl, fun _ => ⟨hs, ha⟩, rfl⟩
+  · rintro ⟨info, hk, hl, hc, rfl⟩
+    cases m
+    · exact .constCheck hk hl (hc rfl).1 (hc rfl).2
+    · exact .constOnly hk hl
+
+/-- `MData`: transparent. -/
+theorem mdata_iff {C : Checker} {Γ : LCtx} {m : Bool} {e T : Expr} :
+    Derive C (.infer Γ m (.mdata e) T) ↔ range e = 0 ∧ Derive C (.infer Γ m e T) := by
+  constructor
+  · intro h; cases h with | mdata hr h => exact ⟨hr, h⟩
+  · rintro ⟨hr, h⟩; exact .mdata hr h
+
+/-- (a), (b) `infer_app`, checking mode: the function's type is a Pi (after `whnf` if needed),
+the argument's type is `is_def_eq` to its domain, and the type is the codomain instantiated
+with the argument. -/
+theorem app_check_iff {C : Checker} {Γ : LCtx} {f a T : Expr} :
+    Derive C (.infer Γ false (.app f a) T) ↔ range (.app f a) = 0 ∧ ∃ F d b A,
+      Derive C (.infer Γ false f F) ∧ ensurePi C Γ F = some (d, b) ∧ Derive C (.infer Γ false a A) ∧
+      C.isDefEq Γ (isEagerReduce a) A d = true ∧ T = instantiate b 0 [a] := by
+  constructor
+  · intro h; cases h with
+    | appCheck hr hf hp ha hd => exact ⟨hr, _, _, _, _, hf, hp, ha, hd, rfl⟩
+  · rintro ⟨hr, F, d, b, A, hf, hp, ha, hd, rfl⟩; exact .appCheck hr hf hp ha hd
+
+/-- `infer_app`, infer-only mode: the head's type walked along the spine. -/
+theorem app_only_iff {C : Checker} {Γ : LCtx} {f a T : Expr} :
+    Derive C (.infer Γ true (.app f a) T) ↔ range (.app f a) = 0 ∧ ∃ F0,
+      Derive C (.infer Γ true (getAppFn f) F0) ∧ appOnlyType C Γ (getAppArgs f ++ [a]) F0 = some T := by
+  constructor
+  · intro h; cases h with
+    | appOnly hr hh ht => exact ⟨hr, _, hh, ht⟩
+  · rintro ⟨hr, F0, hh, ht⟩; exact .appOnly hr hh ht
+
+/-- (a) `infer_app`, infer-only mode, in the checking path's terms: when the function's
+infer-only type is (or reduces to) a Pi, the type is its codomain instantiated with the argument. -/
+theorem app_only_type {C : Checker} {Γ : LCtx} {f a F d b : Expr} (hr : range (.app f a) = 0)
+    (hf : Derive C (.infer Γ true f F)) (hp : ensurePi C Γ F = some (d, b)) :
+    Derive C (.infer Γ true (.app f a) (instantiate b 0 [a])) := by
+  obtain ⟨F0, hh, ht⟩ := spine_only hf
+  exact .appOnly hr hh (appOnly_snoc C Γ (getAppArgs f) a F0 F d b ht hp)
+
+/-- (c) for `infer_app`: an infer-only answer, plus exactly the checks the checking path makes
+(the subterms check, the function's type is a Pi, the argument's type is `is_def_eq` to the
+domain), is the checking answer. -/
+theorem app_check_of_only {C : Checker} {Γ : LCtx} {f a T F d b A : Expr}
+    (h : Derive C (.infer Γ true (.app f a) T)) (hf : Derive C (.infer Γ false f F))
+    (hp : ensurePi C Γ F = some (d, b)) (ha : Derive C (.infer Γ false a A))
+    (hd : C.isDefEq Γ (isEagerReduce a) A d = true) : Derive C (.infer Γ false (.app f a) T) := by
+  have hr : range (.app f a) = 0 := by cases h with | appOnly hr _ _ => exact hr
+  have hc := Derive.appCheck hr hf hp ha hd
+  rw [derive_det h (derive_only hc)]
+  exact hc
+
+/-- (c) for constants: the infer-only answer plus safety and `check_level` is the checking one. -/
+theorem const_check_of_only {C : Checker} {Γ : LCtx} {n : Name} {ls : List Level} {T : Expr}
+    {info : ConstInfo} (h : Derive C (.infer Γ true (.const n ls) T)) (hk : C.env n = some info)
+    (hs : safetyOK C info = true) (ha : ls.all (checkLevel C) = true) :
+    Derive C (.infer Γ false (.const n ls) T) := by
+  cases h with
+  | constOnly hk' hl => rw [hk] at hk'; cases hk'; exact .constCheck hk hl hs ha
+
+/-- (c) for sorts: the infer-only answer plus `check_level` is the checking one. -/
+theorem sort_check_of_only {C : Checker} {Γ : LCtx} {l : Level} {T : Expr}
+    (h : Derive C (.infer Γ true (.sort l) T)) (hl : checkLevel C l = true) :
+    Derive C (.infer Γ false (.sort l) T) := by
+  cases h with
+  | sortOnly => exact .sortCheck hl
+
+theorem instRev_fvars_nil (t : Expr) : instantiateRev t (fvars []) = t := instantiateRev_nil t
+
+/-- (a) `infer_pi`, one binder (the body is not a Pi): the domain's and the opened body's types
+must be sorts, in both modes, and the type is `Sort (mk_imax l₁ l₂)`. -/
+theorem pi_one_iff {C : Checker} {Γ : LCtx} {m : Bool} {t b T : Expr} (hb : ∀ t' b', b ≠ .pi t' b') :
+    Derive C (.infer Γ m (.pi t b) T) ↔ range (.pi t b) = 0 ∧ ∃ S₁ l₁ S₂ l₂,
+      Derive C (.infer Γ m t S₁) ∧ ensureSort C Γ S₁ = some l₁ ∧
+      Derive C (.infer (⟨C.fresh Γ, t, none⟩ :: Γ) m (instantiateRev b [.fvar (C.fresh Γ)]) S₂) ∧
+      ensureSort C (⟨C.fresh Γ, t, none⟩ :: Γ) S₂ = some l₂ ∧ T = .sort (mkImax l₁ l₂) := by
+  constructor
+  · intro h
+    cases h with
+    | pi hr hl =>
+      cases hl with
+      | piStep h1 hs1 h2 =>
+        rw [instRev_fvars_nil] at h1 h2
+        cases h2 with
+        | piStep _ _ _ => exact absurd rfl (hb _ _)
+        | piEnd _ h3 hs2 => exact ⟨hr, _, _, _, _, h1, hs1, h3, hs2, rfl⟩
+      | piEnd hne _ _ => exact absurd rfl (hne _ _)
+  · rintro ⟨hr, S₁, l₁, S₂, l₂, h1, hs1, h2, hs2, rfl⟩
+    refine .pi hr (.piStep (S := S₁) (l := l₁) ?_ hs1 ?_)
+    · rw [instRev_fvars_nil]; exact h1
+    · rw [instRev_fvars_nil]; exact .piEnd hb h2 hs2
+
+/-- What a judgment of the Pi loop says about its output. -/
+def Goal.PiSort : Goal → Prop
+  | .pi _ _ _ us _ T => ∃ us' l, T = .sort ((us ++ us').foldr mkImax l)
+  | _ => True
+
+theorem piSort_all {C : Checker} {g : Goal} (h : Derive C g) : g.PiSort := by
+  induction h with
+  | @piStep _ _ _ _ _ _ _ _ l _ _ _ _ ih =>
+      obtain ⟨us', l', h⟩ := ih
+      refine ⟨l :: us', l', ?_⟩
+      rw [h, List.append_assoc]; rfl
+  | piEnd _ _ _ _ => exact ⟨[], _, by rw [List.append_nil]⟩
+  | _ => trivial
+
+/-- (a) `infer_pi`, any telescope: `Sort` of `mk_imax` folded from the last domain out, over the
+domain levels and the codomain's level. -/
+theorem pi_sort {C : Checker} {Γ : LCtx} {m : Bool} {t b T : Expr} (h : Derive C (.infer Γ m (.pi t b) T)) :
+    ∃ (us : List Level) (l : Level), T = .sort (us.foldr mkImax l) := by
+  cases h with
+  | pi _ h => obtain ⟨us', l, h⟩ := piSort_all h; exact ⟨us', l, h⟩
+
+theorem mkBinding_one_pi (Γ : LCtx) (x : Nat) (t r : Expr) :
+    mkBinding false false (⟨x, t, none⟩ :: Γ) [x] r = .pi t (abstract r [x]) := by
+  simp only [mkBinding, mkBindingLoop, find, nth, BEq.rfl, ite_true, Bool.false_eq_true, ite_false,
+    List.length_cons, List.length_nil, List.take_zero, abstract_nil]
+
+/-- (a), (b) `infer_lambda`, one binder (the body is not a lambda): in checking mode the domain's
+type must be a sort; the type is the Pi over the same domain of the opened body's type
+(`cheap_beta_reduce`d) with the fresh variable abstracted. -/
+theorem lam_one_iff {C : Checker} {Γ : LCtx} {m : Bool} {t b T : Expr} (hb : ∀ t' b', b ≠ .lam t' b') :
+    Derive C (.infer Γ m (.lam t b) T) ↔ range (.lam t b) = 0 ∧
+      (m = false → ∃ S l, Derive C (.infer Γ false t S) ∧ ensureSort C Γ S = some l) ∧ ∃ R,
+      Derive C (.infer (⟨C.fresh Γ, t, none⟩ :: Γ) m (instantiateRev b [.fvar (C.fresh Γ)]) R) ∧
+      T = .pi t (abstract (cheapBeta R) [C.fresh Γ]) := by
+  constructor
+  · intro h
+    cases h with
+    | lam hr hl =>
+      cases hl with
+      | lamStepOnly h2 =>
+        rw [instRev_fvars_nil] at h2
+        cases h2 with
+        | lamStepOnly _ => exact absurd rfl (hb _ _)
+        | lamEnd _ h3 => exact ⟨hr, (fun h => by cases h), _, h3, mkBinding_one_pi _ _ _ _⟩
+      | lamStepCheck h1 hs1 h2 =>
+        rw [instRev_fvars_nil] at h1 h2
+        cases h2 with
+        | lamStepCheck _ _ _ => exact absurd rfl (hb _ _)
+        | lamEnd _ h3 => exact ⟨hr, fun _ => ⟨_, _, h1, hs1⟩, _, h3, mkBinding_one_pi _ _ _ _⟩
+      | lamEnd hne _ => exact absurd rfl (hne _ _)
+  · rintro ⟨hr, hc, R, h2, rfl⟩
+    rw [← mkBinding_one_pi]
+    cases m
+    · obtain ⟨S, l, h1, hs1⟩ := hc rfl
+      refine .lam hr (.lamStepCheck (S := S) (l := l) ?_ hs1 ?_)
+      · rw [instRev_fvars_nil]; exact h1
+      · rw [instRev_fvars_nil]; exact .lamEnd hb h2
+    · refine .lam hr (.lamStepOnly ?_)
+      rw [instRev_fvars_nil]; exact .lamEnd hb h2
+
+theorem mkBinding_one_let (Γ : LCtx) (x : Nat) (t v r : Expr) :
+    mkBinding false true (⟨x, t, some v⟩ :: Γ) [x] r =
+      if hasLooseBVar (abstract r [x]) 0 then .letE t v (abstract r [x]) else lower (abstract r [x]) 1 1 := by
+  simp only [mkBinding, mkBindingLoop, find, nth, BEq.rfl, ite_true, Bool.not_true, Bool.false_or,
+    List.length_cons, List.length_nil, List.take_zero, abstract_nil]
+
+/-- (a), (b) `infer_let`, one `let` (the body is not a `let`): in checking mode the declared
+type's type must be a sort and the value's type `is_def_eq` to it; the type is the opened body's
+type (`cheap_beta_reduce`d) with the variable abstracted, under a `let` when it is used. -/
+theorem let_one_iff {C : Checker} {Γ : LCtx} {m : Bool} {t v b T : Expr} (hb : ∀ t' v' b', b ≠ .letE t' v' b') :
+    Derive C (.infer Γ m (.letE t v b) T) ↔ range (.letE t v b) = 0 ∧
+      (m = false → ∃ S l V, Derive C (.infer Γ false t S) ∧ ensureSort C Γ S = some l ∧
+        Derive C (.infer Γ false v V) ∧ C.isDefEq Γ false V t = true) ∧ ∃ R,
+      Derive C (.infer (⟨C.fresh Γ, t, some v⟩ :: Γ) m (instantiateRev b [.fvar (C.fresh Γ)]) R) ∧
+      T = mkBinding false true (⟨C.fresh Γ, t, some v⟩ :: Γ) [C.fresh Γ] (cheapBeta R) := by
+  constructor
+  · intro h
+    cases h with
+    | letIn hr hl =>
+      cases hl with
+      | letStepOnly h2 =>
+        rw [instRev_fvars_nil, instRev_fvars_nil] at h2
+        cases h2 with
+        | letStepOnly _ => exact absurd rfl (hb _ _ _)
+        | letEnd _ h3 => exact ⟨hr, (fun h => by cases h), _, h3, rfl⟩
+      | letStepCheck h1 hs1 hv hd h2 =>
+        rw [instRev_fvars_nil] at h1 hv hd
+        rw [instRev_fvars_nil, instRev_fvars_nil] at h2
+        cases h2 with
+        | letStepCheck _ _ _ _ _ => exact absurd rfl (hb _ _ _)
+        | letEnd _ h3 => exact ⟨hr, fun _ => ⟨_, _, _, h1, hs1, hv, hd⟩, _, h3, rfl⟩
+      | letEnd hne _ => exact absurd rfl (hne _ _ _)
+  · rintro ⟨hr, hc, R, h2, rfl⟩
+    cases m
+    · obtain ⟨S, l, V, h1, hs1, hv, hd⟩ := hc rfl
+      refine .letIn hr (.letStepCheck (S := S) (l := l) (V := V) ?_ hs1 ?_ ?_ ?_)
+      · rw [instRev_fvars_nil]; exact h1
+      · rw [instRev_fvars_nil]; exact hv
+      · rw [instRev_fvars_nil]; exact hd
+      · rw [instRev_fvars_nil, instRev_fvars_nil]; exact .letEnd hb h2
+    · refine .letIn hr (.letStepOnly ?_)
+      rw [instRev_fvars_nil, instRev_fvars_nil]; exact .letEnd hb h2
+
+/-- (a) `infer_let`: the type is `let x := v; B` when the body type `B` (with the variable
+abstracted) uses the variable, else `B` with the value substituted (`lower_loose_bvars` on an
+unused variable is instantiation, `lower_eq_instantiate`). Either way its zeta step is `B[v]`. -/
+theorem let_type (Γ : LCtx) (x : Nat) (t v r : Expr) :
+    (mkBinding false true (⟨x, t, some v⟩ :: Γ) [x] r = .letE t v (abstract r [x]) ∧
+      hasLooseBVar (abstract r [x]) 0 = true) ∨
+    (mkBinding false true (⟨x, t, some v⟩ :: Γ) [x] r = instantiate (abstract r [x]) 0 [v] ∧
+      hasLooseBVar (abstract r [x]) 0 = false) := by
+  rw [mkBinding_one_let]
+  cases h : hasLooseBVar (abstract r [x]) 0
+  · right; simp only [Bool.false_eq_true, ite_false]
+    exact ⟨lower_eq_instantiate _ v 0 h, trivial⟩
+  · left; exact ⟨rfl, rfl⟩
+
+/-- (a), (b) `infer_proj`: what a derivation of a projection's type consists of. The projected
+term's type reduces to the structure `s` applied to its parameters and indices; `s` has one
+constructor; the constructor's type, at the structure's levels, is instantiated with the
+parameters (`paramsLoop`) and then with `proj s i c` for each earlier dependent field `i`
+(`fields`); the answer is the domain of what remains. Out of a proof (`pt`), every dependent
+earlier field and the answer must be propositions. The same in both modes, apart from the mode
+in which `c` is inferred. -/
+theorem proj_inv {C : Checker} {Γ : LCtx} {m : Bool} {s : Name} {idx : Nat} {c T : Expr}
+    (h : Derive C (.infer Γ m (.proj s idx c) T)) :
+    ∃ E ls info ind k kinfo r pt r' b,
+      range c = 0 ∧ idx < 4294967296 ∧ Derive C (.infer Γ m c E) ∧
+      getAppFn (C.whnf Γ E) = .const s ls ∧ C.env s = some info ∧ info.ind = some ind ∧ ind.ctors = [k] ∧
+      (getAppArgs (C.whnf Γ E)).length = ind.nparams + ind.nindices ∧
+      C.env k = some kinfo ∧ kinfo.lparams.length = ls.length ∧
+      paramsLoop C Γ (getAppArgs (C.whnf Γ E)) ind.nparams 0 (instType kinfo ls) = some r ∧
+      Derive C (.isProp Γ (C.whnf Γ E) pt) ∧ Derive C (.fields Γ pt s c 0 idx r r') ∧
+      C.whnf Γ r' = .pi T b ∧ (pt = true → Derive C (.isProp Γ T true)) := by
+  cases h with
+  | proj hc hidx hE hW hIs hinfo hind hk hlen hkinfo hkl hr hpt hf hw hdp =>
+      subst hIs
+      exact ⟨_, _, _, _, _, _, _, _, _, _, hc, hidx, hE, hW, hinfo, hind, hk, hlen, hkinfo, hkl, hr, hpt, hf, hw, hdp⟩
+
+/-- `is_prop`: infer-only inference, `ensure_sort`, `normalizes_to_zero`. -/
+theorem isProp_iff {C : Checker} {Γ : LCtx} {e : Expr} {b : Bool} :
+    Derive C (.isProp Γ e b) ↔ ∃ S l, Derive C (.infer Γ true e S) ∧ ensureSort C Γ S = some l ∧
+      b = normalizesToZero l := by
+  constructor
+  · intro h; cases h with | isProp hS hl => exact ⟨_, _, hS, hl, rfl⟩
+  · rintro ⟨S, l, hS, hl, rfl⟩; exact .isProp hS hl
+
 end Formalization.Kernel.Infer
