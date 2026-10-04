@@ -2048,4 +2048,156 @@ theorem unfoldCache_eq {C : Cfg} {cache : Expr → Option Expr}
     | const n ls => exact absurd rfl (hne n ls)
     | _ => rfl
 
+/-! ## Non-degeneracy: wrong mirrors refuted on concrete terms -/
+
+/-- Wrong: the projection reads argument `idx`, forgetting the constructor's parameters. -/
+def reduceProjCoreNoParams (C : Cfg) (c : Expr) (s : Name) (i : Nat) : Option (Option Expr) :=
+  match getAppFn c with
+  | .const n _ =>
+    match C.find n with
+    | none => none
+    | some ci =>
+      match ci.kind with
+      | .ctor I _ => if I = s then some (nth? (getAppArgs c) i) else some none
+      | _ => some none
+  | _ => some none
+
+/-- Wrong: `has_value(allow_opaque = true)`, a delta that unfolds opaque constants. -/
+def Kind.hasValueOpaque : Kind → Bool
+  | .defn _ _ => true
+  | .thm _ => true
+  | .opaq _ => true
+  | _ => false
+
+def Kind.valueOpaque? : Kind → Option Expr
+  | .defn v _ => some v
+  | .thm v => some v
+  | .opaq v => some v
+  | _ => none
+
+def unfoldCoreOpaque (C : Cfg) (e : Expr) : Option Expr :=
+  match e with
+  | .const _ ls =>
+    match C.find (match e with | .const n _ => n | _ => []) with
+    | some ci =>
+      if ci.kind.hasValueOpaque && ls.length == ci.lparams.length then
+        match ci.kind.valueOpaque? with
+        | some v => some (instLParams ci.lparams ls v)
+        | none => none
+      else none
+    | none => none
+  | _ => none
+
+/-- Wrong: `Quot.lift`'s premise at position 4. -/
+def quotPosWrong (n : Name) : Option (Nat × Nat) :=
+  if n = quotLiftN then some (4, 3) else quotPos n
+
+/-- A GMP model for the examples; no example reaches `reduce_nat`'s arithmetic. -/
+def exGmp : Gmp where
+  add _ _ := 0
+  sub _ _ := 0
+  mul _ _ := 0
+  tdivQ _ _ := 0
+  tdivR _ _ := 0
+  gcd _ _ := 0
+  and _ _ := 0
+  ior _ _ := 0
+  xor _ _ := 0
+  powUi _ _ := 0
+  mul2exp _ _ := 0
+  tdivQ2exp _ _ := 0
+  cmp _ _ := .eq
+  sizeinbase2 _ := 0
+  size _ := 0
+  limb0 _ := 0
+  ofU64 _ := 0
+
+/-- `instantiate` on closed substitutions, one variable at a time (enough for the examples, whose
+arguments have no loose bound variables). -/
+def instSeq (b : Expr) (s : List Expr) : Expr :=
+  s.foldl (fun acc v => Expr.Expr.instantiate1 v acc 0) b
+
+def exS : Name := ["S"]
+def exMk : Name := ["S", "mk"]
+def exDef : Name := ["d"]
+def exThm : Name := ["t"]
+def exOp : Name := ["o"]
+def exAx : Name := ["a"]
+
+/-- A structure `S (α β : Type)` with two fields; a definition `d := S.mk Nat Bool 7 x₀`; a
+theorem `t := 1`; an opaque constant `o` with value `2`; an axiom `a`. -/
+def exFind (n : Name) : Option ConstInfo :=
+  if n = exMk then some ⟨[], .ctor exS 2⟩
+  else if n = exS then some ⟨[], .induct⟩
+  else if n = exDef then
+    some ⟨[], .defn (mkAppN (.const exMk []) [.const ["Nat"] [], .const ["Bool"] [], .lit 7, .fvar 0])
+      (.regular 1)⟩
+  else if n = exThm then some ⟨[], .thm (.lit 1)⟩
+  else if n = exOp then some ⟨[], .opaq (.lit 2)⟩
+  else if n = exAx then some ⟨[], .axiom⟩
+  else none
+
+def exCfg : Cfg where
+  find := exFind
+  E := ⟨fun _ => none, fun _ => false, fun _ => none, fun _ => 0, fun _ => 0, fun _ => false⟩
+  quotInit := true
+  letVal _ := none
+  inst := instSeq
+  infer _ := .sort .zero
+  isDefEq _ _ := false
+  isProp _ := false
+  k := 63
+  G := exGmp
+  wb := 8
+  M := 0
+
+/-- `S.mk Nat Bool a b` with free variables `a`, `b`. -/
+def exCtorApp : Expr := mkAppN (.const exMk []) [.const ["Nat"] [], .const ["Bool"] [], .fvar 1, .fvar 2]
+
+/-- The right mirror on the examples: field `0` of `S.mk Nat Bool a b` is `a`; through `whnf`,
+field `1` of the definition `d` is `x₀`; a theorem unfolds; an opaque constant and an axiom do
+not; `Quot.lift f h (Quot.mk α r a) x` is `f a x`; beta under a `let` takes both lambdas. -/
+theorem examples :
+    reduceProjCore exCfg exCtorApp exS 0 = some (some (.fvar 1)) ∧
+    whnfCore exCfg 6 false false (.proj exS 1 (.const exDef [])) = some (.fvar 0) ∧
+    whnf exCfg 6 (.const exThm []) = some (.lit 1) ∧
+    whnf exCfg 6 (.const exOp []) = some (.const exOp []) ∧
+    whnf exCfg 6 (.app (.const exAx []) (.fvar 3)) = some (.app (.const exAx []) (.fvar 3)) ∧
+    whnfCore exCfg 6 false false
+      (mkAppN (.const quotLiftN [.zero, .zero]) [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4,
+        mkAppN (.const quotMkN [.zero]) [.fvar 0, .fvar 1, .fvar 5], .fvar 6]) =
+      some (mkAppN (.fvar 3) [.fvar 5, .fvar 6]) ∧
+    whnfCore exCfg 6 false false
+      (mkAppN (.letE (.sort .zero) (.fvar 9) (.lam (.sort .zero) (.lam (.sort .zero) (.bvar 1))))
+        [.fvar 1, .fvar 2]) = some (.fvar 1) := by
+  decide
+
+/-- The projection without the parameters reads the type argument `Nat`. -/
+theorem projNoParams_refuted :
+    reduceProjCoreNoParams exCfg exCtorApp exS 0 ≠ reduceProjCore exCfg exCtorApp exS 0 := by
+  decide
+
+/-- The delta that unfolds opaque constants unfolds `o`; the kernel's does not. -/
+theorem unfoldOpaque_refuted :
+    unfoldCoreOpaque exCfg (.const exOp []) ≠ unfoldCore exCfg (.const exOp []) := by
+  decide
+
+/-- With `Quot.lift`'s premise at 4, `h` is taken for the premise and nothing reduces. -/
+theorem quotWrongPos_refuted :
+    quotReduceG quotPosWrong (fun x => some x)
+        (mkAppN (.const quotLiftN [.zero, .zero]) [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4,
+          mkAppN (.const quotMkN [.zero]) [.fvar 0, .fvar 1, .fvar 5]]) ≠
+      quotReduce (fun x => some x)
+        (mkAppN (.const quotLiftN [.zero, .zero]) [.fvar 0, .fvar 1, .fvar 2, .fvar 3, .fvar 4,
+          mkAppN (.const quotMkN [.zero]) [.fvar 0, .fvar 1, .fvar 5]]) := by
+  decide
+
+/-- The cheap and the full `whnf_core` differ: with `cheap_proj` the structure `d` is not
+unfolded, so its projection is stuck. A cached cheap call can therefore return either. -/
+theorem cheap_ne_full :
+    whnfCore exCfg 6 true true (.proj exS 1 (.const exDef [])) =
+      some (.proj exS 1 (.const exDef [])) ∧
+    whnfCore exCfg 6 false false (.proj exS 1 (.const exDef [])) = some (.fvar 0) := by
+  decide
+
 end Formalization.Kernel.Whnf
