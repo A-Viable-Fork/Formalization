@@ -1131,4 +1131,355 @@ theorem absLoop_inj {ps : List Nat} {x off i' : Nat}
           exact absLoop_inj hinj hx (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ h) hne)
             (Nat.le_of_succ_le hn)
 
+
+/-! ## The earlier mirrors of Formalization/Kernel/Expr.lean -/
+
+/-- Expr.lean's `liftLoose`, written without exits, is `lift_loose_bvars`. -/
+theorem liftLoose_eq (d : Nat) : ∀ (e : Expr) (s : Nat), liftLoose d e s = lift e s d := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro s
+      rw [lift_eq]
+      show _ = Expr.bvar (liftRen s d i)
+      unfold liftLoose liftRen
+      by_cases h : i < s
+      · rw [ite_eq_right (Nat.not_le_of_lt h), ite_eq_left h]
+      · rw [ite_eq_left (Nat.le_of_not_lt h), ite_eq_right h]
+  | fvar | sort | const | lit => intro s; rw [lift_eq]; rfl
+  | app f a ihf iha => intro s; rw [lift_eq]; simp only [liftLoose, rename, ihf, iha, lift_eq]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro s; rw [lift_eq]; simp only [liftLoose, rename, iht, ihb, lift_eq]
+      exact congrArg _ (rename_congr b (liftRen_up s d))
+  | letE t v b iht ihv ihb =>
+      intro s; rw [lift_eq]; simp only [liftLoose, rename, iht, ihv, ihb, lift_eq]
+      exact congrArg _ (rename_congr b (liftRen_up s d))
+  | mdata e ih | proj _ _ e ih => intro s; rw [lift_eq]; simp only [liftLoose, rename, ih, lift_eq]
+
+/-- Expr.lean's `instantiate1 v e k` is the one-variable substitution seen under `k` binders. -/
+theorem instantiate1_eq (v : Expr) : ∀ (e : Expr) (k : Nat),
+    instantiate1 v e k = subst (upN k (scons [v] .bvar)) e := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro k
+      show _ = upN k (scons [v] .bvar) i
+      unfold instantiate1
+      split
+      · next h => exact (upN_lt k _ i h).symm
+      · next h =>
+          split
+          · next he =>
+              subst he
+              show liftLoose i v 0 = upN i (scons [v] .bvar) (i + 0)
+              rw [upN_add, liftLoose_eq, lift_zero_eq]; rfl
+          · next he =>
+              obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt (Nat.lt_of_le_of_ne (Nat.le_of_not_lt h) (Ne.symm he))
+              rw [Nat.add_assoc, upN_add]
+              show Expr.bvar (k + (j + 1) - 1) = Expr.bvar (j + k)
+              rw [← Nat.add_assoc, Nat.add_sub_cancel, Nat.add_comm]
+  | fvar | sort | const | lit => intro _; rfl
+  | app f a ihf iha => intro k; simp only [instantiate1, subst, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb => intro k; simp only [instantiate1, subst, iht, ihb]; rfl
+  | letE t w b iht ihw ihb => intro k; simp only [instantiate1, subst, iht, ihw, ihb]; rfl
+  | mdata e ih | proj _ _ e ih => intro k; simp only [instantiate1, subst, ih]
+
+theorem instantiate1_eq_instantiate (v e : Expr) : instantiate1 v e 0 = instantiate e 0 [v] := by
+  rw [instantiate1_eq, instantiate_zero]; rfl
+
+/-! ## Round trips -/
+
+theorem nth_default {α : Type} (d d' : α) : ∀ (l : List α) (i : Nat), i < l.length →
+    nth d l i = nth d' l i
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => rfl
+  | _ :: l, i + 1, h => nth_default d d' l i (Nat.lt_of_succ_lt_succ h)
+
+theorem sub_one_sub_lt {n j : Nat} (h : j < n) : n - 1 - j < n :=
+  Nat.lt_of_le_of_lt (Nat.sub_le _ _) (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le j) h) Nat.one_pos)
+
+theorem add_sub_sub_one {k n i : Nat} (h : i < n) : k + n - i - 1 = k + (n - 1 - i) := by
+  rw [Nat.sub_sub, Nat.add_sub_assoc (Nat.succ_le_of_lt h : i + 1 ≤ n)]
+  show k + (n - (i + 1)) = _
+  rw [Nat.add_comm i 1, ← Nat.sub_sub]
+
+/-- `instantiate_rev` with free variables, at bound variable `j < n`. -/
+theorem instSubst_fvars (ps : List Nat) {j : Nat} (hj : j < ps.length) :
+    instSubst 0 (fvars ps).reverse j = .fvar (nth 0 ps (ps.length - 1 - j)) := by
+  have hl : (fvars ps).length = ps.length := len_map _ _
+  rw [instSubst_zero, scons_lt _ _ _ (by rw [len_reverse, hl]; exact hj),
+    nth_reverse _ _ _ (by rw [hl]; exact hj), hl,
+    nth_default _ (Expr.fvar 0) _ _ (by rw [hl]; exact sub_one_sub_lt hj)]
+  exact nth_map Expr.fvar 0 ps _ (sub_one_sub_lt hj)
+
+theorem range_binder {a b k : Nat} (h : max a (b - 1) ≤ k) : a ≤ k ∧ b ≤ k + 1 :=
+  ⟨Nat.le_trans (Nat.le_max_left _ _) h, Nat.le_add_of_sub_le (Nat.le_trans (Nat.le_max_right _ _) h)⟩
+
+theorem range_let {a c b k : Nat} (h : max (max a c) (b - 1) ≤ k) : a ≤ k ∧ c ≤ k ∧ b ≤ k + 1 :=
+  have h1 := range_binder h
+  ⟨Nat.le_trans (Nat.le_max_left _ _) h1.1, Nat.le_trans (Nat.le_max_right _ _) h1.1, h1.2⟩
+
+theorem subst_abstractAt (ps : List Nat) : ∀ (e : Expr) (k : Nat), range e ≤ k →
+    subst (upN k (instSubst 0 (fvars ps).reverse)) (abstractAt ps e k) = e := by
+  intro e
+  induction e with
+  | bvar i => intro k h; exact upN_lt k _ i (Nat.lt_of_succ_le h)
+  | fvar x =>
+      intro k _
+      cases hl : absLoop ps x k ps.length with
+      | none => simp only [abstractAt, hl, Option.getD]; rfl
+      | some r =>
+          obtain ⟨i', hi', hx, rfl⟩ := absLoop_some hl
+          simp only [abstractAt, hl, Option.getD]
+          show upN k _ (k + ps.length - i' - 1) = _
+          rw [add_sub_sub_one hi', upN_add, instSubst_fvars ps (sub_one_sub_lt hi'),
+            Nat.sub_sub_self (Nat.le_sub_one_of_lt hi'), hx]
+          rfl
+  | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha =>
+      intro k h
+      simp only [abstractAt, subst, ihf k (Nat.le_trans (Nat.le_max_left _ _) h),
+        iha k (Nat.le_trans (Nat.le_max_right _ _) h)]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k h
+      have h' := range_binder h
+      simp only [abstractAt, subst, iht k h'.1]
+      exact congrArg _ (ihb (k + 1) h'.2)
+  | letE t v b iht ihv ihb =>
+      intro k h
+      have h' := range_let h
+      simp only [abstractAt, subst, iht k h'.1, ihv k h'.2.1]
+      exact congrArg _ (ihb (k + 1) h'.2.2)
+  | mdata e ih | proj _ _ e ih => intro k h; simp only [abstractAt, subst, ih k h]
+
+/-- Abstracting free variables out of a term with no loose bound variable, then instantiating
+with the same free variables, gives the term back. Repeated variables are allowed: `abstract`
+takes the last occurrence, and `instantiate_rev` reads that position back. -/
+theorem instantiateRev_abstract (e : Expr) (ps : List Nat) (h : range e = 0) :
+    instantiateRev (abstract e ps) (fvars ps) = e := by
+  rw [instantiateRev_eq, abstract_eq]
+  exact subst_abstractAt ps e 0 (by rw [h]; exact Nat.le_refl 0)
+
+theorem fvar_cond {p : Nat → Bool} {e₁ e₂ : Expr} (h : (anyFVar p e₁ || anyFVar p e₂) = false) :
+    anyFVar p e₁ = false ∧ anyFVar p e₂ = false := Bool.or_eq_false_iff.1 h
+
+theorem abstractAt_subst (ps : List Nat) (hnd : ps.Nodup) : ∀ (e : Expr) (k : Nat),
+    range e ≤ k + ps.length → (∀ x ∈ ps, anyFVar (· == x) e = false) →
+    abstractAt ps (subst (upN k (instSubst 0 (fvars ps).reverse)) e) k = e := by
+  have hinj := nodup_nth 0 hnd
+  intro e
+  induction e with
+  | bvar i =>
+      intro k h _
+      by_cases hk : i < k
+      · show abstractAt ps (upN k _ i) k = _
+        rw [upN_lt k _ i hk]; rfl
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hk)
+        have hj : j < ps.length := Nat.lt_of_add_lt_add_left (Nat.lt_of_succ_le h)
+        show abstractAt ps (upN k _ (k + j)) k = _
+        rw [upN_add, instSubst_fvars ps hj]
+        show (absLoop ps _ k ps.length).getD _ = _
+        rw [absLoop_inj hinj rfl (sub_one_sub_lt hj) (Nat.le_refl _), add_sub_sub_one (sub_one_sub_lt hj),
+          Nat.sub_sub_self (Nat.le_sub_one_of_lt hj)]
+        rfl
+  | fvar y =>
+      intro k _ hfv
+      show (absLoop ps y k ps.length).getD _ = _
+      rw [absLoop_none (fun i' hi' he => by
+        have := hfv _ (mem_nth 0 ps i' hi')
+        rw [he] at this
+        simp [anyFVar] at this)]
+      rfl
+  | sort | const | lit => intro _ _ _; rfl
+  | app f a ihf iha =>
+      intro k h hfv
+      simp only [subst, abstractAt,
+        ihf k (Nat.le_trans (Nat.le_max_left _ _) h) (fun x hx => (fvar_cond (hfv x hx)).1),
+        iha k (Nat.le_trans (Nat.le_max_right _ _) h) (fun x hx => (fvar_cond (hfv x hx)).2)]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k h hfv
+      have h' := range_binder h
+      simp only [subst, abstractAt, iht k h'.1 (fun x hx => (fvar_cond (hfv x hx)).1)]
+      exact congrArg _ (ihb (k + 1) (by rw [Nat.add_right_comm]; exact h'.2)
+        (fun x hx => (fvar_cond (hfv x hx)).2))
+  | letE t v b iht ihv ihb =>
+      intro k h hfv
+      have h' := range_let h
+      have hc := fun x hx => Bool.or_eq_false_iff.1 (show ((anyFVar (· == x) t || anyFVar (· == x) v)
+        || anyFVar (· == x) b) = false from hfv x hx)
+      simp only [subst, abstractAt, iht k h'.1 (fun x hx => (Bool.or_eq_false_iff.1 (hc x hx).1).1),
+        ihv k h'.2.1 (fun x hx => (Bool.or_eq_false_iff.1 (hc x hx).1).2)]
+      exact congrArg _ (ihb (k + 1) (by rw [Nat.add_right_comm]; exact h'.2.2) (fun x hx => (hc x hx).2))
+  | mdata e ih | proj _ _ e ih => intro k h hfv; simp only [subst, abstractAt, ih k h hfv]
+
+/-- Instantiating with distinct free variables that do not occur in the term, then abstracting
+them, gives the term back, when every loose bound variable is one of the instantiated ones. -/
+theorem abstract_instantiateRev (e : Expr) (ps : List Nat) (hnd : ps.Nodup)
+    (hfv : ∀ x ∈ ps, anyFVar (· == x) e = false) (hr : range e ≤ ps.length) :
+    abstract (instantiateRev e (fvars ps)) ps = e := by
+  rw [instantiateRev_eq, abstract_eq]
+  exact abstractAt_subst ps hnd e 0 (by rw [Nat.zero_add]; exact hr) hfv
+
+/-! ## Lifting and lowering -/
+
+theorem lift_zero (e : Expr) (s : Nat) : lift e s 0 = e := by
+  unfold lift; rw [ite_eq_left (Or.inl rfl)]
+
+theorem lift_lift (e : Expr) {s s' d d' : Nat} (h1 : s ≤ s') (h2 : s' ≤ s + d) :
+    lift (lift e s d) s' d' = lift e s (d + d') := by
+  rw [lift_eq, lift_eq, lift_eq, rename_rename]
+  refine rename_congr e (fun i => ?_)
+  by_cases h : i < s
+  · simp only [liftRen, h, Nat.lt_of_lt_of_le h h1, ite_true]
+  · have h' : ¬ i + d < s' :=
+      Nat.not_lt_of_le (Nat.le_trans h2 (Nat.add_le_add_right (Nat.le_of_not_lt h) d))
+    simp only [liftRen, h, h', ite_false, Nat.add_assoc]
+
+theorem lower_lift (e : Expr) (s d : Nat) : lower (lift e s d) (s + d) d = e := by
+  rw [lift_eq, lower_eq _ (Nat.le_add_left d s), rename_rename]
+  refine rename_id_of_range (fun i _ => ?_)
+  by_cases h : i < s
+  · simp only [liftRen, lowerRen, h, Nat.lt_of_lt_of_le h (Nat.le_add_right s d), ite_true]
+  · have h' : ¬ i + d < s + d := fun h' => h (Nat.lt_of_add_lt_add_right h')
+    simp only [liftRen, lowerRen, h, h', ite_false, Nat.add_sub_cancel]
+
+/-- Instantiating a variable that lifting has just skipped gives the term back. -/
+theorem instantiate_lift (e v : Expr) (s : Nat) : instantiate (lift e s 1) s [v] = e := by
+  rw [instantiate_eq, lift_eq, rename_eq_subst, subst_subst]
+  refine (subst_congr e (τ := .bvar) (fun i => ?_)).trans (subst_bvar e)
+  show instSubst s [v] (liftRen s 1 i) = _
+  by_cases h : i < s
+  · rw [liftRen, ite_eq_left h, instSubst, ite_eq_left h]
+  · rw [liftRen, ite_eq_right h, instSubst,
+      ite_eq_right (fun h' => h (Nat.lt_of_succ_lt h')), Nat.sub_add_comm (Nat.le_of_not_lt h)]
+    show Expr.bvar (i - s + s) = _
+    rw [Nat.sub_add_cancel (Nat.le_of_not_lt h)]
+
+/-- When bound variable `s` does not occur, lowering past it is instantiating it with anything:
+the dead-`let` branch of `local_ctx::mk_binding` (`lower_loose_bvars(r, 1, 1)` after
+`has_loose_bvar(r, 0)` fails). -/
+theorem lower_eq_instantiate (e v : Expr) (s : Nat) (h : hasLooseBVar e s = false) :
+    lower e (s + 1) 1 = instantiate e s [v] := by
+  rw [lower_eq e (Nat.le_add_left 1 s), rename_eq_subst, instantiate_eq]
+  refine subst_congr_loose e (fun i hi => ?_)
+  have hne : i ≠ s := fun he => by
+    rw [he] at hi; rw [(hasLooseBVar_iff e s).2 hi] at h; exact Bool.noConfusion h
+  rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+  · rw [lowerRen, ite_eq_left (Nat.lt_succ_of_lt hlt), instSubst, ite_eq_left hlt]
+  · obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_lt hgt
+    rw [lowerRen, ite_eq_right (fun h' => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h'
+      (Nat.succ_le_succ (Nat.le_add_right s q)))), instSubst,
+      ite_eq_right (Nat.not_lt_of_le (Nat.le_trans (Nat.le_add_right s q) (Nat.le_succ _))),
+      Nat.add_assoc, Nat.add_sub_cancel_left]
+    show Expr.bvar (s + (q + 1) - 1) = Expr.bvar (q + s)
+    rw [← Nat.add_assoc, Nat.add_sub_cancel, Nat.add_comm]
+
+/-! ## The loose range after each operation -/
+
+theorem range_lift (e : Expr) (s d : Nat) : range (lift e s d) ≤ range e + d := by
+  rw [lift_eq]
+  refine range_rename_le e _ _ (fun i hi => Nat.lt_of_le_of_lt ?_ (Nat.add_lt_add_right (looseIn_range hi) d))
+  unfold liftRen; split
+  · exact Nat.le_add_right i d
+  · exact Nat.le_refl _
+
+theorem range_lower (e : Expr) {s d : Nat} (hd : d ≤ s) : range (lower e s d) ≤ max s (range e - d) := by
+  rw [lower_eq e hd]
+  refine range_rename_le e _ _ (fun i hi => ?_)
+  unfold lowerRen; split
+  · next h => exact Nat.lt_of_lt_of_le h (Nat.le_max_left _ _)
+  · next h =>
+      exact Nat.lt_of_lt_of_le (Nat.sub_lt_sub_right (Nat.le_trans hd (Nat.le_of_not_lt h))
+        (looseIn_range hi)) (Nat.le_max_right _ _)
+
+theorem range_instantiate (e : Expr) (s : Nat) (vs : List Expr) (R : Nat) (hv : ∀ v ∈ vs, range v ≤ R) :
+    range (instantiate e s vs) ≤ max (max s (range e - vs.length)) R := by
+  rw [instantiate_eq]
+  refine range_subst_le e _ _ (fun i hi => ?_)
+  have hi' := looseIn_range hi
+  unfold instSubst; split
+  · next h =>
+      exact Nat.le_trans (Nat.succ_le_of_lt h) (Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_left _ _))
+  · next h =>
+      obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt h)
+      rw [Nat.add_sub_cancel_left]
+      by_cases hq : q < vs.length
+      · rw [scons_lt _ _ _ hq]
+        exact Nat.le_trans (hv _ (mem_nth _ vs q hq)) (Nat.le_max_right _ _)
+      · have hq' := Nat.le_of_not_lt hq
+        rw [scons_ge _ _ _ hq']
+        show q - vs.length + s + 1 ≤ _
+        refine Nat.le_trans ?_ (Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _))
+        rw [Nat.add_comm (q - vs.length) s, ← Nat.add_sub_assoc hq',
+          ← Nat.sub_add_comm (Nat.le_trans hq' (Nat.le_add_left q s))]
+        exact Nat.sub_le_sub_right (Nat.succ_le_of_lt hi') _
+
+/-- Instantiating every loose variable with closed terms gives a closed term: what `whnf_core`'s
+unreachable `BVar` case and the checker's openings of binders rely on. -/
+theorem range_instantiate_closed (e : Expr) (vs : List Expr) (hv : ∀ v ∈ vs, range v = 0)
+    (h : range e ≤ vs.length) : range (instantiate e 0 vs) = 0 := by
+  have := range_instantiate e 0 vs 0 (fun v hv' => Nat.le_of_eq (hv v hv'))
+  rw [Nat.sub_eq_zero_of_le h, Nat.max_self, Nat.max_self] at this
+  exact Nat.le_zero.1 this
+
+theorem range_instantiateRev_closed (e : Expr) (vs : List Expr) (hv : ∀ v ∈ vs, range v = 0)
+    (h : range e ≤ vs.length) : range (instantiateRev e vs) = 0 := by
+  rw [instantiateRev_eq_instantiate]
+  exact range_instantiate_closed e _ (fun v hv' => hv v (List.mem_reverse.1 hv'))
+    (by rw [len_reverse]; exact h)
+
+theorem max_mono {a a' c c' : Nat} (h : a ≤ a') (h' : c ≤ c') : max a c ≤ max a' c' :=
+  max_le_of (Nat.le_trans h (Nat.le_max_left _ _)) (Nat.le_trans h' (Nat.le_max_right _ _))
+
+theorem pred_max {x a c : Nat} (h : x ≤ max a (c + 1)) : x - 1 ≤ max (a - 1) c := by
+  refine Nat.sub_le_of_le_add (Nat.le_trans h (max_le_of ?_ ?_))
+  · exact Nat.le_trans (Nat.le_add_of_sub_le (Nat.le_refl _)) (Nat.add_le_add_right (Nat.le_max_left _ _) 1)
+  · exact Nat.add_le_add_right (Nat.le_max_right _ _) 1
+
+theorem range_abstractAt (ps : List Nat) : ∀ (e : Expr) (k : Nat),
+    range (abstractAt ps e k) ≤ max (range e) (k + ps.length) := by
+  intro e
+  induction e with
+  | bvar i => intro k; exact Nat.le_max_left _ _
+  | fvar x =>
+      intro k
+      cases hl : absLoop ps x k ps.length with
+      | none => simp only [abstractAt, hl, Option.getD]; exact Nat.zero_le _
+      | some r =>
+          obtain ⟨i', hi', _, rfl⟩ := absLoop_some hl
+          simp only [abstractAt, hl, Option.getD]
+          show k + ps.length - i' - 1 + 1 ≤ _
+          have hpos : 0 < k + ps.length - i' :=
+            Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le hi' (Nat.le_add_left _ _))
+          refine Nat.le_trans (Nat.succ_le_of_lt (Nat.lt_of_lt_of_le (Nat.sub_lt hpos Nat.one_pos)
+            (Nat.sub_le _ _))) (Nat.le_max_right _ _)
+  | sort | const | lit => intro _; exact Nat.zero_le _
+  | app f a ihf iha =>
+      intro k
+      exact max_le_of (Nat.le_trans (ihf k) (max_mono (Nat.le_max_left _ _) (Nat.le_refl _)))
+        (Nat.le_trans (iha k) (max_mono (Nat.le_max_right _ _) (Nat.le_refl _)))
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k
+      have hb := ihb (k + 1)
+      rw [Nat.add_right_comm] at hb
+      exact max_le_of (Nat.le_trans (iht k) (max_mono (Nat.le_max_left _ _) (Nat.le_refl _)))
+        (Nat.le_trans (pred_max hb) (max_mono (Nat.le_max_right _ _) (Nat.le_refl _)))
+  | letE t v b iht ihv ihb =>
+      intro k
+      have hb := ihb (k + 1)
+      rw [Nat.add_right_comm] at hb
+      refine max_le_of (max_le_of ?_ ?_) ?_
+      · exact Nat.le_trans (iht k) (max_mono (Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_left _ _)) (Nat.le_refl _))
+      · exact Nat.le_trans (ihv k) (max_mono (Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _)) (Nat.le_refl _))
+      · exact Nat.le_trans (pred_max hb) (max_mono (Nat.le_max_right _ _) (Nat.le_refl _))
+  | mdata e ih | proj _ _ e ih => intro k; exact ih k
+
+/-- After `abstract` over `n` free variables, the loose range is at most `n` more than nothing:
+`mk_binding` then wraps `n` binders, and the result is closed when `e` was. -/
+theorem range_abstract (e : Expr) (ps : List Nat) : range (abstract e ps) ≤ max (range e) ps.length := by
+  rw [abstract_eq]
+  have := range_abstractAt ps e 0
+  rw [Nat.zero_add] at this
+  exact this
+
 end Formalization.Kernel.DeBruijn
