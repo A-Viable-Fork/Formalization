@@ -1419,13 +1419,23 @@ unreachable `BVar` case and the checker's openings of binders rely on. -/
 theorem range_instantiate_closed (e : Expr) (vs : List Expr) (hv : ∀ v ∈ vs, range v = 0)
     (h : range e ≤ vs.length) : range (instantiate e 0 vs) = 0 := by
   have := range_instantiate e 0 vs 0 (fun v hv' => Nat.le_of_eq (hv v hv'))
-  rw [Nat.sub_eq_zero_of_le h, Nat.max_self, Nat.max_self] at this
-  exact Nat.le_zero.1 this
+  rw [Nat.sub_eq_zero_of_le h] at this
+  exact Nat.eq_zero_of_le_zero this
+
+theorem mem_of_mem_reverse {α : Type} {a : α} : ∀ {l : List α}, a ∈ l.reverse → a ∈ l
+  | [], h => h
+  | b :: l, h => by
+      rw [List.reverse_cons] at h
+      rcases List.mem_append.1 h with h | h
+      · exact .tail _ (mem_of_mem_reverse h)
+      · cases h with
+        | head => exact .head _
+        | tail _ h => exact nomatch h
 
 theorem range_instantiateRev_closed (e : Expr) (vs : List Expr) (hv : ∀ v ∈ vs, range v = 0)
     (h : range e ≤ vs.length) : range (instantiateRev e vs) = 0 := by
   rw [instantiateRev_eq_instantiate]
-  exact range_instantiate_closed e _ (fun v hv' => hv v (List.mem_reverse.1 hv'))
+  exact range_instantiate_closed e _ (fun v hv' => hv v (mem_of_mem_reverse hv'))
     (by rw [len_reverse]; exact h)
 
 theorem max_mono {a a' c c' : Nat} (h : a ≤ a') (h' : c ≤ c') : max a c ≤ max a' c' :=
@@ -1674,7 +1684,7 @@ def betaRest (rargs : List Expr) (e : Expr) (i : Nat) : Expr :=
 
 /-- `apply_beta_rec` (instantiate.cpp 168-193) with `zeta = false`; `pd` is `preserve_data`. -/
 def applyBetaRec (pd : Bool) (rargs : List Expr) : Expr → Nat → Expr
-  | .lam t b, i => if i + 1 < rargs.length then applyBetaRec pd rargs b (i + 1) else instantiate b 0 rargs
+  | .lam _ b, i => if i + 1 < rargs.length then applyBetaRec pd rargs b (i + 1) else instantiate b 0 rargs
   | .mdata e, i => if pd then betaRest rargs (.mdata e) i else applyBetaRec pd rargs e i
   | e, i => betaRest rargs e i
 
@@ -1729,7 +1739,7 @@ theorem applyBeta_eq_betaStep (t b : Expr) (rargs : List Expr) (h : rargs ≠ []
   exact applyBetaRec_lam rargs b t 0 hl
 
 theorem isApp_mkAppN : ∀ (f a : Expr) (as : List Expr), isApp (mkAppN f (a :: as)) = true
-  | f, a, [] => rfl
+  | _, _, [] => rfl
   | f, a, b :: as => isApp_mkAppN (.app f a) b as
 
 theorem getAppFn_lams (t : Expr) (ts : List Expr) (body : Expr) :
@@ -1831,5 +1841,139 @@ theorem cheapBeta_sound (t : Expr) (ts : List Expr) (body : Expr) (pre post : Li
         show _ = mkAppN (scons (a :: pre').reverse .bvar j) post
         rw [scons_lt _ _ _ (by rw [len_reverse]; exact hj), nth_reverse _ _ _ hj]
     | _ => left; rfl
+
+
+/-! ## Non-degeneracy: wrong mirrors refuted on concrete terms -/
+
+/-- Wrong: the beta step instantiating with the arguments in application order. -/
+def betaStepFwd (f : Expr) (rargs : List Expr) : Expr :=
+  match peel rargs.length f 1 with
+  | (.lam _ b, m) =>
+      mkRevApp (instantiate b 0 (rargs.drop (rargs.length - m)).reverse) (rargs.length - m) rargs
+  | (g, _) => g
+
+/-- Wrong: the beta step applying the remaining arguments with `mk_app` on the reversed buffer. -/
+def betaStepApp (f : Expr) (rargs : List Expr) : Expr :=
+  match peel rargs.length f 1 with
+  | (.lam _ b, m) => mkAppN (instantiate b 0 (rargs.drop (rargs.length - m))) (rargs.take (rargs.length - m))
+  | (g, _) => g
+
+/-- Wrong: `instantiate` with `<` for `≤` at the lower end of the block (off by one). -/
+def instCbStrict (s : Nat) (vs : List Expr) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off < i then
+        (if i < s + off + vs.length then some (lift (nth (.bvar 0) vs (i - (s + off))) 0 off)
+         else some (.bvar (i - vs.length)))
+      else none
+    | _ => none
+
+/-- Wrong: `instantiate` lifting the substituted term by one more than the binders crossed. -/
+def instCbLift1 (s : Nat) (vs : List Expr) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off ≤ i then
+        (if i < s + off + vs.length then some (lift (nth (.bvar 0) vs (i - (s + off))) 0 (off + 1))
+         else some (.bvar (i - vs.length)))
+      else none
+    | _ => none
+
+/-- Wrong: `instantiate_rev` reading `vs[n - j]` (off by one). -/
+def instRevCbOff (vs : List Expr) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ off then some m
+  else match m with
+    | .bvar i => if off ≤ i then
+        (if i < off + vs.length then some (lift (nth (.bvar 0) vs (vs.length - (i - off))) 0 off)
+         else some (.bvar (i - vs.length)))
+      else none
+    | _ => none
+
+/-- Wrong: `lift_loose_bvars` with `<` for `≤` (off by one). -/
+def liftCbStrict (s d : Nat) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off < i then some (.bvar (i + d)) else none
+    | _ => none
+
+/-- Wrong: `abstract` scanning the free variables from the front. -/
+def absLoopFwd (ps : List Nat) (x off : Nat) : Nat → Nat → Option Expr
+  | 0, _ => none
+  | k + 1, i => if nth 0 ps i = x then some (.bvar (off + ps.length - i - 1)) else absLoopFwd ps x off k (i + 1)
+
+def abstractCbFwd (ps : List Nat) (m : Expr) (off : Nat) : Option Expr :=
+  if !hasFVar m then some m
+  else match m with
+    | .fvar x => absLoopFwd ps x off ps.length 0
+    | _ => none
+
+/-- `λ x y. x`, `λ x. x`, and three free variables. -/
+def exK : Expr := .lam (.lit 0) (.lam (.lit 0) (.bvar 1))
+def exI : Expr := .lam (.lit 0) (.bvar 0)
+
+/-- `(λ x y. x) a b` reduces to `a`; instantiating in application order gives `b`. -/
+theorem betaStepFwd_refuted :
+    betaStep exK [.fvar 2, .fvar 1] = .fvar 1 ∧ betaStepFwd exK [.fvar 2, .fvar 1] = .fvar 2 :=
+  ⟨rfl, rfl⟩
+
+/-- `(λ x. x) a b c` reduces to `a b c`; `mk_app` on the reversed buffer gives `a c b`. -/
+theorem betaStepApp_refuted :
+    betaStep exI [.fvar 3, .fvar 2, .fvar 1] = .app (.app (.fvar 1) (.fvar 2)) (.fvar 3) ∧
+    betaStepApp exI [.fvar 3, .fvar 2, .fvar 1] = .app (.app (.fvar 1) (.fvar 3)) (.fvar 2) :=
+  ⟨rfl, rfl⟩
+
+/-- `mk_rev_app f 2 [a, b]` is `f b a`. -/
+theorem mkRevApp_example : mkRevApp (.fvar 0) 2 [.fvar 1, .fvar 2] = .app (.app (.fvar 0) (.fvar 2)) (.fvar 1) :=
+  rfl
+
+/-- `instantiate` with `<` misses bound variable `s`. -/
+theorem instStrict_refuted :
+    instantiate (.bvar 0) 0 [.fvar 1] = .fvar 1 ∧ replaceOff (instCbStrict 0 [.fvar 1]) (.bvar 0) 0 = .bvar 0 :=
+  ⟨rfl, rfl⟩
+
+/-- Under one binder, `[x := #0]` turns `λ. #1` into `λ. #1`; lifting by one more gives `λ. #2`. -/
+theorem instLift1_refuted :
+    instantiate (.lam (.lit 0) (.bvar 1)) 0 [.bvar 0] = .lam (.lit 0) (.bvar 1) ∧
+    replaceOff (instCbLift1 0 [.bvar 0]) (.lam (.lit 0) (.bvar 1)) 0 = .lam (.lit 0) (.bvar 2) :=
+  ⟨rfl, rfl⟩
+
+/-- `instantiate_rev #0 [a, b]` is `b`; reading `vs[n - j]` falls off the list. -/
+theorem instRevOff_refuted :
+    instantiateRev (.bvar 0) [.fvar 1, .fvar 2] = .fvar 2 ∧
+    replaceOff (instRevCbOff [.fvar 1, .fvar 2]) (.bvar 0) 0 = .bvar 0 :=
+  ⟨rfl, rfl⟩
+
+/-- `instantiate` and `instantiate_rev` differ: `#0` takes the first and the last element. -/
+theorem instantiate_vs_rev :
+    instantiate (.bvar 0) 0 [.fvar 1, .fvar 2] = .fvar 1 ∧ instantiateRev (.bvar 0) [.fvar 1, .fvar 2] = .fvar 2 :=
+  ⟨rfl, rfl⟩
+
+/-- `lift_loose_bvars #0 0 1` is `#1`; with `<` it is `#0`. -/
+theorem liftStrict_refuted :
+    lift (.bvar 0) 0 1 = .bvar 1 ∧ replaceOff (liftCbStrict 0 1) (.bvar 0) 0 = .bvar 0 :=
+  ⟨rfl, rfl⟩
+
+/-- With a repeated free variable, `abstract` binds the last occurrence; scanning from the front
+binds the first. Both round trips hold here, so the choice is invisible to `instantiateRev_abstract`
+and visible to the bound term. -/
+theorem abstractFwd_refuted :
+    abstract (.fvar 5) [5, 5] = .bvar 0 ∧ replaceOff (abstractCbFwd [5, 5]) (.fvar 5) 0 = .bvar 1 :=
+  ⟨rfl, rfl⟩
+
+/-- `lower_loose_bvars` without its precondition `d ≤ s` is not the renaming `lowerRen`: under a
+binder it lowers a variable the renaming keeps. The exported `lean_expr_lower_loose_bvars`
+returns its argument when `s < d`. -/
+theorem lower_needs_precondition :
+    lower (.lam (.lit 0) (.bvar 1)) 0 1 = .lam (.lit 0) (.bvar 0) ∧
+    rename (lowerRen 0 1) (.lam (.lit 0) (.bvar 1)) = .lam (.lit 0) (.bvar 1) :=
+  ⟨rfl, rfl⟩
+
+/-- `cheap_beta_reduce` takes both branches and also declines: a closed body, a bound-variable
+body, and a body that is neither. -/
+theorem cheapBeta_examples :
+    cheapBeta (.app (.lam (.lit 0) (.lit 7)) (.fvar 1)) = .lit 7 ∧
+    cheapBeta (.app (.app exK (.fvar 1)) (.fvar 2)) = .fvar 1 ∧
+    cheapBeta (.app (.lam (.lit 0) (.app (.bvar 0) (.bvar 0))) (.fvar 1)) =
+      .app (.lam (.lit 0) (.app (.bvar 0) (.bvar 0))) (.fvar 1) :=
+  ⟨rfl, rfl, rfl⟩
 
 end Formalization.Kernel.DeBruijn
