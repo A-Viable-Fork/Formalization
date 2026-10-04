@@ -1124,4 +1124,148 @@ theorem beta_lams (C : Cfg) (t : Expr) (ts : List Expr) (body : Expr) (args : Li
   unfold beta
   rw [hp]
 
+/-! ### Every answer is reached by the rules -/
+
+/-- The documented rules of `whnf_core`, at the top of a term, with the inner calls in `F`. -/
+inductive Rule (C : Cfg) (F : Fns) (cr cp : Bool) : Expr → Expr → Prop
+  /-- Metadata is stripped. -/
+  | mdata (x : Expr) : Rule C F cr cp (.mdata x) x
+  /-- Zeta: the value substituted into the body. -/
+  | zeta (t v b : Expr) : Rule C F cr cp (.letE t v b) (C.inst b [v])
+  /-- Zeta of a `let` free variable: its value. -/
+  | fvar {x : Nat} {v : Expr} : C.letVal x = some v → Rule C F cr cp (.fvar x) v
+  /-- A projection of a reduced constructor application of its structure: the field. -/
+  | proj {s : Name} {i : Nat} {c x : Expr} :
+      reduceProj C F cr cp s i c = some (some x) → Rule C F cr cp (.proj s i c) x
+  /-- Beta, when the head of the application is a lambda. -/
+  | beta {e : Expr} : (∃ f a, e = .app f a) → isLam (getAppFn e) = true →
+      Rule C F cr cp e (beta C (getAppFn e) (getAppArgs e))
+  /-- Iota or quotient reduction, when the head is normal and not a lambda. -/
+  | iota {e r : Expr} : (∃ f a, e = .app f a) →
+      F.core cr cp (getAppFn e) = some (getAppFn e) → isLam (getAppFn e) = false →
+      reduceRecursor C F cr cp e = some (some r) → Rule C F cr cp e r
+
+/-- A rule, at the top or in the function of an application. -/
+inductive Step (C : Cfg) (F : Fns) (cr cp : Bool) : Expr → Expr → Prop
+  | rule {e e' : Expr} : Rule C F cr cp e e' → Step C F cr cp e e'
+  | appFn {f f' : Expr} (a : Expr) : Step C F cr cp f f' → Step C F cr cp (.app f a) (.app f' a)
+
+/-- Chains of steps. -/
+inductive Steps (C : Cfg) (F : Fns) (cr cp : Bool) : Expr → Expr → Prop
+  | refl (e : Expr) : Steps C F cr cp e e
+  | cons {a b c : Expr} : Step C F cr cp a b → Steps C F cr cp b c → Steps C F cr cp a c
+
+theorem Steps.trans {C : Cfg} {F : Fns} {cr cp : Bool} {a b c : Expr}
+    (h₁ : Steps C F cr cp a b) (h₂ : Steps C F cr cp b c) : Steps C F cr cp a c := by
+  induction h₁ with
+  | refl => exact h₂
+  | cons s _ ih => exact .cons s (ih h₂)
+
+theorem Steps.single {C : Cfg} {F : Fns} {cr cp : Bool} {a b : Expr} (h : Rule C F cr cp a b) :
+    Steps C F cr cp a b := .cons (.rule h) (.refl _)
+
+theorem Rule.mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {a b : Expr}
+    (h : Rule C F cr cp a b) : Rule C G cr cp a b := by
+  cases h with
+  | mdata _ => exact .mdata _
+  | zeta _ _ _ => exact .zeta _ _ _
+  | fvar hv => exact .fvar hv
+  | proj hp => exact .proj (reduceProj_mono hFG hp)
+  | beta happ hl => exact .beta happ hl
+  | iota happ hf hl hr => exact .iota happ (hFG.core _ _ _ _ hf) hl (reduceRecursor_mono hFG hr)
+
+theorem Step.mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {a b : Expr}
+    (h : Step C F cr cp a b) : Step C G cr cp a b := by
+  induction h with
+  | rule h => exact .rule (h.mono hFG)
+  | appFn a _ ih => exact .appFn a ih
+
+theorem Steps.mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {a b : Expr}
+    (h : Steps C F cr cp a b) : Steps C G cr cp a b := by
+  induction h with
+  | refl e => exact .refl e
+  | cons s _ ih => exact .cons (s.mono hFG) ih
+
+theorem Steps.appFn {C : Cfg} {F : Fns} {cr cp : Bool} {f f' : Expr} (a : Expr)
+    (h : Steps C F cr cp f f') : Steps C F cr cp (.app f a) (.app f' a) := by
+  induction h with
+  | refl e => exact .refl _
+  | cons s _ ih => exact .cons (.appFn a s) ih
+
+theorem Steps.mkAppN {C : Cfg} {F : Fns} {cr cp : Bool} :
+    ∀ {f f' : Expr} (as : List Expr), Steps C F cr cp f f' →
+      Steps C F cr cp (mkAppN f as) (mkAppN f' as)
+  | _, _, [], h => h
+  | _, _, a :: as, h => Steps.mkAppN as (h.appFn a)
+
+theorem getAppFn_lam {f : Expr} (h : isLam f = true) : getAppFn f = f := by
+  cases f <;> first | rfl | cases h
+
+theorem getAppArgs_lam {f : Expr} (h : isLam f = true) : getAppArgs f = [] := by
+  cases f <;> first | rfl | cases h
+
+theorem mkAppN_isApp (f : Expr) : ∀ {as : List Expr}, as ≠ [] → ∃ g a, mkAppN f as = .app g a
+  | [], h => absurd rfl h
+  | [a], _ => ⟨f, a, rfl⟩
+  | a :: b :: as, _ => mkAppN_isApp (.app f a) (as := b :: as) (fun h => by cases h)
+
+/-- From an answer of `whnf_core` at fuel `n` one level down. -/
+theorem fns_core_succ {C : Cfg} {n : Nat} {cr cp : Bool} {e r : Expr}
+    (h : (fns C (n + 1)).core cr cp e = some r) : coreStep C (fns C n) cr cp e = some r := h
+
+/-- (a) Every answer of `whnf_core` is reached from its input by a chain of the documented rules,
+each with its inner calls at the same fuel. -/
+theorem core_steps (C : Cfg) : ∀ (n : Nat) {cr cp : Bool} {e r : Expr},
+    whnfCore C n cr cp e = some r → Steps C (fns C n) cr cp e r
+  | 0, _, _, _, _, h => nomatch h
+  | n + 1, cr, cp, e, r, h => by
+      have le := fns_le_succ C n
+      have hrec : ∀ {x y : Expr}, (fns C n).core cr cp x = some y →
+          Steps C (fns C (n + 1)) cr cp x y :=
+        fun hxy => (core_steps C n hxy).mono le
+      replace h := fns_core_succ h
+      unfold coreStep at h
+      split at h
+      · exact .cons (.rule (.mdata _)) (hrec h)
+      · split at h
+        · rename_i v hv; exact .cons (.rule (.fvar hv)) (hrec h)
+        · cases h; exact .refl _
+      · split at h
+        · cases h
+        · cases h; exact .refl _
+        · rename_i hp; exact .cons (.rule (.proj (reduceProj_mono le hp))) (hrec h)
+      · rename_i g a
+        split at h
+        · cases h
+        · rename_i f hf
+          have hhead : Steps C (fns C (n + 1)) cr cp (.app g a) (mkAppN f (getAppArgs (.app g a))) := by
+            have := (hrec hf).mkAppN (getAppArgs (.app g a))
+            rwa [mkAppN_getApp] at this
+          unfold coreApp at h
+          split at h
+          · rename_i hl
+            obtain ⟨g', a', hga⟩ := mkAppN_isApp f (getAppArgs_ne_nil (f := g) (a := a))
+            have hb : Rule C (fns C (n + 1)) cr cp (mkAppN f (getAppArgs (.app g a)))
+                (beta C f (getAppArgs (.app g a))) := by
+              have := Rule.beta (C := C) (F := fns C (n + 1)) (cr := cr) (cp := cp)
+                (e := mkAppN f (getAppArgs (.app g a))) ⟨g', a', hga⟩
+                (by rw [getAppFn_mkAppN, getAppFn_lam hl]; exact hl)
+              rwa [getAppFn_mkAppN, getAppArgs_mkAppN, getAppFn_lam hl, getAppArgs_lam hl,
+                List.nil_append] at this
+            exact hhead.trans (.cons (.rule hb) (hrec h))
+          · rename_i hl
+            split at h
+            · rename_i hdec
+              have hfe : f = getAppFn (.app g a) := of_decide_eq_true hdec
+              subst hfe
+              split at h
+              · cases h
+              · cases h; exact .refl _
+              · rename_i r' hr
+                exact .cons (.rule (.iota ⟨g, a, rfl⟩ ((fns_le_succ C n).core _ _ _ _ hf) hl
+                  (reduceRecursor_mono le hr))) (hrec h)
+            · exact hhead.trans (hrec h)
+      · exact .cons (.rule (.zeta _ _ _)) (hrec h)
+      · cases h; exact .refl _
+
 end Formalization.Kernel.Whnf
