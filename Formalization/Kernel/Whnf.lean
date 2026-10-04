@@ -1268,4 +1268,125 @@ theorem core_steps (C : Cfg) : ∀ (n : Nat) {cr cp : Bool} {e r : Expr},
       · exact .cons (.rule (.zeta _ _ _)) (hrec h)
       · cases h; exact .refl _
 
+/-! ## (c) Answers are normal -/
+
+/-- No core rule applies at the top of `r`, as `whnf_core` decides it with the inner calls in
+`F`: not metadata, not a `let`, not a `let` variable, a projection that does not reduce, an
+application whose head is normal, not a lambda, and admits no recursor or quotient rule. -/
+def CoreNF (C : Cfg) (F : Fns) (cr cp : Bool) (r : Expr) : Prop :=
+  (∀ x, r ≠ .mdata x) ∧ (∀ t v b, r ≠ .letE t v b) ∧
+  (∀ x, r = .fvar x → C.letVal x = none) ∧
+  (∀ s i c, r = .proj s i c → reduceProj C F cr cp s i c = some none) ∧
+  (∀ f a, r = .app f a → F.core cr cp (getAppFn r) = some (getAppFn r) ∧
+    isLam (getAppFn r) = false ∧ reduceRecursor C F cr cp r = some none)
+
+theorem CoreNF.mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {r : Expr}
+    (h : CoreNF C F cr cp r) : CoreNF C G cr cp r := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  refine ⟨h1, h2, h3, fun s i c hr => reduceProj_mono hFG (h4 s i c hr), fun f a hr => ?_⟩
+  obtain ⟨hf, hl, hrr⟩ := h5 f a hr
+  exact ⟨hFG.core _ _ _ _ hf, hl, reduceRecursor_mono hFG hrr⟩
+
+/-- A term that is not metadata, a `let`, a free variable, a projection or an application is
+normal. -/
+theorem CoreNF.of_atom {C : Cfg} {F : Fns} {cr cp : Bool} {r : Expr}
+    (h1 : ∀ x, r ≠ .mdata x) (h2 : ∀ t v b, r ≠ .letE t v b) (h3 : ∀ x, r ≠ .fvar x)
+    (h4 : ∀ s i c, r ≠ .proj s i c) (h5 : ∀ f a, r ≠ .app f a) : CoreNF C F cr cp r :=
+  ⟨h1, h2, fun x hx => absurd hx (h3 x), fun s i c hx => absurd hx (h4 s i c),
+    fun f a hx => absurd hx (h5 f a)⟩
+
+/-- (c) When `whnf_core` answers, no core rule applies at the top of the answer. -/
+theorem core_nf (C : Cfg) : ∀ (n : Nat) {cr cp : Bool} {e r : Expr},
+    whnfCore C n cr cp e = some r → CoreNF C (fns C n) cr cp r
+  | 0, _, _, _, _, h => nomatch h
+  | n + 1, cr, cp, e, r, h => by
+      have le := fns_le_succ C n
+      have hrec : ∀ {x y : Expr}, (fns C n).core cr cp x = some y →
+          CoreNF C (fns C (n + 1)) cr cp y :=
+        fun hxy => (core_nf C n hxy).mono le
+      replace h := fns_core_succ h
+      unfold coreStep at h
+      split at h
+      · exact hrec h
+      · split at h
+        · exact hrec h
+        · rename_i x hx
+          cases h
+          refine ⟨fun _ h => Expr.noConfusion h, fun _ _ _ h => Expr.noConfusion h, ?_,
+            fun _ _ _ h => Expr.noConfusion h, fun _ _ h => Expr.noConfusion h⟩
+          intro y hy
+          cases hy
+          exact hx
+      · split at h
+        · cases h
+        · rename_i s i c hp
+          cases h
+          refine ⟨fun _ h => Expr.noConfusion h, fun _ _ _ h => Expr.noConfusion h,
+            fun _ h => Expr.noConfusion h, ?_, fun _ _ h => Expr.noConfusion h⟩
+          intro s' i' c' hc
+          cases hc
+          exact reduceProj_mono le hp
+        · exact hrec h
+      · rename_i g a
+        split at h
+        · cases h
+        · rename_i f hf
+          unfold coreApp at h
+          split at h
+          · exact hrec h
+          · rename_i hl
+            split at h
+            · rename_i hdec
+              have hfe : f = getAppFn (.app g a) := of_decide_eq_true hdec
+              subst hfe
+              split at h
+              · cases h
+              · rename_i hr
+                cases h
+                refine ⟨fun _ h => Expr.noConfusion h, fun _ _ _ h => Expr.noConfusion h,
+                  fun _ h => Expr.noConfusion h, fun _ _ _ h => Expr.noConfusion h, ?_⟩
+                intro _ _ _
+                exact ⟨le.core _ _ _ _ hf, hl, reduceRecursor_mono le hr⟩
+              · exact hrec h
+            · exact hrec h
+      · exact hrec h
+      · rename_i hm hf hp ha hl
+        cases h
+        exact CoreNF.of_atom (fun x hx => hm x hx) (fun t v b hx => hl t v b hx)
+          (fun x hx => hf x hx) (fun s i c hx => hp s i c hx) (fun f a hx => ha f a hx)
+
+/-- A normal term admits no rule at its top. -/
+theorem CoreNF.no_rule {C : Cfg} {F : Fns} {cr cp : Bool} {r : Expr} (h : CoreNF C F cr cp r) :
+    ∀ r', ¬ Rule C F cr cp r r' := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  intro r' hr
+  cases hr with
+  | mdata _ => exact h1 _ rfl
+  | zeta _ _ _ => exact h2 _ _ _ rfl
+  | fvar hv => rw [h3 _ rfl] at hv; cases hv
+  | proj hp => rw [h4 _ _ _ rfl] at hp; cases hp
+  | beta happ hl =>
+    obtain ⟨f, a, he⟩ := happ
+    rw [(h5 f a he).2.1] at hl; cases hl
+  | iota happ _ _ hr =>
+    obtain ⟨f, a, he⟩ := happ
+    rw [(h5 f a he).2.2] at hr; cases hr
+
+theorem getAppFn_getAppFn : ∀ e : Expr, getAppFn (getAppFn e) = getAppFn e
+  | .app f _ => getAppFn_getAppFn f
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => rfl
+
+/-- (c) When `whnf_core` answers, no rule applies at the top of the answer, nor at its head. -/
+theorem core_normal (C : Cfg) (n : Nat) {cr cp : Bool} {e r : Expr}
+    (h : whnfCore C n cr cp e = some r) :
+    (∀ r', ¬ Rule C (fns C n) cr cp r r') ∧ (∀ r', ¬ Rule C (fns C n) cr cp (getAppFn r) r') := by
+  have hnf := core_nf C n h
+  refine ⟨hnf.no_rule, ?_⟩
+  cases r with
+  | app f a =>
+    have hh := (hnf.2.2.2.2 f a rfl).1
+    exact (core_nf C n hh).no_rule
+  | _ => exact hnf.no_rule
+
 end Formalization.Kernel.Whnf
