@@ -760,4 +760,375 @@ theorem lower_eq (e : Expr) {s d : Nat} (hd : d ≤ s) : lower e s d = rename (l
         · cases h
         · next hi => show Expr.bvar (lowerRen (s + k) d i) = _; rw [lowerRen, ite_eq_left (Nat.lt_of_not_le hi)]
 
+
+/-! ### `instantiate` and `instantiate_rev` (instantiate.cpp 15-42, 99-118) -/
+
+/-- The callback of `instantiate(e, s, n, subst)` (instantiate.cpp 18-36). -/
+def instCb (s : Nat) (vs : List Expr) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ s + off then some m
+  else match m with
+    | .bvar i => if s + off ≤ i then
+        (if i < s + off + vs.length then some (lift (nth (.bvar 0) vs (i - (s + off))) 0 off)
+         else some (.bvar (i - vs.length)))
+      else none
+    | _ => none
+
+/-- `instantiate(e, s, n, subst)` with `n = vs.length`: loose bound variable `s + j` becomes
+`vs[j]`; the kernel's `instantiate(e, n, s)` and `instantiate(e, s)` are `s = 0`. -/
+def instantiate (e : Expr) (s : Nat) (vs : List Expr) : Expr :=
+  if range e ≤ s ∨ vs.length = 0 then e else replaceOff (instCb s vs) e 0
+
+/-- The callback of `instantiate_rev(e, n, subst)` (instantiate.cpp 102-117). -/
+def instRevCb (vs : List Expr) (m : Expr) (off : Nat) : Option Expr :=
+  if range m ≤ off then some m
+  else match m with
+    | .bvar i => if off ≤ i then
+        (if i < off + vs.length then
+          some (lift (nth (.bvar 0) vs (vs.length - (i - off) - 1)) 0 off)
+         else some (.bvar (i - vs.length)))
+      else none
+    | _ => none
+
+/-- `instantiate_rev(e, n, subst)`: loose bound variable `j` becomes `vs[n - j - 1]`. -/
+def instantiateRev (e : Expr) (vs : List Expr) : Expr :=
+  if range e = 0 then e else replaceOff (instRevCb vs) e 0
+
+theorem lift_zero_eq (v : Expr) (k : Nat) : lift v 0 k = rename (· + k) v := by
+  rw [lift_eq]; exact rename_congr v (fun i => by rw [liftRen, ite_eq_right (Nat.not_lt_zero i)])
+
+theorem upN_inst_low {s k i : Nat} (vs : List Expr) (h : i < s + k) :
+    upN k (instSubst s vs) i = .bvar i := by
+  by_cases hk : i < k
+  · exact upN_lt k _ i hk
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hk)
+    have hj : j < s := Nat.lt_of_add_lt_add_left (n := k) (by rw [Nat.add_comm k s]; exact h)
+    rw [upN_add, instSubst, ite_eq_left hj]
+    show Expr.bvar (j + k) = _
+    rw [Nat.add_comm]
+
+theorem upN_inst_high {s k : Nat} (vs : List Expr) (r : Nat) :
+    upN k (instSubst s vs) (s + k + r) =
+      if r < vs.length then rename (· + k) (nth (.bvar 0) vs r) else .bvar (s + k + r - vs.length) := by
+  rw [show s + k + r = k + (s + r) by rw [Nat.add_comm s k, Nat.add_assoc], upN_add, instSubst,
+    ite_eq_right (Nat.not_lt_of_le (Nat.le_add_right s r)), Nat.add_sub_cancel_left]
+  split
+  · next hr => rw [scons_lt _ _ _ hr]
+  · next hr =>
+      have hr' := Nat.le_of_not_lt hr
+      rw [scons_ge _ _ _ hr']
+      obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le hr'
+      show Expr.bvar (vs.length + q - vs.length + s + k) = Expr.bvar (k + (s + (vs.length + q)) - vs.length)
+      have : k + (s + (vs.length + q)) = q + s + k + vs.length := by
+        simp only [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+      rw [this, Nat.add_sub_cancel, Nat.add_sub_cancel_left]
+
+theorem replaceOff_instCb (s : Nat) (vs : List Expr) :
+    ∀ e k, replaceOff (instCb s vs) e k = subst (upN k (instSubst s vs)) e := by
+  refine replaceOff_subst _ _ (fun _ _ => rfl) ?_ ?_
+  · intro m k r h
+    unfold instCb at h
+    split at h
+    · next hr => cases h; exact (subst_id_of_range (fun i hi => upN_inst_low vs (Nat.lt_of_lt_of_le hi hr))).symm
+    · split at h
+      · next i _ =>
+          split at h
+          · next hi =>
+              obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hi
+              show _ = upN k (instSubst s vs) (s + k + r)
+              rw [upN_inst_high]
+              split at h
+              · next hlt =>
+                  cases h
+                  have hr : r < vs.length := Nat.lt_of_add_lt_add_left hlt
+                  rw [ite_eq_left hr, Nat.add_sub_cancel_left, lift_zero_eq]
+              · next hlt =>
+                  cases h
+                  have hr : ¬ r < vs.length := fun hr => hlt (Nat.add_lt_add_left hr _)
+                  rw [ite_eq_right hr]
+          · cases h
+      · cases h
+  · intro i k h
+    unfold instCb at h
+    split at h
+    · cases h
+    · simp only at h
+      split at h
+      · split at h <;> cases h
+      · next hi => exact upN_inst_low vs (Nat.lt_of_not_le hi)
+
+/-- `instantiate` is the substitution `instSubst`, early exits included. -/
+theorem instantiate_eq (e : Expr) (s : Nat) (vs : List Expr) :
+    instantiate e s vs = subst (instSubst s vs) e := by
+  unfold instantiate
+  split
+  · next h =>
+      refine (subst_id_of_range (fun i hi => ?_)).symm
+      rcases h with h | h
+      · rw [instSubst, ite_eq_left (Nat.lt_of_lt_of_le hi h)]
+      · cases vs with
+        | nil =>
+            unfold instSubst; split
+            · rfl
+            · next h' => show Expr.bvar (i - s + s) = _; rw [Nat.sub_add_cancel (Nat.le_of_not_lt h')]
+        | cons => cases h
+  · exact replaceOff_instCb s vs e 0
+
+theorem instSubst_zero (vs : List Expr) (i : Nat) : instSubst 0 vs i = scons vs .bvar i := by
+  rw [instSubst, ite_eq_right (Nat.not_lt_zero i)]; rfl
+
+/-- At offset 0, `instantiate` is `scons vs` followed by the identity: the textbook substitution. -/
+theorem instantiate_zero (e : Expr) (vs : List Expr) :
+    instantiate e 0 vs = subst (scons vs .bvar) e := by
+  rw [instantiate_eq]; exact subst_congr e (instSubst_zero vs)
+
+theorem instRevCb_eq (vs : List Expr) : instRevCb vs = instCb 0 vs.reverse := by
+  funext m off
+  unfold instRevCb instCb
+  rw [Nat.zero_add, len_reverse]
+  split
+  · rfl
+  · cases m with
+    | bvar i =>
+        simp only
+        split
+        · next hi =>
+            split
+            · next hlt =>
+                have hj : i - off < vs.length :=
+                  Nat.sub_lt_left_of_lt_add hi hlt
+                rw [nth_reverse _ _ _ hj, Nat.sub_right_comm]
+            · rfl
+        · rfl
+    | _ => rfl
+
+/-- `instantiate_rev` is `instantiate` with the list reversed: the last element replaces `bvar 0`. -/
+theorem instantiateRev_eq (e : Expr) (vs : List Expr) :
+    instantiateRev e vs = subst (instSubst 0 vs.reverse) e := by
+  unfold instantiateRev
+  split
+  · next h => exact (subst_id_of_range (fun i hi => absurd (h ▸ hi) (Nat.not_lt_zero i))).symm
+  · rw [instRevCb_eq]; exact replaceOff_instCb 0 vs.reverse e 0
+
+theorem instantiateRev_eq_instantiate (e : Expr) (vs : List Expr) :
+    instantiateRev e vs = instantiate e 0 vs.reverse := by
+  rw [instantiateRev_eq, instantiate_eq]
+
+/-! ### `has_loose_bvar` (expr.cpp 389-409) -/
+
+/-- The `for_each` search of `has_loose_bvar(e, i)`: skip a subterm whose range is at most
+`i + offset`, succeed on `bvar (i + offset)`. -/
+def looseAt (i : Nat) : Expr → Nat → Bool
+  | .bvar j, off => if range (.bvar j) ≤ i + off then false else j == i + off
+  | .app f a, off => if range (.app f a) ≤ i + off then false else looseAt i f off || looseAt i a off
+  | .lam t b, off =>
+      if range (.lam t b) ≤ i + off then false else looseAt i t off || looseAt i b (off + 1)
+  | .pi t b, off =>
+      if range (.pi t b) ≤ i + off then false else looseAt i t off || looseAt i b (off + 1)
+  | .letE t v b, off =>
+      if range (.letE t v b) ≤ i + off then false
+      else looseAt i t off || looseAt i v off || looseAt i b (off + 1)
+  | .mdata e, off => if range (.mdata e) ≤ i + off then false else looseAt i e off
+  | .proj s n e, off => if range (.proj s n e) ≤ i + off then false else looseAt i e off
+  | _, _ => false
+
+/-- `has_loose_bvar(e, i)`. -/
+def hasLooseBVar (e : Expr) (i : Nat) : Bool := if range e = 0 then false else looseAt i e 0
+
+theorem looseAt_iff (i : Nat) : ∀ (e : Expr) (off : Nat), looseAt i e off = true ↔ LooseIn (i + off) (ofExpr e) := by
+  intro e
+  induction e with
+  | bvar j =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · constructor
+        · intro h; rw [Nat.eq_of_beq_eq_true h]; exact .bvar _
+        · intro h; cases h; exact Nat.beq_refl _
+  | fvar | sort | const | lit => intro off; exact ⟨(fun h => nomatch h), fun h => nomatch h⟩
+  | app f a ihf iha =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [Bool.or_eq_true, ihf, iha]
+        constructor
+        · rintro (h | h)
+          · exact .appF h
+          · exact .appA h
+        · intro h; cases h
+          · exact Or.inl ‹_›
+          · exact Or.inr ‹_›
+  | lam t b iht ihb =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [Bool.or_eq_true, iht, ihb]
+        constructor
+        · rintro (h | h)
+          · exact .lamT h
+          · exact .lamB h
+        · intro h; cases h
+          · exact Or.inl ‹_›
+          · exact Or.inr ‹_›
+  | pi t b iht ihb =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [Bool.or_eq_true, iht, ihb]
+        constructor
+        · rintro (h | h)
+          · exact .piT h
+          · exact .piB h
+        · intro h; cases h
+          · exact Or.inl ‹_›
+          · exact Or.inr ‹_›
+  | letE t v b iht ihv ihb =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [Bool.or_eq_true, Bool.or_eq_true, iht, ihv, ihb]
+        constructor
+        · rintro ((h | h) | h)
+          · exact .letT h
+          · exact .letV h
+          · exact .letB h
+        · intro h; cases h
+          · exact Or.inl (Or.inl ‹_›)
+          · exact Or.inl (Or.inr ‹_›)
+          · exact Or.inr ‹_›
+  | mdata e ih =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [ih]
+        exact ⟨fun h => .mdata h, fun h => by cases h; assumption⟩
+  | proj s n e ih =>
+      intro off
+      unfold looseAt
+      split
+      · next hr => exact ⟨(fun h => nomatch h), fun h => absurd (looseIn_range h) (Nat.not_lt_of_le hr)⟩
+      · rw [ih]
+        exact ⟨fun h => .proj h, fun h => by cases h; assumption⟩
+
+/-- `has_loose_bvar(e, i)` holds exactly when bound variable `i` occurs loose in `e`. -/
+theorem hasLooseBVar_iff (e : Expr) (i : Nat) : hasLooseBVar e i = true ↔ LooseIn i (ofExpr e) := by
+  unfold hasLooseBVar
+  split
+  · next h => exact ⟨(fun h => nomatch h), fun hl => absurd (h ▸ looseIn_range hl) (Nat.not_lt_zero i)⟩
+  · exact looseAt_iff i e 0
+
+/-! ### `abstract` (abstract.cpp 14-32) -/
+
+/-- The search loop of `abstract`: `i` counts down from `n`; the first match from the end wins. -/
+def absLoop (ps : List Nat) (x off : Nat) : Nat → Option Expr
+  | 0 => none
+  | i + 1 => if nth 0 ps i = x then some (.bvar (off + ps.length - i - 1)) else absLoop ps x off i
+
+/-- The callback of `abstract(e, n, subst)` (abstract.cpp 18-31); `ps` are the free variables'
+names. -/
+def abstractCb (ps : List Nat) (m : Expr) (off : Nat) : Option Expr :=
+  if !hasFVar m then some m
+  else match m with
+    | .fvar x => absLoop ps x off ps.length
+    | _ => none
+
+/-- `abstract(e, n, subst)`: free variable `ps[i]` becomes bound variable `n - 1 - i`. -/
+def abstract (e : Expr) (ps : List Nat) : Expr :=
+  if !hasFVar e then e else replaceOff (abstractCb ps) e 0
+
+/-- `abstract` without its early exits, at offset `k`. -/
+def abstractAt (ps : List Nat) : Expr → Nat → Expr
+  | .fvar x, k => (absLoop ps x k ps.length).getD (.fvar x)
+  | .app f a, k => .app (abstractAt ps f k) (abstractAt ps a k)
+  | .lam t b, k => .lam (abstractAt ps t k) (abstractAt ps b (k + 1))
+  | .pi t b, k => .pi (abstractAt ps t k) (abstractAt ps b (k + 1))
+  | .letE t v b, k => .letE (abstractAt ps t k) (abstractAt ps v k) (abstractAt ps b (k + 1))
+  | .mdata e, k => .mdata (abstractAt ps e k)
+  | .proj s i e, k => .proj s i (abstractAt ps e k)
+  | e, _ => e
+
+theorem abstractAt_noFVar (ps : List Nat) : ∀ (e : Expr) (k : Nat), hasFVar e = false → abstractAt ps e k = e := by
+  intro e
+  induction e with
+  | fvar x => intro k h; exact absurd h (by simp [hasFVar, anyFVar])
+  | bvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha =>
+      intro k h
+      simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h
+      simp only [abstractAt, ihf k h.1, iha k h.2]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro k h
+      simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h
+      simp only [abstractAt, iht k h.1, ihb (k + 1) h.2]
+  | letE t v b iht ihv ihb =>
+      intro k h
+      simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h
+      simp only [abstractAt, iht k h.1.1, ihv k h.1.2, ihb (k + 1) h.2]
+  | mdata e ih | proj _ _ e ih =>
+      intro k h
+      simp only [hasFVar, anyFVar] at h
+      simp only [abstractAt, ih k h]
+
+/-- `abstract` is `abstractAt` at offset 0, early exits included. -/
+theorem abstract_eq (e : Expr) (ps : List Nat) : abstract e ps = abstractAt ps e 0 := by
+  unfold abstract
+  split
+  · next h => exact (abstractAt_noFVar ps e 0 (by simpa using h)).symm
+  · refine replaceOff_eq _ (abstractAt ps) (fun _ _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+      (fun _ _ _ _ => rfl) (fun _ _ => rfl) (fun _ _ _ _ => rfl) ?_ ?_ e 0
+    · intro m k r h
+      unfold abstractCb at h
+      split at h
+      · next hf => cases h; exact (abstractAt_noFVar ps m k (by simpa using hf)).symm
+      · split at h
+        · next x _ => simp only [abstractAt, h, Option.getD]
+        · cases h
+    · intro m k ha h
+      cases m with
+      | fvar x =>
+          unfold abstractCb at h
+          split at h
+          · cases h
+          · simp only at h; simp only [abstractAt, h, Option.getD]
+      | bvar | sort | const | lit => rfl
+      | _ => simp [isAtom] at ha
+
+theorem absLoop_some {ps : List Nat} {x off : Nat} : ∀ {i : Nat} {r : Expr}, absLoop ps x off i = some r →
+    ∃ i', i' < i ∧ nth 0 ps i' = x ∧ r = .bvar (off + ps.length - i' - 1)
+  | 0, _, h => nomatch h
+  | i + 1, r, h => by
+      unfold absLoop at h
+      split at h
+      · next hx => cases h; exact ⟨i, Nat.lt_succ_self i, hx, rfl⟩
+      · obtain ⟨i', hi', hx, hr⟩ := absLoop_some h
+        exact ⟨i', Nat.lt_succ_of_lt hi', hx, hr⟩
+
+theorem absLoop_none {ps : List Nat} {x off : Nat} : ∀ {i : Nat}, (∀ i', i' < i → nth 0 ps i' ≠ x) →
+    absLoop ps x off i = none
+  | 0, _ => rfl
+  | i + 1, h => by
+      unfold absLoop
+      rw [ite_eq_right (h i (Nat.lt_succ_self i))]
+      exact absLoop_none (fun i' hi' => h i' (Nat.lt_succ_of_lt hi'))
+
+theorem absLoop_inj {ps : List Nat} {x off i' : Nat}
+    (hinj : ∀ a b, a < ps.length → b < ps.length → nth 0 ps a = nth 0 ps b → a = b)
+    (hx : nth 0 ps i' = x) : ∀ {i : Nat}, i' < i → i ≤ ps.length →
+    absLoop ps x off i = some (.bvar (off + ps.length - i' - 1))
+  | 0, h, _ => absurd h (Nat.not_lt_zero _)
+  | i + 1, h, hn => by
+      unfold absLoop
+      split
+      · next he =>
+          rw [hinj i i' (Nat.lt_of_succ_le hn) (Nat.lt_of_lt_of_le h hn) (he.trans hx.symm)]
+      · next he =>
+          have hne : i' ≠ i := fun e => he (e ▸ hx)
+          exact absLoop_inj hinj hx (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ h) hne)
+            (Nat.le_of_succ_le hn)
+
 end Formalization.Kernel.DeBruijn
