@@ -758,4 +758,149 @@ theorem fns_mono (C : Cfg) {n m : Nat} (h : n ≤ m) : (fns C n).Le (fns C m) :=
   | refl => exact Fns.Le.refl _
   | step _ ih => exact ih.trans (fns_le_succ C _)
 
+/-! ## The option-monad mirrors are RecReduce's and NatLit's -/
+
+theorem toCnstrWhenKM_pure (C : Cfg) (w : Expr → Expr) (rv : RecVal) (e : Expr) :
+    toCnstrWhenKM C (fun x => some (w x)) rv e = some (toCnstrWhenK C.E (ora C w) rv e) := rfl
+
+theorem kStepM_pure (C : Cfg) (w : Expr → Expr) (rv : RecVal) (m : Expr) :
+    kStepM C (fun x => some (w x)) rv m = some (kStep C.E (ora C w) rv m) := by
+  unfold kStepM kStep
+  cases hk : rv.k
+  · simp only [hk, Bool.false_eq_true, ite_false]
+  · simp only [hk, ite_true]; rfl
+
+theorem toCnstrWhenStructureM_pure (C : Cfg) (w : Expr → Expr) (I : Name) (e : Expr) :
+    toCnstrWhenStructureM C (fun x => some (w x)) I e =
+      some (toCnstrWhenStructure C.E (ora C w) I e) := by
+  unfold toCnstrWhenStructureM toCnstrWhenStructure
+  cases hc : (!C.E.nonRecStruct I || isConstructorApp C.E e)
+  · simp only [hc, Bool.false_eq_true, ite_false]; rfl
+  · simp only [hc, ite_true]
+
+theorem prepMajorM_pure (C : Cfg) (w : Expr → Expr) (rv : RecVal) (m : Expr) :
+    prepMajorM C (fun x => some (w x)) rv m = some (prepMajor C.E (ora C w) rv m) := by
+  unfold prepMajorM
+  rw [kStepM_pure]
+  show afterWhnfM C (fun x => some (w x)) rv (w (kStep C.E (ora C w) rv m)) =
+    some (match w (kStep C.E (ora C w) rv m) with
+      | .lit v => natLitToConstructor v
+      | x => toCnstrWhenStructure C.E (ora C w) rv.majorInduct x)
+  generalize w (kStep C.E (ora C w) rv m) = x
+  cases x <;> first | rfl | exact toCnstrWhenStructureM_pure C w _ _
+
+theorem reduceRecM_pure (C : Cfg) (w : Expr → Expr) (e : Expr) :
+    reduceRecM C (fun x => some (w x)) e = some (reduceRec C.E (ora C w) e) := by
+  unfold reduceRecM reduceRec
+  cases getAppFn e with
+  | const n ls =>
+    dsimp only
+    cases C.E.recursor n with
+    | none => rfl
+    | some rv =>
+      dsimp only
+      cases nth? (getAppArgs e) rv.majorIdx with
+      | none => rfl
+      | some m =>
+        dsimp only
+        rw [prepMajorM_pure]
+        dsimp only
+        cases getRecRuleFor rv (prepMajor C.E (ora C w) rv m) with
+        | none => rfl
+        | some rule =>
+          dsimp only
+          split
+          · rfl
+          · split <;> rfl
+  | _ => rfl
+
+/-- `reduce_nat` reads its `whnf` only at its two arguments. -/
+theorem reduceNat2_congr (k : Nat) (G : Gmp) (wb M : Nat) {w₁ w₂ : Expr → Expr} {g a b : Expr}
+    (ha : w₁ a = w₂ a) (hb : w₁ b = w₂ b) :
+    NatLit.reduceNat2 k G wb M w₁ g a b = NatLit.reduceNat2 k G wb M w₂ g a b := by
+  simp only [NatLit.reduceNat2, NatLit.reduceBin, NatLit.reducePow, NatLit.reduceShiftLeft,
+    NatLit.reduceShiftr, NatLit.reducePred, ha, hb]
+
+theorem reduceNat_app2 (k : Nat) (G : Gmp) (wb M : Nat) (w : Expr → Expr) {g a b : Expr}
+    (hne : ∀ f x, g = .app f x → False) :
+    reduceNat k G wb M w (.app (.app g a) b) = NatLit.reduceNat2 k G wb M w g a b := by
+  cases g with
+  | app f x => exact absurd rfl (hne f x)
+  | _ => rfl
+
+theorem reduceNat_app1 (k : Nat) (G : Gmp) (wb M : Nat) (w : Expr → Expr) {f a : Expr}
+    (hne : ∀ g x, f = .app g x → False) :
+    reduceNat k G wb M w (.app f a) =
+      if isConstNamed f natSuccN then NatLit.reduceSucc k G wb M w a else .none := by
+  cases f with
+  | app g x => exact absurd rfl (hne g x)
+  | _ => rfl
+
+theorem reduceNat_not_app (k : Nat) (G : Gmp) (wb M : Nat) (w : Expr → Expr) {e : Expr}
+    (hne : ∀ f a, e = .app f a → False) : reduceNat k G wb M w e = .none := by
+  cases e with
+  | app f a => exact absurd rfl (hne f a)
+  | _ => rfl
+
+theorem isConstNamed_self (n : Name) : isConstNamed (.const n []) n = true := by
+  simp [isConstNamed]
+
+theorem reduceNatM_pure (C : Cfg) (w : Expr → Expr) (e : Expr) :
+    reduceNatM C (fun x => some (w x)) e = some (reduceNat C.k C.G C.wb C.M w e) := by
+  unfold reduceNatM
+  split
+  · rfl
+  · rename_i g a b hne
+    rw [reduceNat_app2 _ _ _ _ _ hne]
+    cases hc : natOps.any (fun n => isConstNamed g n)
+    · dsimp only
+      rw [NatLit.reduceNat2_head]
+      intro n hn hg
+      subst hg
+      have := List.any_eq_false.1 hc n hn
+      rw [isConstNamed_self] at this
+      exact this rfl
+    · dsimp only
+      cases hl : litExt (w a)
+      · dsimp only
+        rw [NatLit.reduceNat2_none (Or.inl hl)]
+      · dsimp only
+        rw [reduceNat_app2 _ _ _ _ _ hne]
+        refine congrArg some (reduceNat2_congr _ _ _ _ (by simp) ?_)
+        by_cases hab : b = a
+        · subst hab; simp
+        · simp [hab]
+  · rename_i f a _ hne
+    rw [reduceNat_app1 _ _ _ _ _ hne]
+    cases hc : isConstNamed f natSuccN
+    · rfl
+    · dsimp only
+      rw [reduceNat_app1 _ _ _ _ _ hne, hc]
+      rfl
+  · rename_i hne
+    rw [reduceNat_not_app _ _ _ _ _ hne]
+
+/-- `w` with the answers of `W`, and the identity where `W` aborts. -/
+def total (W : Expr → Option Expr) (x : Expr) : Expr := (W x).getD x
+
+theorem ext_total (W : Expr → Option Expr) : Ext W (fun x => some (total W x)) := by
+  intro a b h
+  simp only [total, h, Option.getD_some]
+
+/-- Whenever the option-monad mirror of `inductive_reduce_rec` answers, it answers what
+RecReduce's `reduceRec` does on the values its `whnf` returned. -/
+theorem reduceRecM_sound {C : Cfg} {W : Expr → Option Expr} {e : Expr} {o : Option Expr}
+    (h : reduceRecM C W e = some o) : o = reduceRec C.E (ora C (total W)) e := by
+  have := reduceRecM_mono (ext_total W) h
+  rw [reduceRecM_pure] at this
+  exact (Option.some.inj this).symm
+
+/-- Whenever the option-monad mirror of `reduce_nat` answers, it answers what NatLit's
+`reduceNat` does on the values its `whnf` returned. -/
+theorem reduceNatM_sound {C : Cfg} {W : Expr → Option Expr} {e : Expr} {o : Out}
+    (h : reduceNatM C W e = some o) : o = reduceNat C.k C.G C.wb C.M (total W) e := by
+  have := reduceNatM_mono (ext_total W) h
+  rw [reduceNatM_pure] at this
+  exact (Option.some.inj this).symm
+
 end Formalization.Kernel.Whnf
