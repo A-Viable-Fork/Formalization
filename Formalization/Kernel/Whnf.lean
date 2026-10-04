@@ -1,0 +1,479 @@
+/-
+Weak head normalization, on a mirror of `whnf_core`, `whnf`, delta unfolding and quotient
+reduction (src/kernel/type_checker.cpp, quot.h, declaration.h, instantiate.cpp at 470d5ce).
+
+What is mirrored, case for case:
+
+* `whnf_core(e, cheap_rec, cheap_proj)` (type_checker.cpp 468-551): the easy cases (bound
+  variable, sort, constant, lambda, pi, literal returned as they are; metadata stripped; a free
+  variable returned unless the local context gives it a value), then the work: `whnf_fvar`
+  (zeta of a `let` variable, 409-417), projection through `reduce_proj` and `reduce_proj_core`
+  (419-454: `to_proj_idx`, `whnf_core` of the structure when `cheap_proj`, `whnf` otherwise, the
+  constructor's inductive compared with the projection's structure name, field
+  `nparams + idx`), application (the head through `whnf_core`; beta over as many leading
+  lambdas as there are arguments, through `instantiate` and `mk_rev_app`; `reduce_recursor` when
+  the head did not change; otherwise the new head re-applied), and `let` (zeta through
+  `instantiate`).
+* `reduce_recursor` (393-407): `quot_reduce_rec` when the environment has `Quot` (always with
+  the full `whnf`), then `inductive_reduce_rec` (RecReduce.lean) with `whnf_core` as its `whnf`
+  when `cheap_rec`, the full `whnf` otherwise.
+* `quot_reduce_rec` (quot.h 39-68): `Quot.lift` with the `Quot.mk` premise at position 5 and the
+  function at 3, `Quot.ind` at 4 and 3; the premise through `whnf`; `Quot.mk` with exactly three
+  arguments; the function applied to `Quot.mk`'s last argument and to the arguments after the
+  premise.
+* `is_delta`, `unfold_definition_core`, `unfold_definition` (553-602), `constant_info::has_value`
+  (declaration.h 466-468: theorems and definitions, never opaque, axioms or the rest),
+  `instantiate_value_lparams` (instantiate.cpp 256-264) over RecReduce's `instLParams`.
+* `whnf(e)` (706-742): the easy cases, then the loop of `whnf_core`, `reduce_nat`
+  (NatLit.lean) and `unfold_definition`.
+* The caches: `m_whnf_core` is keyed on the term alone and filled only by calls with both cheap
+  flags false, but read by every call (488-493, 547-549); `m_whnf` and `m_unfold` are keyed on
+  the term.
+
+Interface. The environment, the local context and the type checker's other judgments are
+fields of `Cfg`, unconstrained: `find` (constant kinds, universe parameters, values, a
+constructor's inductive and parameter count), RecReduce's `Env` for recursors, `quotInit`,
+`letVal` (the value of a `let` free variable), `infer`, `isDefEq`, `isProp`, the GMP model and
+size limit of NatLit.lean, and `inst`, the kernel's `instantiate(e, n, s)`.
+
+Assumed of `inst` (the de Bruijn calculus is TB-K-DEFEQ's other open item, mirrored elsewhere):
+nothing. `inst b [s₀, …, sₙ₋₁]` stands for `instantiate(b, n, s)`, which replaces loose bound
+variable `i < n` by `sᵢ` and lowers the rest by `n`; every theorem here holds for every `inst`,
+and states the beta and zeta results in terms of it. So beta and zeta are proved to call
+`instantiate` on exactly the right body and arguments, in the right order; that `instantiate`
+substitutes correctly is not claimed.
+
+Fuel. The C++ recursion is unbounded (it throws on deep recursion or interruption). Here
+`whnf_core`, `whnf` and the loop are one family indexed by fuel (`fns C n`): every recursive call
+at fuel `n + 1` goes to fuel `n`, and fuel `0` aborts. `none` is an abort: fuel, a kernel
+exception from `reduce_nat`'s guards, or `env().get` of an unknown constructor name. An abort
+inside an inner call (the `whnf` of a projected structure or a recursor's major premise) aborts
+the whole call, as an exception does in the C++. The family is monotone in fuel (`fns_mono`):
+more fuel never changes an answer.
+
+Modelling choices.
+* Terms are Expr.lean's: no metavariables, no string literals (so `string_lit_to_constructor` in
+  `reduce_proj_core` is not mirrored), no binder names. `expr ==` is structural equality.
+* The caches are left out of the mirror, and treated separately (`cachedCore_cases`,
+  `unfoldCache_eq`). `m_diag` (diagnostics) and `check_system` do not change results.
+* `to_proj_idx` succeeds exactly on indices at most `UINT_MAX`.
+* `inductive_reduce_rec` is re-mirrored in the option monad (`reduceRecM`), so that an abort in
+  its `whnf` propagates; with a `whnf` that never aborts it is RecReduce's `reduceRec`
+  (`reduceRecM_pure`), and whenever it answers, its answer is `reduceRec`'s on the values the
+  `whnf` returned (`reduceRecM_sound`). `reduce_nat` likewise (`reduceNatM_pure`,
+  `reduceNatM_sound`).
+
+What is proved.
+* (a) The rules, exactly (`core_mdata`, `core_let`, `core_fvar_let`, `core_proj`, `core_beta`,
+  `core_iota`, `core_head`): metadata is stripped, `let` substitutes its value through `inst`,
+  a projection takes argument `nparams + idx` of a constructor application of the projection's
+  own structure (`reduceProjCore_eq_some_iff`, `reduceProjCore_ctorApp`), beta instantiates the
+  body under the maximal run of lambdas with the matching arguments in reverse and re-applies
+  the rest (`beta_lams`). Every answer of `whnf_core` is reached from its input by a chain of
+  these rules (`core_steps`).
+* (b) Delta unfolds exactly the definitions and theorems whose universe level count matches,
+  never an opaque constant, an axiom, an inductive type, a constructor, a recursor or a quotient
+  constant, whatever the reducibility hints (`unfold_eq_some_iff`, `unfold_kind`,
+  `unfold_opaque`, `unfold_hints`), and the value is instantiated at the constant's levels
+  (`instantiateValue_eq`).
+* (c) When `whnf_core` answers, no core rule applies to the answer (`core_nf`); when `whnf`
+  answers, moreover neither `reduce_nat` nor delta applies (`whnf_nf`), given that `Bool.true`
+  and `Bool.false` are not definitions.
+* (d) Quotient reduction fires exactly on `Quot.lift` (premise 5, function 3) and `Quot.ind`
+  (premise 4, function 3) whose premise reduces to `Quot.mk` with three arguments
+  (`quotReduce_eq_some_iff`), and only when the environment has `Quot` (`reduceRecursor_quot`).
+* Caches: a cached cheap `whnf_core` answers either the cheap or the full result
+  (`cachedCore_cases`), and the two differ (`cheap_ne_full`).
+* Non-degeneracy: a projection reading field `idx` without the parameters, a delta that unfolds
+  opaque constants, and quotient reduction with `Quot.lift`'s premise at 4 are each refuted on a
+  concrete term.
+
+Crux record (CONTRACT.md). Hard step: (c), that an answer is normal, because the C++ decides
+normality through inner calls (`whnf_core` of the head, `reduce_proj`, `reduce_recursor`,
+`reduce_nat`) made at other recursion depths than the answer. Disposition: proved, through fuel
+monotonicity (`fns_mono`): every inner verdict the C++ reached on the way persists at the
+answer's fuel. The meaning of the rules (that beta and zeta substitute correctly, that a
+recursor's rules are sound) is pre-empted by choice of object: `instantiate` is a parameter and
+recursor rules are data (TB-K-RECREDUCE).
+-/
+import Formalization.Kernel.Expr
+import Formalization.Kernel.LevelInst
+import Formalization.Kernel.NatLit
+import Formalization.Kernel.RecReduce
+
+namespace Formalization.Kernel.Whnf
+
+open Formalization.Kernel.Level (Level)
+open Formalization.Kernel.Expr (Expr Name)
+open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN getAppFn_mkAppN getAppArgs_mkAppN
+  mkAppN_append mkAppN_getApp)
+open Formalization.Kernel.LevelInst (hasParam instantiateK instT)
+open Formalization.Kernel.NatLit (Gmp Out reduceNat litExt isConstNamed natOps natSuccN boolExpr
+  natLitToConstructor uintMax)
+open Formalization.Kernel.RecReduce (RecVal RecRule Env Oracles reduceRec instLParams hasParamUniv
+  nth? getRecRuleFor isConstructorApp mkNullaryCnstr toCnstrWhenK kStep expandEtaStruct
+  toCnstrWhenStructure prepMajor fieldsOf appendExtras)
+
+/-! ## The environment -/
+
+/-- `reducibility_hints`. -/
+inductive Hints where
+  | opaque
+  | abbrev
+  | regular (h : Nat)
+
+/-- The kinds of `constant_info`, with the data `whnf` reads. -/
+inductive Kind where
+  | defn (value : Expr) (hints : Hints)
+  | thm (value : Expr)
+  | opaq (value : Expr)
+  | axiom
+  | induct
+  | ctor (induct : Name) (nparams : Nat)
+  | recursor
+  | quot
+
+/-- `constant_info`: universe parameters and kind. -/
+structure ConstInfo where
+  lparams : List Nat
+  kind : Kind
+
+/-- `constant_info::has_value()` (declaration.h 466-468, `allow_opaque = false`). -/
+def Kind.hasValue : Kind → Bool
+  | .defn _ _ => true
+  | .thm _ => true
+  | _ => false
+
+/-- `constant_info::get_value()`: the value of a definition or theorem. -/
+def Kind.value? : Kind → Option Expr
+  | .defn v _ => some v
+  | .thm v => some v
+  | _ => none
+
+/-- Everything `whnf` reads and does not compute itself. -/
+structure Cfg where
+  /-- `env().find(n)`. -/
+  find : Name → Option ConstInfo
+  /-- What `inductive_reduce_rec` reads from the environment (RecReduce.lean). -/
+  E : Env
+  /-- `env().is_quot_initialized()`. -/
+  quotInit : Bool
+  /-- The value of a `let` free variable in the local context (`is_let_fvar`, `whnf_fvar`). -/
+  letVal : Nat → Option Expr
+  /-- `instantiate(e, n, s)` with `s` as a list: loose bound variable `i < n` becomes `s[i]`. -/
+  inst : Expr → List Expr → Expr
+  /-- `infer_type`. -/
+  infer : Expr → Expr
+  /-- `is_def_eq`. -/
+  isDefEq : Expr → Expr → Bool
+  /-- `is_prop`. -/
+  isProp : Expr → Bool
+  /-- The word size, GMP model, bytes per word and size limit of NatLit.lean. -/
+  k : Nat
+  G : Gmp
+  wb : Nat
+  M : Nat
+
+/-! ## Delta -/
+
+/-- `is_delta(e)`: the head is a constant with a value whose level count matches. -/
+def isDelta (C : Cfg) (e : Expr) : Option ConstInfo :=
+  match getAppFn e with
+  | .const n ls =>
+    match C.find n with
+    | some ci => if ci.kind.hasValue && ls.length == ci.lparams.length then some ci else none
+    | none => none
+  | _ => none
+
+/-- `instantiate_value_lparams(info, ls)` (instantiate.cpp 256-264), past its two panics, which
+`is_delta` makes unreachable: the value itself when there are no levels or the value mentions no
+universe parameter, else `instantiate_lparams`. -/
+def instantiateValue (ci : ConstInfo) (ls : List Level) : Expr :=
+  match ci.kind.value? with
+  | some v => if ls.isEmpty || !hasParamUniv v then v else instLParams ci.lparams ls v
+  | none => .const [] []
+
+/-- `unfold_definition_core(e)`: a constant passing `is_delta`, replaced by its instantiated
+value. -/
+def unfoldCore (C : Cfg) (e : Expr) : Option Expr :=
+  match e with
+  | .const _ ls =>
+    match isDelta C e with
+    | some ci => some (instantiateValue ci ls)
+    | none => none
+  | _ => none
+
+/-- `unfold_definition(e)`: the head unfolded, the arguments re-applied. -/
+def unfoldDefinition (C : Cfg) (e : Expr) : Option Expr :=
+  match e with
+  | .app _ _ => (unfoldCore C (getAppFn e)).map (fun f => mkAppN f (getAppArgs e))
+  | _ => unfoldCore C e
+
+/-! ## Projections -/
+
+/-- `to_proj_idx`: a small `nat` fitting in `unsigned`. -/
+def toProjIdx (i : Nat) : Bool := decide (i ≤ uintMax)
+
+/-- `reduce_proj_core(c, sname, idx)` on the reduced structure `c`. `none` is the exception of
+`env().get` on an unknown name; `some none` is `none_expr()`. -/
+def reduceProjCore (C : Cfg) (c : Expr) (s : Name) (i : Nat) : Option (Option Expr) :=
+  match getAppFn c with
+  | .const n _ =>
+    match C.find n with
+    | none => none
+    | some ci =>
+      match ci.kind with
+      | .ctor I np => if I = s then some (nth? (getAppArgs c) (np + i)) else some none
+      | _ => some none
+  | _ => some none
+
+/-! ## Quotients -/
+
+def quotLiftN : Name := ["Quot", "lift"]
+def quotIndN : Name := ["Quot", "ind"]
+def quotMkN : Name := ["Quot", "mk"]
+
+/-- `mk_pos` and `arg_pos` of `quot_reduce_rec`. -/
+def quotPos (n : Name) : Option (Nat × Nat) :=
+  if n = quotLiftN then some (5, 3) else if n = quotIndN then some (4, 3) else none
+
+/-- `app_arg`. -/
+def appArg : Expr → Expr
+  | .app _ a => a
+  | e => e
+
+/-- `is_constant(get_app_fn(mk)) && const_name == Quot.mk && get_app_num_args(mk) == 3`. -/
+def isQuotMk (mk : Expr) : Bool :=
+  match getAppFn mk with
+  | .const n _ => decide (n = quotMkN) && (getAppArgs mk).length == 3
+  | _ => false
+
+/-- `quot_reduce_rec(e, whnf)` (quot.h 39-68). -/
+def quotReduce (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) :=
+  match getAppFn e with
+  | .const n _ =>
+    match quotPos n with
+    | none => some none
+    | some (mkPos, argPos) =>
+      match nth? (getAppArgs e) mkPos with
+      | none => some none
+      | some a =>
+        match W a with
+        | none => none
+        | some mk =>
+          if isQuotMk mk then
+            match nth? (getAppArgs e) argPos with
+            | some f => some (some (mkAppN (.app f (appArg mk)) ((getAppArgs e).drop (mkPos + 1))))
+            | none => some none
+          else some none
+  | _ => some none
+
+/-! ## `inductive_reduce_rec` in the option monad -/
+
+/-- The oracles `inductive_reduce_rec` receives, with a `whnf` that cannot abort. -/
+def ora (C : Cfg) (w : Expr → Expr) : Oracles := ⟨w, C.infer, C.isDefEq, C.isProp⟩
+
+/-- `to_cnstr_when_K`, its `whnf` in the option monad. -/
+def toCnstrWhenKM (C : Cfg) (W : Expr → Option Expr) (rv : RecVal) (e : Expr) : Option Expr :=
+  match W (C.infer e) with
+  | none => none
+  | some T =>
+    some (match getAppFn T with
+      | .const I _ =>
+        if I = rv.majorInduct then
+          match mkNullaryCnstr C.E T rv.nparams with
+          | some c => if C.isDefEq T (C.infer c) then c else e
+          | none => e
+        else e
+      | _ => e)
+
+def kStepM (C : Cfg) (W : Expr → Option Expr) (rv : RecVal) (m : Expr) : Option Expr :=
+  if rv.k then toCnstrWhenKM C W rv m else some m
+
+/-- `to_cnstr_when_structure`, its `whnf` in the option monad. -/
+def toCnstrWhenStructureM (C : Cfg) (W : Expr → Option Expr) (I : Name) (e : Expr) :
+    Option Expr :=
+  if !C.E.nonRecStruct I || isConstructorApp C.E e then some e
+  else
+    match W (C.infer e) with
+    | none => none
+    | some T =>
+      some (match getAppFn T with
+        | .const n _ => if n = I then (if C.isProp T then e else expandEtaStruct C.E T e) else e
+        | _ => e)
+
+def prepMajorM (C : Cfg) (W : Expr → Option Expr) (rv : RecVal) (m : Expr) : Option Expr :=
+  match kStepM C W rv m with
+  | none => none
+  | some m₁ =>
+    match W m₁ with
+    | none => none
+    | some (.lit v) => some (natLitToConstructor v)
+    | some w => toCnstrWhenStructureM C W rv.majorInduct w
+
+/-- `inductive_reduce_rec` with an abortable `whnf`. -/
+def reduceRecM (C : Cfg) (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) :=
+  match getAppFn e with
+  | .const n ls =>
+    match C.E.recursor n with
+    | none => some none
+    | some rv =>
+      match nth? (getAppArgs e) rv.majorIdx with
+      | none => some none
+      | some m =>
+        match prepMajorM C W rv m with
+        | none => none
+        | some M =>
+          match getRecRuleFor rv M with
+          | none => some none
+          | some rule =>
+            if (getAppArgs M).length < rule.nfields then some none
+            else if ls.length = rv.lparams.length then
+              some (some (appendExtras rv (getAppArgs e)
+                (mkAppN (mkAppN (instLParams rv.lparams ls rule.rhs)
+                    ((getAppArgs e).take (rv.nparams + rv.nmotives + rv.nminors)))
+                  (fieldsOf rule.nfields (getAppArgs M)))))
+            else some none
+  | _ => some none
+
+/-! ## `reduce_nat` in the option monad -/
+
+/-- `reduce_nat(e)` with an abortable `whnf`: the first argument through `whnf`, the second only
+if the first is a literal, as `reduce_bin_nat_op`, `reduce_pow`, `reduce_shiftLeft` and
+`reduce_bin_nat_pred` do. -/
+def reduceNatM (C : Cfg) (W : Expr → Option Expr) : Expr → Option Out
+  | .app (.app (.app _ _) _) _ => some .none
+  | .app (.app g a) b =>
+    if natOps.any (fun n => isConstNamed g n) then
+      match W a with
+      | none => none
+      | some wa =>
+        match litExt wa with
+        | none => some .none
+        | some _ =>
+          match W b with
+          | none => none
+          | some wb' =>
+            some (reduceNat C.k C.G C.wb C.M (fun x => if x = a then wa else wb') (.app (.app g a) b))
+    else some .none
+  | .app f a =>
+    if isConstNamed f natSuccN then
+      match W a with
+      | none => none
+      | some wa => some (reduceNat C.k C.G C.wb C.M (fun _ => wa) (.app f a))
+    else some .none
+  | _ => some .none
+
+/-! ## `whnf_core`, `whnf` and the loop -/
+
+/-- One level of the mutually recursive family: `core cr cp` is `whnf_core(·, cr, cp)`, `whnf`
+is `whnf`, `loop` is the `while` loop of `whnf` from a given term. -/
+structure Fns where
+  core : Bool → Bool → Expr → Option Expr
+  whnf : Expr → Option Expr
+  loop : Expr → Option Expr
+
+/-- `reduce_proj(e, cheap_rec, cheap_proj)`. -/
+def reduceProj (C : Cfg) (F : Fns) (cr cp : Bool) (s : Name) (i : Nat) (c : Expr) :
+    Option (Option Expr) :=
+  if toProjIdx i then
+    match (if cp then F.core cr cp c else F.whnf c) with
+    | none => none
+    | some c' => reduceProjCore C c' s i
+  else some none
+
+/-- `reduce_recursor(e, cheap_rec, cheap_proj)`. -/
+def reduceRecursor (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option (Option Expr) :=
+  match (if C.quotInit then quotReduce F.whnf e else some none) with
+  | none => none
+  | some (some r) => some (some r)
+  | some none => reduceRecM C (if cr then F.core cr cp else F.whnf) e
+
+/-- The lambdas beta consumes: starting at the head lambda, step under a further lambda while
+fewer than all `k + 1` arguments are used; the count and the body below. -/
+def peel : Nat → Expr → Nat × Expr
+  | k + 1, .lam _ (.lam t b) => ((peel k (.lam t b)).1 + 1, (peel k (.lam t b)).2)
+  | _, .lam _ b => (1, b)
+  | _, e => (0, e)
+
+/-- The beta step of `whnf_core` on the head lambda `f` and the arguments `args`, in
+application order: `mk_rev_app(instantiate(body, m, …), num_args - m, args)`. -/
+def beta (C : Cfg) (f : Expr) (args : List Expr) : Expr :=
+  mkAppN (C.inst (peel (args.length - 1) f).2 ((args.take (peel (args.length - 1) f).1).reverse))
+    (args.drop (peel (args.length - 1) f).1)
+
+def isLam : Expr → Bool
+  | .lam _ _ => true
+  | _ => false
+
+/-- The application case of `whnf_core`, after the head `f0` went to `f`. -/
+def coreApp (C : Cfg) (F : Fns) (cr cp : Bool) (e f : Expr) : Option Expr :=
+  if isLam f then F.core cr cp (beta C f (getAppArgs e))
+  else if f = getAppFn e then
+    match reduceRecursor C F cr cp e with
+    | none => none
+    | some none => some e
+    | some (some r) => F.core cr cp r
+  else F.core cr cp (mkAppN f (getAppArgs e))
+
+/-- `whnf_core(e, cheap_rec, cheap_proj)` at one fuel level, with the recursive calls in `F`. -/
+def coreStep (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option Expr :=
+  match e with
+  | .mdata x => F.core cr cp x
+  | .fvar x =>
+    match C.letVal x with
+    | some v => F.core cr cp v
+    | none => some e
+  | .proj s i c =>
+    match reduceProj C F cr cp s i c with
+    | none => none
+    | some none => some e
+    | some (some m) => F.core cr cp m
+  | .app _ _ =>
+    match F.core cr cp (getAppFn e) with
+    | none => none
+    | some f => coreApp C F cr cp e f
+  | .letE _ v b => F.core cr cp (C.inst b [v])
+  | _ => some e
+
+/-- The `while` loop of `whnf` from `t`. -/
+def loopStep (C : Cfg) (F : Fns) (t : Expr) : Option Expr :=
+  match F.core false false t with
+  | none => none
+  | some t₁ =>
+    match reduceNatM C F.whnf t₁ with
+    | some (.val v) => some v
+    | some .none =>
+      match unfoldDefinition C t₁ with
+      | some t' => F.loop t'
+      | none => some t₁
+    | _ => none
+
+/-- `whnf(e)`: the easy cases, then the loop. -/
+def whnfStep (C : Cfg) (F : Fns) (e : Expr) : Option Expr :=
+  match e with
+  | .bvar _ | .sort _ | .pi _ _ | .lit _ => some e
+  | .mdata x => F.whnf x
+  | .fvar x =>
+    match C.letVal x with
+    | some _ => F.loop e
+    | none => some e
+  | _ => F.loop e
+
+def step (C : Cfg) (F : Fns) : Fns := ⟨coreStep C F, whnfStep C F, loopStep C F⟩
+
+/-- Out of fuel: every call aborts. -/
+def bot : Fns := ⟨fun _ _ _ => none, fun _ => none, fun _ => none⟩
+
+/-- The family at fuel `n`. -/
+def fns (C : Cfg) : Nat → Fns
+  | 0 => bot
+  | n + 1 => step C (fns C n)
+
+/-- `whnf_core` with fuel `n`. -/
+def whnfCore (C : Cfg) (n : Nat) (cr cp : Bool) (e : Expr) : Option Expr := (fns C n).core cr cp e
+
+/-- `whnf` with fuel `n`. -/
+def whnf (C : Cfg) (n : Nat) (e : Expr) : Option Expr := (fns C n).whnf e
+
+end Formalization.Kernel.Whnf
