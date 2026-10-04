@@ -767,16 +767,16 @@ theorem kStepM_pure (C : Cfg) (w : Expr → Expr) (rv : RecVal) (m : Expr) :
     kStepM C (fun x => some (w x)) rv m = some (kStep C.E (ora C w) rv m) := by
   unfold kStepM kStep
   cases hk : rv.k
-  · simp only [hk, Bool.false_eq_true, ite_false]
-  · simp only [hk, ite_true]; rfl
+  · simp only [Bool.false_eq_true, ite_false]
+  · simp only [ite_true]; rfl
 
 theorem toCnstrWhenStructureM_pure (C : Cfg) (w : Expr → Expr) (I : Name) (e : Expr) :
     toCnstrWhenStructureM C (fun x => some (w x)) I e =
       some (toCnstrWhenStructure C.E (ora C w) I e) := by
   unfold toCnstrWhenStructureM toCnstrWhenStructure
   cases hc : (!C.E.nonRecStruct I || isConstructorApp C.E e)
-  · simp only [hc, Bool.false_eq_true, ite_false]; rfl
-  · simp only [hc, ite_true]
+  · simp only [Bool.false_eq_true, ite_false]; rfl
+  · simp only [ite_true]
 
 theorem prepMajorM_pure (C : Cfg) (w : Expr → Expr) (rv : RecVal) (m : Expr) :
     prepMajorM C (fun x => some (w x)) rv m = some (prepMajor C.E (ora C w) rv m) := by
@@ -987,7 +987,7 @@ theorem reduceProjCore_eq_some_iff {C : Cfg} {c : Expr} {s : Name} {i : Nat} {x 
     dsimp only
     rw [hk]
     dsimp only
-    rw [if_pos rfl, hx]
+    rw [RecReduce.ite_pos' rfl, hx]
 
 /-- On a constructor application `c ps fs` with `|ps| = nparams`, the projection takes the
 `idx`-th field. -/
@@ -1467,8 +1467,8 @@ def OutGood (o : Out) : Prop := ∀ v, o = .val v → NatShape v
 theorem ite_good {c : Prop} [Decidable c] {x y : Out} (hx : OutGood x) (hy : OutGood y) :
     OutGood (if c then x else y) := by
   by_cases hc : c
-  · rw [if_pos hc]; exact hx
-  · rw [if_neg hc]; exact hy
+  · rw [RecReduce.ite_pos' hc]; exact hx
+  · rw [RecReduce.ite_neg' hc]; exact hy
 
 theorem reduceNat2_shape (h : NatLit.reduceNat2 k G wb M w g a b = .val v) : NatShape v := by
   have hg : OutGood (NatLit.reduceNat2 k G wb M w g a b) := by
@@ -1882,7 +1882,7 @@ theorem quotReduce_eq_some_iff {W : Expr → Option Expr} {e r : Expr} :
     dsimp only
     rw [hmk]
     dsimp only
-    rw [if_pos (isQuotMk_iff.2 ⟨ls', x, y, z, rfl⟩), hfa]
+    rw [RecReduce.ite_pos' (isQuotMk_iff.2 ⟨ls', x, y, z, rfl⟩), hfa]
     rfl
 
 theorem nth?_five {α : Type} (a0 a1 a2 a3 a4 a5 : α) (rest : List α) :
