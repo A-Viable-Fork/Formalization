@@ -1,0 +1,534 @@
+/-
+The typing rules of `infer_type_core` (src/kernel/type_checker.cpp at 470d5ce, lines 62-83 and
+93-372), on the term mirror of Formalization/Kernel/Expr.lean, with the de Bruijn operations of
+Formalization/Kernel/DeBruijn.lean and the universe instantiation of LevelInst.lean.
+
+What is mirrored. The dispatch of `infer_type_core` (its loose-bound-variable guard included) and
+each rule: `infer_fvar`, `infer_constant` (the level-count check, the safety and `check_level`
+checks, `instantiate_type_lparams`), `infer_lambda`, `infer_pi` (with `mk_imax`), `infer_app` in
+both of its paths, `infer_let`, `infer_proj` (structure, field index, parameters, earlier fields
+through `mk_proj`, the Prop restrictions), `infer_lit`, the `MData` and `Sort` cases,
+`ensure_sort_core`, `ensure_pi_core`, `is_prop`, and `local_ctx::mk_binding` as `mk_pi` uses it.
+`whnf` and `is_def_eq` are oracles (`Checker.whnf`, `Checker.isDefEq`); so are the environment,
+the checker's safety mode and level parameters, and the Nat literal size guard.
+
+The kernel is mirrored twice. `Derive` is a big-step relation with one rule per code path: a
+term has type `T` in a mode iff a derivation exists; a thrown exception, a panic and
+non-termination all mean no derivation. `inferF` is an executable mirror with fuel, used by
+tests/InferDiff.lean against the compiled kernel; `inferF_sound` proves every answer it gives is
+derivable, so the test exercises the relation the theorems are about.
+
+What is proved.
+(a) Each rule returns exactly its documented type (`*_inv` lemmas, with `derive_det`: the
+    relation is a function). Pi: `Sort` of the right fold of `mk_imax` over the domain levels and
+    the codomain level. App: the codomain instantiated with the argument. Let: a type whose zeta
+    step is the body type instantiated with the value (`let_zeta`). Proj: the field type after
+    the parameters and the earlier projections are substituted (`proj_inv`).
+(b) In checking mode (`infer_only = false`) each rule performs its checks: the argument's type is
+    `is_def_eq` to the domain, lambda and let binder types are sorts, the let value's type is
+    `is_def_eq` to the declared type, constants pass the level count, safety and `check_level`,
+    sorts pass `check_level` (`*_check` lemmas).
+(c) `infer_only = true` skips exactly those checks: `derive_only` (whatever checking mode derives,
+    infer-only mode derives with the same type), and per rule the converse given the skipped
+    checks (`*_check_of_only`). The infer-only application path is a different algorithm
+    (one pass over the spine, instantiating lazily); its agreement is `appOnly_snoc`.
+(d) Closed in, closed out: `derive_closed`, given a closed context, closed constant types and a
+    `whnf` that keeps terms closed.
+
+Non-degeneracy: `imax` against `max` in `infer_pi`, argument order in `infer_app`, and a skipped
+argument check are refuted on concrete checkers (`pi_imax_example`, `app_order_example`,
+`skip_arg_check_example`).
+
+Modelling. Fresh free variables are `Checker.fresh Γ`, a function of the local context; the
+kernel draws them from one name generator per checker (TB-K-FVARCACHE), so its names depend on
+the history. Every name the rules create is abstracted again by `mk_binding` before a type is
+returned, so the returned types do not mention them when they are fresh; the differential test
+compares returned types. Free-variable identifiers are `Nat`, the local context is a list
+searched from the newest declaration. Binder names and binder information are dropped (the term
+mirror has none). Literals are Nat literals; string literals are not modelled (`lit_type` of a
+string literal is `String`). The inference cache (`m_infer_type`) is not mirrored: TB-K-FVARCACHE
+proves the cached answers equal the uncached ones under its hypotheses. `instantiate_lparams` is
+mirrored without its `has_param_univ` shortcuts. `get_local_decl` in `mk_binding` on an unknown
+name is unreachable (the rules declare every name they abstract) and is mirrored as no binder.
+`to_proj_idx`'s 32-bit bound is the premise `idx < 2^32`. Metavariables are omitted.
+
+No theorem here reaches `omega`, `Nat.gcd`, `Lean.Syntax` or `LawfulGetElem`
+(tests/KernelExposure.lean).
+
+Crux record (CONTRACT.md). Hard step: the infer-only application path agrees with the checking
+path although it never infers the arguments and instantiates the codomain in batches, `whnf`-ing
+only when the pending type is not syntactically a Pi. Disposition: proved (`appOnly_snoc`,
+`derive_only`), with no hypothesis on `whnf` or `is_def_eq`: the two paths hand `whnf` the same
+terms, because instantiation commutes with peeling a Pi (`instRev_pi`) and batch instantiation is
+successive one-argument instantiation (`instantiate_up`). Second: the loose-variable bookkeeping of
+the telescopes. Disposition: proved for closedness (`derive_closed`) through DeBruijn's range
+lemmas; the round trip that makes `mk_pi` give back the original binder types is DeBruijn's
+`abstract_instantiateRev`, which needs the fresh names to be fresh (assumed, TB-K-FVARCACHE).
+-/
+import Formalization.Kernel.DeBruijn
+import Formalization.Kernel.LevelInst
+
+namespace Formalization.Kernel.Infer
+
+open Formalization.Kernel.Level (Level normalizesToZero)
+open Formalization.Kernel.Expr (Expr Name)
+open Formalization.Kernel.Expr.Expr (mkAppN getAppFn getAppArgs)
+open Formalization.Kernel.DeBruijn (range instantiate instantiateRev abstract lower hasLooseBVar
+  cheapBeta nth fvars subst scons up rename)
+open Formalization.Kernel.LevelGeq (mkImax mkMax2)
+open Formalization.Kernel.LevelInst (instantiateK)
+
+/-! ## The checker's state and oracles -/
+
+/-- A local declaration (`local_decl`): identifier, type, and value for a `let` variable. -/
+structure Decl where
+  id : Nat
+  type : Expr
+  value : Option Expr
+
+/-- The local context, newest declaration first. -/
+abbrev LCtx := List Decl
+
+/-- `local_ctx::find_local_decl`. -/
+def find : LCtx → Nat → Option Decl
+  | [], _ => none
+  | d :: Γ, x => if d.id == x then some d else find Γ x
+
+/-- What `infer_proj` reads from an `inductive_val`. -/
+structure IndInfo where
+  nparams : Nat
+  nindices : Nat
+  ctors : List Name
+
+/-- What inference reads from a `constant_info`. `isPartial` is "a definition whose safety is
+`partial`"; `ind` is present for an inductive type. -/
+structure ConstInfo where
+  lparams : List Nat
+  type : Expr
+  isUnsafe : Bool
+  isPartial : Bool
+  ind : Option IndInfo
+
+/-- `definition_safety`, the checker's mode. -/
+inductive Safety where
+  | unsafeOk
+  | safe
+  | partialOk
+
+/-- The checker: environment, configuration, and the oracles. -/
+structure Checker where
+  /-- `env().get`; `none` throws. -/
+  env : Name → Option ConstInfo
+  /-- `m_definition_safety`. -/
+  safety : Safety
+  /-- `m_lparams`: `none` for `check_ignore_undefined_universes` (what `Kernel.check` calls). -/
+  lparams : Option (List Nat)
+  /-- `check_nat_size` on a literal (`LEAN_NAT_MAX_SIZE`). -/
+  natOK : Nat → Bool
+  /-- `whnf`, in the current local context. -/
+  whnf : LCtx → Expr → Expr
+  /-- `is_def_eq`, in the current local context, with the `m_eager_reduce` flag. -/
+  isDefEq : LCtx → Bool → Expr → Expr → Bool
+  /-- The fresh identifier `mk_local_decl` draws. -/
+  fresh : LCtx → Nat
+
+/-! ## Auxiliary functions -/
+
+/-- `get_undef_param(l, ps)` finds something: a parameter of `l` outside `ps`. -/
+def undefParam (ps : List Nat) : Level → Bool
+  | .zero => false
+  | .succ l => undefParam ps l
+  | .max a b | .imax a b => undefParam ps a || undefParam ps b
+  | .param n => !ps.contains n
+
+/-- `check_level` passes. -/
+def checkLevel (C : Checker) (l : Level) : Bool :=
+  match C.lparams with
+  | none => true
+  | some ps => !undefParam ps l
+
+/-- The two safety tests of `infer_constant` pass. -/
+def safetyOK (C : Checker) (info : ConstInfo) : Bool :=
+  let unsafeBad := info.isUnsafe && (match C.safety with | .unsafeOk => false | _ => true)
+  let partialBad := info.isPartial && (match C.safety with | .safe => true | _ => false)
+  !unsafeBad && !partialBad
+
+/-- `instantiate_lparams(e, ps, ls)` (instantiate.cpp 232-246), without the shortcuts. -/
+def instLevels (ps : List Nat) (ls : List Level) : Expr → Expr
+  | .sort l => .sort (instantiateK ps ls l)
+  | .const n us => .const n (us.map (instantiateK ps ls))
+  | .app f a => .app (instLevels ps ls f) (instLevels ps ls a)
+  | .lam t b => .lam (instLevels ps ls t) (instLevels ps ls b)
+  | .pi t b => .pi (instLevels ps ls t) (instLevels ps ls b)
+  | .letE t v b => .letE (instLevels ps ls t) (instLevels ps ls v) (instLevels ps ls b)
+  | .mdata e => .mdata (instLevels ps ls e)
+  | .proj s i e => .proj s i (instLevels ps ls e)
+  | e => e
+
+/-- `instantiate_type_lparams(info, ls)` (instantiate.cpp 248-254), after its length check. -/
+def instType (info : ConstInfo) (ls : List Level) : Expr :=
+  if ls.isEmpty then info.type else instLevels info.lparams ls info.type
+
+/-- `lit_type` of a Nat literal. -/
+def natType : Expr := .const ["Nat"] []
+
+/-- `is_eager_reduce`: `eagerReduce _ _`. -/
+def isEagerReduce (a : Expr) : Bool :=
+  match getAppFn a with
+  | .const n _ => n == ["eagerReduce"] && (getAppArgs a).length == 2
+  | _ => false
+
+/-- `ensure_sort_core`: the level of `e` if it is a sort, else of its `whnf` if that is. -/
+def ensureSort (C : Checker) (Γ : LCtx) (e : Expr) : Option Level :=
+  match e with
+  | .sort l => some l
+  | _ => match C.whnf Γ e with
+    | .sort l => some l
+    | _ => none
+
+/-- `ensure_pi_core`: domain and body of `e` if it is a Pi, else of its `whnf` if that is. -/
+def ensurePi (C : Checker) (Γ : LCtx) (e : Expr) : Option (Expr × Expr) :=
+  match e with
+  | .pi d b => some (d, b)
+  | _ => match C.whnf Γ e with
+    | .pi d b => some (d, b)
+    | _ => none
+
+/-- The binder loop of `local_ctx::mk_binding` (local_ctx.cpp 94-117), from `fvars[i-1]` down. -/
+def mkBindingLoop (isLam rdl : Bool) (Γ : LCtx) (fv : List Nat) : Nat → Expr → Expr
+  | 0, r => r
+  | i + 1, r =>
+    let r' := match find Γ (nth 0 fv i) with
+      | some ⟨_, ty, some v⟩ =>
+        if !rdl || hasLooseBVar r 0 then .letE (abstract ty (fv.take i)) (abstract v (fv.take i)) r
+        else lower r 1 1
+      | some ⟨_, ty, none⟩ =>
+        if isLam then .lam (abstract ty (fv.take i)) r else .pi (abstract ty (fv.take i)) r
+      | none => r
+    mkBindingLoop isLam rdl Γ fv i r'
+
+/-- `mk_binding<is_lambda>(fvars, b, remove_dead_let)`; `mk_pi` is `isLam = false`. -/
+def mkBinding (isLam rdl : Bool) (Γ : LCtx) (fv : List Nat) (b : Expr) : Expr :=
+  mkBindingLoop isLam rdl Γ fv fv.length (abstract b fv)
+
+/-- `args[j], …, args[i-1]`, the buffer `instantiate_rev(f_type, i-j, args.data()+j)` reads. -/
+def slice (args : List Expr) (j i : Nat) : List Expr := (args.drop j).take (i - j)
+
+/-- The loop of the infer-only path of `infer_app` (type_checker.cpp 189-202), over the
+arguments still to process, with the pending type, `i` and `j`. -/
+def appLoop (C : Checker) (Γ : LCtx) (args : List Expr) : List Expr → Expr → Nat → Nat → Option (Expr × Nat)
+  | [], fT, _, j => some (fT, j)
+  | _ :: rest, fT, i, j =>
+    match fT with
+    | .pi _ b => appLoop C Γ args rest b (i + 1) j
+    | _ =>
+      match ensurePi C Γ (instantiateRev fT (slice args j i)) with
+      | some (_, b) => appLoop C Γ args rest b (i + 1) i
+      | none => none
+
+/-- The infer-only path of `infer_app`, given the type of the head. -/
+def appOnlyType (C : Checker) (Γ : LCtx) (args : List Expr) (F : Expr) : Option Expr :=
+  match appLoop C Γ args args F 0 0 with
+  | some (fT, j) => some (instantiateRev fT (slice args j args.length))
+  | none => none
+
+/-- The parameter loop of `infer_proj` (type_checker.cpp 270-275). -/
+def paramsLoop (C : Checker) (Γ : LCtx) (args : List Expr) : Nat → Nat → Expr → Option Expr
+  | 0, _, r => some r
+  | k + 1, i, r =>
+    match C.whnf Γ r with
+    | .pi _ b => paramsLoop C Γ args k (i + 1) (instantiate b 0 [nth (.bvar 0) args i])
+    | _ => none
+
+/-! ## The rules, as a relation -/
+
+/-- The judgments: `infer Γ m e T` is `infer_type_core(e, m) = T` in context `Γ` (`m` is
+`infer_only`); `lam`, `pi`, `letE` are the telescope loops of `infer_lambda`, `infer_pi`,
+`infer_let` with the free variables opened so far; `fields` is the field loop of `infer_proj`;
+`isProp Γ e b` is `is_prop(e) = b`. The last argument of each is the output. -/
+inductive Goal where
+  | infer (Γ : LCtx) (m : Bool) (e T : Expr)
+  | lam (Γ : LCtx) (m : Bool) (fv : List Nat) (e T : Expr)
+  | pi (Γ : LCtx) (m : Bool) (fv : List Nat) (us : List Level) (e T : Expr)
+  | letE (Γ : LCtx) (m : Bool) (fv : List Nat) (e T : Expr)
+  | fields (Γ : LCtx) (pt : Bool) (I : Name) (c : Expr) (i idx : Nat) (r out : Expr)
+  | isProp (Γ : LCtx) (e : Expr) (b : Bool)
+
+/-- One rule per code path of `infer_type_core` and the functions it calls. -/
+inductive Derive (C : Checker) : Goal → Prop where
+  /-- `infer_lit`: a Nat literal within the size guard has type `Nat`. -/
+  | lit {Γ m n} : C.natOK n = true → Derive C (.infer Γ m (.lit n) natType)
+  /-- `MData`: the type of the wrapped term. -/
+  | mdata {Γ m e T} : range e = 0 → Derive C (.infer Γ m e T) → Derive C (.infer Γ m (.mdata e) T)
+  /-- `infer_fvar`: the declared type. -/
+  | fvar {Γ m x d} : find Γ x = some d → Derive C (.infer Γ m (.fvar x) d.type)
+  /-- `Sort`, infer-only: no `check_level`. -/
+  | sortOnly {Γ l} : Derive C (.infer Γ true (.sort l) (.sort (.succ l)))
+  /-- `Sort`, checking. -/
+  | sortCheck {Γ l} : checkLevel C l = true → Derive C (.infer Γ false (.sort l) (.sort (.succ l)))
+  /-- `infer_constant`, infer-only: the level count is still checked. -/
+  | constOnly {Γ n ls info} : C.env n = some info → info.lparams.length = ls.length →
+      Derive C (.infer Γ true (.const n ls) (instType info ls))
+  /-- `infer_constant`, checking: level count, safety, `check_level` of every level. -/
+  | constCheck {Γ n ls info} : C.env n = some info → info.lparams.length = ls.length →
+      safetyOK C info = true → ls.all (checkLevel C) = true →
+      Derive C (.infer Γ false (.const n ls) (instType info ls))
+  /-- `infer_lambda`: run the telescope loop from no free variables. -/
+  | lam {Γ m t b T} : range (.lam t b) = 0 → Derive C (.lam Γ m [] (.lam t b) T) →
+      Derive C (.infer Γ m (.lam t b) T)
+  /-- One binder of `infer_lambda`, infer-only: open it, no check. -/
+  | lamStepOnly {Γ fv t b T} :
+      Derive C (.lam (⟨C.fresh Γ, instantiateRev t (fvars fv), none⟩ :: Γ) true (fv ++ [C.fresh Γ]) b T) →
+      Derive C (.lam Γ true fv (.lam t b) T)
+  /-- One binder of `infer_lambda`, checking: the domain's type is a sort. -/
+  | lamStepCheck {Γ fv t b T S l} :
+      Derive C (.infer Γ false (instantiateRev t (fvars fv)) S) → ensureSort C Γ S = some l →
+      Derive C (.lam (⟨C.fresh Γ, instantiateRev t (fvars fv), none⟩ :: Γ) false (fv ++ [C.fresh Γ]) b T) →
+      Derive C (.lam Γ false fv (.lam t b) T)
+  /-- End of `infer_lambda`: infer the opened body, `cheap_beta_reduce`, `mk_pi`. -/
+  | lamEnd {Γ m fv e R} : (∀ t b, e ≠ .lam t b) →
+      Derive C (.infer Γ m (instantiateRev e (fvars fv)) R) →
+      Derive C (.lam Γ m fv e (mkBinding false false Γ fv (cheapBeta R)))
+  /-- `infer_pi`: run the telescope loop. -/
+  | pi {Γ m t b T} : range (.pi t b) = 0 → Derive C (.pi Γ m [] [] (.pi t b) T) →
+      Derive C (.infer Γ m (.pi t b) T)
+  /-- One binder of `infer_pi`, in both modes: the domain's type is a sort, its level kept. -/
+  | piStep {Γ m fv us t b T S l} :
+      Derive C (.infer Γ m (instantiateRev t (fvars fv)) S) → ensureSort C Γ S = some l →
+      Derive C (.pi (⟨C.fresh Γ, instantiateRev t (fvars fv), none⟩ :: Γ) m (fv ++ [C.fresh Γ]) (us ++ [l]) b T) →
+      Derive C (.pi Γ m fv us (.pi t b) T)
+  /-- End of `infer_pi`: the codomain's sort, then `mk_imax` from the last domain out. -/
+  | piEnd {Γ m fv us e S l} : (∀ t b, e ≠ .pi t b) →
+      Derive C (.infer Γ m (instantiateRev e (fvars fv)) S) → ensureSort C Γ S = some l →
+      Derive C (.pi Γ m fv us e (.sort (us.foldr mkImax l)))
+  /-- `infer_app`, checking: function type a Pi, argument type `is_def_eq` to its domain. -/
+  | appCheck {Γ f a F d b A} : range (.app f a) = 0 →
+      Derive C (.infer Γ false f F) → ensurePi C Γ F = some (d, b) →
+      Derive C (.infer Γ false a A) → C.isDefEq Γ (isEagerReduce a) A d = true →
+      Derive C (.infer Γ false (.app f a) (instantiate b 0 [a]))
+  /-- `infer_app`, infer-only: infer the head, walk the spine; the arguments are not inferred. -/
+  | appOnly {Γ f a F T} : range (.app f a) = 0 →
+      Derive C (.infer Γ true (getAppFn (.app f a)) F) →
+      appOnlyType C Γ (getAppArgs (.app f a)) F = some T →
+      Derive C (.infer Γ true (.app f a) T)
+  /-- `infer_let`: run the telescope loop. -/
+  | letI {Γ m t v b T} : range (.letE t v b) = 0 → Derive C (.letE Γ m [] (.letE t v b) T) →
+      Derive C (.infer Γ m (.letE t v b) T)
+  /-- One `let` of `infer_let`, infer-only: declare it, no check. -/
+  | letStepOnly {Γ fv t v b T} :
+      Derive C (.letE (⟨C.fresh Γ, instantiateRev t (fvars fv), some (instantiateRev v (fvars fv))⟩ :: Γ)
+        true (fv ++ [C.fresh Γ]) b T) →
+      Derive C (.letE Γ true fv (.letE t v b) T)
+  /-- One `let` of `infer_let`, checking: the type's type is a sort, the value's type
+  `is_def_eq` to it. -/
+  | letStepCheck {Γ fv t v b T S l V} :
+      Derive C (.infer Γ false (instantiateRev t (fvars fv)) S) → ensureSort C Γ S = some l →
+      Derive C (.infer Γ false (instantiateRev v (fvars fv)) V) →
+      C.isDefEq Γ false V (instantiateRev t (fvars fv)) = true →
+      Derive C (.letE (⟨C.fresh Γ, instantiateRev t (fvars fv), some (instantiateRev v (fvars fv))⟩ :: Γ)
+        false (fv ++ [C.fresh Γ]) b T) →
+      Derive C (.letE Γ false fv (.letE t v b) T)
+  /-- End of `infer_let`: infer the opened body, `cheap_beta_reduce`, `mk_pi` dropping dead lets. -/
+  | letEnd {Γ m fv e R} : (∀ t v b, e ≠ .letE t v b) →
+      Derive C (.infer Γ m (instantiateRev e (fvars fv)) R) →
+      Derive C (.letE Γ m fv e (mkBinding false true Γ fv (cheapBeta R)))
+  /-- `infer_proj`. -/
+  | proj {Γ m s idx c E I ls info ind k kinfo r pt r' dom b} :
+      range c = 0 → idx < 4294967296 →
+      Derive C (.infer Γ m c E) →
+      getAppFn (C.whnf Γ E) = .const I ls → I = s →
+      C.env I = some info → info.ind = some ind → ind.ctors = [k] →
+      (getAppArgs (C.whnf Γ E)).length = ind.nparams + ind.nindices →
+      C.env k = some kinfo → kinfo.lparams.length = ls.length →
+      paramsLoop C Γ (getAppArgs (C.whnf Γ E)) ind.nparams 0 (instType kinfo ls) = some r →
+      Derive C (.isProp Γ (C.whnf Γ E) pt) →
+      Derive C (.fields Γ pt I c 0 idx r r') →
+      C.whnf Γ r' = .pi dom b →
+      (pt = true → Derive C (.isProp Γ dom true)) →
+      Derive C (.infer Γ m (.proj s idx c) dom)
+  /-- End of the field loop. -/
+  | fieldsDone {Γ pt I c i idx r} : ¬ i < idx → Derive C (.fields Γ pt I c i idx r r)
+  /-- A dependent earlier field: substitute its projection; out of a proof, it must be a proof. -/
+  | fieldsDep {Γ pt I c i idx r d b out} : i < idx → C.whnf Γ r = .pi d b → range b ≠ 0 →
+      (pt = true → Derive C (.isProp Γ d true)) →
+      Derive C (.fields Γ pt I c (i + 1) idx (instantiate b 0 [.proj I i c]) out) →
+      Derive C (.fields Γ pt I c i idx r out)
+  /-- A non-dependent earlier field: take the body. -/
+  | fieldsNonDep {Γ pt I c i idx r d b out} : i < idx → C.whnf Γ r = .pi d b → range b = 0 →
+      Derive C (.fields Γ pt I c (i + 1) idx b out) →
+      Derive C (.fields Γ pt I c i idx r out)
+  /-- `is_prop`: infer (infer-only), `ensure_sort`, `normalizes_to_zero`. -/
+  | isProp {Γ e S l} : Derive C (.infer Γ true e S) → ensureSort C Γ S = some l →
+      Derive C (.isProp Γ e (normalizesToZero l))
+
+/-! ## The executable mirror -/
+
+mutual
+/-- `infer_type_core(e, m)` with fuel; `none` is a thrown exception, a panic, or no fuel. -/
+def inferF (C : Checker) : Nat → LCtx → Bool → Expr → Option Expr
+  | 0, _, _, _ => none
+  | n + 1, Γ, m, e =>
+    if range e = 0 then
+      match e with
+      | .lit v => if C.natOK v then some natType else none
+      | .mdata e' => inferF C n Γ m e'
+      | .fvar x => match find Γ x with
+        | some d => some d.type
+        | none => none
+      | .sort l => if m then some (.sort (.succ l))
+        else if checkLevel C l then some (.sort (.succ l)) else none
+      | .const k ls => match C.env k with
+        | some info =>
+          if info.lparams.length = ls.length then
+            if m then some (instType info ls)
+            else if safetyOK C info && ls.all (checkLevel C) then some (instType info ls) else none
+          else none
+        | none => none
+      | .lam t b => lamF C n Γ m [] (.lam t b)
+      | .pi t b => piF C n Γ m [] [] (.pi t b)
+      | .letE t v b => letF C n Γ m [] (.letE t v b)
+      | .app f a =>
+        if m then
+          match inferF C n Γ true (getAppFn (.app f a)) with
+          | some F => appOnlyType C Γ (getAppArgs (.app f a)) F
+          | none => none
+        else
+          match inferF C n Γ false f with
+          | some F => match ensurePi C Γ F with
+            | some (d, b) => match inferF C n Γ false a with
+              | some A => if C.isDefEq Γ (isEagerReduce a) A d then some (instantiate b 0 [a]) else none
+              | none => none
+            | none => none
+          | none => none
+      | .proj s idx c => projF C n Γ m s idx c
+      | .bvar _ => none
+    else none
+
+/-- The telescope loop of `infer_lambda`. -/
+def lamF (C : Checker) : Nat → LCtx → Bool → List Nat → Expr → Option Expr
+  | 0, _, _, _, _ => none
+  | n + 1, Γ, m, fv, e =>
+    match e with
+    | .lam t b =>
+      let d := instantiateRev t (fvars fv)
+      let Γ' := (⟨C.fresh Γ, d, none⟩ : Decl) :: Γ
+      if m then lamF C n Γ' true (fv ++ [C.fresh Γ]) b
+      else match inferF C n Γ false d with
+        | some S => match ensureSort C Γ S with
+          | some _ => lamF C n Γ' false (fv ++ [C.fresh Γ]) b
+          | none => none
+        | none => none
+    | _ => match inferF C n Γ m (instantiateRev e (fvars fv)) with
+      | some R => some (mkBinding false false Γ fv (cheapBeta R))
+      | none => none
+
+/-- The telescope loop of `infer_pi`. -/
+def piF (C : Checker) : Nat → LCtx → Bool → List Nat → List Level → Expr → Option Expr
+  | 0, _, _, _, _, _ => none
+  | n + 1, Γ, m, fv, us, e =>
+    match e with
+    | .pi t b =>
+      let d := instantiateRev t (fvars fv)
+      match inferF C n Γ m d with
+      | some S => match ensureSort C Γ S with
+        | some l => piF C n ((⟨C.fresh Γ, d, none⟩ : Decl) :: Γ) m (fv ++ [C.fresh Γ]) (us ++ [l]) b
+        | none => none
+      | none => none
+    | _ => match inferF C n Γ m (instantiateRev e (fvars fv)) with
+      | some S => match ensureSort C Γ S with
+        | some l => some (.sort (us.foldr mkImax l))
+        | none => none
+      | none => none
+
+/-- The telescope loop of `infer_let`. -/
+def letF (C : Checker) : Nat → LCtx → Bool → List Nat → Expr → Option Expr
+  | 0, _, _, _, _ => none
+  | n + 1, Γ, m, fv, e =>
+    match e with
+    | .letE t v b =>
+      let ty := instantiateRev t (fvars fv)
+      let val := instantiateRev v (fvars fv)
+      let Γ' := (⟨C.fresh Γ, ty, some val⟩ : Decl) :: Γ
+      if m then letF C n Γ' true (fv ++ [C.fresh Γ]) b
+      else match inferF C n Γ false ty with
+        | some S => match ensureSort C Γ S with
+          | some _ => match inferF C n Γ false val with
+            | some V => if C.isDefEq Γ false V ty then letF C n Γ' false (fv ++ [C.fresh Γ]) b else none
+            | none => none
+          | none => none
+        | none => none
+    | _ => match inferF C n Γ m (instantiateRev e (fvars fv)) with
+      | some R => some (mkBinding false true Γ fv (cheapBeta R))
+      | none => none
+
+/-- `infer_proj`. -/
+def projF (C : Checker) : Nat → LCtx → Bool → Name → Nat → Expr → Option Expr
+  | 0, _, _, _, _, _ => none
+  | n + 1, Γ, m, s, idx, c =>
+    if range c = 0 ∧ idx < 4294967296 then
+      match inferF C n Γ m c with
+      | some E =>
+        match getAppFn (C.whnf Γ E) with
+        | .const I ls =>
+          if I = s then
+            match C.env I with
+            | some info => match info.ind with
+              | some ind => match ind.ctors with
+                | [k] =>
+                  if (getAppArgs (C.whnf Γ E)).length = ind.nparams + ind.nindices then
+                    match C.env k with
+                    | some kinfo =>
+                      if kinfo.lparams.length = ls.length then
+                        match paramsLoop C Γ (getAppArgs (C.whnf Γ E)) ind.nparams 0 (instType kinfo ls) with
+                        | some r => match isPropF C n Γ (C.whnf Γ E) with
+                          | some pt => match fieldsF C n Γ pt I c 0 idx r with
+                            | some r' => match C.whnf Γ r' with
+                              | .pi dom _ =>
+                                if pt then
+                                  match isPropF C n Γ dom with
+                                  | some true => some dom
+                                  | _ => none
+                                else some dom
+                              | _ => none
+                            | none => none
+                          | none => none
+                        | none => none
+                      else none
+                    | none => none
+                  else none
+                | _ => none
+              | none => none
+            | none => none
+          else none
+        | _ => none
+      | none => none
+    else none
+
+/-- The field loop of `infer_proj`. -/
+def fieldsF (C : Checker) : Nat → LCtx → Bool → Name → Expr → Nat → Nat → Expr → Option Expr
+  | 0, _, _, _, _, _, _, _ => none
+  | n + 1, Γ, pt, I, c, i, idx, r =>
+    if i < idx then
+      match C.whnf Γ r with
+      | .pi d b =>
+        if range b = 0 then fieldsF C n Γ pt I c (i + 1) idx b
+        else if pt then
+          match isPropF C n Γ d with
+          | some true => fieldsF C n Γ pt I c (i + 1) idx (instantiate b 0 [.proj I i c])
+          | _ => none
+        else fieldsF C n Γ pt I c (i + 1) idx (instantiate b 0 [.proj I i c])
+      | _ => none
+    else some r
+
+/-- `is_prop`. -/
+def isPropF (C : Checker) : Nat → LCtx → Expr → Option Bool
+  | 0, _, _ => none
+  | n + 1, Γ, e =>
+    match inferF C n Γ true e with
+    | some S => match ensureSort C Γ S with
+      | some l => some (normalizesToZero l)
+      | none => none
+    | none => none
+end
+
+end Formalization.Kernel.Infer
