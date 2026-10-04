@@ -75,7 +75,9 @@ open Formalization.Kernel.Expr (Expr Name)
 open Formalization.Kernel.Expr.Expr (mkAppN getAppFn getAppArgs)
 open Formalization.Kernel.DeBruijn (range instantiate instantiateRev abstract lower hasLooseBVar
   instantiateRev_eq instantiate_zero instantiateRev_eq_instantiate instSubst instSubst_zero subst_congr
-  subst_bvar subst_subst subst_rename reverse_append' len_append drop_left
+  subst_bvar subst_subst subst_rename reverse_append' len_append drop_left range_binder range_let
+  range_instantiate_closed range_instantiateRev_closed range_instantiate range_abstract
+  lower_eq_instantiate mem_nth max_le_of len_map
   cheapBeta nth fvars subst scons up rename)
 open Formalization.Kernel.LevelGeq (mkImax mkMax2)
 open Formalization.Kernel.LevelInst (instantiateK)
@@ -1072,5 +1074,380 @@ theorem derive_det_all {C : Checker} {g : Goal} (h : Derive C g) : g.Det C := by
 theorem derive_det {C : Checker} {Γ : LCtx} {m : Bool} {e T T' : Expr}
     (h : Derive C (.infer Γ m e T)) (h' : Derive C (.infer Γ m e T')) : T = T' :=
   derive_det_all h T' h'
+
+/-! ## (d) Closed in, closed out -/
+
+/-- Every declared type and value in the context is closed. -/
+def CtxClosed (Γ : LCtx) : Prop := ∀ d ∈ Γ, range d.type = 0 ∧ ∀ v, d.value = some v → range v = 0
+
+/-- Every constant's type is closed (the kernel checks a declaration's type before adding it). -/
+def EnvClosed (C : Checker) : Prop := ∀ n info, C.env n = some info → range info.type = 0
+
+/-- `whnf` keeps closed terms closed. -/
+def WhnfClosed (C : Checker) : Prop := ∀ Γ e, range e = 0 → range (C.whnf Γ e) = 0
+
+theorem find_mem : ∀ {Γ : LCtx} {x : Nat} {d : Decl}, find Γ x = some d → d ∈ Γ
+  | [], _, _, h => nomatch h
+  | d' :: Γ, x, d, h => by
+      simp only [find] at h
+      split at h
+      · cases h; exact .head _
+      · exact .tail _ (find_mem h)
+
+theorem le_zero {n : Nat} (h : n ≤ 0) : n = 0 := Nat.eq_zero_of_le_zero h
+
+theorem range_app {f a : Expr} (h : range (.app f a) = 0) : range f = 0 ∧ range a = 0 := by
+  have h' : max (range f) (range a) = 0 := h
+  exact ⟨le_zero (Nat.le_trans (Nat.le_max_left _ _) (Nat.le_of_eq h')),
+    le_zero (Nat.le_trans (Nat.le_max_right _ _) (Nat.le_of_eq h'))⟩
+
+theorem range_pi {d b : Expr} (h : range (.pi d b) = 0) : range d = 0 ∧ range b ≤ 1 :=
+  have h' := range_binder (Nat.le_of_eq h)
+  ⟨le_zero h'.1, h'.2⟩
+
+theorem range_inst1 {b a : Expr} (hb : range b ≤ 1) (ha : range a = 0) : range (instantiate b 0 [a]) = 0 :=
+  range_instantiate_closed b [a] (fun v hv => by
+    cases hv with
+    | head => exact ha
+    | tail _ h => exact nomatch h) hb
+
+theorem range_instLevels (ps : List Nat) (ls : List Level) : ∀ e : Expr, range (instLevels ps ls e) = range e := by
+  intro e
+  induction e with
+  | bvar | fvar | sort | const | lit => rfl
+  | app f a ihf iha => simp only [instLevels, range, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb => simp only [instLevels, range, iht, ihb]
+  | letE t v b iht ihv ihb => simp only [instLevels, range, iht, ihv, ihb]
+  | mdata e ih | proj _ _ e ih => simp only [instLevels, range, ih]
+
+theorem range_instType {C : Checker} (hE : EnvClosed C) {n : Name} {info : ConstInfo} (ls : List Level)
+    (h : C.env n = some info) : range (instType info ls) = 0 := by
+  unfold instType; split
+  · exact hE n info h
+  · rw [range_instLevels]; exact hE n info h
+
+theorem ensurePi_closed {C : Checker} (hW : WhnfClosed C) {Γ : LCtx} {F d b : Expr} (hF : range F = 0)
+    (h : ensurePi C Γ F = some (d, b)) : range d = 0 ∧ range b ≤ 1 := by
+  unfold ensurePi at h
+  split at h
+  · cases h; exact range_pi hF
+  · split at h
+    · next hw => cases h; exact range_pi (hw ▸ hW Γ F hF)
+    · cases h
+
+theorem range_getAppFn : ∀ e : Expr, range (getAppFn e) ≤ range e
+  | .app f _ => Nat.le_trans (range_getAppFn f) (Nat.le_max_left _ _)
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _ | .mdata _
+  | .proj _ _ _ => Nat.le_refl _
+
+theorem range_getAppArgs : ∀ (e x : Expr), x ∈ getAppArgs e → range x ≤ range e
+  | .app f a, x, hx => by
+      have hx' : x ∈ getAppArgs f ++ [a] := hx
+      rcases List.mem_append.1 hx' with h | h
+      · exact Nat.le_trans (range_getAppArgs f x h) (Nat.le_max_left _ _)
+      · cases h with
+        | head => exact Nat.le_max_right _ _
+        | tail _ h => exact nomatch h
+  | .bvar _, _, h | .fvar _, _, h | .sort _, _, h | .const _ _, _, h | .lam _ _, _, h | .pi _ _, _, h
+  | .letE _ _ _, _, h | .lit _, _, h | .mdata _, _, h | .proj _ _ _, _, h => nomatch h
+
+theorem range_mkAppN : ∀ (f : Expr) (as : List Expr), range f = 0 → (∀ x ∈ as, range x = 0) →
+    range (mkAppN f as) = 0
+  | _, [], hf, _ => hf
+  | f, a :: as, hf, has => by
+      refine range_mkAppN (.app f a) as ?_ (fun x hx => has x (.tail _ hx))
+      show max (range f) (range a) = 0
+      rw [hf, has a (.head _)]; rfl
+
+theorem mem_drop' {α : Type} {x : α} : ∀ {l : List α} {i : Nat}, x ∈ l.drop i → x ∈ l
+  | [], _, h => by rw [List.drop_nil] at h; exact h
+  | _ :: _, 0, h => h
+  | _ :: _, _ + 1, h => .tail _ (mem_drop' h)
+
+theorem mem_take' {α : Type} {x : α} : ∀ {l : List α} {i : Nat}, x ∈ l.take i → x ∈ l
+  | [], _, h => by rw [List.take_nil] at h; exact h
+  | _ :: _, 0, h => nomatch h
+  | _ :: _, _ + 1, h => by
+      cases h with
+      | head => exact .head _
+      | tail _ h => exact .tail _ (mem_take' h)
+
+theorem len_take_le' {α : Type} : ∀ (l : List α) (i : Nat), (l.take i).length ≤ i
+  | [], i => by rw [List.take_nil]; exact Nat.zero_le i
+  | _ :: _, 0 => Nat.le_refl 0
+  | _ :: l, i + 1 => Nat.succ_le_succ (len_take_le' l i)
+
+theorem len_take_of_le {α : Type} : ∀ (l : List α) (i : Nat), i ≤ l.length → (l.take i).length = i
+  | _, 0, _ => rfl
+  | [], _ + 1, h => absurd h (Nat.not_succ_le_zero _)
+  | _ :: l, i + 1, h => congrArg Nat.succ (len_take_of_le l i (Nat.le_of_succ_le_succ h))
+
+/-- `cheap_beta_reduce`'s lambda count: the body it stops at is as closed as the head allows. -/
+theorem cheapPeel_range (n : Nat) : ∀ (f : Expr) (c : Nat) {fn : Expr} {i : Nat},
+    Formalization.Kernel.DeBruijn.cheapPeel n f c = (fn, i) → range fn + c ≤ range f + i ∧ (c ≤ n → i ≤ n)
+  | .lam t b, c, fn, i, h => by
+      unfold Formalization.Kernel.DeBruijn.cheapPeel at h
+      split at h
+      · next hc =>
+        have ih := cheapPeel_range n b (c + 1) h
+        refine ⟨?_, fun _ => ih.2 (Nat.succ_le_of_lt hc)⟩
+        have hb : range b ≤ range (.lam t b) + 1 := Nat.le_add_of_sub_le (Nat.le_max_right _ _)
+        have := Nat.le_trans ih.1 (Nat.add_le_add_right hb i)
+        rw [← Nat.add_assoc, Nat.add_right_comm (range (.lam t b)) 1 i] at this
+        exact Nat.le_of_succ_le_succ this
+      · cases h; exact ⟨Nat.le_refl _, id⟩
+  | .bvar _, _, _, _, h | .fvar _, _, _, _, h | .sort _, _, _, _, h | .const _ _, _, _, _, h
+  | .app _ _, _, _, _, h | .pi _ _, _, _, _, h | .letE _ _ _, _, _, _, h | .lit _, _, _, _, h
+  | .mdata _, _, _, _, h | .proj _ _ _, _, _, _, h => by
+      cases h; exact ⟨Nat.le_refl _, id⟩
+
+/-- `cheap_beta_reduce` keeps closed terms closed. -/
+theorem range_cheapBeta {e : Expr} (h : range e = 0) : range (cheapBeta e) = 0 := by
+  have hargs : ∀ x ∈ getAppArgs e, range x = 0 := fun x hx => le_zero (h ▸ range_getAppArgs e x hx)
+  have hfn : range (getAppFn e) = 0 := le_zero (h ▸ range_getAppFn e)
+  unfold cheapBeta
+  split
+  · generalize hp : Formalization.Kernel.DeBruijn.cheapPeel (getAppArgs e).length (getAppFn e) 0 = p
+    obtain ⟨fn, i⟩ := p
+    have hpe := cheapPeel_range _ _ _ hp
+    rw [hfn, Nat.zero_add, Nat.add_zero] at hpe
+    have hin := hpe.2 (Nat.zero_le _)
+    simp only
+    split
+    · next h0 => exact range_mkAppN fn _ h0 (fun x hx => hargs x (mem_drop' hx))
+    · split
+      · next j _ =>
+        have hj : j + 1 ≤ i := hpe.1
+        have hlt : i - j - 1 < (getAppArgs e).length := by
+          rw [Nat.sub_sub]
+          exact Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.succ_pos j) hj) (Nat.succ_pos j)) hin
+        exact range_mkAppN _ _ (hargs _ (mem_nth _ _ _ hlt)) (fun x hx => hargs x (mem_drop' hx))
+      · exact h
+  · exact h
+
+theorem range_abstract_take {ty : Expr} (fv : List Nat) (i : Nat) (h : range ty = 0) :
+    range (abstract ty (fv.take i)) ≤ i := by
+  have := range_abstract ty (fv.take i)
+  rw [h, Nat.zero_max] at this
+  exact Nat.le_trans this (len_take_le' fv i)
+
+theorem range_lower1 {r : Expr} {i : Nat} (hr : range r ≤ i + 1) (h : hasLooseBVar r 0 = false) :
+    range (lower r 1 1) ≤ i := by
+  rw [show lower r 1 1 = instantiate r 0 [.lit 0] from lower_eq_instantiate r (.lit 0) 0 h]
+  have := range_instantiate r 0 [.lit 0] 0 (fun v hv => by
+    cases hv with
+    | head => exact Nat.le_refl 0
+    | tail _ h => exact nomatch h)
+  rw [Nat.zero_max, Nat.max_zero] at this
+  exact Nat.le_trans this (Nat.sub_le_of_le_add hr)
+
+theorem range_mkBindingLoop (isLam rdl : Bool) {Γ : LCtx} (hΓ : CtxClosed Γ) {fv : List Nat}
+    (hfv : ∀ y ∈ fv, (find Γ y).isSome = true) :
+    ∀ (i : Nat) (r : Expr), i ≤ fv.length → range r ≤ i → range (mkBindingLoop isLam rdl Γ fv i r) = 0
+  | 0, r, _, h => le_zero h
+  | i + 1, r, hi, h => by
+      simp only [mkBindingLoop]
+      apply range_mkBindingLoop isLam rdl hΓ hfv i _ (Nat.le_of_succ_le hi)
+      have hs := hfv _ (mem_nth 0 fv i (Nat.lt_of_succ_le hi))
+      have hr1 : range r - 1 ≤ i := Nat.sub_le_of_le_add h
+      split
+      · next ty v hd =>
+        have hc := hΓ _ (find_mem hd)
+        split
+        · exact max_le_of (max_le_of (range_abstract_take fv i hc.1) (range_abstract_take fv i (hc.2 v rfl))) hr1
+        · next hn =>
+          have hb : hasLooseBVar r 0 = false := by
+            cases hb : hasLooseBVar r 0
+            · rfl
+            · rw [hb, Bool.or_true] at hn; exact absurd rfl hn
+          exact range_lower1 h hb
+      · next ty hd =>
+        have hc := hΓ _ (find_mem hd)
+        split
+        · exact max_le_of (range_abstract_take fv i hc.1) hr1
+        · exact max_le_of (range_abstract_take fv i hc.1) hr1
+      · next hd => rw [hd] at hs; cases hs
+
+theorem range_mkBinding (isLam rdl : Bool) {Γ : LCtx} (hΓ : CtxClosed Γ) {fv : List Nat}
+    (hfv : ∀ y ∈ fv, (find Γ y).isSome = true) {b : Expr} (hb : range b = 0) :
+    range (mkBinding isLam rdl Γ fv b) = 0 := by
+  unfold mkBinding
+  refine range_mkBindingLoop isLam rdl hΓ hfv _ _ (Nat.le_refl _) ?_
+  have := range_abstract b fv
+  rw [hb, Nat.zero_max] at this
+  exact this
+
+theorem fvars_closed (fv : List Nat) : ∀ x ∈ fvars fv, range x = 0 := by
+  intro x hx
+  obtain ⟨y, _, rfl⟩ := List.mem_map.1 hx
+  rfl
+
+theorem range_instRev_fvars {t : Expr} {fv : List Nat} (h : range t ≤ fv.length) :
+    range (instantiateRev t (fvars fv)) = 0 :=
+  range_instantiateRev_closed t _ (fvars_closed fv) (by rw [fvars, len_map]; exact h)
+
+theorem closed_push {Γ : LCtx} (hΓ : CtxClosed Γ) {x : Nat} {ty : Expr} {val : Option Expr}
+    (ht : range ty = 0) (hv : ∀ v, val = some v → range v = 0) : CtxClosed (⟨x, ty, val⟩ :: Γ) := by
+  intro d hd
+  cases hd with
+  | head => exact ⟨ht, hv⟩
+  | tail _ hd => exact hΓ d hd
+
+theorem found_push {Γ : LCtx} {fv : List Nat} (hfv : ∀ y ∈ fv, (find Γ y).isSome = true) (x : Nat)
+    (ty : Expr) (val : Option Expr) : ∀ y ∈ fv ++ [x], (find (⟨x, ty, val⟩ :: Γ) y).isSome = true := by
+  intro y hy
+  simp only [find]
+  split
+  · rfl
+  · next hne =>
+    rcases List.mem_append.1 hy with h | h
+    · exact hfv y h
+    · cases h with
+      | head => simp at hne
+      | tail _ h => exact nomatch h
+
+theorem slice_len {args : List Expr} {j i : Nat} (hi : i ≤ args.length) :
+    (slice args j i).length = i - j := by
+  unfold slice
+  exact len_take_of_le _ _ (by rw [len_drop]; exact Nat.sub_le_sub_right hi j)
+
+theorem appLoop_closed {C : Checker} (hW : WhnfClosed C) {Γ : LCtx} {args : List Expr}
+    (hargs : ∀ x ∈ args, range x = 0) :
+    ∀ (rest : List Expr) (fT : Expr) (i j : Nat) {fT' : Expr} {j' : Nat},
+      i + rest.length = args.length → j ≤ i → range fT ≤ i - j →
+      appLoop C Γ args rest fT i j = some (fT', j') → j' ≤ args.length ∧ range fT' ≤ args.length - j'
+  | [], fT, i, j, fT', j', hl, hj, hr, h => by
+      cases h
+      have hl' : i = args.length := hl
+      subst hl'; exact ⟨hj, hr⟩
+  | x :: rest, fT, i, j, fT', j', hl, hj, hr, h => by
+      have hi : (i + 1) + rest.length = args.length := by
+        rw [Nat.add_assoc, Nat.add_comm 1]; exact hl
+      have hle : i ≤ args.length := Nat.le_trans (Nat.le_add_right i _) (Nat.le_of_eq hl)
+      cases fT with
+      | pi d b =>
+          refine appLoop_closed hW hargs rest b (i + 1) j hi (Nat.le_succ_of_le hj) ?_ h
+          rw [Nat.succ_sub hj]
+          exact (range_binder hr).2
+      | _ =>
+          simp only [appLoop] at h
+          split at h
+          · next d b hp =>
+            have hq := range_instantiateRev_closed _ (slice args j i)
+              (fun v hv => hargs v (mem_drop' (mem_take' hv)))
+              (by rw [slice_len hle]; exact hr)
+            have hb := (ensurePi_closed hW hq hp).2
+            refine appLoop_closed hW hargs rest b (i + 1) i hi (Nat.le_succ i) ?_ h
+            rw [Nat.add_sub_cancel_left]; exact hb
+          · cases h
+
+theorem appOnlyType_closed {C : Checker} (hW : WhnfClosed C) {Γ : LCtx} {args : List Expr}
+    (hargs : ∀ x ∈ args, range x = 0) {F0 T : Expr} (hF : range F0 = 0)
+    (h : appOnlyType C Γ args F0 = some T) : range T = 0 := by
+  unfold appOnlyType at h
+  split at h
+  · next fT j hl =>
+    cases h
+    have := appLoop_closed hW hargs args F0 0 0 (Nat.zero_add _) (Nat.le_refl 0) (by rw [hF]; exact Nat.zero_le _) hl
+    exact range_instantiateRev_closed _ _ (fun v hv => hargs v (mem_drop' (mem_take' hv)))
+      (by rw [slice_len (Nat.le_refl _)]; exact this.2)
+  · cases h
+
+theorem paramsLoop_closed {C : Checker} (hW : WhnfClosed C) {Γ : LCtx} {args : List Expr}
+    (hargs : ∀ x ∈ args, range x = 0) :
+    ∀ (k i : Nat) (r : Expr) {r' : Expr}, i + k ≤ args.length → range r = 0 →
+      paramsLoop C Γ args k i r = some r' → range r' = 0
+  | 0, _, r, r', _, hr, h => by cases h; exact hr
+  | k + 1, i, r, r', hk, hr, h => by
+      simp only [paramsLoop] at h
+      split at h
+      · next d b hw =>
+        have hpi := range_pi (hw ▸ hW Γ r hr)
+        have hik : i < args.length := Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) hk
+        refine paramsLoop_closed hW hargs k (i + 1) _ ?_ (range_inst1 hpi.2 (hargs _ (mem_nth _ _ _ hik))) h
+        rw [Nat.add_right_comm]; exact hk
+      · cases h
+
+/-- What closedness says about each judgment. -/
+def Goal.Closed : Goal → Prop
+  | .infer Γ _ _ T => CtxClosed Γ → range T = 0
+  | .lam Γ _ fv e T => CtxClosed Γ → (∀ y ∈ fv, (find Γ y).isSome = true) → range e ≤ fv.length → range T = 0
+  | .pi _ _ _ _ _ T => range T = 0
+  | .letE Γ _ fv e T => CtxClosed Γ → (∀ y ∈ fv, (find Γ y).isSome = true) → range e ≤ fv.length → range T = 0
+  | .fields _ _ _ c _ _ r T => range c = 0 → range r = 0 → range T = 0
+  | .isProp _ _ _ => True
+
+theorem derive_closed_all {C : Checker} (hE : EnvClosed C) (hW : WhnfClosed C) {g : Goal}
+    (h : Derive C g) : g.Closed := by
+  induction h with
+  | lit _ => intro _; rfl
+  | mdata _ _ ih => exact ih
+  | fvar hd => intro hΓ; exact (hΓ _ (find_mem hd)).1
+  | sortOnly => intro _; rfl
+  | sortCheck _ => intro _; rfl
+  | constOnly hk _ => intro _; exact range_instType hE _ hk
+  | constCheck hk _ _ _ => intro _; exact range_instType hE _ hk
+  | lam hr _ ih => intro hΓ; exact ih hΓ (fun _ hy => nomatch hy) (Nat.le_of_eq hr)
+  | lamStepOnly _ ih =>
+      intro hΓ hfv hr
+      have hb := range_binder hr
+      exact ih (closed_push hΓ (range_instRev_fvars hb.1) (fun _ hv => nomatch hv)) (found_push hfv _ _ _)
+        (by rw [len_append]; exact hb.2)
+  | lamStepCheck _ _ _ _ ih =>
+      intro hΓ hfv hr
+      have hb := range_binder hr
+      exact ih (closed_push hΓ (range_instRev_fvars hb.1) (fun _ hv => nomatch hv)) (found_push hfv _ _ _)
+        (by rw [len_append]; exact hb.2)
+  | lamEnd _ _ ih =>
+      intro hΓ hfv _
+      exact range_mkBinding false false hΓ hfv (range_cheapBeta (ih hΓ))
+  | pi _ _ ih => intro _; exact ih
+  | piStep _ _ _ _ ih => exact ih
+  | piEnd _ _ _ _ => rfl
+  | appCheck hr _ hp _ _ ihf _ =>
+      intro hΓ
+      exact range_inst1 (ensurePi_closed hW (ihf hΓ) hp).2 (range_app hr).2
+  | @appOnly Γ f a F T hr _ ht ih =>
+      intro hΓ
+      exact appOnlyType_closed hW (fun x hx => le_zero (hr ▸ range_getAppArgs (.app f a) x hx)) (ih hΓ) ht
+  | letIn hr _ ih => intro hΓ; exact ih hΓ (fun _ hy => nomatch hy) (Nat.le_of_eq hr)
+  | letStepOnly _ ih =>
+      intro hΓ hfv hr
+      have hb := range_let hr
+      exact ih (closed_push hΓ (range_instRev_fvars hb.1)
+          (fun _ hv => by cases hv; exact range_instRev_fvars hb.2.1)) (found_push hfv _ _ _)
+        (by rw [len_append]; exact hb.2.2)
+  | letStepCheck _ _ _ _ _ _ _ ih =>
+      intro hΓ hfv hr
+      have hb := range_let hr
+      exact ih (closed_push hΓ (range_instRev_fvars hb.1)
+          (fun _ hv => by cases hv; exact range_instRev_fvars hb.2.1)) (found_push hfv _ _ _)
+        (by rw [len_append]; exact hb.2.2)
+  | letEnd _ _ ih =>
+      intro hΓ hfv _
+      exact range_mkBinding false true hΓ hfv (range_cheapBeta (ih hΓ))
+  | @proj Γ m s idx c E I ls info ind k kinfo r pt r' dom b hc _ _ _ _ _ _ _ hlen hkinfo _ hr _ _ hw _ ihc _ ihf _ =>
+      intro hΓ
+      have hWE := hW Γ E (ihc hΓ)
+      have hargs : ∀ x ∈ getAppArgs (C.whnf Γ E), range x = 0 :=
+        fun x hx => le_zero (hWE ▸ range_getAppArgs _ x hx)
+      have hr0 := paramsLoop_closed hW hargs ind.nparams 0 _
+        (by rw [Nat.zero_add, hlen]; exact Nat.le_add_right _ _) (range_instType hE ls hkinfo) hr
+      exact (range_pi (hw ▸ hW Γ r' (ihf hc hr0))).1
+  | fieldsDone _ => intro _ hr; exact hr
+  | fieldsDep _ hw _ _ _ _ ih =>
+      intro hc hr
+      exact ih hc (range_inst1 (range_pi (hw ▸ hW _ _ hr)).2 hc)
+  | fieldsNonDep _ _ hb _ ih =>
+      intro hc _
+      exact ih hc hb
+  | isProp _ _ _ => trivial
+
+/-- (d) In a closed context, with closed constant types and a `whnf` that keeps terms closed,
+every inferred type is closed, in both modes. (The input is closed by the guard of
+`infer_type_core`, a premise of every rule that is not on an atom.) -/
+theorem derive_closed {C : Checker} (hE : EnvClosed C) (hW : WhnfClosed C) {Γ : LCtx} {m : Bool}
+    {e T : Expr} (hΓ : CtxClosed Γ) (h : Derive C (.infer Γ m e T)) : range T = 0 :=
+  derive_closed_all hE hW h hΓ
 
 end Formalization.Kernel.Infer
