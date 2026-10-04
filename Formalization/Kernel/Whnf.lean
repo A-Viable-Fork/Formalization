@@ -903,4 +903,225 @@ theorem reduceNatM_sound {C : Cfg} {W : Expr → Option Expr} {e : Expr} {o : Ou
   rw [reduceNatM_pure] at this
   exact (Option.some.inj this).symm
 
+/-! ## (a) The rules, exactly -/
+
+theorem core_mdata (C : Cfg) (n : Nat) (cr cp : Bool) (x : Expr) :
+    whnfCore C (n + 1) cr cp (.mdata x) = whnfCore C n cr cp x := rfl
+
+/-- Zeta: `let` substitutes its value into the body through `instantiate`. -/
+theorem core_let (C : Cfg) (n : Nat) (cr cp : Bool) (t v b : Expr) :
+    whnfCore C (n + 1) cr cp (.letE t v b) = whnfCore C n cr cp (C.inst b [v]) := rfl
+
+/-- Zeta of a `let` free variable: its value. -/
+theorem core_fvar_let {C : Cfg} {x : Nat} {v : Expr} (n : Nat) (cr cp : Bool)
+    (h : C.letVal x = some v) : whnfCore C (n + 1) cr cp (.fvar x) = whnfCore C n cr cp v := by
+  simp only [whnfCore, fns, step, coreStep, h]
+
+theorem core_fvar {C : Cfg} {x : Nat} (n : Nat) (cr cp : Bool) (h : C.letVal x = none) :
+    whnfCore C (n + 1) cr cp (.fvar x) = some (.fvar x) := by
+  simp only [whnfCore, fns, step, coreStep, h]
+
+theorem core_proj (C : Cfg) (n : Nat) (cr cp : Bool) (s : Name) (i : Nat) (c : Expr) :
+    whnfCore C (n + 1) cr cp (.proj s i c) =
+      match reduceProj C (fns C n) cr cp s i c with
+      | none => none
+      | some none => some (.proj s i c)
+      | some (some m) => whnfCore C n cr cp m := rfl
+
+/-- The projection rule fires exactly when the index fits in `unsigned` and the reduced structure
+yields a field. -/
+theorem reduceProj_eq_some_some {C : Cfg} {F : Fns} {cr cp : Bool} {s : Name} {i : Nat}
+    {c x : Expr} :
+    reduceProj C F cr cp s i c = some (some x) ↔
+      i ≤ uintMax ∧ ∃ c', projWhnf F cr cp c = some c' ∧ reduceProjCore C c' s i = some (some x) := by
+  unfold reduceProj toProjIdx
+  cases hi : decide (i ≤ uintMax)
+  · have : ¬ i ≤ uintMax := of_decide_eq_false hi
+    constructor
+    · intro h; cases h
+    · rintro ⟨h, _⟩; exact absurd h this
+  · have : i ≤ uintMax := of_decide_eq_true hi
+    simp only [this, true_and]
+    constructor
+    · intro h
+      split at h
+      · cases h
+      · rename_i c' hc; exact ⟨c', hc, h⟩
+    · rintro ⟨c', hc, h⟩
+      rw [hc]; exact h
+
+theorem nth?_append_length {α : Type} : ∀ (ps fs : List α) (i : Nat),
+    nth? (ps ++ fs) (ps.length + i) = nth? fs i
+  | [], fs, i => by rw [List.nil_append, List.length_nil, Nat.zero_add]
+  | p :: ps, fs, i => by
+      rw [List.cons_append, List.length_cons, Nat.add_right_comm]
+      exact nth?_append_length ps fs i
+
+/-- `reduce_proj_core` yields a field exactly when the head is a constructor of the projection's
+structure, and the field is argument `nparams + idx`. -/
+theorem reduceProjCore_eq_some_iff {C : Cfg} {c : Expr} {s : Name} {i : Nat} {x : Expr} :
+    reduceProjCore C c s i = some (some x) ↔
+      ∃ n us ci np, getAppFn c = .const n us ∧ C.find n = some ci ∧ ci.kind = .ctor s np ∧
+        nth? (getAppArgs c) (np + i) = some x := by
+  unfold reduceProjCore
+  constructor
+  · intro h
+    split at h
+    · rename_i n us hf
+      split at h
+      · cases h
+      · rename_i ci hci
+        split at h
+        · rename_i I np hk
+          split at h
+          · rename_i hI
+            subst hI
+            exact ⟨n, us, ci, np, hf, hci, hk, Option.some.inj h⟩
+          · cases h
+        · cases h
+    · cases h
+  · rintro ⟨n, us, ci, np, hf, hci, hk, hx⟩
+    rw [hf]
+    dsimp only
+    rw [hci]
+    dsimp only
+    rw [hk]
+    dsimp only
+    rw [if_pos rfl, hx]
+
+/-- On a constructor application `c ps fs` with `|ps| = nparams`, the projection takes the
+`idx`-th field. -/
+theorem reduceProjCore_ctorApp {C : Cfg} {n s : Name} {us : List Level} {ci : ConstInfo}
+    {np i : Nat} {ps fs : List Expr} {x : Expr} (hf : C.find n = some ci)
+    (hk : ci.kind = .ctor s np) (hps : ps.length = np) (hx : nth? fs i = some x) :
+    reduceProjCore C (mkAppN (.const n us) (ps ++ fs)) s i = some (some x) := by
+  refine reduceProjCore_eq_some_iff.2 ⟨n, us, ci, np, getAppFn_mkAppN _ _, hf, hk, ?_⟩
+  rw [getAppArgs_mkAppN, ← hps]
+  show nth? ([] ++ (ps ++ fs)) (ps.length + i) = some x
+  rw [List.nil_append, nth?_append_length, hx]
+
+/-- A constructor of another inductive is never projected. -/
+theorem reduceProjCore_other {C : Cfg} {n s I : Name} {us : List Level} {ci : ConstInfo}
+    {np i : Nat} {as : List Expr} (hf : C.find n = some ci) (hk : ci.kind = .ctor I np)
+    (hI : I ≠ s) : reduceProjCore C (mkAppN (.const n us) as) s i = some none := by
+  unfold reduceProjCore
+  simp only [getAppFn_mkAppN, getAppFn, hf, hk, hI, ite_false]
+
+theorem getAppArgs_ne_nil {f a : Expr} : getAppArgs (.app f a) ≠ [] := by
+  show getAppArgs f ++ [a] ≠ []
+  intro h
+  cases hf : getAppArgs f <;> rw [hf] at h <;> cases h
+
+/-- Beta: when the head reduces to a lambda, the result is `whnf_core` of the beta step. -/
+theorem core_beta {C : Cfg} {n : Nat} {cr cp : Bool} {g a f : Expr}
+    (hf : whnfCore C n cr cp (getAppFn (.app g a)) = some f) (hl : isLam f = true) :
+    whnfCore C (n + 1) cr cp (.app g a) = whnfCore C n cr cp (beta C f (getAppArgs (.app g a))) := by
+  show (match (fns C n).core cr cp (getAppFn (.app g a)) with
+    | none => none | some f => coreApp C (fns C n) cr cp (.app g a) f) = _
+  unfold whnfCore at hf
+  rw [hf]
+  dsimp only
+  unfold coreApp
+  rw [hl]
+  rfl
+
+/-- Iota and quotient reduction: when the head is already normal and not a lambda, the result is
+`whnf_core` of what `reduce_recursor` returns. -/
+theorem core_iota {C : Cfg} {n : Nat} {cr cp : Bool} {g a r : Expr}
+    (hf : whnfCore C n cr cp (getAppFn (.app g a)) = some (getAppFn (.app g a)))
+    (hl : isLam (getAppFn (.app g a)) = false)
+    (hr : reduceRecursor C (fns C n) cr cp (.app g a) = some (some r)) :
+    whnfCore C (n + 1) cr cp (.app g a) = whnfCore C n cr cp r := by
+  show (match (fns C n).core cr cp (getAppFn (.app g a)) with
+    | none => none | some f => coreApp C (fns C n) cr cp (.app g a) f) = _
+  unfold whnfCore at hf
+  rw [hf]
+  dsimp only
+  unfold coreApp
+  rw [hl]
+  dsimp only
+  rw [decide_eq_true rfl]
+  dsimp only
+  rw [hr]
+  rfl
+
+/-- Stuck: the head normal, not a lambda, and no recursor or quotient rule: the term itself. -/
+theorem core_stuck {C : Cfg} {n : Nat} {cr cp : Bool} {g a : Expr}
+    (hf : whnfCore C n cr cp (getAppFn (.app g a)) = some (getAppFn (.app g a)))
+    (hl : isLam (getAppFn (.app g a)) = false)
+    (hr : reduceRecursor C (fns C n) cr cp (.app g a) = some none) :
+    whnfCore C (n + 1) cr cp (.app g a) = some (.app g a) := by
+  show (match (fns C n).core cr cp (getAppFn (.app g a)) with
+    | none => none | some f => coreApp C (fns C n) cr cp (.app g a) f) = _
+  unfold whnfCore at hf
+  rw [hf]
+  dsimp only
+  unfold coreApp
+  rw [hl]
+  dsimp only
+  rw [decide_eq_true rfl]
+  dsimp only
+  rw [hr]
+
+/-- Head reduction: when the head reduces to another term that is not a lambda, the result is
+`whnf_core` of the new head applied to the same arguments. -/
+theorem core_head {C : Cfg} {n : Nat} {cr cp : Bool} {g a f : Expr}
+    (hf : whnfCore C n cr cp (getAppFn (.app g a)) = some f) (hl : isLam f = false)
+    (hne : f ≠ getAppFn (.app g a)) :
+    whnfCore C (n + 1) cr cp (.app g a) = whnfCore C n cr cp (mkAppN f (getAppArgs (.app g a))) := by
+  show (match (fns C n).core cr cp (getAppFn (.app g a)) with
+    | none => none | some f => coreApp C (fns C n) cr cp (.app g a) f) = _
+  unfold whnfCore at hf
+  rw [hf]
+  dsimp only
+  unfold coreApp
+  rw [hl]
+  dsimp only
+  rw [decide_eq_false hne]
+  rfl
+
+/-! ### Beta, on a run of lambdas -/
+
+/-- `λ t₁. … λ tₖ. body`. -/
+def lams : List Expr → Expr → Expr
+  | [], b => b
+  | t :: ts, b => .lam t (lams ts b)
+
+theorem peel_lams (body : Expr) : ∀ (ts : List Expr) (t : Expr) (k : Nat),
+    (t :: ts).length ≤ k + 1 → ((t :: ts).length = k + 1 ∨ isLam body = false) →
+    peel k (lams (t :: ts) body) = ((t :: ts).length, body)
+  | [], t, k, _, hmax => by
+      cases k with
+      | zero => rfl
+      | succ k =>
+        rcases hmax with h | h
+        · exact absurd (Nat.succ.inj h).symm (Nat.succ_ne_zero k)
+        · cases body with
+          | lam _ _ => cases h
+          | _ => rfl
+  | t' :: ts, t, k, hlen, hmax => by
+      cases k with
+      | zero =>
+        exact absurd (Nat.le_of_succ_le_succ hlen) (Nat.not_succ_le_zero _)
+      | succ k =>
+        have ih := peel_lams body ts t' k (Nat.le_of_succ_le_succ hlen)
+          (hmax.imp (fun h => Nat.succ.inj h) id)
+        show ((peel k (lams (t' :: ts) body)).1 + 1, (peel k (lams (t' :: ts) body)).2) = _
+        rw [ih]
+        rfl
+
+/-- Beta takes as many leading lambdas as there are arguments, or all of them: the body is
+instantiated with the consumed arguments in reverse (the last one for bound variable 0), and the
+remaining arguments are re-applied. -/
+theorem beta_lams (C : Cfg) (t : Expr) (ts : List Expr) (body : Expr) (args : List Expr)
+    (hlen : (t :: ts).length ≤ args.length)
+    (hmax : (t :: ts).length = args.length ∨ isLam body = false) :
+    beta C (lams (t :: ts) body) args =
+      mkAppN (C.inst body ((args.take (t :: ts).length).reverse)) (args.drop (t :: ts).length) := by
+  have hpos : 1 ≤ args.length := Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hlen
+  have hk : args.length - 1 + 1 = args.length := Nat.sub_add_cancel hpos
+  have hp := peel_lams body ts t (args.length - 1) (hk ▸ hlen) (hk ▸ hmax)
+  unfold beta
+  rw [hp]
+
 end Formalization.Kernel.Whnf
