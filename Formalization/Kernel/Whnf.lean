@@ -306,14 +306,20 @@ def toCnstrWhenStructureM (C : Cfg) (W : Expr → Option Expr) (I : Name) (e : E
         | .const n _ => if n = I then (if C.isProp T then e else expandEtaStruct C.E T e) else e
         | _ => e)
 
+/-- The conversions after `whnf` of the major premise: a literal to its constructor form, anything
+else through `to_cnstr_when_structure`. -/
+def afterWhnfM (C : Cfg) (W : Expr → Option Expr) (rv : RecVal) (w : Expr) : Option Expr :=
+  match w with
+  | .lit v => some (natLitToConstructor v)
+  | _ => toCnstrWhenStructureM C W rv.majorInduct w
+
 def prepMajorM (C : Cfg) (W : Expr → Option Expr) (rv : RecVal) (m : Expr) : Option Expr :=
   match kStepM C W rv m with
   | none => none
   | some m₁ =>
     match W m₁ with
     | none => none
-    | some (.lit v) => some (natLitToConstructor v)
-    | some w => toCnstrWhenStructureM C W rv.majorInduct w
+    | some w => afterWhnfM C W rv w
 
 /-- `inductive_reduce_rec` with an abortable `whnf`. -/
 def reduceRecM (C : Cfg) (W : Expr → Option Expr) (e : Expr) : Option (Option Expr) :=
@@ -348,7 +354,8 @@ if the first is a literal, as `reduce_bin_nat_op`, `reduce_pow`, `reduce_shiftLe
 def reduceNatM (C : Cfg) (W : Expr → Option Expr) : Expr → Option Out
   | .app (.app (.app _ _) _) _ => some .none
   | .app (.app g a) b =>
-    if natOps.any (fun n => isConstNamed g n) then
+    match natOps.any (fun n => isConstNamed g n) with
+    | true =>
       match W a with
       | none => none
       | some wa =>
@@ -359,13 +366,14 @@ def reduceNatM (C : Cfg) (W : Expr → Option Expr) : Expr → Option Out
           | none => none
           | some wb' =>
             some (reduceNat C.k C.G C.wb C.M (fun x => if x = a then wa else wb') (.app (.app g a) b))
-    else some .none
+    | false => some .none
   | .app f a =>
-    if isConstNamed f natSuccN then
+    match isConstNamed f natSuccN with
+    | true =>
       match W a with
       | none => none
       | some wa => some (reduceNat C.k C.G C.wb C.M (fun _ => wa) (.app f a))
-    else some .none
+    | false => some .none
   | _ => some .none
 
 /-! ## `whnf_core`, `whnf` and the loop -/
@@ -377,21 +385,40 @@ structure Fns where
   whnf : Expr → Option Expr
   loop : Expr → Option Expr
 
+/-- The structure of a projection, reduced: `whnf_core` when `cheap_proj`, `whnf` otherwise. -/
+def projWhnf (F : Fns) (cr cp : Bool) (c : Expr) : Option Expr :=
+  match cp with
+  | true => F.core cr cp c
+  | false => F.whnf c
+
 /-- `reduce_proj(e, cheap_rec, cheap_proj)`. -/
 def reduceProj (C : Cfg) (F : Fns) (cr cp : Bool) (s : Name) (i : Nat) (c : Expr) :
     Option (Option Expr) :=
-  if toProjIdx i then
-    match (if cp then F.core cr cp c else F.whnf c) with
+  match toProjIdx i with
+  | true =>
+    match projWhnf F cr cp c with
     | none => none
     | some c' => reduceProjCore C c' s i
-  else some none
+  | false => some none
+
+/-- The `whnf` `reduce_recursor` hands to `inductive_reduce_rec`: `whnf_core` when `cheap_rec`. -/
+def recWhnf (F : Fns) (cr cp : Bool) : Expr → Option Expr :=
+  match cr with
+  | true => F.core cr cp
+  | false => F.whnf
+
+/-- `quot_reduce_rec`, consulted only when the environment has `Quot`. -/
+def quotStep (C : Cfg) (F : Fns) (e : Expr) : Option (Option Expr) :=
+  match C.quotInit with
+  | true => quotReduce F.whnf e
+  | false => some none
 
 /-- `reduce_recursor(e, cheap_rec, cheap_proj)`. -/
 def reduceRecursor (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option (Option Expr) :=
-  match (if C.quotInit then quotReduce F.whnf e else some none) with
+  match quotStep C F e with
   | none => none
   | some (some r) => some (some r)
-  | some none => reduceRecM C (if cr then F.core cr cp else F.whnf) e
+  | some none => reduceRecM C (recWhnf F cr cp) e
 
 /-- The lambdas beta consumes: starting at the head lambda, step under a further lambda while
 fewer than all `k + 1` arguments are used; the count and the body below. -/
@@ -412,13 +439,16 @@ def isLam : Expr → Bool
 
 /-- The application case of `whnf_core`, after the head `f0` went to `f`. -/
 def coreApp (C : Cfg) (F : Fns) (cr cp : Bool) (e f : Expr) : Option Expr :=
-  if isLam f then F.core cr cp (beta C f (getAppArgs e))
-  else if f = getAppFn e then
-    match reduceRecursor C F cr cp e with
-    | none => none
-    | some none => some e
-    | some (some r) => F.core cr cp r
-  else F.core cr cp (mkAppN f (getAppArgs e))
+  match isLam f with
+  | true => F.core cr cp (beta C f (getAppArgs e))
+  | false =>
+    match decide (f = getAppFn e) with
+    | true =>
+      match reduceRecursor C F cr cp e with
+      | none => none
+      | some none => some e
+      | some (some r) => F.core cr cp r
+    | false => F.core cr cp (mkAppN f (getAppArgs e))
 
 /-- `whnf_core(e, cheap_rec, cheap_proj)` at one fuel level, with the recursive calls in `F`. -/
 def coreStep (C : Cfg) (F : Fns) (cr cp : Bool) (e : Expr) : Option Expr :=
@@ -479,5 +509,253 @@ def whnfCore (C : Cfg) (n : Nat) (cr cp : Bool) (e : Expr) : Option Expr := (fns
 
 /-- `whnf` with fuel `n`. -/
 def whnf (C : Cfg) (n : Nat) (e : Expr) : Option Expr := (fns C n).whnf e
+
+/-! ## Fuel monotonicity -/
+
+/-- `g` extends `f`: every answer of `f` is an answer of `g`. -/
+def Ext {α β : Type} (f g : α → Option β) : Prop := ∀ a b, f a = some b → g a = some b
+
+theorem Ext.refl {α β : Type} (f : α → Option β) : Ext f f := fun _ _ h => h
+
+theorem Ext.trans {α β : Type} {f g h : α → Option β} (h₁ : Ext f g) (h₂ : Ext g h) : Ext f h :=
+  fun a b hf => h₂ a b (h₁ a b hf)
+
+/-- Every answer of `F` is an answer of `G`, for all three functions. -/
+structure Fns.Le (F G : Fns) : Prop where
+  core : ∀ cr cp, Ext (F.core cr cp) (G.core cr cp)
+  whnf : Ext F.whnf G.whnf
+  loop : Ext F.loop G.loop
+
+theorem Fns.Le.refl (F : Fns) : F.Le F := ⟨fun _ _ => Ext.refl _, Ext.refl _, Ext.refl _⟩
+
+theorem Fns.Le.trans {F G H : Fns} (h₁ : F.Le G) (h₂ : G.Le H) : F.Le H :=
+  ⟨fun cr cp => (h₁.core cr cp).trans (h₂.core cr cp), h₁.whnf.trans h₂.whnf, h₁.loop.trans h₂.loop⟩
+
+theorem quotReduceG_mono {pos : Name → Option (Nat × Nat)} {W W' : Expr → Option Expr}
+    (hW : Ext W W') {e : Expr} {o : Option Expr} (h : quotReduceG pos W e = some o) :
+    quotReduceG pos W' e = some o := by
+  unfold quotReduceG at h ⊢
+  split at h
+  · split at h
+    · exact h
+    · split at h
+      · exact h
+      · split at h
+        · cases h
+        · rename_i hmk
+          rw [hW _ _ hmk]
+          exact h
+  · exact h
+
+theorem toCnstrWhenKM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W') {rv : RecVal}
+    {e o : Expr} (h : toCnstrWhenKM C W rv e = some o) : toCnstrWhenKM C W' rv e = some o := by
+  unfold toCnstrWhenKM at h ⊢
+  split at h
+  · cases h
+  · rename_i hT
+    rw [hW _ _ hT]
+    exact h
+
+theorem kStepM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W') {rv : RecVal}
+    {e o : Expr} (h : kStepM C W rv e = some o) : kStepM C W' rv e = some o := by
+  unfold kStepM at h ⊢
+  cases hk : rv.k
+  · simp only [hk] at h ⊢; exact h
+  · simp only [hk, ite_true] at h ⊢; exact toCnstrWhenKM_mono hW h
+
+theorem toCnstrWhenStructureM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W')
+    {I : Name} {e o : Expr} (h : toCnstrWhenStructureM C W I e = some o) :
+    toCnstrWhenStructureM C W' I e = some o := by
+  unfold toCnstrWhenStructureM at h ⊢
+  cases hc : (!C.E.nonRecStruct I || isConstructorApp C.E e)
+  · simp only [hc, Bool.false_eq_true, ite_false] at h ⊢
+    split at h
+    · cases h
+    · rename_i hT
+      rw [hW _ _ hT]
+      exact h
+  · simp only [hc, ite_true] at h ⊢; exact h
+
+theorem prepMajorM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W') {rv : RecVal}
+    {m o : Expr} (h : prepMajorM C W rv m = some o) : prepMajorM C W' rv m = some o := by
+  unfold prepMajorM at h ⊢
+  split at h
+  · cases h
+  · rename_i m₁ hk
+    rw [kStepM_mono hW hk]
+    dsimp only
+    split at h
+    · cases h
+    · rename_i hw
+      rw [hW _ _ hw]
+      dsimp only
+      unfold afterWhnfM at h ⊢
+      split at h
+      · exact h
+      · exact toCnstrWhenStructureM_mono hW h
+
+theorem reduceRecM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W') {e : Expr}
+    {o : Option Expr} (h : reduceRecM C W e = some o) : reduceRecM C W' e = some o := by
+  unfold reduceRecM at h ⊢
+  split at h
+  · split at h
+    · exact h
+    · split at h
+      · exact h
+      · split at h
+        · cases h
+        · rename_i hp
+          rw [prepMajorM_mono hW hp]
+          exact h
+  · exact h
+
+theorem reduceNatM_mono {C : Cfg} {W W' : Expr → Option Expr} (hW : Ext W W') {e : Expr}
+    {o : Out} (h : reduceNatM C W e = some o) : reduceNatM C W' e = some o := by
+  unfold reduceNatM at h ⊢
+  split at h
+  · exact h
+  · split at h
+    · split at h
+      · cases h
+      · rename_i ha
+        rw [hW _ _ ha]
+        dsimp only
+        split at h
+        · exact h
+        · split at h
+          · cases h
+          · rename_i hb
+            rw [hW _ _ hb]
+            exact h
+    · exact h
+  · split at h
+    · split at h
+      · cases h
+      · rename_i ha
+        rw [hW _ _ ha]
+        exact h
+    · exact h
+  · exact h
+
+theorem projWhnf_mono {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {c o : Expr}
+    (h : projWhnf F cr cp c = some o) : projWhnf G cr cp c = some o := by
+  unfold projWhnf at h ⊢
+  cases cp
+  · exact hFG.whnf _ _ h
+  · exact hFG.core _ _ _ _ h
+
+theorem recWhnf_ext {F G : Fns} (hFG : F.Le G) (cr cp : Bool) :
+    Ext (recWhnf F cr cp) (recWhnf G cr cp) := by
+  unfold recWhnf
+  cases cr
+  · exact hFG.whnf
+  · exact hFG.core _ _
+
+theorem reduceProj_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {s : Name} {i : Nat}
+    {c : Expr} {o : Option Expr} (h : reduceProj C F cr cp s i c = some o) :
+    reduceProj C G cr cp s i c = some o := by
+  unfold reduceProj at h ⊢
+  split at h
+  · split at h
+    · cases h
+    · rename_i hc
+      rw [projWhnf_mono hFG hc]
+      exact h
+  · exact h
+
+theorem quotStep_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {e : Expr} {o : Option Expr}
+    (h : quotStep C F e = some o) : quotStep C G e = some o := by
+  unfold quotStep at h ⊢
+  split at h
+  · exact quotReduceG_mono hFG.whnf h
+  · exact h
+
+theorem reduceRecursor_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {e : Expr}
+    {o : Option Expr} (h : reduceRecursor C F cr cp e = some o) :
+    reduceRecursor C G cr cp e = some o := by
+  unfold reduceRecursor at h ⊢
+  split at h
+  · cases h
+  · rename_i hq; rw [quotStep_mono hFG hq]; exact h
+  · rename_i hq; rw [quotStep_mono hFG hq]; exact reduceRecM_mono (recWhnf_ext hFG cr cp) h
+
+theorem coreApp_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {e f r : Expr}
+    (h : coreApp C F cr cp e f = some r) : coreApp C G cr cp e f = some r := by
+  unfold coreApp at h ⊢
+  split at h
+  · exact hFG.core _ _ _ _ h
+  · split at h
+    · split at h
+      · cases h
+      · rename_i hq; rw [reduceRecursor_mono hFG hq]; exact h
+      · rename_i hq; rw [reduceRecursor_mono hFG hq]; exact hFG.core _ _ _ _ h
+    · exact hFG.core _ _ _ _ h
+
+theorem coreStep_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {cr cp : Bool} {e r : Expr}
+    (h : coreStep C F cr cp e = some r) : coreStep C G cr cp e = some r := by
+  unfold coreStep at h ⊢
+  split at h
+  · exact hFG.core _ _ _ _ h
+  · split at h
+    · exact hFG.core _ _ _ _ h
+    · exact h
+  · split at h
+    · cases h
+    · rename_i hp; rw [reduceProj_mono hFG hp]; exact h
+    · rename_i hp; rw [reduceProj_mono hFG hp]; exact hFG.core _ _ _ _ h
+  · split at h
+    · cases h
+    · rename_i hf; rw [hFG.core _ _ _ _ hf]; exact coreApp_mono hFG h
+  · exact hFG.core _ _ _ _ h
+  · exact h
+
+theorem loopStep_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {t r : Expr}
+    (h : loopStep C F t = some r) : loopStep C G t = some r := by
+  unfold loopStep at h ⊢
+  split at h
+  · cases h
+  · rename_i ht
+    rw [hFG.core _ _ _ _ ht]
+    dsimp only
+    split at h
+    · rename_i hn; rw [reduceNatM_mono hFG.whnf hn]; exact h
+    · rename_i hn
+      rw [reduceNatM_mono hFG.whnf hn]
+      dsimp only
+      split at h
+      · exact hFG.loop _ _ h
+      · exact h
+    · cases h
+
+theorem whnfStep_mono {C : Cfg} {F G : Fns} (hFG : F.Le G) {e r : Expr}
+    (h : whnfStep C F e = some r) : whnfStep C G e = some r := by
+  unfold whnfStep at h ⊢
+  split at h
+  · exact h
+  · exact h
+  · exact h
+  · exact h
+  · exact hFG.whnf _ _ h
+  · split at h
+    · exact hFG.loop _ _ h
+    · exact h
+  · exact hFG.loop _ _ h
+
+theorem step_mono (C : Cfg) {F G : Fns} (hFG : F.Le G) : (step C F).Le (step C G) :=
+  ⟨fun _ _ _ _ h => coreStep_mono hFG h, fun _ _ h => whnfStep_mono hFG h,
+    fun _ _ h => loopStep_mono hFG h⟩
+
+theorem bot_le (F : Fns) : bot.Le F :=
+  ⟨fun _ _ _ _ h => (nomatch h), fun _ _ h => (nomatch h), fun _ _ h => (nomatch h)⟩
+
+theorem fns_le_succ (C : Cfg) : ∀ n, (fns C n).Le (fns C (n + 1))
+  | 0 => bot_le _
+  | n + 1 => step_mono C (fns_le_succ C n)
+
+/-- More fuel never changes an answer. -/
+theorem fns_mono (C : Cfg) {n m : Nat} (h : n ≤ m) : (fns C n).Le (fns C m) := by
+  induction h with
+  | refl => exact Fns.Le.refl _
+  | step _ ih => exact ih.trans (fns_le_succ C _)
 
 end Formalization.Kernel.Whnf
