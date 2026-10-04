@@ -1761,4 +1761,534 @@ theorem isDefEq_deriv {D : Cfg} {n : Nat} {Γ : LCtx} {t s : Expr} {k : Nat}
     DefEqDeriv D t s :=
   (isDefEq_sound (Good.empty D k fl) h).1
 
+/-! ## (b) The lazy delta step unfolds by height, and only definitions and theorems -/
+
+/-- (b) On two regular definitions, `compare` unfolds the greater height, and both on a tie. -/
+theorem cmpHints_regular (a b : Nat) :
+    (cmpHints (.regular a) (.regular b) = .lt ↔ b < a) ∧
+    (cmpHints (.regular a) (.regular b) = .gt ↔ a < b) ∧
+    (cmpHints (.regular a) (.regular b) = .eq ↔ a = b) := by
+  unfold cmpHints
+  by_cases hab : a = b
+  · subst hab
+    simp [Nat.lt_irrefl]
+  · by_cases hba : b < a
+    · have : ¬ a < b := Nat.lt_asymm hba
+      simp [hab, hba, this]
+    · have : a < b := (Nat.lt_or_gt_of_ne hab).resolve_right hba
+      simp [hab, hba, this]
+
+/-- (b) A definition of any hints is unfolded before a theorem or an opaque-hinted definition,
+and an abbreviation before a regular definition. -/
+theorem cmpHints_order :
+    cmpHints .abbrev .opaque = .lt ∧ (∀ a, cmpHints (.regular a) .opaque = .lt) ∧
+    (∀ a, cmpHints .abbrev (.regular a) = .lt) := ⟨rfl, fun _ => rfl, fun _ => rfl⟩
+
+/-- A theorem has opaque hints (declaration.cpp 294-299). -/
+theorem hintsOf_thm {ci : ConstInfo} {v : Expr} (h : ci.kind = .thm v) : hintsOf ci = .opaque := by
+  simp [hintsOf, h]
+
+theorem afterStep_terms {F : Core} {Γ : LCtx} {a b : Expr} {S : St} {st : Status} {t' s' : Expr}
+    {S' : St} (h : afterStep F Γ a b S = some (st, t', s', S')) : t' = a ∧ s' = b := by
+  unfold afterStep at h
+  split at h <;> simp only [Option.some.injEq, Prod.mk.injEq, reduceCtorEq] at h <;>
+    exact ⟨h.2.1.symm, h.2.2.1.symm⟩
+
+theorem unfoldCheap_some {D : Cfg} {Γ : LCtx} {e e' : Expr} (h : unfoldCheap D Γ e = some e') :
+    ∃ u, unfoldDefinition D.W e = some u ∧ D.whnfCore Γ false true u = some e' := by
+  unfold unfoldCheap at h
+  split at h
+  · cases h
+  · rename_i u hu
+    exact ⟨u, hu, h⟩
+
+theorem tryUnfoldProjApp_proj {D : Cfg} {Γ : LCtx} {e e' : Expr}
+    (h : tryUnfoldProjApp D Γ e = some (some e')) :
+    isProjE (getAppFn e) = true ∧ D.whnfCore Γ false false e = some e' := by
+  refine ⟨?_, tryUnfoldProjApp_some h⟩
+  unfold tryUnfoldProjApp at h
+  cases hp : isProjE (getAppFn e)
+  · simp only [hp] at h; cases h
+  · rfl
+
+/-- What the lazy step did to one side: nothing, an unfolding followed by the cheap `whnf_core`,
+or `whnf_core` of a projection-headed application. -/
+def Changed (D : Cfg) (Γ : LCtx) (e e' : Expr) : Prop :=
+  e' = e ∨ (∃ u, unfoldDefinition D.W e = some u ∧ D.whnfCore Γ false true u = some e') ∨
+    (isProjE (getAppFn e) = true ∧ D.whnfCore Γ false false e = some e')
+
+theorem lazyStepG_changed {cmp : Hints → Hints → Ordering} {D : Cfg} {F : Core} {Γ : LCtx}
+    {t s : Expr} {S : St} {st : Status} {t' s' : Expr} {S' : St}
+    (h : lazyStepG cmp D F Γ t s S = some (st, t', s', S')) :
+    Changed D Γ t t' ∧ Changed D Γ s s' := by
+  unfold lazyStepG at h
+  cases hdt : isDelta D.W t with
+  | none =>
+    cases hds : isDelta D.W s with
+    | none =>
+      simp only [hdt, hds, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+      exact ⟨.inl rfl, .inl rfl⟩
+    | some ds =>
+      simp only [hdt, hds] at h
+      cases hp : tryUnfoldProjApp D Γ t with
+      | none => simp only [hp] at h; cases h
+      | some o =>
+        cases o with
+        | some t1 =>
+          simp only [hp] at h
+          obtain ⟨rfl, rfl⟩ := afterStep_terms h
+          exact ⟨.inr (.inr (tryUnfoldProjApp_proj hp)), .inl rfl⟩
+        | none =>
+          simp only [hp] at h
+          cases hu : unfoldCheap D Γ s with
+          | none => simp only [hu] at h; cases h
+          | some s1 =>
+            simp only [hu] at h
+            obtain ⟨rfl, rfl⟩ := afterStep_terms h
+            exact ⟨.inl rfl, .inr (.inl (unfoldCheap_some hu))⟩
+  | some dt =>
+    cases hds : isDelta D.W s with
+    | none =>
+      simp only [hdt, hds] at h
+      cases hp : tryUnfoldProjApp D Γ s with
+      | none => simp only [hp] at h; cases h
+      | some o =>
+        cases o with
+        | some s1 =>
+          simp only [hp] at h
+          obtain ⟨rfl, rfl⟩ := afterStep_terms h
+          exact ⟨.inl rfl, .inr (.inr (tryUnfoldProjApp_proj hp))⟩
+        | none =>
+          simp only [hp] at h
+          cases hu : unfoldCheap D Γ t with
+          | none => simp only [hu] at h; cases h
+          | some t1 =>
+            simp only [hu] at h
+            obtain ⟨rfl, rfl⟩ := afterStep_terms h
+            exact ⟨.inr (.inl (unfoldCheap_some hu)), .inl rfl⟩
+    | some ds =>
+      simp only [hdt, hds] at h
+      cases hc : cmp (hintsOf dt) (hintsOf ds) with
+      | lt =>
+        simp only [hc] at h
+        cases hu : unfoldCheap D Γ t with
+        | none => simp only [hu] at h; cases h
+        | some t1 =>
+          simp only [hu] at h
+          obtain ⟨rfl, rfl⟩ := afterStep_terms h
+          exact ⟨.inr (.inl (unfoldCheap_some hu)), .inl rfl⟩
+      | gt =>
+        simp only [hc] at h
+        cases hu : unfoldCheap D Γ s with
+        | none => simp only [hu] at h; cases h
+        | some s1 =>
+          simp only [hu] at h
+          obtain ⟨rfl, rfl⟩ := afterStep_terms h
+          exact ⟨.inl rfl, .inr (.inl (unfoldCheap_some hu))⟩
+      | eq =>
+        simp only [hc] at h
+        cases hr : lazyArgs F Γ dt t s S with
+        | none => simp only [hr] at h; cases h
+        | some r =>
+          obtain ⟨b, S1⟩ := r
+          cases b with
+          | true =>
+            simp only [hr, Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+            exact ⟨.inl rfl, .inl rfl⟩
+          | false =>
+            simp only [hr] at h
+            cases hu : unfoldCheap D Γ t with
+            | none => simp only [hu] at h; cases h
+            | some t1 =>
+              cases hv : unfoldCheap D Γ s with
+              | none => simp only [hu, hv] at h; cases h
+              | some s1 =>
+                simp only [hu, hv] at h
+                obtain ⟨rfl, rfl⟩ := afterStep_terms h
+                exact ⟨.inr (.inl (unfoldCheap_some hu)), .inr (.inl (unfoldCheap_some hv))⟩
+
+/-- (b) When both sides are delta targets and `compare` orders the left first (the greater
+height, or the left a definition and the right a theorem or opaque-hinted, or the left an
+abbreviation), the step unfolds the left side only. -/
+theorem lazyStepG_lt {cmp : Hints → Hints → Ordering} {D : Cfg} {F : Core} {Γ : LCtx}
+    {t s : Expr} {S : St} {dt ds : ConstInfo} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (hc : cmp (hintsOf dt) (hintsOf ds) = .lt)
+    (h : lazyStepG cmp D F Γ t s S = some (st, t', s', S')) :
+    s' = s ∧ ∃ u, unfoldDefinition D.W t = some u ∧ D.whnfCore Γ false true u = some t' := by
+  unfold lazyStepG at h
+  simp only [hdt, hds, hc] at h
+  cases hu : unfoldCheap D Γ t with
+  | none => simp only [hu] at h; cases h
+  | some t1 =>
+    simp only [hu] at h
+    obtain ⟨rfl, rfl⟩ := afterStep_terms h
+    exact ⟨rfl, unfoldCheap_some hu⟩
+
+/-- (b) The mirror image: the right side only. -/
+theorem lazyStepG_gt {cmp : Hints → Hints → Ordering} {D : Cfg} {F : Core} {Γ : LCtx}
+    {t s : Expr} {S : St} {dt ds : ConstInfo} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (hc : cmp (hintsOf dt) (hintsOf ds) = .gt)
+    (h : lazyStepG cmp D F Γ t s S = some (st, t', s', S')) :
+    t' = t ∧ ∃ u, unfoldDefinition D.W s = some u ∧ D.whnfCore Γ false true u = some s' := by
+  unfold lazyStepG at h
+  simp only [hdt, hds, hc] at h
+  cases hu : unfoldCheap D Γ s with
+  | none => simp only [hu] at h; cases h
+  | some s1 =>
+    simp only [hu] at h
+    obtain ⟨rfl, rfl⟩ := afterStep_terms h
+    exact ⟨rfl, unfoldCheap_some hu⟩
+
+/-- (b) On a tie: either the argument shortcut answered (nothing unfolded), or both sides are
+unfolded. -/
+theorem lazyStepG_eq {cmp : Hints → Hints → Ordering} {D : Cfg} {F : Core} {Γ : LCtx}
+    {t s : Expr} {S : St} {dt ds : ConstInfo} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (hc : cmp (hintsOf dt) (hintsOf ds) = .eq)
+    (h : lazyStepG cmp D F Γ t s S = some (st, t', s', S')) :
+    (t' = t ∧ s' = s ∧ lazyArgs F Γ dt t s S = some (true, S')) ∨
+    ((∃ u, unfoldDefinition D.W t = some u ∧ D.whnfCore Γ false true u = some t') ∧
+      (∃ u, unfoldDefinition D.W s = some u ∧ D.whnfCore Γ false true u = some s')) := by
+  unfold lazyStepG at h
+  simp only [hdt, hds, hc] at h
+  cases hr : lazyArgs F Γ dt t s S with
+  | none => simp only [hr] at h; cases h
+  | some r =>
+    obtain ⟨b, S1⟩ := r
+    cases b with
+    | true =>
+      simp only [hr, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+      exact .inl ⟨rfl, rfl, rfl⟩
+    | false =>
+      simp only [hr] at h
+      cases hu : unfoldCheap D Γ t with
+      | none => simp only [hu] at h; cases h
+      | some t1 =>
+        cases hv : unfoldCheap D Γ s with
+        | none => simp only [hu, hv] at h; cases h
+        | some s1 =>
+          simp only [hu, hv] at h
+          obtain ⟨rfl, rfl⟩ := afterStep_terms h
+          exact .inr ⟨unfoldCheap_some hu, unfoldCheap_some hv⟩
+
+/-- (b) The kernel's step on two regular definitions: the greater height is unfolded. -/
+theorem lazyStep_higher {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S : St}
+    {dt ds : ConstInfo} {a b : Nat} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (ha : hintsOf dt = .regular a) (hb : hintsOf ds = .regular b) (hlt : b < a)
+    (h : lazyStep D F Γ t s S = some (st, t', s', S')) :
+    s' = s ∧ ∃ u, unfoldDefinition D.W t = some u ∧ D.whnfCore Γ false true u = some t' :=
+  lazyStepG_lt hdt hds (by rw [ha, hb]; exact (cmpHints_regular a b).1.2 hlt) h
+
+/-- (b) The mirror image. -/
+theorem lazyStep_lower {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S : St}
+    {dt ds : ConstInfo} {a b : Nat} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (ha : hintsOf dt = .regular a) (hb : hintsOf ds = .regular b) (hlt : a < b)
+    (h : lazyStep D F Γ t s S = some (st, t', s', S')) :
+    t' = t ∧ ∃ u, unfoldDefinition D.W s = some u ∧ D.whnfCore Γ false true u = some s' :=
+  lazyStepG_gt hdt hds (by rw [ha, hb]; exact (cmpHints_regular a b).2.1.2 hlt) h
+
+/-- (b) Equal heights: the arguments answered, or both sides are unfolded. -/
+theorem lazyStep_same {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S : St}
+    {dt ds : ConstInfo} {a : Nat} {st : Status} {t' s' : Expr} {S' : St}
+    (hdt : isDelta D.W t = some dt) (hds : isDelta D.W s = some ds)
+    (ha : hintsOf dt = .regular a) (hb : hintsOf ds = .regular a)
+    (h : lazyStep D F Γ t s S = some (st, t', s', S')) :
+    (t' = t ∧ s' = s ∧ lazyArgs F Γ dt t s S = some (true, S')) ∨
+    ((∃ u, unfoldDefinition D.W t = some u ∧ D.whnfCore Γ false true u = some t') ∧
+      (∃ u, unfoldDefinition D.W s = some u ∧ D.whnfCore Γ false true u = some s')) :=
+  lazyStepG_eq hdt hds (by rw [ha, hb]; exact (cmpHints_regular a a).2.2.2 rfl) h
+
+/-- (b) What the lazy step unfolds is a definition or a theorem (TB-K-WHNF, `unfold_kind`). -/
+theorem changed_unfold_kind {D : Cfg} {Γ : LCtx} {e e' : Expr} (h : Changed D Γ e e') :
+    e' = e ∨ (∃ n ls ci, getAppFn e = .const n ls ∧ D.W.find n = some ci ∧
+      ((∃ v hs, ci.kind = .defn v hs) ∨ (∃ v, ci.kind = .thm v))) ∨
+    (isProjE (getAppFn e) = true ∧ D.whnfCore Γ false false e = some e') := by
+  rcases h with h | ⟨u, hu, _⟩ | h
+  · exact .inl h
+  · exact .inr (.inl (Whnf.unfold_kind hu))
+  · exact .inr (.inr h)
+
+/-- (b) A side headed by a constant without a value (an opaque constant, an axiom, an inductive
+type, a constructor, a recursor) is never changed by the lazy step (TB-K-WHNF,
+`unfold_noValue`). -/
+theorem changed_noValue {D : Cfg} {Γ : LCtx} {e e' : Expr} {n : Name} {ls : List Level}
+    {ci : ConstInfo} (he : getAppFn e = .const n ls) (hf : D.W.find n = some ci)
+    (hv : ci.kind.hasValue = false) (h : Changed D Γ e e') : e' = e := by
+  rcases h with h | ⟨u, hu, _⟩ | ⟨hp, _⟩
+  · exact h
+  · rw [Whnf.unfold_noValue he hf hv] at hu; cases hu
+  · rw [he] at hp; cases hp
+
+/-- (b) In particular the lazy step never unfolds an opaque constant or an axiom, on either
+side. -/
+theorem lazyStep_opaque_axiom {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S : St}
+    {st : Status} {t' s' : Expr} {S' : St} (h : lazyStep D F Γ t s S = some (st, t', s', S')) :
+    (∀ n ls ps, getAppFn t = .const n ls →
+      (∀ v, D.W.find n = some ⟨ps, .opaq v⟩ ∨ D.W.find n = some ⟨ps, .axiom⟩ → t' = t)) ∧
+    (∀ n ls ps, getAppFn s = .const n ls →
+      (∀ v, D.W.find n = some ⟨ps, .opaq v⟩ ∨ D.W.find n = some ⟨ps, .axiom⟩ → s' = s)) := by
+  obtain ⟨ct, cs⟩ := lazyStepG_changed h
+  refine ⟨fun n ls ps he v hf => ?_, fun n ls ps he v hf => ?_⟩
+  · rcases hf with hf | hf
+    · exact changed_noValue he hf rfl ct
+    · exact changed_noValue he hf rfl ct
+  · rcases hf with hf | hf
+    · exact changed_noValue he hf rfl cs
+    · exact changed_noValue he hf rfl cs
+
+/-! ## (c) Symmetry -/
+
+/-- (c) `compare` is antisymmetric: the step picks the same constant to unfold whichever side it
+is on. -/
+theorem cmpHints_swap (h1 h2 : Hints) : cmpHints h2 h1 = (cmpHints h1 h2).swap := by
+  cases h1 <;> cases h2 <;> try rfl
+  rename_i a b
+  rcases (cmpHints_regular a b) with ⟨hl, hg, he⟩
+  rcases (cmpHints_regular b a) with ⟨hl', hg', he'⟩
+  cases hab : cmpHints (.regular a) (.regular b)
+  · rw [Ordering.swap, hg'.2 (hl.1 hab)]
+  · rw [Ordering.swap, he'.2 (he.1 hab).symm]
+  · rw [Ordering.swap, hl'.2 (hg.1 hab)]
+
+theorem beq_symm' {α : Type} [DecidableEq α] (a b : α) : (a == b) = (b == a) := by
+  exact Bool.eq_iff_iff.2 ⟨fun h => beq_iff_eq.2 (beq_iff_eq.1 h).symm,
+    fun h => beq_iff_eq.2 (beq_iff_eq.1 h).symm⟩
+
+theorem isEquivalentK_comm (l l' : Level) : isEquivalentK l l' = isEquivalentK l' l := by
+  unfold isEquivalentK LevelNormalize.isEquivalent
+  rw [beq_symm' l l', beq_symm' (LevelGeq.normalize _ l)]
+
+/-- (c) Level lists compare symmetrically. -/
+theorem levelsEq_comm : ∀ ls ls' : List Level, levelsEq ls ls' = levelsEq ls' ls
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | a :: as, b :: bs => by simp only [levelsEq, isEquivalentK_comm a b, levelsEq_comm as bs]
+
+/-- (c) Constants and free variables compare symmetrically. -/
+theorem atomSame_comm (t s : Expr) : atomSame t s = atomSame s t := by
+  cases t <;> cases s <;> simp only [atomSame] <;>
+    first
+    | rfl
+    | (rename_i x y; by_cases h : x = y <;> simp [h, eq_comm])
+    | (rename_i n ls n' ls'; rw [levelsEq_comm]; by_cases h : n = n' <;> simp [h, eq_comm])
+
+/-- (c) Eta, structure eta and string literals run their core in both orders. -/
+theorem eta_both {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S S' : St}
+    (h : eta D F Γ t s S = some (false, S')) :
+    ∃ S1, etaCore D F Γ t s S = some (false, S1) ∧ etaCore D F Γ s t S1 = some (false, S') := by
+  unfold eta orB at h
+  split at h
+  · cases h
+  · cases h
+  · rename_i S1 e
+    exact ⟨S1, e, h⟩
+
+theorem etaStruct_both {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S S' : St}
+    (h : etaStruct D F Γ t s S = some (false, S')) :
+    ∃ S1, etaStructCore D F Γ t s S = some (false, S1) ∧
+      etaStructCore D F Γ s t S1 = some (false, S') := by
+  unfold etaStruct orB at h
+  split at h
+  · cases h
+  · cases h
+  · rename_i S1 e
+    exact ⟨S1, e, h⟩
+
+/-- (c) Where the code is not symmetric: proof irrelevance reads only the left side's type.
+When `is_prop` of the left type is false, the rule declines whatever the right side is. -/
+theorem proofIrrel_left_only {D : Cfg} {F : Core} {Γ : LCtx} {t s T : Expr} {S : St}
+    (hT : D.infer Γ t = some T) (hp : isProp D Γ T = some false) :
+    proofIrrel D F Γ t s S = some (none, S) := by
+  simp [proofIrrel, hT, hp]
+
+/-- (c) Unit-like reads only the left side's type: when it does not reduce to a structure, the
+rule declines whatever the right side is. -/
+theorem unitLike_left_only {D : Cfg} {F : Core} {Γ : LCtx} {t s T0 T : Expr} {S : St}
+    (hT0 : D.infer Γ t = some T0) (hT : D.whnf Γ T0 = some T)
+    (hI : ∀ I ls, getAppFn T ≠ .const I ls) : unitLike D F Γ t s S = some (false, S) := by
+  cases h : getAppFn T with
+  | const I ls => exact absurd h (hI I ls)
+  | _ => simp [unitLike, hT0, hT, h]
+
+/-- (c) The `Bool.true` shortcut reads only the right side's head. -/
+theorem boolTrue_right_only {D : Cfg} {Γ : LCtx} {t s : Expr} (hs : isConstOf s boolTrueN = false) :
+    boolTrueStep D Γ t s = some false := by
+  simp [boolTrueStep, hs]
+
+/-! ## (d) Proof irrelevance fires only on a proposition -/
+
+/-- (d) Whenever proof irrelevance answers, the left side's inferred type is a proposition by
+`is_prop` (TB-K-ISPROP). -/
+theorem proofIrrel_fires {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S S' : St} {b : Bool}
+    (h : proofIrrel D F Γ t s S = some (some b, S')) :
+    ∃ T, D.infer Γ t = some T ∧ isProp D Γ T = some true := by
+  unfold proofIrrel at h
+  cases hT : D.infer Γ t with
+  | none => simp only [hT] at h; cases h
+  | some T =>
+    simp only [hT] at h
+    cases hp : isProp D Γ T with
+    | none => simp only [hp] at h; cases h
+    | some c =>
+      cases c with
+      | false => simp only [hp, Option.some.injEq, Prod.mk.injEq, reduceCtorEq, false_and] at h
+      | true => exact ⟨T, rfl, hp⟩
+
+/-- (d) Unfolded through TB-K-ISPROP (`isProp_eq_some_iff`, `normalizesToZero_iff`): the type of
+the left side's type is a sort, directly or after `whnf`, whose level is zero under every
+assignment. -/
+theorem proofIrrel_prop {D : Cfg} {F : Core} {Γ : LCtx} {t s : Expr} {S S' : St} {b : Bool}
+    (h : proofIrrel D F Γ t s S = some (some b, S')) :
+    ∃ T U l, D.infer Γ t = some T ∧ D.infer Γ T = some U ∧
+      IsProp.ensureSort (propOracle D Γ) U = some l ∧ ∀ σ, Level.eval σ l = 0 := by
+  obtain ⟨T, hT, hp⟩ := proofIrrel_fires h
+  obtain ⟨U, l, hU, hl, hz⟩ := (IsProp.isProp_eq_some_iff _ T true).1 hp
+  exact ⟨T, U, l, hT, hU, hl, (Level.normalizesToZero_iff l).1 hz⟩
+
+/-! ## Non-degeneracy -/
+
+/-- Wrong: `compare` unfolding the lower height first. -/
+def cmpHintsLow : Hints → Hints → Ordering
+  | .regular a, .regular b => if a = b then .eq else if a < b then .lt else .gt
+  | h1, h2 => cmpHints h1 h2
+
+/-- Wrong: eta that expands the lambda side, typed by the lambda's own type. -/
+def etaCoreWrong (D : Cfg) (F : Core) (Γ : LCtx) (t s : Expr) (S : St) : Option (Bool × St) :=
+  match isLam t && !isLam s with
+  | false => some (false, S)
+  | true =>
+    match D.infer Γ t with
+    | none => none
+    | some T =>
+      match D.whnf Γ T with
+      | none => none
+      | some (.pi d _) => isDefEqOf F Γ (.lam d (.app t (.bvar 0))) s S
+      | some _ => some (false, S)
+
+/-- Wrong: proof irrelevance without the `Prop` check. -/
+def proofIrrelNoProp (D : Cfg) (F : Core) (Γ : LCtx) (t s : Expr) (S : St) :
+    Option (Option Bool × St) :=
+  match D.infer Γ t, D.infer Γ s with
+  | some T, some U => lift (isDefEqOf F Γ T U S)
+  | _, _ => none
+
+def exNat : Expr := .const ["Nat"] []
+def exF : Name := ["f"]
+def exG : Name := ["g"]
+def exC : Name := ["c"]
+def exU : Name := ["U"]
+def exUmk : Name := ["U", "mk"]
+
+/-- Two regular definitions `f := 1` (height 2) and `g := 1` (height 1), `Bool.true` a
+constructor of `Bool`, an axiom `c`, a structure `U` with a field-less constructor `U.mk`. -/
+def exFind (n : Name) : Option ConstInfo :=
+  if n = exF then some ⟨[], .defn (.lit 1) (.regular 2)⟩
+  else if n = exG then some ⟨[], .defn (.lit 1) (.regular 1)⟩
+  else if n = boolTrueN then some ⟨[], .ctor ["Bool"] 0⟩
+  else if n = exC then some ⟨[], .axiom⟩
+  else if n = exU then some ⟨[], .induct⟩
+  else if n = exUmk then some ⟨[], .ctor exU 0⟩
+  else none
+
+def exE : RecReduce.Env :=
+  ⟨fun _ => none, fun n => decide (n = exUmk), fun n => if n = exU then some exUmk else none,
+    fun _ => 0, fun _ => 0, fun n => decide (n = exU)⟩
+
+def exW : Whnf.Cfg := { Whnf.exCfg with find := exFind, E := exE }
+
+/-- Types: `x₀ x₄ : P`, `x₁ : Q`, `P : Prop`, `Q : Type`, `x₂ : U`, `x₃ : V`, lambdas
+`Nat → Nat`, everything else `Type`. -/
+def exInfer : Expr → Option Expr
+  | .fvar 0 => some (.fvar 10)
+  | .fvar 4 => some (.fvar 10)
+  | .fvar 1 => some (.fvar 11)
+  | .fvar 10 => some (.sort .zero)
+  | .fvar 11 => some (.sort (.succ .zero))
+  | .fvar 2 => some (.const exU [])
+  | .fvar 3 => some (.const ["V"] [])
+  | .lam _ _ => some (.pi exNat exNat)
+  | _ => some (.sort (.succ .zero))
+
+/-- `whnf`: `c` reduces to `Bool.true` (an oracle the model allows), everything else is
+normal. -/
+def exWhnf (e : Expr) : Option Expr :=
+  match e with
+  | .const n _ => if n = exC then some (.const boolTrueN []) else some e
+  | _ => some e
+
+/-- `whnf_core`: metadata stripped, everything else normal. -/
+def exCore (e : Expr) : Option Expr :=
+  match e with
+  | .mdata x => some x
+  | _ => some e
+
+def exD : Cfg := ⟨exW, fun _ => exInfer, fun _ => exWhnf, fun _ _ _ => exCore,
+  fun _ _ => some none, fun _ => none, false⟩
+
+/-- A recursive call that always answers true. -/
+def fTrue : Core := fun _ _ _ S => some (true, S)
+
+def exS0 : St := ⟨100, [], []⟩
+
+/-- The right mirror on the examples: `f` and `g` are equal by lazy delta; two proofs of `P`
+are equal by proof irrelevance; two identical lambdas, and two lambdas whose domains differ by
+metadata, by the binder rule; `3` and `Nat.succ 2` as offsets; `x₀ : P` and `x₁ : Q` are not
+equal. (Sorts are left out: `normalize` uses well-founded recursion, which `decide` does not
+evaluate; TB-K-LEVELNORM covers them.) -/
+theorem examples :
+    (isDefEq exD 20 [] (.const exF []) (.const exG []) exS0).map Prod.fst = some true ∧
+    (isDefEq exD 20 [] (.fvar 0) (.fvar 4) exS0).map Prod.fst = some true ∧
+    (isDefEq exD 20 [] (.lam exNat (.bvar 0)) (.lam exNat (.bvar 0)) exS0).map Prod.fst =
+      some true ∧
+    (isDefEq exD 20 [] (.lam (.mdata exNat) (.bvar 0)) (.lam exNat (.bvar 0)) exS0).map
+      Prod.fst = some true ∧
+    (isDefEq exD 20 [] (.lit 3) (.app natSuccC (.lit 2)) exS0).map Prod.fst = some true ∧
+    (isDefEq exD 20 [] (.fvar 0) (.fvar 1) exS0).map Prod.fst = some false := by
+  decide
+
+/-- (b) non-degeneracy: on `f` (height 2) against `g` (height 1) the kernel's step unfolds `f`;
+the step that unfolds the lower height unfolds `g` instead. -/
+theorem wrongHeight_refuted :
+    (lazyStep exD fTrue [] (.const exF []) (.const exG []) exS0).map (fun r => (r.2.1, r.2.2.1)) =
+      some (.lit 1, .const exG []) ∧
+    (lazyStepG cmpHintsLow exD fTrue [] (.const exF []) (.const exG []) exS0).map
+      (fun r => (r.2.1, r.2.2.1)) = some (.const exF [], .lit 1) := by
+  decide
+
+/-- Eta non-degeneracy: on `fun x => x` against `x₁ : Q`, whose type is not a pi, eta declines;
+the wrong-direction eta, typing the expansion by the lambda's own type, answers true. -/
+theorem etaWrong_refuted :
+    (etaCore exD fTrue [] (.lam exNat (.bvar 0)) (.fvar 1) exS0).map Prod.fst = some false ∧
+    (etaCoreWrong exD fTrue [] (.lam exNat (.bvar 0)) (.fvar 1) exS0).map Prod.fst = some true ∧
+    exD.whnf [] (.fvar 11) = some (.fvar 11) := by
+  decide
+
+/-- (d) non-degeneracy: on two terms of type `Q : Type`, proof irrelevance declines; without the
+`Prop` check it answers true. -/
+theorem proofIrrelNoProp_refuted :
+    (proofIrrel exD fTrue [] (.fvar 1) (.fvar 1) exS0).map Prod.fst = some none ∧
+    (proofIrrelNoProp exD fTrue [] (.fvar 1) (.fvar 1) exS0).map Prod.fst = some (some true) := by
+  decide
+
+/-- (c) The asymmetric rules answer differently with the sides swapped: proof irrelevance from a
+proof of `P` against a term of type `Q`; unit-like from `x₂ : U` against `x₃ : V`; and the whole
+procedure on the axiom `c`, which this oracle's `whnf` takes to `Bool.true`, against
+`Bool.true`. -/
+theorem asym_examples :
+    (proofIrrel exD fTrue [] (.fvar 0) (.fvar 1) exS0).map Prod.fst = some (some true) ∧
+    (proofIrrel exD fTrue [] (.fvar 1) (.fvar 0) exS0).map Prod.fst = some none ∧
+    (unitLike exD fTrue [] (.fvar 2) (.fvar 3) exS0).map Prod.fst = some true ∧
+    (unitLike exD fTrue [] (.fvar 3) (.fvar 2) exS0).map Prod.fst = some false ∧
+    (isDefEq exD 20 [] (.const exC []) (.const boolTrueN []) exS0).map Prod.fst = some true ∧
+    (isDefEq exD 20 [] (.const boolTrueN []) (.const exC []) exS0).map Prod.fst = some false := by
+  decide
+
 end Formalization.Kernel.DefEq
