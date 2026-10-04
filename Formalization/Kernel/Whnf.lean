@@ -1796,4 +1796,256 @@ theorem unfold_levels {C : Cfg} {e : Expr} {n : Name} {ls : List Level} {ci : Co
     cases hf'
     exact absurd hl' hl
 
+/-! ## (d) Quotients -/
+
+theorem quotLiftN_ne_quotIndN : quotLiftN ≠ quotIndN := by decide
+
+theorem quotPos_eq_some_iff {n : Name} {mp ap : Nat} :
+    quotPos n = some (mp, ap) ↔ (n = quotLiftN ∧ mp = 5 ∧ ap = 3) ∨ (n = quotIndN ∧ mp = 4 ∧ ap = 3) := by
+  unfold quotPos
+  by_cases h1 : n = quotLiftN
+  · subst h1
+    simp only [ite_true, Option.some.injEq, Prod.mk.injEq, true_and, quotLiftN_ne_quotIndN,
+      false_and, or_false]
+    exact ⟨fun ⟨a, b⟩ => ⟨a.symm, b.symm⟩, fun ⟨a, b⟩ => ⟨a.symm, b.symm⟩⟩
+  · simp only [h1, ite_false, false_and, false_or]
+    by_cases h2 : n = quotIndN
+    · subst h2
+      simp only [ite_true, Option.some.injEq, Prod.mk.injEq, true_and]
+      exact ⟨fun ⟨a, b⟩ => ⟨a.symm, b.symm⟩, fun ⟨a, b⟩ => ⟨a.symm, b.symm⟩⟩
+    · simp only [h2, ite_false, false_and, iff_false]
+      intro h; cases h
+
+theorem getAppArgs_length_three {mk : Expr} (h : (getAppArgs mk).length = 3) :
+    ∃ x y z, getAppArgs mk = [x, y, z] := by
+  match hm : getAppArgs mk, h with
+  | [x, y, z], _ => exact ⟨x, y, z, rfl⟩
+
+/-- `Quot.mk` with exactly three arguments, at any universe levels. -/
+theorem isQuotMk_iff {mk : Expr} :
+    isQuotMk mk = true ↔ ∃ ls x y z, mk = .app (.app (.app (.const quotMkN ls) x) y) z := by
+  constructor
+  · intro h
+    unfold isQuotMk at h
+    split at h
+    · rename_i n ls hf
+      simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+      obtain ⟨hn, hl⟩ := h
+      subst hn
+      obtain ⟨x, y, z, ha⟩ := getAppArgs_length_three hl
+      refine ⟨ls, x, y, z, ?_⟩
+      rw [← mkAppN_getApp mk, hf, ha]
+      rfl
+    · cases h
+  · rintro ⟨ls, x, y, z, rfl⟩
+    simp [isQuotMk, getAppFn, getAppArgs]
+
+/-- (d) Quotient reduction fires exactly on `Quot.lift` or `Quot.ind` whose premise, at position 5
+or 4, reduces under `whnf` to `Quot.mk` with three arguments; the result is the function at
+position 3 applied to `Quot.mk`'s last argument and to the arguments after the premise. -/
+theorem quotReduce_eq_some_iff {W : Expr → Option Expr} {e r : Expr} :
+    quotReduce W e = some (some r) ↔
+      ∃ n ls mkPos argPos a ls' x y z f, getAppFn e = .const n ls ∧
+        quotPos n = some (mkPos, argPos) ∧ nth? (getAppArgs e) mkPos = some a ∧
+        W a = some (.app (.app (.app (.const quotMkN ls') x) y) z) ∧
+        nth? (getAppArgs e) argPos = some f ∧ r = mkAppN (.app f z) ((getAppArgs e).drop (mkPos + 1)) := by
+  unfold quotReduce quotReduceG
+  constructor
+  · intro h
+    split at h
+    · rename_i n ls hf
+      split at h
+      · cases h
+      · rename_i mkPos argPos hp
+        split at h
+        · cases h
+        · rename_i a ha
+          split at h
+          · cases h
+          · rename_i mk hmk
+            split at h
+            · rename_i hq
+              obtain ⟨ls', x, y, z, rfl⟩ := isQuotMk_iff.1 hq
+              split at h
+              · rename_i f hfa
+                cases h
+                exact ⟨n, ls, mkPos, argPos, a, ls', x, y, z, f, hf, hp, ha, hmk, hfa, rfl⟩
+              · cases h
+            · cases h
+    · cases h
+  · rintro ⟨n, ls, mkPos, argPos, a, ls', x, y, z, f, hf, hp, ha, hmk, hfa, rfl⟩
+    rw [hf]
+    dsimp only
+    rw [hp]
+    dsimp only
+    rw [ha]
+    dsimp only
+    rw [hmk]
+    dsimp only
+    rw [if_pos (isQuotMk_iff.2 ⟨ls', x, y, z, rfl⟩), hfa]
+    rfl
+
+theorem nth?_five {α : Type} (a0 a1 a2 a3 a4 a5 : α) (rest : List α) :
+    nth? ([a0, a1, a2, a3, a4, a5] ++ rest) 5 = some a5 := rfl
+
+/-- (d) `Quot.lift f h q` with `q` reducing to `Quot.mk _ _ a`: `f a`, then the extra arguments. -/
+theorem quotReduce_lift {W : Expr → Option Expr} {ls ls' : List Level} {α r β f h q x y a : Expr}
+    (extras : List Expr) (hq : W q = some (.app (.app (.app (.const quotMkN ls') x) y) a)) :
+    quotReduce W (mkAppN (.const quotLiftN ls) ([α, r, β, f, h, q] ++ extras)) =
+      some (some (mkAppN (.app f a) extras)) := by
+  refine quotReduce_eq_some_iff.2 ⟨quotLiftN, ls, 5, 3, q, ls', x, y, a, f, getAppFn_mkAppN _ _,
+    quotPos_eq_some_iff.2 (Or.inl ⟨rfl, rfl, rfl⟩), ?_, hq, ?_, ?_⟩ <;>
+    rw [getAppArgs_mkAppN] <;> rfl
+
+/-- (d) `Quot.ind h q` with `q` reducing to `Quot.mk _ _ a`: `h a`, then the extra arguments. -/
+theorem quotReduce_ind {W : Expr → Option Expr} {ls ls' : List Level} {α r β h q x y a : Expr}
+    (extras : List Expr) (hq : W q = some (.app (.app (.app (.const quotMkN ls') x) y) a)) :
+    quotReduce W (mkAppN (.const quotIndN ls) ([α, r, β, h, q] ++ extras)) =
+      some (some (mkAppN (.app h a) extras)) := by
+  refine quotReduce_eq_some_iff.2 ⟨quotIndN, ls, 4, 3, q, ls', x, y, a, h, getAppFn_mkAppN _ _,
+    quotPos_eq_some_iff.2 (Or.inr ⟨rfl, rfl, rfl⟩), ?_, hq, ?_, ?_⟩ <;>
+    rw [getAppArgs_mkAppN] <;> rfl
+
+/-- (d) Without `Quot` in the environment, `reduce_recursor` is `inductive_reduce_rec` alone; with
+it, quotient reduction comes first and always uses the full `whnf`, whatever the cheap flags. -/
+theorem reduceRecursor_noQuot {C : Cfg} (h : C.quotInit = false) (F : Fns) (cr cp : Bool)
+    (e : Expr) : reduceRecursor C F cr cp e = reduceRecM C (recWhnf F cr cp) e := by
+  unfold reduceRecursor quotStep
+  rw [h]
+
+theorem reduceRecursor_quot {C : Cfg} (h : C.quotInit = true) (F : Fns) (cr cp : Bool)
+    (e : Expr) : reduceRecursor C F cr cp e =
+      match quotReduce F.whnf e with
+      | none => none
+      | some (some r) => some (some r)
+      | some none => reduceRecM C (recWhnf F cr cp) e := by
+  unfold reduceRecursor quotStep
+  rw [h]
+
+/-- What `reduce_recursor` returns is a quotient reduction or RecReduce's `reduceRec` on the
+values the `whnf` it passes returned. -/
+theorem reduceRecursor_cases {C : Cfg} {F : Fns} {cr cp : Bool} {e r : Expr}
+    (h : reduceRecursor C F cr cp e = some (some r)) :
+    (C.quotInit = true ∧ quotReduce F.whnf e = some (some r)) ∨
+    (some (reduceRec C.E (ora C (total (recWhnf F cr cp))) e) = some (some r)) := by
+  unfold reduceRecursor quotStep at h
+  cases hq : C.quotInit
+  · rw [hq] at h
+    exact Or.inr (congrArg some (reduceRecM_sound h).symm |>.trans rfl)
+  · rw [hq] at h
+    dsimp only at h
+    split at h
+    · cases h
+    · rename_i r' hr
+      cases h
+      exact Or.inl ⟨rfl, hr⟩
+    · exact Or.inr (congrArg some (reduceRecM_sound h).symm)
+
+/-! ## Caches -/
+
+/-- The terms whose `whnf_core` consults `m_whnf_core`: applications, `let`s, projections and
+`let` variables (type_checker.cpp 474-493). -/
+def usesCache (C : Cfg) : Expr → Bool
+  | .app _ _ | .letE _ _ _ | .proj _ _ _ => true
+  | .fvar x => (C.letVal x).isSome
+  | _ => false
+
+/-- `whnf_core` reading `m_whnf_core`: keyed on the term alone, whatever the cheap flags. -/
+def cachedCore (C : Cfg) (n : Nat) (cache : Expr → Option Expr) (cr cp : Bool) (e : Expr) :
+    Option Expr :=
+  match usesCache C e with
+  | true =>
+    match cache e with
+    | some r => some r
+    | none => whnfCore C n cr cp e
+  | false => whnfCore C n cr cp e
+
+/-- `m_whnf_core` is written only by calls with both cheap flags off (type_checker.cpp
+547-549): every entry is a full answer. -/
+def FullCache (C : Cfg) (cache : Expr → Option Expr) : Prop :=
+  ∀ e r, cache e = some r → ∃ m, whnfCore C m false false e = some r
+
+/-- Answers do not depend on the fuel. -/
+theorem whnfCore_det {C : Cfg} {m n : Nat} {cr cp : Bool} {e r r' : Expr}
+    (h : whnfCore C m cr cp e = some r) (h' : whnfCore C n cr cp e = some r') : r = r' := by
+  have h1 := (fns_mono C (Nat.le_max_left m n)).core cr cp _ _ h
+  have h2 := (fns_mono C (Nat.le_max_right m n)).core cr cp _ _ h'
+  unfold whnfCore at *
+  rw [h1] at h2
+  exact Option.some.inj h2
+
+theorem whnf_det {C : Cfg} {m n : Nat} {e r r' : Expr} (h : whnf C m e = some r)
+    (h' : whnf C n e = some r') : r = r' := by
+  have h1 := (fns_mono C (Nat.le_max_left m n)).whnf _ _ h
+  have h2 := (fns_mono C (Nat.le_max_right m n)).whnf _ _ h'
+  unfold whnf at *
+  rw [h1] at h2
+  exact Option.some.inj h2
+
+/-- With both flags off the cache is invisible. -/
+theorem cachedCore_full {C : Cfg} {n : Nat} {cache : Expr → Option Expr} {e r : Expr}
+    (hc : FullCache C cache) (h : whnfCore C n false false e = some r) :
+    cachedCore C n cache false false e = some r := by
+  unfold cachedCore
+  split
+  · split
+    · rename_i r' hr
+      obtain ⟨m, hm⟩ := hc e r' hr
+      rw [whnfCore_det hm h]
+    · exact h
+  · exact h
+
+/-- A cheap call answers either its own result or a full one: the cache key leaves the flags
+out. -/
+theorem cachedCore_cases {C : Cfg} {n : Nat} {cache : Expr → Option Expr} {cr cp : Bool}
+    {e r : Expr} (hc : FullCache C cache) (h : cachedCore C n cache cr cp e = some r) :
+    whnfCore C n cr cp e = some r ∨ ∃ m, whnfCore C m false false e = some r := by
+  unfold cachedCore at h
+  split at h
+  · split at h
+    · rename_i r' hr
+      cases h
+      exact Or.inr (hc e _ hr)
+    · exact Or.inl h
+  · exact Or.inl h
+
+/-- `unfold_definition_core` reading `m_unfold` for a constant with universe levels. -/
+def unfoldCoreCached (C : Cfg) (cache : Expr → Option Expr) (e : Expr) : Option Expr :=
+  match e with
+  | .const _ ls =>
+    match isDelta C e with
+    | some ci =>
+      match ls.isEmpty with
+      | true => some (instantiateValue ci ls)
+      | false => some ((cache e).getD (instantiateValue ci ls))
+    | none => none
+  | _ => none
+
+/-- `m_unfold` holds only what `unfold_definition_core` computed, so it changes nothing. -/
+theorem unfoldCache_eq {C : Cfg} {cache : Expr → Option Expr}
+    (hc : ∀ e r, cache e = some r → unfoldCore C e = some r) (e : Expr) :
+    unfoldCoreCached C cache e = unfoldCore C e := by
+  unfold unfoldCoreCached
+  split
+  · rename_i n ls
+    split
+    · rename_i ci hd
+      have hu : unfoldCore C (.const n ls) = some (instantiateValue ci ls) := by
+        simp only [unfoldCore, hd]
+      rw [hu]
+      split
+      · rfl
+      · cases hce : cache (.const n ls) with
+        | none => rfl
+        | some r =>
+          rw [hc _ _ hce] at hu
+          simp only [Option.getD_some]
+          exact hu
+    · rename_i hd
+      simp only [unfoldCore, hd]
+  · rename_i hne
+    cases e with
+    | const n ls => exact absurd rfl (hne n ls)
+    | _ => rfl
+
 end Formalization.Kernel.Whnf
