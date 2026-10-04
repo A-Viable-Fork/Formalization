@@ -1,0 +1,34 @@
+ypename WHNF> optional<expr> quot_reduce_rec(expr const & e, WHNF const & whnf) {
+    expr const & fn = get_app_fn(e);
+    if (!is_constant(fn))
+        return none_expr();
+    unsigned mk_pos;
+    unsigned arg_pos;
+    if (const_name(fn) == *quot_consts::g_quot_lift) {
+        mk_pos  = 5;
+        arg_pos = 3;
+    } else if (const_name(fn) == *quot_consts::g_quot_ind) {
+        mk_pos  = 4;
+        arg_pos = 3;
+    } else {
+        return none_expr();
+    }
+    buffer<expr> args;
+    get_app_args(e, args);
+    if (args.size() <= mk_pos)
+        return none_expr();
+
+    expr mk = whnf(args[mk_pos]);
+    expr const & mk_fn = get_app_fn(mk);
+    if (!is_constant(mk_fn) || const_name(mk_fn) != *quot_consts::g_quot_mk || get_app_num_args(mk) != 3)
+        return none_expr();
+
+    expr const & f = args[arg_pos];
+    expr r = mk_app(f, app_arg(mk));
+    unsigned elim_arity = mk_pos+1;
+    if (args.size() > elim_arity)
+        r = mk_app(r, args.size() - elim_arity, args.begin() + elim_arity);
+    return some_expr(r);
+}
+
+/** \brief Return a non-none expression that is preventing the `quot` recursor ap
