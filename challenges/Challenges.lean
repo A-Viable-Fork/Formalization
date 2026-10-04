@@ -33,3 +33,4 @@ import Challenges.Kernel.NatLit
 import Challenges.Kernel.FVarCache
 import Challenges.Kernel.RecReduce
 import Challenges.Kernel.DeBruijn
+import Challenges.Kernel.Infer

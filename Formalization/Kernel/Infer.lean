@@ -1758,6 +1758,31 @@ def exEnv (n : Name) : Option ConstInfo :=
   else if n = ["s"] then some ⟨[], .const ["Sig"] [], false, false, none⟩
   else none
 
+/-- Structural equality of levels, written out (the derived instances' auxiliary definitions are
+private to their module, so a challenge could not restate them). -/
+def levelEq : Level → Level → Bool
+  | .zero, .zero => true
+  | .succ a, .succ b => levelEq a b
+  | .max a b, .max c d | .imax a b, .imax c d => levelEq a c && levelEq b d
+  | .param m, .param n => m == n
+  | _, _ => false
+
+def levelsEq : List Level → List Level → Bool
+  | [], [] => true
+  | a :: as, b :: bs => levelEq a b && levelsEq as bs
+  | _, _ => false
+
+/-- Structural equality of terms. -/
+def exprEq : Expr → Expr → Bool
+  | .bvar i, .bvar j | .fvar i, .fvar j | .lit i, .lit j => i == j
+  | .sort a, .sort b => levelEq a b
+  | .const m as, .const n bs => m == n && levelsEq as bs
+  | .app f a, .app g b | .lam f a, .lam g b | .pi f a, .pi g b => exprEq f g && exprEq a b
+  | .letE t v b, .letE t' v' b' => exprEq t t' && exprEq v v' && exprEq b b'
+  | .mdata e, .mdata e' => exprEq e e'
+  | .proj s i e, .proj s' i' e' => s == s' && i == i' && exprEq e e'
+  | _, _ => false
+
 /-- A concrete checker: `whnf` the identity, `is_def_eq` syntactic equality, fresh names the
 context length. Enough to tell the rules apart. -/
 def exC : Checker where
@@ -1766,7 +1791,7 @@ def exC : Checker where
   lparams := none
   natOK := fun _ => true
   whnf := fun _ e => e
-  isDefEq := fun _ _ a b => a == b
+  isDefEq := fun _ _ a b => exprEq a b
   fresh := fun Γ => Γ.length
 
 def lv1 : Level := .succ .zero
@@ -1804,7 +1829,8 @@ theorem app_order_example :
     · exact h
     · exact derive_only h
   have := derive_det h0 h'
-  exact absurd this (by decide)
+  have h1 := (List.cons.inj (Formalization.Kernel.Expr.Expr.const.inj this).1).1
+  exact absurd h1 (by decide)
 
 /-- `P 0 Bool`: the first argument is a number where a type is expected. -/
 def eBad : Expr := .app (.app (.const ["P"] []) (.lit 0)) (.const ["Bool"] [])
