@@ -30,6 +30,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-fvarcache.txt",
       "sha256": "e887532848af682fbeb4dc6d517763e2952d954b5d930715ecf4c6ee26169239",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (checker lifetime per declaration). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+      "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel environment (the declaration paths: dispatch, header and value checks, extension). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/environment.cpp, sha256 0930ff37576a02240dcc16a2089d3280dcc58898ccbc772b620be031089c30b2."
     }
   ]
 }

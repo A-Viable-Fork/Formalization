@@ -106,6 +106,12 @@ jobs:
           lake env lean tests/InductivePositivityDiff.lean | tee indpos.log && grep -q "positivity disagreements 0;" indpos.log
           grep -q "outside the mirrored checks 0" indpos.log && grep -q "whnf-mirror run disagreements 0" indpos.log
           grep -Eq "ignoring Pi domains [1-9][0-9]*, without whnf [1-9]" indpos.log
+      - name: Differential test of the declaration-path mirror against add_decl (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/EnvDiff.lean | tee env.log && grep -q "env disagreements 0" env.log
+          grep -q "quot disagreements 0" env.log && grep -q "targeted disagreements 0" env.log
+          grep -q "installed types differ 0; accepted names [1-9][0-9]*, overwritten at the end 0" env.log
+          grep -Eq "^wrong mirrors caught: no is_prop check [1-9][0-9]*, no check_name [1-9][0-9]*, no block duplicate check [1-9]" env.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
