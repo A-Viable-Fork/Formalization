@@ -4022,6 +4022,366 @@ const RECEIPTS = [
     "end": 316,
     "quote": "def Literal.type : Literal → Expr\n  | .natVal _ => mkConst `Nat\n  | .strVal _ => mkConst `String",
     "note": "lit_type: Nat for a Nat literal, String for a string literal (natType; string literals are not modelled)."
+  },
+  {
+    "id": "K490",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1690,
+    "end": 1750,
+    "quote": "if (t == s || succeeded_before(t, s))\n        return l_true;",
+    "note": "quick_is_def_eq: structural equality or the success cache answers true (quick)."
+  },
+  {
+    "id": "K491",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1819,
+    "end": 1916,
+    "quote": "case expr_kind::Lambda: case expr_kind::Pi:\n            return to_lbool(is_def_eq_binding(t, s));",
+    "note": "quick_is_def_eq: two lambdas or two pis go to is_def_eq_binding (quick, bindLoop)."
+  },
+  {
+    "id": "K492",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1959,
+    "end": 2016,
+    "quote": "return to_lbool(is_def_eq(sort_level(t), sort_level(s)));",
+    "note": "quick_is_def_eq: two sorts by is_def_eq on levels, that is is_equivalent (quick, Deriv.sort)."
+  },
+  {
+    "id": "K493",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 2465,
+    "end": 2511,
+    "quote": "return to_lbool(lit_value(t) == lit_value(s));",
+    "note": "quick_is_def_eq: two literals by value (quick)."
+  },
+  {
+    "id": "K494",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 220,
+    "end": 265,
+    "quote": "if (binding_domain(t) != binding_domain(s)) {",
+    "note": "is_def_eq_binding: domains compared only when structurally different (domEq)."
+  },
+  {
+    "id": "K495",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 714,
+    "end": 813,
+    "quote": "subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));",
+    "note": "is_def_eq_binding: a fresh free variable typed by the instantiated domain of s (bindOne)."
+  },
+  {
+    "id": "K496",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 843,
+    "end": 887,
+    "quote": "subst.push_back(*g_dont_care); // don't care",
+    "note": "is_def_eq_binding: dontcare when neither body has a loose bound variable (bindOne, BindVar)."
+  },
+  {
+    "id": "K497",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1336,
+    "end": 1415,
+    "quote": "is_def_eq(head(ls1), head(ls2)) &&\n            is_def_eq(tail(ls1), tail(ls2));",
+    "note": "is_def_eq on level lists: pointwise is_equivalent (levelsEq)."
+  },
+  {
+    "id": "K498",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 2960,
+    "end": 3075,
+    "quote": "expr new_s  = mk_lambda(binding_name(s_type), binding_domain(s_type), mk_app(s, mk_bvar(0)), binding_info(s_type));",
+    "note": "try_eta_expansion_core: s, whose type reduces to a pi, is expanded (etaCore, Deriv.eta)."
+  },
+  {
+    "id": "K499",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 3524,
+    "end": 3655,
+    "quote": "if (!is_non_rec_structure(env(), f_val.get_induct())) return false;\n    if (!is_def_eq(infer_type(t), infer_type(s))) return false;",
+    "note": "try_eta_struct_core: a non-recursive structure, and the types equal (etaStructCore)."
+  },
+  {
+    "id": "K500",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 3787,
+    "end": 3855,
+    "quote": "expr proj = mk_proj(f_val.get_induct(), i - f_val.get_nparams(), t);",
+    "note": "try_eta_struct_core: each field against the projection of t (fieldsLoop)."
+  },
+  {
+    "id": "K501",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 4304,
+    "end": 4366,
+    "quote": "if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {",
+    "note": "is_def_eq_app: heads, then argument counts, then the arguments (defEqApp)."
+  },
+  {
+    "id": "K502",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 4815,
+    "end": 4893,
+    "quote": "expr t_type = infer_type(t);\n    if (!is_prop(t_type))\n        return l_undef;",
+    "note": "is_def_eq_proof_irrel: only when is_prop holds for t's inferred type (proofIrrel, proofIrrel_fires)."
+  },
+  {
+    "id": "K503",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 5342,
+    "end": 5388,
+    "quote": "if (auto s_n_new = try_unfold_proj_app(s_n)) {",
+    "note": "lazy_delta_reduction_step: with only t a delta target, a projection-headed s is reduced first (lazyStepG)."
+  },
+  {
+    "id": "K504",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 5837,
+    "end": 5977,
+    "quote": "int c = compare(d_t->get_hints(), d_s->get_hints());\n        if (c < 0) {\n            t_n = whnf_core(*unfold_definition(t_n), false, true);",
+    "note": "lazy_delta_reduction_step: compare of the hints; c < 0 unfolds t (lazyStepG_lt)."
+  },
+  {
+    "id": "K505",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6102,
+    "end": 6190,
+    "quote": "if (is_app(t_n) && is_app(s_n) && is_eqp(*d_t, *d_s) && d_t->get_hints().is_regular()) {",
+    "note": "lazy_delta_reduction_step: the argument shortcut on the same regular definition (lazyArgs)."
+  },
+  {
+    "id": "K506",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6460,
+    "end": 6491,
+    "quote": "if (!failed_before(t_n, s_n)) {",
+    "note": "lazy_delta_reduction_step: the shortcut is skipped on a pair that failed before (lazyArgs)."
+  },
+  {
+    "id": "K507",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6940,
+    "end": 7029,
+    "quote": "switch (quick_is_def_eq(t_n, s_n)) {\n    case l_true:  return reduction_status::DefEqual;",
+    "note": "lazy_delta_reduction_step: quick_is_def_eq after the step (afterStep)."
+  },
+  {
+    "id": "K508",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 7688,
+    "end": 7748,
+    "quote": "if (is_nat_zero(t) && is_nat_zero(s))\n        return l_true;",
+    "note": "is_def_eq_offset: zero against zero (offset, Deriv.natZero)."
+  },
+  {
+    "id": "K509",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 7478,
+    "end": 7541,
+    "quote": "if (get_app_fn(t) == *g_nat_succ && get_app_num_args(t) == 1) {",
+    "note": "is_nat_succ: Nat.succ applied to one argument (isNatSucc)."
+  },
+  {
+    "id": "K510",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 8167,
+    "end": 8226,
+    "quote": "if ((!has_fvar(t_n) && !has_fvar(s_n)) || m_eager_reduce) {",
+    "note": "lazy_delta_reduction: reduce_nat only without free variables or under eagerReduce (natStep)."
+  },
+  {
+    "id": "K511",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 8675,
+    "end": 8722,
+    "quote": "if (auto t = reduce_proj_core(t_n, sname, i)) {",
+    "note": "lazy_delta_proj_reduction: the fields when both structures project (projFallback)."
+  },
+  {
+    "id": "K512",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 9062,
+    "end": 9127,
+    "quote": "if (is_string_lit(t) && is_app(s) && app_fn(s) == *g_string_mk) {",
+    "note": "try_string_lit_expansion_core: a string literal against String.ofList (strCore)."
+  },
+  {
+    "id": "K513",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 9576,
+    "end": 9680,
+    "quote": "if (ctor_val.get_nfields() != 0)\n        return false;\n    return is_def_eq_core(t_type, infer_type(s));",
+    "note": "is_def_eq_unit_like: a field-less constructor, then t's reduced type against s's type (unitLike)."
+  },
+  {
+    "id": "K514",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 10129,
+    "end": 10200,
+    "quote": "if ((!has_fvar(t) || m_eager_reduce) && is_constant(s, *g_bool_true)) {",
+    "note": "is_def_eq_core: the Bool.true shortcut reads only s (boolTrueStep)."
+  },
+  {
+    "id": "K515",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 10649,
+    "end": 10686,
+    "quote": "expr t_n = whnf_core(t, false, true);",
+    "note": "is_def_eq_core: whnf_core with cheap projections before lazy delta (coreStep)."
+  },
+  {
+    "id": "K516",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11135,
+    "end": 11216,
+    "quote": "if (is_constant(t_n) && is_constant(s_n) && const_name(t_n) == const_name(s_n) &&",
+    "note": "is_def_eq_core: equal constants with equivalent levels (atomSame)."
+  },
+  {
+    "id": "K517",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11582,
+    "end": 11654,
+    "quote": "if (lazy_delta_proj_reduction(t_c, s_c, proj_sname(t_n), proj_idx(t_n)))",
+    "note": "is_def_eq_core: two projections of the same field (projCase)."
+  },
+  {
+    "id": "K518",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11834,
+    "end": 11926,
+    "quote": "if (!is_eqp(t_n_n, t_n) || !is_eqp(s_n_n, s_n))\n        return is_def_eq_core(t_n_n, s_n_n);",
+    "note": "is_def_eq_core: whnf_core with full projections, restart if either side changed (afterLazy)."
+  },
+  {
+    "id": "K519",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 12154,
+    "end": 12204,
+    "quote": "if (try_eta_struct(t_n, s_n))\n        return true;",
+    "note": "is_def_eq_core: structure eta after eta (tail)."
+  },
+  {
+    "id": "K520",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 12442,
+    "end": 12512,
+    "quote": "bool r = is_def_eq_core(t, s);\n    if (r)\n        cache_success(t, s);",
+    "note": "is_def_eq: core, then cache_success on success (isDefEqOf)."
+  },
+  {
+    "id": "K521",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-defeq.txt",
+    "sha256": "c721372bb1cf621805e53b86f64dce70ba4131aeb9d2266a173b950990c94e41",
+    "start": 220,
+    "end": 288,
+    "quote": "return try_eta_expansion_core(t, s) || try_eta_expansion_core(s, t);",
+    "note": "try_eta_expansion: both orders (eta, eta_both)."
+  },
+  {
+    "id": "K522",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-defeq.txt",
+    "sha256": "c721372bb1cf621805e53b86f64dce70ba4131aeb9d2266a173b950990c94e41",
+    "start": 423,
+    "end": 485,
+    "quote": "return try_eta_struct_core(t, s) || try_eta_struct_core(s, t);",
+    "note": "try_eta_struct: both orders (etaStruct, etaStruct_both)."
+  },
+  {
+    "id": "K523",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 220,
+    "end": 402,
+    "quote": "if (h1.get_height() == h2.get_height())\n                return 0; /* unfold both */\n            else if (h1.get_height() > h2.get_height())\n                return -1; /* unfold f1 */",
+    "note": "compare: two regular hints, the greater height unfolded first, both on a tie (cmpHints, cmpHints_regular)."
+  },
+  {
+    "id": "K524",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 551,
+    "end": 640,
+    "quote": "if (h1.kind() == reducibility_hints_kind::Opaque) {\n            return 1; /* reduce f2 */",
+    "note": "compare: opaque hints are unfolded last (cmpHints)."
+  },
+  {
+    "id": "K525",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 1089,
+    "end": 1228,
+    "quote": "if (is_definition())\n        return static_cast<reducibility_hints const &>(cnstr_get_ref(to_val(), 2));\n    else\n        return *g_opaque;",
+    "note": "get_hints: a theorem's hints are opaque (hintsOf, hintsOf_thm)."
   }
 ];
 
