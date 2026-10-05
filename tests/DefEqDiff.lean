@@ -26,7 +26,7 @@ Modes. CI (the default, about 25 s): every fifth pair of the natural-number grou
 of the function group, all pairs of the others; the wrong mirrors only on the groups they target,
 at fuel 24 (eta expanding the lambda side re-expands its own result until the fuel runs out, and
 such an abort counts as caught); the lower-height mirror is not run. Full (`DEFEQ_FULL=1`, about
-4 minutes): every pair, and the lower-height mirror on the natural-number and function groups.
+90 s): every pair, and the lower-height mirror on the natural-number and function groups.
 
 Run: `lake env lean tests/DefEqDiff.lean`.
 -/
