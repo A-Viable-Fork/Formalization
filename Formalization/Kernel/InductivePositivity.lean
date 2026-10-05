@@ -737,6 +737,365 @@ theorem checkPos_iff (O : Oracles) (B : Block) (Γ : Ctx) (t : Expr) :
         | pi d b => exact absurd hm (mkAppN_const_ne_pi _ _ _ _ _)
         | _ => (try dsimp only); rw [hj]
 
--- PART3
+/-! ## (a) Without reduction: strict positivity is a property of positions
+
+`checkPos_stable_iff`: when `whnf` returns its argument, `check_positivity` accepts exactly the
+terms in which every occurrence of a block type lies on a path of Pi codomains followed by
+application functions, at the head of a valid application. The C++ inspects freshly opened
+bodies; the statement is about the original term. The bridge is that opening a body with a
+fresh free variable moves no occurrence and changes no parameter test (`occAt_subst`,
+`validIndAppAt_subst`). -/
+
+/-- Paths that stay in Pi codomains and then in application functions. -/
+def PositivePath (k m : Nat) : List Dir := List.replicate k .cod ++ List.replicate m .fn
+
+/-- The `k`-th Pi codomain of `t`. -/
+def codAt : Nat → Expr → Option Expr
+  | 0, e => some e
+  | k + 1, .pi _ b => codAt k b
+  | _ + 1, _ => none
+
+/-- Every occurrence of a block type in `t` is the head of a valid application reached through
+Pi codomains only. -/
+def PositivePositions (B : Block) (t : Expr) : Prop :=
+  ∀ p, OccAt B t p → ∃ k m e i, p = PositivePath k m ∧ codAt k t = some e ∧ ValidIndAppAt B e i
+
+/-- The number of leading Pi binders. -/
+def piDepth : Expr → Nat
+  | .pi _ b => piDepth b + 1
+  | _ => 0
+
+/-- A substitution sending every bound variable to a bound variable or to a free variable that is
+not a parameter: what opening a body with a fresh local is. -/
+def GoodSubst (B : Block) (σ : Nat → Expr) : Prop :=
+  ∀ i, (∃ j, σ i = .bvar j) ∨ (∃ y, σ i = .fvar y ∧ ∀ p ∈ B.params, y ≠ p.id)
+
+theorem goodSubst_up {B : Block} {σ : Nat → Expr} (h : GoodSubst B σ) : GoodSubst B (up σ)
+  | 0 => Or.inl ⟨0, rfl⟩
+  | i + 1 => by
+      rcases h i with ⟨j, hj⟩ | ⟨y, hy, hp⟩
+      · exact Or.inl ⟨j + 1, by simp only [up, hj]; rfl⟩
+      · exact Or.inr ⟨y, by simp only [up, hy]; rfl, hp⟩
+
+theorem goodSubst_upN {B : Block} {σ : Nat → Expr} (h : GoodSubst B σ) : ∀ k, GoodSubst B (DeBruijn.upN k σ)
+  | 0 => h
+  | k + 1 => goodSubst_up (goodSubst_upN h k)
+
+theorem goodSubst_inst {B : Block} {x : Nat} (hx : ∀ p ∈ B.params, x ≠ p.id) :
+    GoodSubst B (scons [.fvar x] .bvar)
+  | 0 => Or.inr ⟨x, rfl, hx⟩
+  | i + 1 => Or.inl ⟨i, rfl⟩
+
+theorem occAt_subst {B : Block} : ∀ (e : Expr) {σ : Nat → Expr}, GoodSubst B σ →
+    ∀ p, OccAt B (subst σ e) p ↔ OccAt B e p
+  | .bvar i, σ, hσ, p => by
+      simp only [subst]
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, _⟩
+      · rw [hj]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+      · rw [hy]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+  | .fvar _, _, _, _ | .sort _, _, _, _ | .const _ _, _, _, _ | .lit _, _, _, _ => Iff.rfl
+  | .app f a, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with
+        | fn h => exact .fn ((occAt_subst f hσ _).1 h)
+        | arg h => exact .arg ((occAt_subst a hσ _).1 h)
+      · intro h; cases h with
+        | fn h => exact .fn ((occAt_subst f hσ _).2 h)
+        | arg h => exact .arg ((occAt_subst a hσ _).2 h)
+  | .pi A b, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with
+        | dom h => exact .dom ((occAt_subst A hσ _).1 h)
+        | cod h => exact .cod ((occAt_subst b (goodSubst_up hσ) _).1 h)
+      · intro h; cases h with
+        | dom h => exact .dom ((occAt_subst A hσ _).2 h)
+        | cod h => exact .cod ((occAt_subst b (goodSubst_up hσ) _).2 h)
+  | .lam A b, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with
+        | lamT h => exact .lamT ((occAt_subst A hσ _).1 h)
+        | lamB h => exact .lamB ((occAt_subst b (goodSubst_up hσ) _).1 h)
+      · intro h; cases h with
+        | lamT h => exact .lamT ((occAt_subst A hσ _).2 h)
+        | lamB h => exact .lamB ((occAt_subst b (goodSubst_up hσ) _).2 h)
+  | .letE t v b, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with
+        | letT h => exact .letT ((occAt_subst t hσ _).1 h)
+        | letV h => exact .letV ((occAt_subst v hσ _).1 h)
+        | letB h => exact .letB ((occAt_subst b (goodSubst_up hσ) _).1 h)
+      · intro h; cases h with
+        | letT h => exact .letT ((occAt_subst t hσ _).2 h)
+        | letV h => exact .letV ((occAt_subst v hσ _).2 h)
+        | letB h => exact .letB ((occAt_subst b (goodSubst_up hσ) _).2 h)
+  | .mdata e, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with | md h => exact .md ((occAt_subst e hσ _).1 h)
+      · intro h; cases h with | md h => exact .md ((occAt_subst e hσ _).2 h)
+  | .proj s i e, σ, hσ, p => by
+      simp only [subst]
+      constructor
+      · intro h; cases h with | pj h => exact .pj ((occAt_subst e hσ _).1 h)
+      · intro h; cases h with | pj h => exact .pj ((occAt_subst e hσ _).2 h)
+
+theorem hasIndOcc_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) (e : Expr) :
+    hasIndOcc B (subst σ e) = hasIndOcc B e := by
+  apply Bool.eq_iff_iff.2
+  rw [hasIndOcc_iff, hasIndOcc_iff]
+  exact ⟨fun ⟨p, h⟩ => ⟨p, (occAt_subst e hσ p).1 h⟩, fun ⟨p, h⟩ => ⟨p, (occAt_subst e hσ p).2 h⟩⟩
+
+theorem getApp_subst {B : Block} : ∀ (e : Expr) {σ : Nat → Expr}, GoodSubst B σ →
+    getAppFn (subst σ e) = subst σ (getAppFn e) ∧ getAppArgs (subst σ e) = (getAppArgs e).map (subst σ)
+  | .app f a, σ, hσ => by
+      obtain ⟨h1, h2⟩ := getApp_subst f hσ
+      simp only [subst, getAppFn, getAppArgs, h1, h2, List.map_append, List.map_cons, List.map_nil,
+        true_and]
+  | .bvar i, σ, hσ => by
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, _⟩
+      · simp [subst, getAppFn, getAppArgs, hj]
+      · simp [subst, getAppFn, getAppArgs, hy]
+  | .fvar _, _, _ | .sort _, _, _ | .const _ _, _, _ | .lit _, _, _ | .lam _ _, _, _
+  | .pi _ _, _, _ | .letE _ _ _, _, _ | .mdata _, _, _ | .proj _ _ _, _, _ => ⟨rfl, rfl⟩
+
+theorem isConstAt_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) (n : Name) (ls : List Level) :
+    ∀ e : Expr, isConstAt n ls (subst σ e) = isConstAt n ls e
+  | .bvar i => by
+      simp only [subst]
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, _⟩
+      · rw [hj]; rfl
+      · rw [hy]; rfl
+  | .fvar _ | .sort _ | .const _ _ | .lit _ | .app _ _ | .lam _ _ | .pi _ _ | .letE _ _ _
+  | .mdata _ | .proj _ _ _ => rfl
+
+theorem isFVarId_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) {x : Nat}
+    (hx : ∃ p ∈ B.params, p.id = x) : ∀ e : Expr, isFVarId x (subst σ e) = isFVarId x e
+  | .bvar i => by
+      simp only [subst]
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, hp⟩
+      · rw [hj]; rfl
+      · rw [hy]
+        obtain ⟨p, hp', rfl⟩ := hx
+        simp only [isFVarId, beq_eq_false_iff_ne.2 (hp p hp')]
+  | .fvar _ | .sort _ | .const _ _ | .lit _ | .app _ _ | .lam _ _ | .pi _ _ | .letE _ _ _
+  | .mdata _ | .proj _ _ _ => rfl
+
+theorem paramsOk_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) :
+    ∀ (ps : List Local), (∀ p ∈ ps, p ∈ B.params) → ∀ (as : List Expr),
+      paramsOk ps (as.map (subst σ)) = paramsOk ps as
+  | [], _, _ => rfl
+  | _ :: _, _, [] => rfl
+  | p :: ps, hps, a :: as => by
+      simp only [List.map_cons, paramsOk]
+      rw [isFVarId_subst hσ ⟨p, hps p (List.mem_cons_self), rfl⟩,
+        paramsOk_subst hσ ps (fun q hq => hps q (List.mem_cons_of_mem _ hq)) as]
+
+theorem drop_map' {α β : Type} (f : α → β) : ∀ (n : Nat) (l : List α), (l.map f).drop n = (l.drop n).map f
+  | 0, _ => rfl
+  | _ + 1, [] => rfl
+  | n + 1, _ :: l => drop_map' f n l
+
+theorem len_map' {α β : Type} (f : α → β) (l : List α) : (l.map f).length = l.length := DeBruijn.len_map f l
+
+/-- Opening with a good substitution changes no `is_valid_ind_app` answer. -/
+theorem validIndAppAt_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) (e : Expr) (i : Nat) :
+    validIndAppAt B (subst σ e) i = validIndAppAt B e i := by
+  obtain ⟨h1, h2⟩ := getApp_subst e hσ
+  unfold validIndAppAt
+  rw [h1, h2]
+  split
+  · rw [isConstAt_subst hσ, len_map', paramsOk_subst hσ B.params (fun _ h => h), drop_map',
+      List.all_map]
+    congr 1
+    apply congrArg
+    funext a
+    simp only [Function.comp_apply, hasIndOcc_subst hσ]
+  · rfl
+
+theorem validAt_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) (e : Expr) (i : Nat) :
+    ValidIndAppAt B (subst σ e) i ↔ ValidIndAppAt B e i := by
+  rw [← validIndAppAt_iff, ← validIndAppAt_iff, validIndAppAt_subst hσ]
+
+theorem codAt_subst {B : Block} : ∀ (k : Nat) (e : Expr) {σ : Nat → Expr}, GoodSubst B σ →
+    codAt k (subst σ e) = (codAt k e).map (subst (DeBruijn.upN k σ))
+  | 0, _, _, _ => rfl
+  | k + 1, .pi A b, σ, hσ => by
+      simp only [subst, codAt]
+      rw [codAt_subst k b (goodSubst_up hσ), DeBruijn.upN_up]
+  | _ + 1, .bvar i, σ, hσ => by
+      simp only [subst]
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, _⟩
+      · rw [hj]; rfl
+      · rw [hy]; rfl
+  | _ + 1, .fvar _, _, _ | _ + 1, .sort _, _, _ | _ + 1, .const _ _, _, _ | _ + 1, .lit _, _, _
+  | _ + 1, .app _ _, _, _ | _ + 1, .lam _ _, _, _ | _ + 1, .letE _ _ _, _, _
+  | _ + 1, .mdata _, _, _ | _ + 1, .proj _ _ _, _, _ => rfl
+
+theorem positivePositions_subst {B : Block} {σ : Nat → Expr} (hσ : GoodSubst B σ) (e : Expr) :
+    PositivePositions B (subst σ e) ↔ PositivePositions B e := by
+  constructor
+  · intro h p hp
+    obtain ⟨k, m, e', i, hpk, hk, hv⟩ := h p ((occAt_subst e hσ p).2 hp)
+    rw [codAt_subst k e hσ] at hk
+    cases hc : codAt k e with
+    | none => rw [hc] at hk; cases hk
+    | some r =>
+      rw [hc] at hk; cases hk
+      exact ⟨k, m, r, i, hpk, hc, (validAt_subst (goodSubst_upN hσ k) r i).1 hv⟩
+  · intro h p hp
+    obtain ⟨k, m, r, i, hpk, hk, hv⟩ := h p ((occAt_subst e hσ p).1 hp)
+    exact ⟨k, m, _, i, hpk, by rw [codAt_subst k e hσ, hk]; rfl,
+      (validAt_subst (goodSubst_upN hσ k) r i).2 hv⟩
+
+theorem piDepth_subst {B : Block} : ∀ (e : Expr) {σ : Nat → Expr}, GoodSubst B σ →
+    piDepth (subst σ e) = piDepth e
+  | .pi A b, σ, hσ => by simp only [subst, piDepth, piDepth_subst b (goodSubst_up hσ)]
+  | .bvar i, σ, hσ => by
+      simp only [subst]
+      rcases hσ i with ⟨j, hj⟩ | ⟨y, hy, _⟩
+      · rw [hj]; rfl
+      · rw [hy]; rfl
+  | .fvar _, _, _ | .sort _, _, _ | .const _ _, _, _ | .lit _, _, _ | .app _ _, _, _
+  | .lam _ _, _, _ | .letE _ _ _, _, _ | .mdata _, _, _ | .proj _ _ _, _, _ => rfl
+
+theorem replicate_snoc {α : Type} (x : α) (l : List α) :
+    ∀ n, List.replicate n x ++ x :: l = List.replicate (n + 1) x ++ l
+  | 0 => rfl
+  | n + 1 => by
+      simp only [List.replicate_succ, List.cons_append]
+      rw [replicate_snoc x l n]; rfl
+
+/-- In an application whose arguments mention no block type, every occurrence is in the head. -/
+theorem occAt_mkAppN {B : Block} : ∀ (args : List Expr) (f : Expr) (p : List Dir),
+    (∀ a ∈ args, ¬ Occurs B a) → OccAt B (mkAppN f args) p →
+      ∃ q, p = List.replicate args.length .fn ++ q ∧ OccAt B f q
+  | [], f, p, _, h => ⟨p, rfl, h⟩
+  | a :: as, f, p, ha, h => by
+      obtain ⟨q, hq, hf⟩ := occAt_mkAppN as (.app f a) p (fun b hb => ha b (List.mem_cons_of_mem _ hb)) h
+      cases hf with
+      | fn hf => exact ⟨_, by rw [hq, replicate_snoc]; rfl, hf⟩
+      | arg hf => exact absurd ⟨_, hf⟩ (ha a List.mem_cons_self)
+
+theorem fvar_not_occurs {B : Block} (x : Nat) : ¬ Occurs B (.fvar x) := fun ⟨_, h⟩ => by cases h
+
+theorem valid_occAt {B : Block} {t : Expr} {i : Nat} (hv : ValidIndAppAt B t i) {p : List Dir}
+    (hp : OccAt B t p) : ∃ m, p = List.replicate m .fn := by
+  obtain ⟨n, ni, idx, _, _, _, rfl, hidx⟩ := hv
+  have hargs : ∀ a ∈ B.params.map (fun p => Expr.fvar p.id) ++ idx, ¬ Occurs B a := by
+    intro a ha
+    rcases List.mem_append.1 ha with ha | ha
+    · obtain ⟨q, _, rfl⟩ := List.mem_map.1 ha
+      exact fvar_not_occurs _
+    · exact hidx a ha
+  obtain ⟨q, hq, hc⟩ := occAt_mkAppN _ _ p hargs hp
+  cases hc
+  exact ⟨_, by rw [hq, List.append_nil]⟩
+
+theorem positivePositions_of_noOcc {B : Block} {t : Expr} (h : ¬ Occurs B t) : PositivePositions B t :=
+  fun p hp => absurd ⟨p, hp⟩ h
+
+theorem dom_not_positive (q : List Dir) : ∀ k m, Dir.dom :: q ≠ PositivePath k m
+  | 0, 0, h => by cases h
+  | 0, _ + 1, h => by cases h
+  | _ + 1, _, h => by cases h
+
+theorem positivePositions_pi {B : Block} {A b : Expr} (hA : ¬ Occurs B A) :
+    PositivePositions B (.pi A b) ↔ PositivePositions B b := by
+  constructor
+  · intro h p hp
+    obtain ⟨k, m, e, i, hpk, hk, hv⟩ := h _ (.cod hp)
+    cases k with
+    | zero =>
+      cases m with
+      | zero => cases hpk
+      | succ m => cases hpk
+    | succ k =>
+      simp only [PositivePath, List.replicate_succ, List.cons_append, List.cons.injEq] at hpk
+      exact ⟨k, m, e, i, hpk.2, hk, hv⟩
+  · intro h p hp
+    cases hp with
+    | dom hp => exact absurd ⟨_, hp⟩ hA
+    | cod hp =>
+      obtain ⟨k, m, e, i, hpk, hk, hv⟩ := h _ hp
+      exact ⟨k + 1, m, e, i, by rw [hpk]; rfl, hk, hv⟩
+
+theorem codAt_nonPi {e : Expr} (he : isPi e = false) : ∀ k, (k ≠ 0) → codAt k e = none
+  | 0, h => absurd rfl h
+  | _ + 1, _ => by cases e <;> first | rfl | simp [isPi] at he
+
+theorem positivePositions_nonPi {B : Block} {t : Expr} (ht : isPi t = false) (ho : Occurs B t) :
+    PositivePositions B t ↔ ∃ i, ValidIndAppAt B t i := by
+  constructor
+  · intro h
+    obtain ⟨p, hp⟩ := ho
+    obtain ⟨k, m, e, i, _, hk, hv⟩ := h p hp
+    cases k with
+    | zero => cases hk; exact ⟨i, hv⟩
+    | succ k => rw [codAt_nonPi ht (k + 1) (Nat.succ_ne_zero k)] at hk; cases hk
+  · rintro ⟨i, hv⟩ p hp
+    obtain ⟨m, rfl⟩ := valid_occAt hv hp
+    exact ⟨0, m, t, i, rfl, rfl, hv⟩
+
+theorem bool_true_of_ne_false {b : Bool} (h : ¬ b = false) : b = true := by
+  cases b
+  · exact absurd rfl h
+  · rfl
+
+theorem checkPos_stable_fuel (O : Oracles) (B : Block) (hW : ∀ Γ e, O.whnf Γ e = some e)
+    (hF : ∀ Γ, ∀ p ∈ B.params, O.fresh Γ ≠ p.id) :
+    ∀ (n : Nat) (Γ : Ctx) (t : Expr), piDepth t < n →
+      (checkPos O B n Γ t = .ok () ↔ PositivePositions B t)
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, Γ, t, hd => by
+      unfold checkPos
+      rw [hW]
+      simp only
+      by_cases hn : hasIndOcc B t = false
+      · rw [ite_t hn]
+        exact ⟨fun _ => positivePositions_of_noOcc ((hasIndOcc_false_iff B t).1 hn), fun _ => rfl⟩
+      · rw [ite_f hn]
+        have ho : Occurs B t := (hasIndOcc_iff B t).1 (bool_true_of_ne_false hn)
+        cases t with
+        | pi A b =>
+          simp only
+          by_cases hA : hasIndOcc B A = true
+          · rw [ite_t hA]
+            refine ⟨fun h => (nomatch h), fun h => ?_⟩
+            obtain ⟨q, hq⟩ := (hasIndOcc_iff B A).1 hA
+            obtain ⟨k, m, _, _, hpk, _⟩ := h _ (.dom hq)
+            exact absurd hpk (dom_not_positive q k m)
+          · rw [ite_f hA]
+            have hA' : ¬ Occurs B A := (hasIndOcc_false_iff B A).1 (Bool.eq_false_iff.2 hA)
+            have hσ := goodSubst_inst (B := B) (hF Γ)
+            rw [positivePositions_pi hA', checkPos_stable_fuel O B hW hF n _ _
+              (by rw [instantiate_zero, piDepth_subst b hσ]; exact Nat.lt_of_succ_lt_succ hd),
+              instantiate_zero, positivePositions_subst hσ]
+        | _ =>
+          (try dsimp only)
+          refine Iff.trans ?_ (positivePositions_nonPi rfl ho).symm
+          rw [← validIndApp_some_iff]
+          cases hv : validIndApp B _ with
+          | none => exact ⟨fun h => (nomatch h), fun ⟨_, h⟩ => (nomatch h)⟩
+          | some i => exact ⟨fun _ => ⟨i, rfl⟩, fun _ => rfl⟩
+
+/-- Without reduction, `check_positivity` accepts exactly the terms whose every occurrence of a
+block type is in strictly positive position: reached through Pi codomains only, at the head of a
+valid application. The fresh variables must not be parameters. -/
+theorem checkPos_stable_iff (O : Oracles) (B : Block) (hW : ∀ Γ e, O.whnf Γ e = some e)
+    (hF : ∀ Γ, ∀ p ∈ B.params, O.fresh Γ ≠ p.id) (Γ : Ctx) (t : Expr) :
+    (∃ n, checkPos O B n Γ t = .ok ()) ↔ PositivePositions B t := by
+  constructor
+  · rintro ⟨n, h⟩
+    have h' := checkPos_mono O B (Nat.le_max_left n (piDepth t + 1)) h
+    exact (checkPos_stable_fuel O B hW hF _ Γ t
+      (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_right _ _))).1 h'
+  · intro h
+    exact ⟨_, (checkPos_stable_fuel O B hW hF (piDepth t + 1) Γ t (Nat.lt_succ_self _)).2 h⟩
+
+-- PART4
 
 end Formalization.Kernel.InductivePositivity
