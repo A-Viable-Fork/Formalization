@@ -2,7 +2,7 @@
   "_comment": "tests/teaching-answer-key/samples.json is copied verbatim from A-Viable-Fork/Tutor, where a test generates it from the app's answer key and keeps it fresh. Copy it again when Tutor's generators change; scripts/teaching-answer-key.mjs refuses a copy whose sha256 differs from this record.",
   "from": "A-Viable-Fork/Tutor",
   "path": "courses/math-foundations/answer-key-samples.json",
-  "commit": "fe178d768c4a645c40b0169ed0e988359d406c95",
+  "commit": "b1f72c6736c9d0705c9d6f332e8aa249d1812193",
   "fetched": "2026-10-05",
-  "sha256": "9619406c1a0a0621a9169cd818a4968a86f2f234edb973deba879c226894335f"
+  "sha256": "2017efbcc3ea2b526ebab59d1a1dead45851108f62f5982706413c7c31d2beea"
 }
