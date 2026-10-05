@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-Environment_lean",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean",
+    "sha256": "6c90105aecc4d28efe94cc9aef1704c284e7a748b28270b5f8513d2562331e43",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt",
+      "sha256": "a919dd300431cfb01cf58e2e7cfb5539f567faead2b7e7a7c5d367344197642b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean-side kernel environment (src/Lean/Environment.lean, outside the kernel inventory): what add_core calls. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean, sha256 6c90105aecc4d28efe94cc9aef1704c284e7a748b28270b5f8513d2562331e43."
+    }
+  ]
+}
