@@ -52,6 +52,11 @@
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (beta step, cheap beta). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
     },
     {
+      "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-whnf.txt",
+      "sha256": "805515255f242cc39d1b3e7c2250e6d1432aff85576787c62c949ca600823a1d",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (whnf excerpt: reduce_recursor, whnf_fvar, reduce_proj, whnf_core, is_delta, unfold_definition, whnf). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
+    },
+    {
       "path": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
       "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel type checker (the typing rules of infer_type_core). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/type_checker.cpp, sha256 26eae5ebb88f6f7da2c0a91f470aae4b74d370569dc5ca81b44b2d5c24c8df4e."
