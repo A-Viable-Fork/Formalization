@@ -3722,6 +3722,666 @@ const RECEIPTS = [
     "end": 379,
     "quote": "if (is_nil(ls) || !has_param_univ(info.get_value()))\n        return info.get_value();\n    return instantiate_lparams(info.get_value(), info.get_lparams(), ls);",
     "note": "instantiate_value_lparams: the value at the constant's levels; the two shortcuts are identities (instantiateValue, instantiateValue_eq)."
+  },
+  {
+    "id": "K460",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 220,
+    "end": 461,
+    "quote": "expr type_checker::ensure_pi_core(expr e, expr const & s) {\n    if (is_pi(e))\n        return e;\n    auto new_e = whnf(e);\n    if (is_pi(new_e)) {\n        return new_e;\n    } else {\n        throw function_expected_exception(env(), m_lctx, s);",
+    "note": "ensure_pi_core: the term itself if it is a Pi, else its whnf if that is, else a throw (ensurePi)."
+  },
+  {
+    "id": "K461",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 471,
+    "end": 595,
+    "quote": "void type_checker::check_level(level const & l) {\n    if (m_lparams) {\n        if (auto n2 = get_undef_param(l, *m_lparams))",
+    "note": "check_level: only when the checker has level parameters, no parameter outside them (checkLevel, undefParam)."
+  },
+  {
+    "id": "K462",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 1044,
+    "end": 1146,
+    "quote": "if (!infer_only) {\n        if (info.is_unsafe() && m_definition_safety != definition_safety::unsafe) {",
+    "note": "infer_constant: the unsafe check runs only in checking mode (safetyOK; constCheck against constOnly)."
+  },
+  {
+    "id": "K463",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 1333,
+    "end": 1481,
+    "quote": "if (info.is_definition() && info.to_definition_val().get_safety() == definition_safety::partial && m_definition_safety == definition_safety::safe) {",
+    "note": "infer_constant: the partial check, checking mode only (safetyOK)."
+  },
+  {
+    "id": "K464",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 1695,
+    "end": 1761,
+    "quote": "for (level const & l : ls) {\n            check_level(l);\n        }",
+    "note": "infer_constant: check_level on every level, checking mode only (constCheck)."
+  },
+  {
+    "id": "K465",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 2093,
+    "end": 2186,
+    "quote": "if (!infer_only) {\n            ensure_sort_core(infer_type_core(d, infer_only), d);\n        }",
+    "note": "infer_lambda: the binder domain must have a sort as type, checking mode only (lamStepCheck against lamStepOnly)."
+  },
+  {
+    "id": "K466",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 2635,
+    "end": 2697,
+    "quote": "expr t1 = ensure_sort_core(infer_type_core(d, infer_only), d);",
+    "note": "infer_pi: the domain is inferred and ensure_sort-ed in both modes, because its level is needed (piStep has no mode condition)."
+  },
+  {
+    "id": "K467",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 2900,
+    "end": 3171,
+    "quote": "e = instantiate_rev(e, fvars.size(), fvars.data());\n    expr s  = ensure_sort_core(infer_type_core(e, infer_only), e);\n    level r = sort_level(s);\n    unsigned i = fvars.size();\n    while (i > 0) {\n        --i;\n        r = mk_imax(us[i], r);\n    }\n    return mk_sort(r);",
+    "note": "infer_pi: Sort of mk_imax folded from the last domain level out over the codomain level (piEnd, us.foldr mkImax l; pi_imax_example)."
+  },
+  {
+    "id": "K468",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 3434,
+    "end": 3642,
+    "quote": "if (!infer_only) {\n        expr f_type = ensure_pi_core(infer_type_core(app_fn(e), infer_only), e);\n        expr a_type = infer_type_core(app_arg(e), infer_only);\n        expr d_type = binding_domain(f_type);",
+    "note": "infer_app, checking path: the function type through ensure_pi, the argument inferred (appCheck)."
+  },
+  {
+    "id": "K469",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 3975,
+    "end": 4168,
+    "quote": "} else if (!is_def_eq(a_type, d_type)) {\n            throw app_type_mismatch_exception(env(), m_lctx, e, f_type, a_type);\n        }\n        return instantiate(binding_body(f_type), app_arg(e));",
+    "note": "infer_app, checking path: the argument type is_def_eq to the domain, the result the body instantiated with the argument (appCheck, app_check_iff)."
+  },
+  {
+    "id": "K470",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 4265,
+    "end": 4807,
+    "quote": "expr f_type    = infer_type_core(f, true);\n        unsigned j        = 0;\n        unsigned nargs    = args.size();\n        for (unsigned i = 0; i < nargs; i++) {\n            if (is_pi(f_type)) {\n                f_type = binding_body(f_type);\n            } else {\n                f_type = instantiate_rev(f_type, i-j, args.data()+j);\n                f_type = ensure_pi_core(f_type, e);\n                f_type = binding_body(f_type);\n                j = i;\n            }\n        }\n        return instantiate_rev(f_type, nargs-j, args.data()+j);",
+    "note": "infer_app, infer-only path: one pass over the spine, the arguments never inferred, the codomain instantiated in batches (appLoop, appOnlyType; appOnly_snoc)."
+  },
+  {
+    "id": "K471",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 5159,
+    "end": 5356,
+    "quote": "if (!infer_only) {\n            ensure_sort_core(infer_type_core(type, infer_only), type);\n            expr val_type = infer_type_core(val, infer_only);\n            if (!is_def_eq(val_type, type)) {",
+    "note": "infer_let: the declared type has a sort as type and the value type is_def_eq to it, checking mode only (letStepCheck)."
+  },
+  {
+    "id": "K472",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 5805,
+    "end": 5940,
+    "quote": "r = cheap_beta_reduce(r); // use `cheap_beta_reduce` (to try) to reduce number of dependencies\n    return m_lctx.mk_pi(fvars, r, true);",
+    "note": "infer_let: mk_pi with remove_dead_let, so a let the type does not use is dropped (letEnd, let_type)."
+  },
+  {
+    "id": "K473",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 6361,
+    "end": 6428,
+    "quote": "if (v > std::numeric_limits<unsigned>::max())\n        return false;",
+    "note": "to_proj_idx: the field index must fit in 32 bits (the premise idx < 2^32 of Derive.proj)."
+  },
+  {
+    "id": "K474",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 6557,
+    "end": 6617,
+    "quote": "expr type = whnf(infer_type_core(proj_expr(e), infer_only));",
+    "note": "infer_proj: the projected term is inferred in the current mode and its type whnf-ed (Derive.proj)."
+  },
+  {
+    "id": "K475",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 6929,
+    "end": 7013,
+    "quote": "if (I_name != proj_sname(e))\n        throw invalid_proj_exception(env(), m_lctx, e);",
+    "note": "infer_proj: the head constant must be the projection structure (I = s)."
+  },
+  {
+    "id": "K476",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 7205,
+    "end": 7302,
+    "quote": "if (length(I_val.get_cnstrs()) != 1 || args.size() != I_val.get_nparams() + I_val.get_nindices())",
+    "note": "infer_proj: one constructor, and all parameters and indices applied (ind.ctors = [k], the length premise)."
+  },
+  {
+    "id": "K477",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 7428,
+    "end": 7731,
+    "quote": "expr r = instantiate_type_lparams(c_info, const_levels(I));\n    for (unsigned i = 0; i < I_val.get_nparams(); i++) {\n        lean_assert(i < args.size());\n        r = whnf(r);\n        if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);\n        r = instantiate(binding_body(r), args[i]);\n    }",
+    "note": "infer_proj: the constructor type at the structure levels, instantiated with the parameters (paramsLoop)."
+  },
+  {
+    "id": "K478",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 7912,
+    "end": 8216,
+    "quote": "if (has_loose_bvars(binding_body(r))) {\n            if (is_prop_type && !is_prop(binding_domain(r)))\n                throw invalid_proj_exception(env(), m_lctx, e);\n            r = instantiate(binding_body(r), mk_proj(I_name, i, proj_expr(e)));\n        } else {\n            r = binding_body(r);\n        }",
+    "note": "infer_proj: a dependent earlier field is replaced by its projection, and out of a proof it must be a proof (fieldsDep, fieldsNonDep; proj_example)."
+  },
+  {
+    "id": "K479",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 8227,
+    "end": 8333,
+    "quote": "r = whnf(r);\n    if (!is_pi(r)) throw invalid_proj_exception(env(), m_lctx, e);\n    r = binding_domain(r);",
+    "note": "infer_proj: the answer is the domain of the remaining Pi (Derive.proj, proj_inv)."
+  },
+  {
+    "id": "K480",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 8782,
+    "end": 8952,
+    "quote": "if (has_loose_bvars(e))\n        throw kernel_exception(env(), \"type checker does not support loose bound variables, replace them with free variables before invoking it\");",
+    "note": "infer_type_core: a term with a loose bound variable is rejected at entry (the range premise of every non-atomic rule)."
+  },
+  {
+    "id": "K481",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 9223,
+    "end": 9483,
+    "quote": "case expr_kind::Lit:      r = infer_lit(e); break;\n    case expr_kind::MData:    r = infer_type_core(mdata_expr(e), infer_only); break;\n    case expr_kind::Proj:     r = infer_proj(e, infer_only); break;\n    case expr_kind::FVar:     r = infer_fvar(e);  break;",
+    "note": "The dispatch: literals, metadata (transparent, same mode), projections, free variables (lit, mdata, proj, fvar)."
+  },
+  {
+    "id": "K482",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 9677,
+    "end": 9811,
+    "quote": "case expr_kind::Sort:\n        if (!infer_only) check_level(sort_level(e));\n        r = mk_sort(mk_succ(sort_level(e)));\n        break;",
+    "note": "Sort l : Sort (succ l); check_level only in checking mode (sortCheck against sortOnly)."
+  },
+  {
+    "id": "K483",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 9816,
+    "end": 10201,
+    "quote": "case expr_kind::Const:    r = infer_constant(e, infer_only);       break;\n    case expr_kind::Lambda:   r = infer_lambda(e, infer_only);         break;\n    case expr_kind::Pi:       r = infer_pi(e, infer_only);             break;\n    case expr_kind::App:      r = infer_app(e, infer_only);            break;\n    case expr_kind::Let:      r = infer_let(e, infer_only);            break;",
+    "note": "The dispatch: constants, lambdas, Pis, applications and lets, the mode passed down (const, lam, pi, app, letIn)."
+  },
+  {
+    "id": "K484",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 10284,
+    "end": 10370,
+    "quote": "expr type_checker::infer_type(expr const & e) {\n    return infer_type_core(e, true);\n}",
+    "note": "infer_type is the infer-only mode (is_prop, proof irrelevance and the inductive module call it)."
+  },
+  {
+    "id": "K485",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-infer.txt",
+    "sha256": "96e2656425a62e0dd0dbafd8853c55829964554d79df9e548e67a3ce8ce2ed9f",
+    "start": 10522,
+    "end": 10679,
+    "quote": "expr type_checker::check_ignore_undefined_universes(expr const & e) {\n    flet<names const *> updt(m_lparams, nullptr);\n    return infer_type_core(e, false);",
+    "note": "check_ignore_undefined_universes: checking mode with no level parameters, so check_level passes (Checker.lparams = none)."
+  },
+  {
+    "id": "K486",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-infer.txt",
+    "sha256": "829dd151356175673946260f4c42f7859685a623158e574f47df8933c36ee6f4",
+    "start": 220,
+    "end": 294,
+    "quote": "expr check(expr const & t) { return check_ignore_undefined_universes(t); }",
+    "note": "check(e) with no level parameters is check_ignore_undefined_universes (what Lean.Kernel.check reaches)."
+  },
+  {
+    "id": "K487",
+    "source": "lean4-470d5ce-elab_environment",
+    "file": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
+    "sha256": "85669383e486e06a02c9af7196345585fc831a45303c19aea8cf3a04cc743c5d",
+    "start": 765,
+    "end": 846,
+    "quote": "return type_checker(env.to_kernel_env(), local_ctx(lctx)).check(expr(a)).steal();",
+    "note": "Lean.Kernel.check builds a fresh checker over the given context and calls check(e): checking mode, no level parameters, safe (tests/InferDiff.lean)."
+  },
+  {
+    "id": "K488",
+    "source": "lean4-470d5ce-elab_environment",
+    "file": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
+    "sha256": "85669383e486e06a02c9af7196345585fc831a45303c19aea8cf3a04cc743c5d",
+    "start": 220,
+    "end": 316,
+    "quote": "return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));",
+    "note": "Lean.Kernel.isDefEq: a fresh checker, is_def_eq; the oracle of the differential test and its probe of the infer-only path through proof irrelevance."
+  },
+  {
+    "id": "K489",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt",
+    "sha256": "e4c9f170d4e069799055bd08089c7f4cb051f5a002c9b02f1d9e1e4f94018a5b",
+    "start": 220,
+    "end": 316,
+    "quote": "def Literal.type : Literal → Expr\n  | .natVal _ => mkConst `Nat\n  | .strVal _ => mkConst `String",
+    "note": "lit_type: Nat for a Nat literal, String for a string literal (natType; string literals are not modelled)."
+  },
+  {
+    "id": "K490",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1690,
+    "end": 1750,
+    "quote": "if (t == s || succeeded_before(t, s))\n        return l_true;",
+    "note": "quick_is_def_eq: structural equality or the success cache answers true (quick)."
+  },
+  {
+    "id": "K491",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1819,
+    "end": 1916,
+    "quote": "case expr_kind::Lambda: case expr_kind::Pi:\n            return to_lbool(is_def_eq_binding(t, s));",
+    "note": "quick_is_def_eq: two lambdas or two pis go to is_def_eq_binding (quick, bindLoop)."
+  },
+  {
+    "id": "K492",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1959,
+    "end": 2016,
+    "quote": "return to_lbool(is_def_eq(sort_level(t), sort_level(s)));",
+    "note": "quick_is_def_eq: two sorts by is_def_eq on levels, that is is_equivalent (quick, Deriv.sort)."
+  },
+  {
+    "id": "K493",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 2465,
+    "end": 2511,
+    "quote": "return to_lbool(lit_value(t) == lit_value(s));",
+    "note": "quick_is_def_eq: two literals by value (quick)."
+  },
+  {
+    "id": "K494",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 220,
+    "end": 265,
+    "quote": "if (binding_domain(t) != binding_domain(s)) {",
+    "note": "is_def_eq_binding: domains compared only when structurally different (domEq)."
+  },
+  {
+    "id": "K495",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 714,
+    "end": 813,
+    "quote": "subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));",
+    "note": "is_def_eq_binding: a fresh free variable typed by the instantiated domain of s (bindOne)."
+  },
+  {
+    "id": "K496",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 843,
+    "end": 887,
+    "quote": "subst.push_back(*g_dont_care); // don't care",
+    "note": "is_def_eq_binding: dontcare when neither body has a loose bound variable (bindOne, BindVar)."
+  },
+  {
+    "id": "K497",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 1336,
+    "end": 1415,
+    "quote": "is_def_eq(head(ls1), head(ls2)) &&\n            is_def_eq(tail(ls1), tail(ls2));",
+    "note": "is_def_eq on level lists: pointwise is_equivalent (levelsEq)."
+  },
+  {
+    "id": "K498",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 2960,
+    "end": 3075,
+    "quote": "expr new_s  = mk_lambda(binding_name(s_type), binding_domain(s_type), mk_app(s, mk_bvar(0)), binding_info(s_type));",
+    "note": "try_eta_expansion_core: s, whose type reduces to a pi, is expanded (etaCore, Deriv.eta)."
+  },
+  {
+    "id": "K499",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 3524,
+    "end": 3655,
+    "quote": "if (!is_non_rec_structure(env(), f_val.get_induct())) return false;\n    if (!is_def_eq(infer_type(t), infer_type(s))) return false;",
+    "note": "try_eta_struct_core: a non-recursive structure, and the types equal (etaStructCore)."
+  },
+  {
+    "id": "K500",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 3787,
+    "end": 3855,
+    "quote": "expr proj = mk_proj(f_val.get_induct(), i - f_val.get_nparams(), t);",
+    "note": "try_eta_struct_core: each field against the projection of t (fieldsLoop)."
+  },
+  {
+    "id": "K501",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 4304,
+    "end": 4366,
+    "quote": "if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {",
+    "note": "is_def_eq_app: heads, then argument counts, then the arguments (defEqApp)."
+  },
+  {
+    "id": "K502",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 4815,
+    "end": 4893,
+    "quote": "expr t_type = infer_type(t);\n    if (!is_prop(t_type))\n        return l_undef;",
+    "note": "is_def_eq_proof_irrel: only when is_prop holds for t's inferred type (proofIrrel, proofIrrel_fires)."
+  },
+  {
+    "id": "K503",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 5342,
+    "end": 5388,
+    "quote": "if (auto s_n_new = try_unfold_proj_app(s_n)) {",
+    "note": "lazy_delta_reduction_step: with only t a delta target, a projection-headed s is reduced first (lazyStepG)."
+  },
+  {
+    "id": "K504",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 5837,
+    "end": 5977,
+    "quote": "int c = compare(d_t->get_hints(), d_s->get_hints());\n        if (c < 0) {\n            t_n = whnf_core(*unfold_definition(t_n), false, true);",
+    "note": "lazy_delta_reduction_step: compare of the hints; c < 0 unfolds t (lazyStepG_lt)."
+  },
+  {
+    "id": "K505",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6102,
+    "end": 6190,
+    "quote": "if (is_app(t_n) && is_app(s_n) && is_eqp(*d_t, *d_s) && d_t->get_hints().is_regular()) {",
+    "note": "lazy_delta_reduction_step: the argument shortcut on the same regular definition (lazyArgs)."
+  },
+  {
+    "id": "K506",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6460,
+    "end": 6491,
+    "quote": "if (!failed_before(t_n, s_n)) {",
+    "note": "lazy_delta_reduction_step: the shortcut is skipped on a pair that failed before (lazyArgs)."
+  },
+  {
+    "id": "K507",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 6940,
+    "end": 7029,
+    "quote": "switch (quick_is_def_eq(t_n, s_n)) {\n    case l_true:  return reduction_status::DefEqual;",
+    "note": "lazy_delta_reduction_step: quick_is_def_eq after the step (afterStep)."
+  },
+  {
+    "id": "K508",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 7688,
+    "end": 7748,
+    "quote": "if (is_nat_zero(t) && is_nat_zero(s))\n        return l_true;",
+    "note": "is_def_eq_offset: zero against zero (offset, Deriv.natZero)."
+  },
+  {
+    "id": "K509",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 7478,
+    "end": 7541,
+    "quote": "if (get_app_fn(t) == *g_nat_succ && get_app_num_args(t) == 1) {",
+    "note": "is_nat_succ: Nat.succ applied to one argument (isNatSucc)."
+  },
+  {
+    "id": "K510",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 8167,
+    "end": 8226,
+    "quote": "if ((!has_fvar(t_n) && !has_fvar(s_n)) || m_eager_reduce) {",
+    "note": "lazy_delta_reduction: reduce_nat only without free variables or under eagerReduce (natStep)."
+  },
+  {
+    "id": "K511",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 8675,
+    "end": 8722,
+    "quote": "if (auto t = reduce_proj_core(t_n, sname, i)) {",
+    "note": "lazy_delta_proj_reduction: the fields when both structures project (projFallback)."
+  },
+  {
+    "id": "K512",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 9062,
+    "end": 9127,
+    "quote": "if (is_string_lit(t) && is_app(s) && app_fn(s) == *g_string_mk) {",
+    "note": "try_string_lit_expansion_core: a string literal against String.ofList (strCore)."
+  },
+  {
+    "id": "K513",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 9576,
+    "end": 9680,
+    "quote": "if (ctor_val.get_nfields() != 0)\n        return false;\n    return is_def_eq_core(t_type, infer_type(s));",
+    "note": "is_def_eq_unit_like: a field-less constructor, then t's reduced type against s's type (unitLike)."
+  },
+  {
+    "id": "K514",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 10129,
+    "end": 10200,
+    "quote": "if ((!has_fvar(t) || m_eager_reduce) && is_constant(s, *g_bool_true)) {",
+    "note": "is_def_eq_core: the Bool.true shortcut reads only s (boolTrueStep)."
+  },
+  {
+    "id": "K515",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 10649,
+    "end": 10686,
+    "quote": "expr t_n = whnf_core(t, false, true);",
+    "note": "is_def_eq_core: whnf_core with cheap projections before lazy delta (coreStep)."
+  },
+  {
+    "id": "K516",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11135,
+    "end": 11216,
+    "quote": "if (is_constant(t_n) && is_constant(s_n) && const_name(t_n) == const_name(s_n) &&",
+    "note": "is_def_eq_core: equal constants with equivalent levels (atomSame)."
+  },
+  {
+    "id": "K517",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11582,
+    "end": 11654,
+    "quote": "if (lazy_delta_proj_reduction(t_c, s_c, proj_sname(t_n), proj_idx(t_n)))",
+    "note": "is_def_eq_core: two projections of the same field (projCase)."
+  },
+  {
+    "id": "K518",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 11834,
+    "end": 11926,
+    "quote": "if (!is_eqp(t_n_n, t_n) || !is_eqp(s_n_n, s_n))\n        return is_def_eq_core(t_n_n, s_n_n);",
+    "note": "is_def_eq_core: whnf_core with full projections, restart if either side changed (afterLazy)."
+  },
+  {
+    "id": "K519",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 12154,
+    "end": 12204,
+    "quote": "if (try_eta_struct(t_n, s_n))\n        return true;",
+    "note": "is_def_eq_core: structure eta after eta (tail)."
+  },
+  {
+    "id": "K520",
+    "source": "lean4-470d5ce-type_checker",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker/excerpt-defeq.txt",
+    "sha256": "eefa8afa4548cecfaa18131a7a96ea661cf091fc7a1e1d6037c2bccaee831199",
+    "start": 12442,
+    "end": 12512,
+    "quote": "bool r = is_def_eq_core(t, s);\n    if (r)\n        cache_success(t, s);",
+    "note": "is_def_eq: core, then cache_success on success (isDefEqOf)."
+  },
+  {
+    "id": "K521",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-defeq.txt",
+    "sha256": "c721372bb1cf621805e53b86f64dce70ba4131aeb9d2266a173b950990c94e41",
+    "start": 220,
+    "end": 288,
+    "quote": "return try_eta_expansion_core(t, s) || try_eta_expansion_core(s, t);",
+    "note": "try_eta_expansion: both orders (eta, eta_both)."
+  },
+  {
+    "id": "K522",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-defeq.txt",
+    "sha256": "c721372bb1cf621805e53b86f64dce70ba4131aeb9d2266a173b950990c94e41",
+    "start": 423,
+    "end": 485,
+    "quote": "return try_eta_struct_core(t, s) || try_eta_struct_core(s, t);",
+    "note": "try_eta_struct: both orders (etaStruct, etaStruct_both)."
+  },
+  {
+    "id": "K523",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 220,
+    "end": 402,
+    "quote": "if (h1.get_height() == h2.get_height())\n                return 0; /* unfold both */\n            else if (h1.get_height() > h2.get_height())\n                return -1; /* unfold f1 */",
+    "note": "compare: two regular hints, the greater height unfolded first, both on a tie (cmpHints, cmpHints_regular)."
+  },
+  {
+    "id": "K524",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 551,
+    "end": 640,
+    "quote": "if (h1.kind() == reducibility_hints_kind::Opaque) {\n            return 1; /* reduce f2 */",
+    "note": "compare: opaque hints are unfolded last (cmpHints)."
+  },
+  {
+    "id": "K525",
+    "source": "lean4-470d5ce-declaration",
+    "file": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+    "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+    "start": 1089,
+    "end": 1228,
+    "quote": "if (is_definition())\n        return static_cast<reducibility_hints const &>(cnstr_get_ref(to_val(), 2));\n    else\n        return *g_opaque;",
+    "note": "get_hints: a theorem's hints are opaque (hintsOf, hintsOf_thm)."
   }
 ];
 

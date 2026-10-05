@@ -1,0 +1,394 @@
+  lean_assert(t.kind() == s.kind());
+    lean_assert(is_binding(t));
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    expr_kind k = t.kind();
+    buffer<expr> subst;
+    do {
+        optional<expr> var_s_type;
+        if (binding_domain(t) != binding_domain(s)) {
+            var_s_type = instantiate_rev(binding_domain(s), subst.size(), subst.data());
+            expr var_t_type = instantiate_rev(binding_domain(t), subst.size(), subst.data());
+            if (!is_def_eq(var_t_typ
+
+[...]
+
+as_loose_bvars(binding_body(s))) {
+            // free variable is used inside t or s
+            if (!var_s_type)
+                var_s_type = instantiate_rev(binding_domain(s), subst.size(), subst.data());
+            subst.push_back(m_lctx.mk_local_decl(m_st->m_ngen, binding_name(s), *var_s_type, binding_info(s)));
+        } else {
+            subst.push_back(*g_dont_care); // don't care
+        }
+        t = binding_body(t);
+        s = binding_body(s);
+    } while (t.kind() == k && s.kind() == k);
+    return is_def_eq(instantiate_rev(t, subst.size(), subst.data()),
+                     instantiate_rev
+
+[...]
+
+false;
+    }
+}
+
+bool type_checker::is_def_eq(levels const & ls1, levels const & ls2) {
+    if (is_nil(ls1) && is_nil(ls2)) {
+        return true;
+    } else if (!is_nil(ls1) && !is_nil(ls2)) {
+        return
+            is_def_eq(head(ls1), head(ls2)) &&
+            is_def_eq(tail(ls1), tail(ls2));
+    } else {
+        return false;
+    }
+}
+
+/** \brief This is an auxiliary method for is_def_eq. It handles the "easy cases". */
+lbool type_checker::quick_is_def_eq(expr const & t, expr const & s) {
+    /* Cheap structural check plus the positive `is_def_eq` cache. */
+    if (t == s || succeeded_before(t, s))
+        return l_true;
+    if (t.kind() == s.kind()) {
+        switch (t.kind()) {
+        case expr_kind::Lambda: case expr_kind::Pi:
+            return to_lbool(is_def_eq_binding(t, s));
+        case expr_kind::Sort:
+            return to_lbool(is_def_eq(sort_level(t), sort_level(s)));
+        case expr_kind::MData:
+            return to_lbool(is_def_eq(mdata_expr(t), mdata_expr(s)));
+        case expr_kind::MVar:
+            lean_unreachable(); // LCOV_EXCL_LINE
+        case expr_kind::BVar:   case e
+
+[...]
+
+ expr_kind::App:
+        case expr_kind::Const:  case expr_kind::Let:
+        case expr_kind::Proj:
+            // We do not handle these cases in this method.
+            break;
+        case expr_kind::Lit:
+            return to_lbool(lit_value(t) == lit_value(s));
+        }
+    }
+    return l_undef; // This is not an "easy case"
+}
+
+/** \brief Return true if arguments of \c t are definitionally equal to arguments of \c s.
+    This method is used to implement an optimization in the
+
+[...]
+
+ol type_checker::try_eta_expansion_core(expr const & t, expr const & s) {
+    if (is_lambda(t) && !is_lambda(s)) {
+        expr s_type = whnf(infer_type(s));
+        if (!is_pi(s_type))
+            return false;
+        expr new_s  = mk_lambda(binding_name(s_type), binding_domain(s_type), mk_app(s, mk_bvar(0)), binding_info(s_type));
+        if (!is_def_eq(t, new_s))
+            return false;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+/** \brief check whether \c s is of the form <tt>mk t.1 ... t.n</tt> */
+bool type_checker::try
+
+[...]
+
+().get(const_name(f));
+    if (!f_info.is_constructor()) return false;
+    constructor_val f_val = f_info.to_constructor_val();
+    if (get_app_num_args(s) != f_val.get_nparams() + f_val.get_nfields()) return false;
+    if (!is_non_rec_structure(env(), f_val.get_induct())) return false;
+    if (!is_def_eq(infer_type(t), infer_type(s))) return false;
+    buffer<expr> s_args;
+    get_app_args(s, s_args);
+    for (unsigned i = f_val.get_nparams(); i < s_args.size(); i++) {
+        expr proj = mk_proj(f_val.get_induct(), i - f_val.get_nparams(), t);
+        if (!is_def_eq(proj, s_args[i])) return false;
+    }
+    return true;
+}
+
+/** \brief Return true if \c t and \c s are definitionally equal because they are applications of the form
+    <tt>(f a_1 ... a_n)</tt> <t
+
+[...]
+
+ const & t, expr const & s) {
+    if (is_app(t) && is_app(s)) {
+        buffer<expr> t_args;
+        buffer<expr> s_args;
+        expr t_fn = get_app_args(t, t_args);
+        expr s_fn = get_app_args(s, s_args);
+        if (is_def_eq(t_fn, s_fn) && t_args.size() == s_args.size()) {
+            unsigned i = 0;
+            for (; i < t_args.size(); i++) {
+                if (!is_def_eq(t_args[i], s_args[i]))
+                    break;
+            }
+            if (i == t_args.size())
+               
+
+[...]
+
+s are definitionally equal due to proof irrelevant.
+    Return false otherwise. */
+lbool type_checker::is_def_eq_proof_irrel(expr const & t, expr const & s) {
+    // Proof irrelevance support for Prop (aka Type.{0})
+    expr t_type = infer_type(t);
+    if (!is_prop(t_type))
+        return l_undef;
+    expr s_type = infer_type(s);
+    return to_lbool(is_def_eq(t_type, s_type));
+}
+
+bool type_checker::failed_before(expr const & t, expr const & s) const {
+    if (hash(t) < hash(s)) {
+        return m_st->m_failure.fi
+
+[...]
+
+expensive_term =?= instFoo.1 a
+           ```
+           Without this check, we would keep lazy unfolding `expensive_term` (e.g., it contains function
+           defined using well-founded recursion).
+        */
+        if (auto s_n_new = try_unfold_proj_app(s_n)) {
+            s_n = *s_n_new;
+        } else {
+            t_n = whnf_core(*unfold_definition(t_n), false, true);
+        }
+    } else if (!d_t && d_s) {
+        /* If `t_n` is a projection application, we try to unfold i
+
+[...]
+
+See comment above. */
+        if (auto t_n_new = try_unfold_proj_app(t_n)) {
+            t_n = *t_n_new;
+        } else {
+            s_n = whnf_core(*unfold_definition(s_n), false, true);
+        }
+    } else {
+        int c = compare(d_t->get_hints(), d_s->get_hints());
+        if (c < 0) {
+            t_n = whnf_core(*unfold_definition(t_n), false, true);
+        } else if (c > 0) {
+            s_n = whnf_core(*unfold_definition(s_n), false, true);
+        } else {
+            if (is_app(t_n) && is_app(s_n) && is_eqp(*d_t, *d_s) && d_t->get_hints().is_regular()) {
+                // Optimization:
+                // We try to check if their arguments are definitionally equal.
+                // If they are, then t_n and s_n must be definitionally equal, and we can
+                // skip the delta-reduction step.
+                if (!failed_before(t_n, s_n)) {
+                    if (is_def_eq(const_levels(get_app_fn(t_n)), const_levels(get_app_fn(s_n))) &&
+                        is_def_eq_args(t_n, s_n)) {
+                        return reduction_status::DefEqual;
+         
+
+[...]
+
+(t_n, s_n);
+                    }
+                }
+            }
+            t_n = whnf_core(*unfold_definition(t_n), false, true);
+            s_n = whnf_core(*unfold_definition(s_n), false, true);
+        }
+    }
+    switch (quick_is_def_eq(t_n, s_n)) {
+    case l_true:  return reduction_status::DefEqual;
+    case l_false: return reduction_status::DefDiff;
+    case l_undef: return reduction_status::Continue;
+    }
+    lean_unreachable();
+}
+
+inline bool is_nat_zero(expr const & t) {
+    return t == *g_nat_zero || (is_nat_
+
+[...]
+
+onal<expr> is_nat_succ(expr const & t) {
+    if (is_nat_lit(t)) {
+        nat val = lit_value(t).get_nat();
+        if (!val.is_zero()) {
+            return some_expr(mk_lit(literal(val - nat(1))));
+        }
+    }
+
+    if (get_app_fn(t) == *g_nat_succ && get_app_num_args(t) == 1) {
+        return some_expr(app_arg(t));
+    }
+    return none_expr();
+}
+
+lbool type_checker::is_def_eq_offset(expr const & t, expr const & s) {
+    if (is_nat_zero(t) && is_nat_zero(s))
+        return l_true;
+    optional<expr> pred_t = is_nat_succ(t);
+    optional<expr> pred_s = is_nat_succ(s);
+    if (pred_t && pred_s) {
+        return to_lbool(is_def_eq_core(*pred_t, *pred_s));
+    }
+    return l_undef;
+}
+
+/** \remark t_n, s_n are updated. */
+lbool type_checker::lazy_delta_reduction(expr & t_n, expr & s_n) {
+    while (true) {
+        lbool r = is_def_eq_offset(t_n, s_n);
+        if (r != l_undef) return r;
+
+        if ((!has_fvar(t_n) && !has_fvar(s_n)) || m_eager_reduce) {
+            if (auto t_v = reduce_nat(t_n)) {
+                return to_lbool(is_def_eq_core(*t_v, s_n));
+            } else if (auto s_v = reduce_nat(s_n)) {
+                return to_lbool(is_def_eq_core(t_n, *s_v));
+
+
+[...]
+
+;
+        case reduction_status::DefEqual:   return true;
+        case reduction_status::DefUnknown:
+        case reduction_status::DefDiff:
+            unsigned i;
+            if (to_proj_idx(idx, i)) {
+                if (auto t = reduce_proj_core(t_n, sname, i)) {
+                if (auto s = reduce_proj_core(s_n, sname, i)) {
+                    return is_def_eq_core(*t, *s);
+                }}
+            }
+            return is_def_eq_core(t_n, s_n);
+        }
+    }
+}
+
+
+static expr * g_string_mk = nullptr;
+
+lbool type_checker::try_string_lit_expansion_core(expr const & t, expr const & s) {
+    if (is_string_lit(t) && is_app(s) && app_fn(s) == *g_string_mk) {
+        return to_lbool(is_def_eq_core(whnf(string_lit_to_constructor(t)), s));
+    }
+    return l_undef;
+}
+
+lbool type_checker::try_string_lit_expansion(expr const & t, expr const & s) {
+    lbool r = try_string_lit_ex
+
+[...]
+
+c_structure(env(), const_name(I)))
+        return false;
+    name ctor_name = head(env().get(const_name(I)).to_inductive_val().get_cnstrs());
+    constructor_val ctor_val = env().get(ctor_name).to_constructor_val();
+    if (ctor_val.get_nfields() != 0)
+        return false;
+    return is_def_eq_core(t_type, infer_type(s));
+}
+
+bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
+    scope_rec_depth guard;
+    check_system("is_definitionally_equal", /* do_check_interrupted */ true);
+    lbool r = quick_is_def_eq(t, s);
+    if
+
+[...]
+
+   // we fully reduce `t` and check whether result is `s`.
+    // This code path is taken in particular when using the `decide` tactic, which produces
+    // proof terms of the form `Eq.refl true : decide p = true`.
+    if ((!has_fvar(t) || m_eager_reduce) && is_constant(s, *g_bool_true)) {
+        if (is_constant(whnf(t), *g_bool_true)) {
+            return true;
+        }
+    }
+
+    /*
+      Apply whnf (without using delta-reduction or normalizer extensions), *and*
+      without using `whnf` when reducin
+
+[...]
+
+rocessing `a.i =?= b.i`,
+      and first try `a =?= b` before reducing `a.i` and `b.i`. Recall that `whnf_core` with `cheap_proj = true` still
+      reduces terms such as `{ fst := 10, snd := 20 }.1` to `10`.
+    */
+    expr t_n = whnf_core(t, false, true);
+    expr s_n = whnf_core(s, false, true);
+
+    if (!is_eqp(t_n, t) || !is_eqp(s_n, s)) {
+        r = quick_is_def_eq(t_n, s_n);
+        if (r != l_undef) return r == l_true;
+    }
+
+    r = is_def_eq_proof_irrel(t_n, s_n
+
+[...]
+
+  if (r != l_undef) return r == l_true;
+
+    /* NB: `lazy_delta_reduction` updates `t_n` and `s_n` even when returning `l_undef`. */
+    r = lazy_delta_reduction(t_n, s_n);
+    if (r != l_undef) return r == l_true;
+
+    if (is_constant(t_n) && is_constant(s_n) && const_name(t_n) == const_name(s_n) &&
+        is_def_eq(const_levels(t_n), const_levels(s_n)))
+        return true;
+
+    if (is_fvar(t_n) && is_fvar(s_n) && fvar_name(t_n) == fvar_name(s_n))
+        return true;
+
+    if (is_proj(t_n) && is_proj(s_n) && proj_sname(t_n) == proj_sname(s_n) && proj_idx(t_n) == proj_idx(s_n)) {
+        expr t_c = proj_expr(t_n);
+        expr s_c = proj_expr(s_n);
+        if (lazy_delta_proj_reduction(t_c, s_c, proj_sname(t_n), proj_idx(t_n)))
+            return true;
+    }
+
+    // Invoke `whnf_core` again, but now using `whnf` to reduce projections.
+    expr t_n_n = whnf_core(t_n);
+    expr s_n_n = whnf_core(s_n);
+    if (!is_eqp(t_n_n, t_n) || !is_eqp(s_n_n, s_n))
+        return is_def_eq_core(t_n_n, s_n_n);
+
+    // At this point, t_n and s_n are in weak head normal form (modulo metavariables and proof irrelevance)
+    if (is_def_eq_app(t_n, s_n))
+        return true;
+
+    if (try_eta_expansion(t_n, s_n))
+        return true;
+
+    if (try_eta_struct(t_n, s_n))
+        return true;
+
+    r = try_string_lit_expansion(t_n, s_n);
+    if (r != l_undef) return r == l_true;
+
+    if (is_def_eq_unit_like(t_n, s_n))
+        return true;
+
+    return false;
+}
+
+bool type_checker::is_def_eq(expr const & t, expr const & s) {
+    bool r = is_def_eq_core(t, s);
+    if (r)
+        cache_success(t, s);
+    return r;
+}
+
+expr type_checker::eta_expand(expr const & e) {
+    buffer<expr> fvars;
+    flet<local_ctx> save_lctx(m_lctx, m_lctx);
+    expr it = e;
+    while (is_lambda(it)) {
+        expr d = instantiate_rev(bindi

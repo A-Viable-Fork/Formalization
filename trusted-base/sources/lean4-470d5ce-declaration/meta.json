@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-declaration/excerpt.txt",
       "sha256": "104d056d0439561faecd863cab39394c2bd1488081bbfd3df839f3d59bc2e956",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel declarations. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/declaration.cpp, sha256 1d4751c0a2a1e0663cc08dfb00941164c7fb61b16f885c2722cf24422b2ca454."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-declaration/excerpt-defeq.txt",
+      "sha256": "0bd1dc5012864fb0106f1cd40b775913d8c6470c9323df7602014398fda2c8d5",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel declarations (defeq excerpt): compare of reducibility hints and get_hints. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/declaration.cpp, sha256 1d4751c0a2a1e0663cc08dfb00941164c7fb61b16f885c2722cf24422b2ca454."
     }
   ]
 }
