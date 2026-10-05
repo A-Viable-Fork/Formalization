@@ -44,10 +44,10 @@ function coeffs(f) {
 }
 
 /** Teaching's Dual arithmetic for a polynomial c3x³ + c2x² + c1x + c0 at a + ε. */
-function dualPoly(f, a) {
+function dualPoly(f, a, P = `(⟨${a}, 1⟩ : Dual)`) {
   const [c3, c2, c1, c0] = coeffs(f);
   const c = [c0, c1, c2, c3];
-  const P = `(⟨${a}, 1⟩ : Dual)`, k = (v) => `(⟨${v}, 0⟩ : Dual)`;
+  const k = (v) => `(⟨${v}, 0⟩ : Dual)`;
   return `dadd (dadd (Dual.mul ${k(c[3])} (Dual.pow ${P} 3)) (Dual.mul ${k(c[2])} (Dual.pow ${P} 2))) (dadd (Dual.mul ${k(c[1])} ${P}) ${k(c[0])})`;
 }
 
@@ -194,6 +194,28 @@ function spec(s) {
       if (uv[5].endsWith("u")) { const k = uv[5].slice(0, -1); return `${R(a[0])} = ${R(k)} * ${R(uv[1])} ∧ ${R(a[1])} = ${R(k)} * ${R(uv[2])}`; }
       return `${R(a[0])} = ${R(uv[1])} * ${R(uv[3])} + ${R(uv[2])} * ${R(uv[4])}`;
     }
+    case "dual-product": case "dual-quotient": {
+      const ds = [...q.matchAll(/\((-?\d+) ([+-]) (\d*)ε\)/g)].map((x) => [x[1], (x[2] === "-" ? "-" : "") + (x[3] || "1")]);
+      if (t === "dual-product") return `Dual.mul (⟨${ds[0][0]}, ${ds[0][1]}⟩ : Dual) ⟨${ds[1][0]}, ${ds[1][1]}⟩ = ⟨${a[0]}, ${a[1]}⟩`;
+      return `Dual.mul (⟨${ds[0][0]}, ${ds[0][1]}⟩ : Dual) ⟨${a[0]}, ${a[1]}⟩ = ⟨1, 0⟩`;   // the answer is the inverse: it multiplies to 1
+    }
+    case "dual-second": {
+      const x = m(/^f\(x\) = (.*)\. Compute f\((-?\d+) \+ ε\)/, q, t), [c3, c2, c1, c0] = coeffs(x[1]);
+      const P = `(⟨${x[2]}, 1, 0⟩ : Dual2)`, k = (v) => `(⟨${v}, 0, 0⟩ : Dual2)`;
+      return `d2add (d2add (Dual2.mul ${k(c3)} (Dual2.pow ${P} 3)) (Dual2.mul ${k(c2)} (Dual2.pow ${P} 2))) (d2add (Dual2.mul ${k(c1)} ${P}) ${k(c0)}) = (⟨${a[0]}, ${a[1]}, ${a[2]}⟩ : Dual2)`;
+    }
+    case "dual-chain": {
+      const x = m(/^g\(x\) = (.*) and f\(x\) = (.*)\. Compute f\(g\((-?\d+) \+ ε\)\)/, q, t);
+      return `${dualPoly(x[2], null, `(${dualPoly(x[1], x[3])})`)} = (⟨${a[0]}, ${a[1]}⟩ : Dual)`;   // f evaluated on the dual number g(a + ε)
+    }
+    case "dual-tangent": {
+      const x = m(/^f\(x\) = (.*)\. Use f\((-?\d+) \+ ε\)/, q, t);
+      return `${dualPoly(x[1], x[2])} = (⟨${R(a[0])} * ${x[2]} + ${R(a[1])}, ${a[0]}⟩ : Dual)`;   // the line's value and slope at a
+    }
+    case "dual-newton": {
+      const x = m(/^f\(x\) = x² - (\d+)\. Starting at x = (\d+)/, q, t), N = Number(x[1]), A = Number(x[2]), fa = A * A - N, sl = 2 * A;
+      return `${dualPoly(`x² - ${N}`, A)} = (⟨${fa}, ${sl}⟩ : Dual) ∧ ${R(fa)} + ${sl} * (${R(a[0])} - ${A}) = 0`;
+    }
     default: throw new Error(`no specification for topic ${t}`);
   }
 }
@@ -205,11 +227,15 @@ const out = [
   "",
   "/-- Sum of dual numbers, for stating a polynomial at a + ε with Teaching's own product. -/",
   "def dadd (x y : Dual) : Dual := ⟨x.val + y.val, x.eps + y.eps⟩",
+  "/-- Sum of second-order dual numbers (ε³ = 0). -/",
+  "def d2add (x y : Dual2) : Dual2 := ⟨x.val + y.val, x.d1 + y.d1, x.d2 + y.d2⟩",
   "",
 ];
 try {
   for (const s of samples) {
-    const proof = s.topic === "dual" ? "by simp only [dadd, Dual.mul, Dual.pow, Dual.mk.injEq]; constructor <;> grind"
+    const proof = ["dual", "dual-product", "dual-quotient", "dual-chain", "dual-tangent"].includes(s.topic) ? "by simp only [dadd, Dual.mul, Dual.pow, Dual.mk.injEq]; constructor <;> grind"
+      : s.topic === "dual-newton" ? "by refine ⟨by simp only [dadd, Dual.mul, Dual.pow, Dual.mk.injEq]; constructor <;> grind, by grind⟩"
+      : s.topic === "dual-second" ? "by simp only [d2add, Dual2.mul, Dual2.pow, Dual2.mk.injEq]; refine ⟨?_, ?_, ?_⟩ <;> grind"
       : s.topic === "abs-value" ? "by omega"
       : s.topic === "factor-common" ? "by refine ⟨by grind, by decide, by decide⟩"
       : s.topic === "diff-squares" ? "by refine ⟨by grind, by grind, by grind⟩" : "by grind";

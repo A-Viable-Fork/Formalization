@@ -6,6 +6,8 @@ only.
 
 Crux record (CONTRACT.md), one per theorem below.
 -/
+import Teaching.Foundations.Algebra
+
 namespace Teaching.Foundations
 
 /-! ## f-eval: a function is a rule -/
@@ -104,5 +106,45 @@ example (b m n : Nat) (hb : 1 < b) : b ^ m = b ^ n ↔ m = n := Nat.pow_right_in
 example : (2 : Nat) ^ 3 = 8 := by decide   -- so log base 2 of 8 is 3
 
 example : (1 / 4 : Rat) = 1 / 2 ^ 2 := by grind   -- the tutorial's example: 1/4 = 2⁻², so log base 2 of 1/4 is -2
+
+/-! ## dual-chain: slopes multiply through a composition -/
+
+/-- (u + vε)ⁿ⁺¹ = uⁿ⁺¹ + (n + 1)uⁿv ε: putting a value u carrying slope v into xⁿ⁺¹ multiplies the slope by
+the derivative (n + 1)uⁿ. The chain rule, for powers.
+Crux: the induction step carries v along unchanged. Disposition: proved by induction on n. -/
+theorem dual_pow_slope (u v : Rat) (n : Nat) : Dual.pow ⟨u, v⟩ (n + 1) = ⟨u ^ (n + 1), (n + 1) * u ^ n * v⟩ := by
+  induction n with
+  | zero =>
+    simp only [Dual.pow, Dual.mul, Dual.mk.injEq]
+    constructor <;> grind                 -- (1 + 0ε)(u + vε) = u + vε
+  | succ k ih =>
+    rw [Dual.pow, ih]
+    simp only [Dual.mul, Dual.mk.injEq]
+    constructor
+    · grind                               -- uᵏ⁺¹ · u
+    · push_cast; grind                    -- uᵏ⁺¹v + (k + 1)uᵏv · u = (k + 2)uᵏ⁺¹v
+
+-- the tutorial's example: g(1 + ε) = 3 + 2ε, and f(x) = x² gives (3 + 2ε)² = 9 + 12ε
+example : Dual.pow ⟨3, 2⟩ 2 = ⟨9, 12⟩ := (dual_pow_slope 3 2 1).trans (by simp only [Dual.mk.injEq]; constructor <;> grind)
+
+/-! ## dual-tangent: a point and a slope make the tangent line -/
+
+/-- The line through (a, v) with slope m is y = mx + (v - ma).
+Crux: c is not f(0) but the line's own crossing. Disposition: proved. -/
+theorem tangent_line (v m a x : Rat) : v + m * (x - a) = m * x + (v - m * a) := by
+  grind                                   -- distribute m and regroup
+
+example (x : Rat) : 9 + 6 * (x - 3) = 6 * x - 9 := by grind   -- the tutorial's example: f(x) = x² at x = 3
+
+/-! ## dual-newton: slide down the tangent to zero -/
+
+/-- The tangent at a, with height h and slope s ≠ 0, is zero at x = a - h/s: Newton's step.
+Crux: solving one linear equation, which needs s ≠ 0 (a flat tangent never reaches zero). Disposition:
+proved. -/
+theorem newton_step (h s a : Rat) (hs : s ≠ 0) : h + s * ((a - h / s) - a) = 0 := by
+  grind                                   -- s · (-h/s) = -h
+
+-- the tutorial's example: x² - 2 from x = 1 has height -1 and slope 2, so the step lands at 3/2
+example : (-1 : Rat) + 2 * ((3 / 2) - 1) = 0 := by grind
 
 end Teaching.Foundations

@@ -160,6 +160,78 @@ theorem dual_pow (a : Rat) (n : Nat) : Dual.pow ⟨a, 1⟩ (n + 1) = ⟨a ^ (n +
 -- (2 + ε)³ = 8 + 12ε: 12 is 3x² at x = 2, the tutorial's example
 example : Dual.pow ⟨2, 1⟩ 3 = ⟨8, 12⟩ := (dual_pow 2 2).trans (by congr 1 <;> grind)
 
+/-! ## dual-product: the product rule in the ε coefficient -/
+
+/-- The ε coefficient of a product is ad + bc: the product rule, (uv)′ = uv′ + u′v.
+Crux: none beyond the definition of the product; the lesson is reading b and d as slopes. Disposition:
+proved, by computing. -/
+theorem product_rule_slope (a b c d : Rat) : (Dual.mul ⟨a, b⟩ ⟨c, d⟩).eps = a * d + b * c := rfl
+
+/-- Order does not matter: (a + bε)(c + dε) = (c + dε)(a + bε).
+Crux: the cross terms ad and bc swap places. Disposition: proved, by computing both coordinates. -/
+theorem dual_mul_comm (x y : Dual) : Dual.mul x y = Dual.mul y x := by
+  simp only [Dual.mul, Dual.mk.injEq]     -- compare value and ε parts
+  constructor <;> grind                   -- ac = ca, ad + bc = cb + da
+
+-- the tutorial's example: (3 + 2ε)(5 - ε) = 15 + 7ε
+example : Dual.mul ⟨3, 2⟩ ⟨5, -1⟩ = ⟨15, 7⟩ := by
+  simp only [Dual.mul, Dual.mk.injEq]; constructor <;> grind
+
+/-! ## dual-quotient: 1/(a + bε) = 1/a - (b/a²)ε -/
+
+/-- For a ≠ 0, (a + bε)(1/a - (b/a²)ε) = 1: so 1/(a + bε) = 1/a - (b/a²)ε, and the slope of 1/x is -1/x².
+Crux: solving for the inverse coordinate by coordinate. Disposition: proved, using a ≠ 0. -/
+theorem dual_inv (a b : Rat) (ha : a ≠ 0) : Dual.mul ⟨a, b⟩ ⟨1 / a, -b / a ^ 2⟩ = ⟨1, 0⟩ := by
+  simp only [Dual.mul, Dual.mk.injEq]
+  constructor
+  · grind                                 -- a · (1/a) = 1
+  · grind                                 -- a · (-b/a²) + b · (1/a) = -b/a + b/a = 0
+
+-- the tutorial's example: 1/(2 + ε) = 1/2 - (1/4)ε
+example : Dual.mul ⟨2, 1⟩ ⟨1 / 2, -1 / 4⟩ = ⟨1, 0⟩ := by
+  simp only [Dual.mul, Dual.mk.injEq]; constructor <;> grind
+
+/-! ## dual-second: with ε³ = 0, the ε² coefficient keeps the bend -/
+
+/-- a + bε + cε², with the rule ε³ = 0. -/
+structure Dual2 where
+  val : Rat
+  d1 : Rat
+  d2 : Rat
+
+namespace Dual2
+
+/-- (a + bε + cε²)(d + eε + fε²), dropping ε³ and ε⁴. -/
+def mul (x y : Dual2) : Dual2 :=
+  ⟨x.val * y.val, x.val * y.d1 + x.d1 * y.val, x.val * y.d2 + x.d1 * y.d1 + x.d2 * y.val⟩
+
+def pow (x : Dual2) : Nat → Dual2
+  | 0 => ⟨1, 0, 0⟩
+  | n + 1 => mul (pow x n) x
+
+end Dual2
+
+/-- (a + ε)ⁿ⁺² = aⁿ⁺² + (n + 2)aⁿ⁺¹ε + ((n + 2)(n + 1)/2)aⁿε², with ε³ = 0: the ε² coefficient is half the
+second derivative of xⁿ⁺².
+Crux: the induction step, where the ε² coefficient gathers (n + 2)aⁿ⁺¹ from the slope times ε. Disposition:
+proved by induction on n. -/
+theorem dual2_pow (a : Rat) (n : Nat) :
+    Dual2.pow ⟨a, 1, 0⟩ (n + 2) = ⟨a ^ (n + 2), (n + 2) * a ^ (n + 1), (n + 2) * (n + 1) / 2 * a ^ n⟩ := by
+  induction n with
+  | zero =>
+    simp only [Dual2.pow, Dual2.mul, Dual2.mk.injEq]   -- (a + ε)² = a² + 2aε + ε²
+    refine ⟨?_, ?_, ?_⟩ <;> grind
+  | succ k ih =>
+    rw [Dual2.pow, ih]                    -- one more factor of (a + ε)
+    simp only [Dual2.mul, Dual2.mk.injEq]
+    refine ⟨?_, ?_, ?_⟩
+    · grind                               -- the value: aᵏ⁺³
+    · push_cast; grind                    -- the slope: aᵏ⁺² + (k + 2)aᵏ⁺² = (k + 3)aᵏ⁺²
+    · push_cast; grind                    -- the bend: (k + 2)aᵏ⁺¹ + ((k + 2)(k + 1)/2)aᵏ⁺¹ = ((k + 3)(k + 2)/2)aᵏ⁺¹
+
+-- the tutorial's example: (2 + ε)³ = 8 + 12ε + 6ε² when ε³ = 0
+example : Dual2.pow ⟨2, 1, 0⟩ 3 = ⟨8, 12, 6⟩ := (dual2_pow 2 1).trans (by simp only [Dual2.mk.injEq]; refine ⟨?_, ?_, ?_⟩ <;> grind)
+
 /-! ## factor-common: taking out the greatest common factor -/
 
 /-- Factoring undoes expanding: kx(ax + b) = kax² + kbx.

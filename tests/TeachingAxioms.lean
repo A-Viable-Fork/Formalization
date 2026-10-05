@@ -38,6 +38,13 @@ import Teaching
 #print axioms Teaching.Foundations.tan_sq_add_one
 #print axioms Teaching.Foundations.norm_add_sq
 #print axioms Teaching.Foundations.perp_pythagoras
+#print axioms Teaching.Foundations.product_rule_slope
+#print axioms Teaching.Foundations.dual_mul_comm
+#print axioms Teaching.Foundations.dual_inv
+#print axioms Teaching.Foundations.dual2_pow
+#print axioms Teaching.Foundations.dual_pow_slope
+#print axioms Teaching.Foundations.tangent_line
+#print axioms Teaching.Foundations.newton_step
 #print axioms Teaching.Foundations.f_eval_example
 #print axioms Teaching.Foundations.slope_of_line
 #print axioms Teaching.Foundations.intercept_from_point
