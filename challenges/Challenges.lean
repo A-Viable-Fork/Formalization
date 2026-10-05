@@ -35,3 +35,4 @@ import Challenges.Kernel.RecReduce
 import Challenges.Kernel.Whnf
 import Challenges.Kernel.DeBruijn
 import Challenges.Kernel.DefEq
+import Challenges.Kernel.Infer
