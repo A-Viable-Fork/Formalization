@@ -13,7 +13,7 @@
     },
     {
       "path": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt",
-      "sha256": "4ab607d12acd54da4bcd243476772c6459ab6361b5a8c2e169caf5a1fcaaa579",
+      "sha256": "e4c9f170d4e069799055bd08089c7f4cb051f5a002c9b02f1d9e1e4f94018a5b",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean-side expression definitions: the literal types that lit_type exports. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Expr.lean, sha256 b9a91d9d170201c2a3622b9c55d694466f54e0e1b8f6068a2d296ff98650169c."
     }
   ]

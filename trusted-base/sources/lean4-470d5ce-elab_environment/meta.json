@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "trusted-base/sources/lean4-470d5ce-elab_environment/excerpt.txt",
-      "sha256": "4db5b46b89742a165d991082b2e0c9e252f0da8026360b604e2d7d9d51effd94",
+      "sha256": "85669383e486e06a02c9af7196345585fc831a45303c19aea8cf3a04cc743c5d",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Elaborator environment bindings (src/library, outside the kernel inventory): the kernel entry points Lean code can call. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/library/elab_environment.cpp, sha256 84bc80eebc94c960c2e847f51089d0dcf0d4d9fe5e439ecda561aa0942206773."
     }
   ]

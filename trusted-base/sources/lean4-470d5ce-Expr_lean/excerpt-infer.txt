@@ -19,8 +19,4 @@ def mkBVar (idx : Nat) : Expr :=
   .bvar idx
 
 /-- `.sort u` is now the preferred form. -/
-def mkSort (u : Level) : Expr :=
-  .sort u
-
-/--
-`.fvar fvarId` is now the preferre
+def m

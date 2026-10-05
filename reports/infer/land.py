@@ -4,7 +4,7 @@ receipts K460 onward in reports/infer/receipts-pending.json.
 Usage: python3 reports/infer/land.py <dir holding the fetched originals>
 The originals are the files at 470d5ce. type_checker.cpp, type_checker.h, instantiate.cpp and
 local_ctx.cpp have the git blob hashes of trusted-base/kernel-inventory.json; library/
-elab_environment.cpp and Lean/Expr.lean are outside src/kernel. Receipts already landed are
+elab_environment.cpp and Lean/Expr.lean are outside src/kernel. K460 to K489 are this work's range. Receipts already landed are
 reused, not landed again: K057, K058, K080, K147 to K155, K273, K363 to K367, K409, K424, K425.
 """
 import json, os, subprocess, sys
@@ -33,8 +33,6 @@ specs = [
    'infer_pi: the domain is inferred and ensure_sort-ed in both modes, because its level is needed (piStep has no mode condition).'),
   ('e = instantiate_rev(e, fvars.size(), fvars.data());\n    expr s  = ensure_sort_core(infer_type_core(e, infer_only), e);\n    level r = sort_level(s);\n    unsigned i = fvars.size();\n    while (i > 0) {\n        --i;\n        r = mk_imax(us[i], r);\n    }\n    return mk_sort(r);',
    'infer_pi: Sort of mk_imax folded from the last domain level out over the codomain level (piEnd, us.foldr mkImax l; pi_imax_example).'),
-  ('return is_const(get_app_fn(e), *g_eager_reduce) && get_app_num_args(e) == 2;',
-   'is_eager_reduce: eagerReduce applied to two arguments (isEagerReduce).'),
   ('if (!infer_only) {\n        expr f_type = ensure_pi_core(infer_type_core(app_fn(e), infer_only), e);\n        expr a_type = infer_type_core(app_arg(e), infer_only);\n        expr d_type = binding_domain(f_type);',
    'infer_app, checking path: the function type through ensure_pi, the argument inferred (appCheck).'),
   ('} else if (!is_def_eq(a_type, d_type)) {\n            throw app_type_mismatch_exception(env(), m_lctx, e, f_type, a_type);\n        }\n        return instantiate(binding_body(f_type), app_arg(e));',
@@ -76,8 +74,6 @@ specs = [
   'Kernel type checker header (entry points).', [
   ('expr check(expr const & t) { return check_ignore_undefined_universes(t); }',
    'check(e) with no level parameters is check_ignore_undefined_universes (what Lean.Kernel.check reaches).'),
-  ('type_checker(environment const & env, local_ctx const & lctx, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe);',
-   'A checker built from an environment and a local context defaults to definition_safety::safe (Checker.safety in tests/InferDiff.lean).'),
  ]),
  ('lean4-470d5ce-elab_environment', 'library/elab_environment.cpp', 'elab_environment.cpp', 'excerpt.txt',
   'Elaborator environment bindings (src/library, outside the kernel inventory): the kernel entry points Lean code can call. ' + PIN, [
@@ -85,15 +81,11 @@ specs = [
    'Lean.Kernel.check builds a fresh checker over the given context and calls check(e): checking mode, no level parameters, safe (tests/InferDiff.lean).'),
   ('return lean_box(type_checker(env.to_kernel_env(), local_ctx(lctx)).is_def_eq(expr(a), expr(b)));',
    'Lean.Kernel.isDefEq: a fresh checker, is_def_eq; the oracle of the differential test and its probe of the infer-only path through proof irrelevance.'),
-  ('return type_checker(env.to_kernel_env(), local_ctx(lctx)).whnf(expr(a)).steal();',
-   'Lean.Kernel.whnf: a fresh checker, whnf; the oracle of the differential test.'),
  ]),
  ('lean4-470d5ce-Expr_lean', 'Lean/Expr.lean', 'Expr.lean', 'excerpt-infer.txt',
   'Lean-side expression definitions: the literal types that lit_type exports.', [
   ('def Literal.type : Literal → Expr\n  | .natVal _ => mkConst `Nat\n  | .strVal _ => mkConst `String',
    'lit_type: Nat for a Nat literal, String for a string literal (natType; string literals are not modelled).'),
-  ('@[export lean_lit_type]\ndef Literal.typeEx : Literal → Expr := Literal.type',
-   'The C++ lit_type calls this export.'),
  ]),
 ]
 
