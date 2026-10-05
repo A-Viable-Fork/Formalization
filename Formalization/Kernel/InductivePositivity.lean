@@ -414,4 +414,329 @@ def checkDecl (O : Oracles) (fuel : Nat) (d : Decl) : Except Err Block :=
     | .error e => .error e
     | .ok () => .ok B
 
+/-! ## The specification, written apart from the code
+
+Positions in a term are paths of steps into its children. `OccAt B t p`: a constant named like a
+type of the block sits at path `p` of `t`. A valid application of type `i` is the type's
+constant at the declaration's levels applied to the parameters' free variables and then to
+`nindices[i]` indices that mention no type of the block. -/
+
+/-- A step into a child: a Pi's domain or codomain, an application's function or argument, a
+lambda's domain or body, a `let`'s type, value or body, under metadata, under a projection. -/
+inductive Dir where
+  | dom | cod | fn | arg | lamT | lamB | letT | letV | letB | md | pj
+
+/-- A type of the block occurs in `t` at path `p`. -/
+inductive OccAt (B : Block) : Expr → List Dir → Prop where
+  | const {n : Name} {ls : List Level} : n ∈ B.names → OccAt B (.const n ls) []
+  | dom {A b : Expr} {p : List Dir} : OccAt B A p → OccAt B (.pi A b) (.dom :: p)
+  | cod {A b : Expr} {p : List Dir} : OccAt B b p → OccAt B (.pi A b) (.cod :: p)
+  | fn {f a : Expr} {p : List Dir} : OccAt B f p → OccAt B (.app f a) (.fn :: p)
+  | arg {f a : Expr} {p : List Dir} : OccAt B a p → OccAt B (.app f a) (.arg :: p)
+  | lamT {t b : Expr} {p : List Dir} : OccAt B t p → OccAt B (.lam t b) (.lamT :: p)
+  | lamB {t b : Expr} {p : List Dir} : OccAt B b p → OccAt B (.lam t b) (.lamB :: p)
+  | letT {t v b : Expr} {p : List Dir} : OccAt B t p → OccAt B (.letE t v b) (.letT :: p)
+  | letV {t v b : Expr} {p : List Dir} : OccAt B v p → OccAt B (.letE t v b) (.letV :: p)
+  | letB {t v b : Expr} {p : List Dir} : OccAt B b p → OccAt B (.letE t v b) (.letB :: p)
+  | md {e : Expr} {p : List Dir} : OccAt B e p → OccAt B (.mdata e) (.md :: p)
+  | pj {s : Name} {i : Nat} {e : Expr} {p : List Dir} : OccAt B e p → OccAt B (.proj s i e) (.pj :: p)
+
+/-- Some type of the block occurs in `t`. -/
+def Occurs (B : Block) (t : Expr) : Prop := ∃ p, OccAt B t p
+
+/-- `t` is a valid application of the block's type `i`: its constant at the declaration's levels,
+applied to the parameters and to `nindices[i]` indices free of the block's types. -/
+def ValidIndAppAt (B : Block) (t : Expr) (i : Nat) : Prop :=
+  ∃ n ni idx, B.names[i]? = some n ∧ B.nindices[i]? = some ni ∧ idx.length = ni ∧
+    t = mkAppN (.const n B.levels) (B.params.map (fun p => Expr.fvar p.id) ++ idx) ∧
+    ∀ a ∈ idx, ¬ Occurs B a
+
+/-- Strict positivity, the textbook definition with conversion read as the `whnf` oracle: the
+block's types occur strictly positively in `t` when, after `whnf`, they do not occur at all; or
+`t` is a Pi whose domain has no occurrence and whose body, opened with a fresh variable of the
+domain's type, is strictly positive; or `t` is a valid application of a type of the block. -/
+inductive StrictlyPositive (O : Oracles) (B : Block) : Ctx → Expr → Prop where
+  | noOcc {Γ : Ctx} {t r : Expr} : O.whnf Γ t = some r → ¬ Occurs B r → StrictlyPositive O B Γ t
+  | pi {Γ : Ctx} {t A b : Expr} : O.whnf Γ t = some (.pi A b) → ¬ Occurs B A →
+      StrictlyPositive O B (⟨O.fresh Γ, O.annot A⟩ :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) →
+      StrictlyPositive O B Γ t
+  | ind {Γ : Ctx} {t r : Expr} {i : Nat} : O.whnf Γ t = some r → ValidIndAppAt B r i →
+      StrictlyPositive O B Γ t
+
+/-! ## The occurrence test and the valid-application test decide the specification -/
+
+theorem occurs_const {n : Name} {ls : List Level} : Occurs B (.const n ls) ↔ n ∈ B.names :=
+  ⟨fun ⟨_, h⟩ => by cases h; assumption, fun h => ⟨[], .const h⟩⟩
+
+theorem occurs_app {f a : Expr} : Occurs B (.app f a) ↔ Occurs B f ∨ Occurs B a :=
+  ⟨fun ⟨_, h⟩ => by cases h with
+    | fn h => exact Or.inl ⟨_, h⟩
+    | arg h => exact Or.inr ⟨_, h⟩,
+   fun h => h.elim (fun ⟨_, h⟩ => ⟨_, .fn h⟩) (fun ⟨_, h⟩ => ⟨_, .arg h⟩)⟩
+
+theorem occurs_pi {A b : Expr} : Occurs B (.pi A b) ↔ Occurs B A ∨ Occurs B b :=
+  ⟨fun ⟨_, h⟩ => by cases h with
+    | dom h => exact Or.inl ⟨_, h⟩
+    | cod h => exact Or.inr ⟨_, h⟩,
+   fun h => h.elim (fun ⟨_, h⟩ => ⟨_, .dom h⟩) (fun ⟨_, h⟩ => ⟨_, .cod h⟩)⟩
+
+theorem occurs_lam {t b : Expr} : Occurs B (.lam t b) ↔ Occurs B t ∨ Occurs B b :=
+  ⟨fun ⟨_, h⟩ => by cases h with
+    | lamT h => exact Or.inl ⟨_, h⟩
+    | lamB h => exact Or.inr ⟨_, h⟩,
+   fun h => h.elim (fun ⟨_, h⟩ => ⟨_, .lamT h⟩) (fun ⟨_, h⟩ => ⟨_, .lamB h⟩)⟩
+
+theorem occurs_letE {t v b : Expr} : Occurs B (.letE t v b) ↔ (Occurs B t ∨ Occurs B v) ∨ Occurs B b :=
+  ⟨fun ⟨_, h⟩ => by cases h with
+    | letT h => exact Or.inl (Or.inl ⟨_, h⟩)
+    | letV h => exact Or.inl (Or.inr ⟨_, h⟩)
+    | letB h => exact Or.inr ⟨_, h⟩,
+   fun h => h.elim (fun h => h.elim (fun ⟨_, h⟩ => ⟨_, .letT h⟩) (fun ⟨_, h⟩ => ⟨_, .letV h⟩))
+     (fun ⟨_, h⟩ => ⟨_, .letB h⟩)⟩
+
+theorem occurs_mdata {e : Expr} : Occurs B (.mdata e) ↔ Occurs B e :=
+  ⟨fun ⟨_, h⟩ => by cases h with | md h => exact ⟨_, h⟩, fun ⟨_, h⟩ => ⟨_, .md h⟩⟩
+
+theorem occurs_proj {s : Name} {i : Nat} {e : Expr} : Occurs B (.proj s i e) ↔ Occurs B e :=
+  ⟨fun ⟨_, h⟩ => by cases h with | pj h => exact ⟨_, h⟩, fun ⟨_, h⟩ => ⟨_, .pj h⟩⟩
+
+theorem not_occurs_atom {e : Expr} (h : ∀ p, ¬ OccAt B e p) : ¬ Occurs B e := fun ⟨p, hp⟩ => h p hp
+
+/-- `has_ind_occ` is exactly the occurrence relation. -/
+theorem hasIndOcc_iff (B : Block) : ∀ t : Expr, hasIndOcc B t = true ↔ Occurs B t
+  | .const n ls => by
+      rw [occurs_const]; exact List.contains_iff_mem
+  | .app f a => by
+      rw [occurs_app, ← hasIndOcc_iff B f, ← hasIndOcc_iff B a]
+      simp only [hasIndOcc, anyConst, Bool.or_eq_true]
+  | .pi A b => by
+      rw [occurs_pi, ← hasIndOcc_iff B A, ← hasIndOcc_iff B b]
+      simp only [hasIndOcc, anyConst, Bool.or_eq_true]
+  | .lam A b => by
+      rw [occurs_lam, ← hasIndOcc_iff B A, ← hasIndOcc_iff B b]
+      simp only [hasIndOcc, anyConst, Bool.or_eq_true]
+  | .letE t v b => by
+      rw [occurs_letE, ← hasIndOcc_iff B t, ← hasIndOcc_iff B v, ← hasIndOcc_iff B b]
+      simp only [hasIndOcc, anyConst, Bool.or_eq_true]
+  | .mdata e => by
+      rw [occurs_mdata, ← hasIndOcc_iff B e]; rfl
+  | .proj s i e => by
+      rw [occurs_proj, ← hasIndOcc_iff B e]; rfl
+  | .bvar _ => ⟨fun h => by simp [hasIndOcc, anyConst] at h, fun ⟨_, h⟩ => by cases h⟩
+  | .fvar _ => ⟨fun h => by simp [hasIndOcc, anyConst] at h, fun ⟨_, h⟩ => by cases h⟩
+  | .sort _ => ⟨fun h => by simp [hasIndOcc, anyConst] at h, fun ⟨_, h⟩ => by cases h⟩
+  | .lit _ => ⟨fun h => by simp [hasIndOcc, anyConst] at h, fun ⟨_, h⟩ => by cases h⟩
+
+theorem hasIndOcc_false_iff (B : Block) (t : Expr) : hasIndOcc B t = false ↔ ¬ Occurs B t := by
+  rw [← hasIndOcc_iff]; cases hasIndOcc B t <;> simp
+
+theorem isFVarId_iff {x : Nat} : ∀ {e : Expr}, isFVarId x e = true ↔ e = .fvar x
+  | .fvar y => by simp [isFVarId]
+  | .bvar _ | .sort _ | .const _ _ | .app _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => by simp [isFVarId]
+
+theorem isConstAt_iff {n : Name} {ls : List Level} : ∀ {e : Expr}, isConstAt n ls e = true ↔ e = .const n ls
+  | .const m ms => by simp [isConstAt]
+  | .bvar _ | .fvar _ | .sort _ | .app _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => by simp [isConstAt]
+
+/-- The argument list starts with the parameters' free variables. -/
+theorem paramsOk_iff : ∀ (ps : List Local) (as : List Expr),
+    paramsOk ps as = true ↔ ∃ rest, as = ps.map (fun p => Expr.fvar p.id) ++ rest
+  | [], as => ⟨fun _ => ⟨as, rfl⟩, fun _ => rfl⟩
+  | _ :: _, [] => ⟨fun h => by simp [paramsOk] at h, fun ⟨_, h⟩ => by simp at h⟩
+  | p :: ps, a :: as => by
+      simp only [paramsOk, Bool.and_eq_true, isFVarId_iff, paramsOk_iff ps as, List.map_cons,
+        List.cons_append, List.cons.injEq]
+      constructor
+      · rintro ⟨h1, rest, h2⟩; exact ⟨rest, h1, h2⟩
+      · rintro ⟨rest, h1, h2⟩; exact ⟨h1, rest, h2⟩
+
+theorem getAppFn_mkAppN_const (n : Name) (ls : List Level) (as : List Expr) :
+    getAppFn (mkAppN (.const n ls) as) = .const n ls := getAppFn_mkAppN _ _
+
+theorem getAppArgs_mkAppN_const (n : Name) (ls : List Level) (as : List Expr) :
+    getAppArgs (mkAppN (.const n ls) as) = as := by
+  rw [getAppArgs_mkAppN]; rfl
+
+/-- `is_valid_ind_app(t, i)` decides `ValidIndAppAt`. -/
+theorem validIndAppAt_iff (B : Block) (t : Expr) (i : Nat) :
+    validIndAppAt B t i = true ↔ ValidIndAppAt B t i := by
+  unfold validIndAppAt ValidIndAppAt
+  constructor
+  · intro h
+    split at h
+    · next n ni hn hni =>
+      simp only [Bool.and_eq_true, beq_iff_eq, isConstAt_iff, List.all_eq_true, Bool.not_eq_true',
+        hasIndOcc_false_iff] at h
+      obtain ⟨⟨⟨hf, hl⟩, hp⟩, hi⟩ := h
+      obtain ⟨rest, hr⟩ := (paramsOk_iff _ _).1 hp
+      have hdrop : (getAppArgs t).drop B.params.length = rest := by
+        rw [hr, ← DeBruijn.len_map (fun p => Expr.fvar p.id) B.params, DeBruijn.drop_left]
+      refine ⟨n, ni, rest, hn, hni, ?_, ?_, fun a ha => hi a (hdrop ▸ ha)⟩
+      · rw [hr, DeBruijn.len_append, DeBruijn.len_map] at hl
+        exact Nat.add_left_cancel hl
+      · rw [← mkAppN_getApp t, hf, hr]
+    · exact absurd h (by simp)
+  · rintro ⟨n, ni, idx, hn, hni, hlen, rfl, hidx⟩
+    rw [hn, hni]
+    simp only [getAppFn_mkAppN_const, getAppArgs_mkAppN_const, Bool.and_eq_true, beq_iff_eq,
+      List.all_eq_true, Bool.not_eq_true', hasIndOcc_false_iff]
+    refine ⟨⟨⟨isConstAt_iff.2 rfl, ?_⟩, (paramsOk_iff _ _).2 ⟨idx, rfl⟩⟩, ?_⟩
+    · rw [DeBruijn.len_append, DeBruijn.len_map, hlen]
+    · intro a ha
+      rw [← DeBruijn.len_map (fun p => Expr.fvar p.id) B.params, DeBruijn.drop_left] at ha
+      exact hidx a ha
+
+theorem findIdx_sound {p : Nat → Bool} : ∀ {i k j : Nat}, findIdx p i k = some j → p j = true
+  | _, 0, _, h => by simp [findIdx] at h
+  | i, k + 1, j, h => by
+      unfold findIdx at h
+      split at h
+      · next hp => cases h; exact hp
+      · exact findIdx_sound h
+
+theorem findIdx_complete {p : Nat → Bool} {j : Nat} (hj : p j = true) :
+    ∀ {i k : Nat}, i ≤ j → j < i + k → ∃ r, findIdx p i k = some r
+  | _, 0, hi, hk => absurd (Nat.lt_of_lt_of_le hk (Nat.le_of_eq (Nat.add_zero _))) (Nat.not_lt_of_le hi)
+  | i, k + 1, hi, hk => by
+      unfold findIdx
+      split
+      · exact ⟨i, rfl⟩
+      · next hp =>
+        rcases Nat.eq_or_lt_of_le hi with h | h
+        · subst h; exact absurd hj hp
+        · exact findIdx_complete hj h (by rw [Nat.add_right_comm, Nat.add_assoc]; exact hk)
+
+theorem lt_of_getElem?_some {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, l[i]? = some a → i < l.length
+  | [], _, _, h => by simp at h
+  | _ :: _, 0, _, _ => Nat.succ_pos _
+  | _ :: l, i + 1, a, h => by
+      simp only [List.getElem?_cons_succ] at h
+      exact Nat.succ_lt_succ (lt_of_getElem?_some h)
+
+/-- `is_valid_ind_app(t)` finds a type exactly when `t` is a valid application of one. -/
+theorem validIndApp_some_iff (B : Block) (t : Expr) :
+    (∃ i, validIndApp B t = some i) ↔ ∃ i, ValidIndAppAt B t i := by
+  constructor
+  · rintro ⟨i, h⟩; exact ⟨i, (validIndAppAt_iff B t i).1 (findIdx_sound h)⟩
+  · rintro ⟨i, h⟩
+    obtain ⟨n, _, _, hn, _⟩ := id h
+    exact findIdx_complete ((validIndAppAt_iff B t i).2 h) (Nat.zero_le _)
+      (by rw [Nat.zero_add]; exact lt_of_getElem?_some hn)
+
+theorem validIndApp_sound {B : Block} {t : Expr} {i : Nat} (h : validIndApp B t = some i) :
+    ValidIndAppAt B t i := (validIndAppAt_iff B t i).1 (findIdx_sound h)
+
+theorem mkAppN_const_ne_pi (n : Name) (ls : List Level) (as : List Expr) (A b : Expr) :
+    mkAppN (.const n ls) as ≠ .pi A b := fun h => by
+  have := getAppFn_mkAppN_const n ls as
+  rw [h] at this; cases this
+
+theorem valid_occurs {B : Block} {t : Expr} {i : Nat} (h : ValidIndAppAt B t i) : Occurs B t := by
+  obtain ⟨n, _, idx, hn, _, _, rfl, _⟩ := h
+  have hmem : n ∈ B.names := List.mem_of_getElem? hn
+  suffices ∀ (f : Expr) (as : List Expr), Occurs B f → Occurs B (mkAppN f as) from
+    this _ _ (occurs_const.2 hmem)
+  intro f as
+  induction as generalizing f with
+  | nil => exact id
+  | cons a as ih => exact fun hf => ih _ (occurs_app.2 (Or.inl hf))
+
+
+/-! ## (a) `check_positivity` decides strict positivity -/
+
+theorem ite_t {α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) : (if c then a else b) = a := by
+  simp [h]
+
+theorem ite_f {α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) : (if c then a else b) = b := by
+  simp [h]
+
+theorem checkPos_mono (O : Oracles) (B : Block) :
+    ∀ {n m : Nat} {Γ : Ctx} {t : Expr}, n ≤ m → checkPos O B n Γ t = .ok () → checkPos O B m Γ t = .ok ()
+  | 0, _, _, _, _, h => by simp [checkPos] at h
+  | _ + 1, 0, _, _, hnm, _ => absurd hnm (Nat.not_succ_le_zero _)
+  | n + 1, m + 1, Γ, t, hnm, h => by
+      unfold checkPos at h ⊢
+      cases hr : O.whnf Γ t with
+      | none => rw [hr] at h; cases h
+      | some r =>
+        rw [hr] at h
+        simp only at h ⊢
+        by_cases hn : hasIndOcc B r = false
+        · rw [ite_t hn]
+        · rw [ite_f hn] at h ⊢
+          cases r with
+          | pi d b =>
+            simp only at h ⊢
+            by_cases hd : hasIndOcc B d = true
+            · rw [ite_t hd] at h; cases h
+            · rw [ite_f hd] at h ⊢; exact checkPos_mono O B (Nat.le_of_succ_le_succ hnm) h
+          | _ => exact h
+
+/-- `check_positivity` accepts exactly the strictly positive field types. -/
+theorem checkPos_iff (O : Oracles) (B : Block) (Γ : Ctx) (t : Expr) :
+    (∃ n, checkPos O B n Γ t = .ok ()) ↔ StrictlyPositive O B Γ t := by
+  constructor
+  · rintro ⟨n, h⟩
+    induction n generalizing Γ t with
+    | zero => simp [checkPos] at h
+    | succ n ih =>
+      unfold checkPos at h
+      cases hr : O.whnf Γ t with
+      | none => rw [hr] at h; cases h
+      | some r =>
+        rw [hr] at h
+        simp only at h
+        by_cases hn : hasIndOcc B r = false
+        · exact .noOcc hr ((hasIndOcc_false_iff B r).1 hn)
+        · rw [ite_f hn] at h
+          have hval : ∀ (r : Expr), (∀ d b, r ≠ .pi d b) → O.whnf Γ t = some r →
+              (match validIndApp B r with
+                | some _ => (Except.ok () : Except Err Unit)
+                | none => .error .nonValid) = .ok () → StrictlyPositive O B Γ t := by
+            intro r _ hr h
+            cases hv : validIndApp B r with
+            | none => rw [hv] at h; cases h
+            | some i => exact .ind hr (validIndApp_sound hv)
+          cases r with
+          | pi d b =>
+            simp only at h
+            by_cases hd : hasIndOcc B d = true
+            · rw [ite_t hd] at h; cases h
+            · rw [ite_f hd] at h
+              exact .pi hr ((hasIndOcc_false_iff B d).1 (Bool.eq_false_iff.2 hd)) (ih _ _ h)
+          | _ => exact hval _ (fun _ _ h => Expr.noConfusion h) hr h
+  · intro h
+    induction h with
+    | noOcc hr hn =>
+      exact ⟨1, by
+        unfold checkPos; rw [hr]; simp only
+        rw [ite_t ((hasIndOcc_false_iff B _).2 hn)]⟩
+    | @pi Γ t A b hr hA _ ih =>
+      obtain ⟨n, hn⟩ := ih
+      refine ⟨n + 1, ?_⟩
+      unfold checkPos; rw [hr]; simp only
+      by_cases h0 : hasIndOcc B (.pi A b) = false
+      · rw [ite_t h0]
+      · rw [ite_f h0]
+        rw [ite_f (by rw [(hasIndOcc_false_iff B A).2 hA]; exact Bool.false_ne_true)]
+        exact hn
+    | @ind Γ t r i hr hv =>
+      refine ⟨1, ?_⟩
+      unfold checkPos; rw [hr]; simp only
+      by_cases h0 : hasIndOcc B r = false
+      · rw [ite_t h0]
+      · rw [ite_f h0]
+        obtain ⟨j, hj⟩ := (validIndApp_some_iff B r).2 ⟨i, hv⟩
+        obtain ⟨n, ni, idx, _, _, _, he, _⟩ := id hv
+        subst he
+        generalize hm : mkAppN (.const n B.levels) (B.params.map (fun p => Expr.fvar p.id) ++ idx) = m
+        rw [hm] at hj
+        cases m with
+        | pi d b => exact absurd hm (mkAppN_const_ne_pi _ _ _ _ _)
+        | _ => (try dsimp only); rw [hj]
+
+-- PART3
+
 end Formalization.Kernel.InductivePositivity
