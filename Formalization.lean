@@ -25,3 +25,4 @@ import Formalization.Kernel.DeBruijn
 import Formalization.Kernel.DefEq
 import Formalization.Kernel.Infer
 import Formalization.Kernel.Env
+import Formalization.Kernel.RecBuild
