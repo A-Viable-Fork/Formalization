@@ -515,43 +515,44 @@ def recFields (D : DeclD) : Nat → List Expr → List (Nat × List Expr × Nat 
     | some (ys, k, is) => (f, ys, k, is) :: recFields D (f + 1) Bs
     | none => recFields D (f + 1) Bs
 
-/-- The motive of type `j`, after the parameters and `j` motives:
-`Π (is : indices) (t : I_j params is), Sort elim`. -/
-def motiveTy (D : DeclD) (elim : Level) (j : Nat) (T : TypeD) : Expr :=
-  pis (mapFrom (fun q e => sh q j e) 0 (T.idx.map cta))
-    (.pi (mkAppN (.const T.name D.lvls) (bvars (T.idx.length + j) D.np ++ bvars 0 T.idx.length))
-      (.sort elim))
+/-- The motive of a type, over the parameters: `Π (is : indices) (t : I params is), Sort elim`. -/
+def motiveTy (D : DeclD) (elim : Level) (T : TypeD) : Expr :=
+  pis (T.idx.map cta)
+    (.pi (mkAppN (.const T.name D.lvls) (bvars T.idx.length D.np ++ bvars 0 T.idx.length)) (.sort elim))
 
+/-- The motives, each moved past the earlier ones (a motive does not depend on them). -/
 def motives (D : DeclD) (elim : Level) : Nat → List TypeD → List Expr
   | _, [] => []
-  | j, T :: Ts => D.motiveTy elim j T :: motives D elim (j + 1) Ts
+  | j, T :: Ts => sh 0 j (D.motiveTy elim T) :: motives D elim (j + 1) Ts
 
-/-- The inductive hypothesis of a recursive field `(f, ys, k, is)`, after the parameters, `n`
-motives, `m` minor premises, `nf` fields and `r` earlier hypotheses:
-`Π ys, motive_k is (u ys)`. -/
-def ihTy (n m nf r : Nat) (h : Nat × List Expr × Nat × List Expr) : Expr :=
-  let tr (q : Nat) (e : Expr) : Expr := sh (q + r + nf) (n + m) (sh q (r + nf - h.1) e)
+/-- The inductive hypothesis of a recursive field `(f, ys, k, is)` of a constructor with `nf`
+fields, over the parameters, `n` motives and the fields: `Π ys, motive_k is (u ys)`, where `ys`
+and `is` are moved past the motives and past the fields after `u`. -/
+def ihTy (n nf : Nat) (h : Nat × List Expr × Nat × List Expr) : Expr :=
+  let tr (q : Nat) (e : Expr) : Expr := sh q (nf - h.1) (sh (h.1 + q) n e)
   pis (mapFrom tr 0 (h.2.1.map cta))
-    (.app (mkAppN (.bvar (h.2.1.length + r + nf + m + (n - 1 - h.2.2.1))) (h.2.2.2.map (tr h.2.1.length)))
-      (mkAppN (.bvar (h.2.1.length + r + (nf - 1 - h.1))) (bvars 0 h.2.1.length)))
+    (.app (mkAppN (.bvar (nf + h.2.1.length + (n - 1 - h.2.2.1))) (h.2.2.2.map (tr h.2.1.length)))
+      (mkAppN (.bvar (h.2.1.length + (nf - 1 - h.1))) (bvars 0 h.2.1.length)))
 
-def ihTys (D : DeclD) (n m nf : Nat) : Nat → List (Nat × List Expr × Nat × List Expr) → List Expr
+/-- The hypotheses, each moved past the earlier ones. -/
+def ihTys (n nf : Nat) : Nat → List (Nat × List Expr × Nat × List Expr) → List Expr
   | _, [] => []
-  | r, h :: hs => ihTy n m nf r h :: ihTys D n m nf (r + 1) hs
+  | r, h :: hs => sh 0 r (ihTy n nf h) :: ihTys n nf (r + 1) hs
 
-/-- The minor premise of constructor `c` of type `j`, after the parameters, `n` motives and `m`
-minor premises: `Π fields ihs, motive_j res (c params fields)`. -/
-def minorTy (D : DeclD) (n m j : Nat) (c : CtorD) : Expr :=
+/-- The minor premise of constructor `c` of type `j`, over the parameters and `n` motives:
+`Π fields ihs, motive_j res (c params fields)`. -/
+def minorTy (D : DeclD) (n j : Nat) (c : CtorD) : Expr :=
   let nf := c.fields.length
   let R := D.recFields 0 c.fields
-  pis (mapFrom (fun q e => sh q (n + m) e) 0 (c.fields.map cta) ++ D.ihTys n m nf 0 R)
-    (.app (mkAppN (.bvar (R.length + nf + m + (n - 1 - j)))
-        (c.res.map (fun e => sh (R.length + nf) (n + m) (sh 0 R.length e))))
-      (mkAppN (.const c.name D.lvls) (bvars (R.length + nf + m + n) D.np ++ bvars R.length nf)))
+  pis (mapFrom (fun q e => sh q n e) 0 (c.fields.map cta) ++ ihTys n nf 0 R)
+    (.app (mkAppN (.bvar (nf + R.length + (n - 1 - j)))
+        (c.res.map (fun e => sh 0 R.length (sh nf n e))))
+      (mkAppN (.const c.name D.lvls) (bvars (n + nf + R.length) D.np ++ bvars R.length nf)))
 
+/-- The minor premises of all constructors, in order, each moved past the earlier ones. -/
 def minors (D : DeclD) (n : Nat) : Nat → List (Nat × CtorD) → List Expr
   | _, [] => []
-  | m, (j, c) :: rest => D.minorTy n m j c :: minors D n (m + 1) rest
+  | m, (j, c) :: rest => sh 0 m (D.minorTy n j c) :: minors D n (m + 1) rest
 
 /-- The binders every recursor and every rule starts with: parameters, motives, minor premises. -/
 def header (D : DeclD) (elim : Level) : List Expr :=
@@ -562,18 +563,18 @@ motive_d is t`. -/
 def recTy (D : DeclD) (elim : Level) (d : Nat) (T : TypeD) : Expr :=
   pis (D.header elim ++ mapFrom (fun q e => sh q (D.types.length + D.ctors.length) e) 0 (T.idx.map cta) ++
       [mkAppN (.const T.name D.lvls)
-        (bvars (T.idx.length + D.types.length + D.ctors.length) D.np ++ bvars 0 T.idx.length)])
-    (.app (mkAppN (.bvar (1 + T.idx.length + D.ctors.length + (D.types.length - 1 - d)))
+        (bvars (D.types.length + D.ctors.length + T.idx.length) D.np ++ bvars 0 T.idx.length)])
+    (.app (mkAppN (.bvar (D.ctors.length + T.idx.length + 1 + (D.types.length - 1 - d)))
       (bvars 1 T.idx.length)) (.bvar 0))
 
-/-- The recursive call for a recursive field, after the header and `nf` fields:
-`fun ys => I_k.rec params motives minors is (u ys)`. -/
+/-- The recursive call for a recursive field `(f, ys, k, is)`, over the header (`n` motives, `M`
+minor premises) and `nf` fields: `fun ys => I_k.rec params motives minors is (u ys)`. -/
 def ihVal (D : DeclD) (rlvls : List Level) (n M nf : Nat) (h : Nat × List Expr × Nat × List Expr) : Expr :=
-  let tr (q : Nat) (e : Expr) : Expr := sh (q + nf) (n + M) (sh q (nf - h.1) e)
+  let tr (q : Nat) (e : Expr) : Expr := sh q (nf - h.1) (sh (h.1 + q) (n + M) e)
   lams (mapFrom tr 0 (h.2.1.map cta))
     (mkAppN (.const (recName (nth [] D.names h.2.2.1)) rlvls)
-      (bvars (h.2.1.length + nf + M + n) D.np ++ bvars (h.2.1.length + nf + M) n ++
-        bvars (h.2.1.length + nf) M ++ h.2.2.2.map (tr h.2.1.length) ++
+      (bvars (n + M + nf + h.2.1.length) D.np ++ bvars (M + nf + h.2.1.length) n ++
+        bvars (nf + h.2.1.length) M ++ h.2.2.2.map (tr h.2.1.length) ++
         [mkAppN (.bvar (h.2.1.length + (nf - 1 - h.1))) (bvars 0 h.2.1.length)]))
 
 /-- The rule of constructor `c`, the `m`-th overall:
