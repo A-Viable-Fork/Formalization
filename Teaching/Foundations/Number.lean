@@ -39,7 +39,7 @@ theorem neg_mul_neg' (a b : Int) : (-a) * (-b) = a * b := by
 /-- One negative makes the product negative. -/
 theorem neg_mul' (a b : Int) : (-a) * b = -(a * b) := Int.neg_mul a b
 
-example : (-6 : Int) * (-4) = 24 := by rw [neg_mul_neg']; rfl   -- the tutorial's example   -- the tutorial's example
+example : (-6 : Int) * (-4) = 24 := by rw [neg_mul_neg']; rfl   -- the tutorial's example
 
 /-! ## order-ops: the order in which an expression is read -/
 
