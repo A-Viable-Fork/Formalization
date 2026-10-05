@@ -176,6 +176,13 @@ structure Block where
 
 /-! ## `is_valid_ind_app`, `has_ind_occ` -/
 
+/-- `buffer[i]`, absent past the end. Written out: the core `l[i]?` lemmas reach `omega` or
+`LawfulGetElem` (tests/KernelExposure.lean). -/
+def lget {α : Type} : List α → Nat → Option α
+  | [], _ => none
+  | a :: _, 0 => some a
+  | _ :: l, i + 1 => lget l i
+
 /-- `has_ind_occ(t)`: some constant of `t` is named like a type of the block. -/
 def hasIndOcc (B : Block) (t : Expr) : Bool := anyConst (fun n => B.names.contains n) t
 
@@ -197,7 +204,7 @@ def isConstAt (n : Name) (ls : List Level) : Expr → Bool
 
 /-- `is_valid_ind_app(t, i)`. -/
 def validIndAppAt (B : Block) (t : Expr) (i : Nat) : Bool :=
-  match B.names[i]?, B.nindices[i]? with
+  match lget B.names i, lget B.nindices i with
   | some n, some ni =>
     isConstAt n B.levels (getAppFn t) && (getAppArgs t).length == B.params.length + ni &&
       paramsOk B.params (getAppArgs t) &&
@@ -284,7 +291,7 @@ def typeLoop (O : Oracles) (np : Nat) (first : Bool) :
         if first then
           withWhnf O (mkLocal O Γ d :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) fun w =>
             typeLoop O np first n (ps ++ [mkLocal O Γ d]) (mkLocal O Γ d :: Γ) (i + 1) k w
-        else match ps[i]? with
+        else match lget ps i with
           | some p =>
             if O.isDefEq Γ d p.type then
               withWhnf O Γ (instantiate b 0 [.fvar p.id]) fun w =>
@@ -356,7 +363,7 @@ def ctorLoop (O : Oracles) (B : Block) (uns : Bool) : Nat → Ctx → Nat → Ex
     match t with
     | .pi d b =>
       if i < B.params.length then
-        match B.params[i]? with
+        match lget B.params i with
         | some p =>
           if O.isDefEq Γ d p.type then ctorLoop O B uns n Γ (i + 1) (instantiate b 0 [.fvar p.id])
           else .error .ctorParam
@@ -447,7 +454,7 @@ def Occurs (B : Block) (t : Expr) : Prop := ∃ p, OccAt B t p
 /-- `t` is a valid application of the block's type `i`: its constant at the declaration's levels,
 applied to the parameters and to `nindices[i]` indices free of the block's types. -/
 def ValidIndAppAt (B : Block) (t : Expr) (i : Nat) : Prop :=
-  ∃ n ni idx, B.names[i]? = some n ∧ B.nindices[i]? = some ni ∧ idx.length = ni ∧
+  ∃ n ni idx, lget B.names i = some n ∧ lget B.nindices i = some ni ∧ idx.length = ni ∧
     t = mkAppN (.const n B.levels) (B.params.map (fun p => Expr.fvar p.id) ++ idx) ∧
     ∀ a ∈ idx, ¬ Occurs B a
 
@@ -608,12 +615,15 @@ theorem findIdx_complete {p : Nat → Bool} {j : Nat} (hj : p j = true) :
         · subst h; exact absurd hj hp
         · exact findIdx_complete hj h (by rw [Nat.add_right_comm, Nat.add_assoc]; exact hk)
 
-theorem lt_of_getElem?_some {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, l[i]? = some a → i < l.length
-  | [], _, _, h => by simp at h
+theorem lt_of_lget {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, lget l i = some a → i < l.length
+  | [], _, _, h => nomatch h
   | _ :: _, 0, _, _ => Nat.succ_pos _
-  | _ :: l, i + 1, a, h => by
-      simp only [List.getElem?_cons_succ] at h
-      exact Nat.succ_lt_succ (lt_of_getElem?_some h)
+  | _ :: l, _ + 1, _, h => Nat.succ_lt_succ (lt_of_lget (l := l) h)
+
+theorem mem_of_lget {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, lget l i = some a → a ∈ l
+  | [], _, _, h => nomatch h
+  | _ :: _, 0, _, h => by cases h; exact List.mem_cons_self
+  | _ :: l, i + 1, _, h => List.mem_cons_of_mem _ (mem_of_lget (l := l) h)
 
 /-- `is_valid_ind_app(t)` finds a type exactly when `t` is a valid application of one. -/
 theorem validIndApp_some_iff (B : Block) (t : Expr) :
@@ -623,7 +633,7 @@ theorem validIndApp_some_iff (B : Block) (t : Expr) :
   · rintro ⟨i, h⟩
     obtain ⟨n, _, _, hn, _⟩ := id h
     exact findIdx_complete ((validIndAppAt_iff B t i).2 h) (Nat.zero_le _)
-      (by rw [Nat.zero_add]; exact lt_of_getElem?_some hn)
+      (by rw [Nat.zero_add]; exact lt_of_lget hn)
 
 theorem validIndApp_sound {B : Block} {t : Expr} {i : Nat} (h : validIndApp B t = some i) :
     ValidIndAppAt B t i := (validIndAppAt_iff B t i).1 (findIdx_sound h)
@@ -635,7 +645,7 @@ theorem mkAppN_const_ne_pi (n : Name) (ls : List Level) (as : List Expr) (A b : 
 
 theorem valid_occurs {B : Block} {t : Expr} {i : Nat} (h : ValidIndAppAt B t i) : Occurs B t := by
   obtain ⟨n, _, idx, hn, _, _, rfl, _⟩ := h
-  have hmem : n ∈ B.names := List.mem_of_getElem? hn
+  have hmem : n ∈ B.names := mem_of_lget hn
   suffices ∀ (f : Expr) (as : List Expr), Occurs B f → Occurs B (mkAppN f as) from
     this _ _ (occurs_const.2 hmem)
   intro f as
@@ -1105,23 +1115,18 @@ inductive WhnfEnd (O : Oracles) : Ctx → Expr → Ctx → Expr → Prop where
       WhnfEnd O Γ t Γ' e
   | stop {Γ : Ctx} {t e : Expr} : O.whnf Γ t = some e → isPi e = false → WhnfEnd O Γ t Γ e
 
-theorem nodup_getElem?_inj {α : Type} : ∀ {l : List α} {i j : Nat} {a : α}, l.Nodup →
-    l[i]? = some a → l[j]? = some a → i = j
-  | [], _, _, _, _, h, _ => by simp at h
+theorem nodup_lget_inj {α : Type} : ∀ {l : List α} {i j : Nat} {a : α}, l.Nodup →
+    lget l i = some a → lget l j = some a → i = j
+  | [], _, _, _, _, h, _ => nomatch h
   | _ :: _, 0, 0, _, _, _, _ => rfl
   | x :: l, 0, j + 1, a, hn, hi, hj => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at hi
-      simp only [List.getElem?_cons_succ] at hj
-      subst hi
-      exact absurd (List.mem_of_getElem? hj) (List.nodup_cons.1 hn).1
+      cases hi
+      exact absurd (mem_of_lget (l := l) hj) (List.nodup_cons.1 hn).1
   | x :: l, i + 1, 0, a, hn, hi, hj => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at hj
-      simp only [List.getElem?_cons_succ] at hi
-      subst hj
-      exact absurd (List.mem_of_getElem? hi) (List.nodup_cons.1 hn).1
+      cases hj
+      exact absurd (mem_of_lget (l := l) hi) (List.nodup_cons.1 hn).1
   | _ :: l, i + 1, j + 1, a, hn, hi, hj => by
-      simp only [List.getElem?_cons_succ] at hi hj
-      rw [nodup_getElem?_inj (List.nodup_cons.1 hn).2 hi hj]
+      rw [nodup_lget_inj (l := l) (List.nodup_cons.1 hn).2 hi hj]
 
 /-- With distinct type names, a term is a valid application of at most one type. -/
 theorem validIndAppAt_unique {B : Block} (hn : B.names.Nodup) {t : Expr} {i j : Nat}
@@ -1131,7 +1136,7 @@ theorem validIndAppAt_unique {B : Block} (hn : B.names.Nodup) {t : Expr} {i j : 
   have := congrArg getAppFn he
   rw [getAppFn_mkAppN_const, getAppFn_mkAppN_const] at this
   cases this
-  exact nodup_getElem?_inj hn hni hnj
+  exact nodup_lget_inj hn hni hnj
 
 /-- `is_rec_argument` opens the `whnf` telescope and answers the type of which its end is a valid
 application, or none if there is none. -/
@@ -1235,20 +1240,16 @@ theorem anyFVar_of_hasFVar_false (q : Nat → Bool) :
       simp only [anyFVar] at h ⊢
       exact anyFVar_of_hasFVar_false q e h
 
-theorem drop_eq_getElem?_cons {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, l[i]? = some a →
+theorem drop_eq_lget_cons {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, lget l i = some a →
     l.drop i = a :: l.drop (i + 1)
-  | [], _, _, h => by simp at h
-  | _ :: _, 0, _, h => by simp only [List.getElem?_cons_zero, Option.some.injEq] at h; subst h; rfl
-  | _ :: l, i + 1, _, h => by
-      simp only [List.getElem?_cons_succ] at h
-      exact drop_eq_getElem?_cons (l := l) h
+  | [], _, _, h => nomatch h
+  | _ :: _, 0, _, h => by cases h; rfl
+  | _ :: l, i + 1, _, h => drop_eq_lget_cons (l := l) h
 
-theorem getElem?_of_lt {α : Type} : ∀ {l : List α} {i : Nat}, i < l.length → ∃ a, l[i]? = some a
+theorem lget_of_lt {α : Type} : ∀ {l : List α} {i : Nat}, i < l.length → ∃ a, lget l i = some a
   | [], _, h => absurd h (Nat.not_lt_zero _)
   | a :: _, 0, _ => ⟨a, rfl⟩
-  | _ :: l, i + 1, h => by
-      simp only [List.getElem?_cons_succ]
-      exact getElem?_of_lt (Nat.lt_of_succ_lt_succ h)
+  | _ :: l, _ + 1, h => lget_of_lt (l := l) (Nat.lt_of_succ_lt_succ h)
 
 theorem drop_length' {α : Type} : ∀ (l : List α), l.drop l.length = []
   | [] => rfl
@@ -1327,8 +1328,8 @@ theorem ctorLoop_params (O : Oracles) (B : Block) (uns : Bool) (idx : Nat)
       · subst he
         rw [drop_length']
         exact ⟨t, .nil, ctorLoop_fields O B uns (Nat.le_refl _) h⟩
-      · obtain ⟨p, hp⟩ := getElem?_of_lt hlt
-        have hdrop := drop_eq_getElem?_cons hp
+      · obtain ⟨p, hp⟩ := lget_of_lt hlt
+        have hdrop := drop_eq_lget_cons hp
         unfold ctorLoop at h
         cases t with
         | pi d b =>
@@ -1361,7 +1362,7 @@ theorem ctorLoop_params (O : Oracles) (B : Block) (uns : Bool) (idx : Nat)
             obtain ⟨rest, hr⟩ := (paramsOk_iff _ _).1 hv.1.2
             have hmem : Expr.fvar p.id ∈ List.map (fun p : Local => Expr.fvar p.id) B.params ++ rest :=
               List.mem_append_left _
-                (List.mem_map_of_mem (f := fun p : Local => Expr.fvar p.id) (List.mem_of_getElem? hp))
+                (List.mem_map_of_mem (f := fun p : Local => Expr.fvar p.id) (mem_of_lget hp))
             rw [← hr] at hmem
             have := anyFVar_of_mem_args (· == p.id) _ hmem (by simp [anyFVar])
             have h0 := hfv p (by rw [hdrop]; exact List.mem_cons_self)
@@ -1498,7 +1499,7 @@ theorem typeLoop_match (O : Oracles) (np : Nat) (ps : List Local) (hlen : ps.len
         obtain ⟨h1, _, j, h3, h4⟩ := typeLoop_indices O i false (Nat.le_refl _) h hl
         refine ⟨h1, t, by rw [← hlen, drop_length']; exact .nil, ?_⟩
         rw [h3, Nat.zero_add]; exact h4
-      · obtain ⟨p, hp⟩ := getElem?_of_lt (hlen ▸ hlt)
+      · obtain ⟨p, hp⟩ := lget_of_lt (hlen ▸ hlt)
         unfold typeLoop at h
         cases t with
         | pi d b =>
@@ -1511,7 +1512,7 @@ theorem typeLoop_match (O : Oracles) (np : Nat) (ps : List Local) (hlen : ps.len
             | some w =>
               rw [hw] at h
               obtain ⟨h1, t1, h2, h3⟩ := typeLoop_match O np ps hlen (Nat.succ_le_of_lt hlt) h hnp hl
-              exact ⟨h1, t1, by rw [drop_eq_getElem?_cons hp]; exact .cons hd hw h2, h3⟩
+              exact ⟨h1, t1, by rw [drop_eq_lget_cons hp]; exact .cons hd hw h2, h3⟩
           · rw [ite_f hd] at h; cases h
         | _ =>
           simp only [Except.ok.injEq, Prod.mk.injEq] at h
@@ -1680,6 +1681,183 @@ theorem checkInductiveTypes_sound (O : Oracles) (fuel : Nat) (d : Decl) {B : Blo
         refine ⟨rfl, rfl, hlen, T, Ts, k, ks, hd, rfl, hc, ⟨w, Γ1, t1, hw, hm, hi⟩, ?_⟩
         exact restTypes_sound O d.nparams fuel ps l hlen h2
 
--- PART6
+/-! ## Non-degeneracy
+
+Concrete blocks, checked by evaluation. `Err.code` and `outcome` are written out so that the
+statements compare numbers: `outcome` is `100` for acceptance, the error's code otherwise. -/
+
+/-- A number for each error class. -/
+def Err.code : Err → Nat
+  | .name => 0 | .fvar => 1 | .typeCheck => 2 | .paramMismatch => 3 | .nparams => 4
+  | .notSort => 5 | .universe => 6 | .dupCtor => 7 | .ctorParam => 8 | .fieldUniverse => 9
+  | .nonPositive => 10 | .nonValid => 11 | .badReturn => 12 | .abort => 13
+
+/-- `100` on acceptance, the error's code otherwise. -/
+def outcome {α : Type} : Except Err α → Nat
+  | .ok _ => 100
+  | .error e => e.code
+
+/-- Wrong mirror: a positivity check that never looks at a Pi's domain. -/
+def checkPosNoDom (O : Oracles) (B : Block) : Nat → Ctx → Expr → Except Err Unit
+  | 0, _, _ => .error .abort
+  | n + 1, Γ, t =>
+    match O.whnf Γ t with
+    | none => .error .abort
+    | some t =>
+      if hasIndOcc B t = false then .ok ()
+      else match t with
+        | .pi d b => checkPosNoDom O B n (mkLocal O Γ d :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)])
+        | t => match validIndApp B t with
+          | some _ => .ok ()
+          | none => .error .nonValid
+
+/-- Wrong mirror: a positivity check that does not `whnf` first. -/
+def checkPosNoWhnf (O : Oracles) (B : Block) : Nat → Ctx → Expr → Except Err Unit
+  | 0, _, _ => .error .abort
+  | n + 1, Γ, t =>
+    if hasIndOcc B t = false then .ok ()
+    else match t with
+      | .pi d b =>
+        if hasIndOcc B d then .error .nonPositive
+        else checkPosNoWhnf O B n (mkLocal O Γ d :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)])
+      | t => match validIndApp B t with
+        | some _ => .ok ()
+        | none => .error .nonValid
+
+/-- Wrong mirror: `checkCtor` without the free-variable check. -/
+def checkCtorNoFVar (O : Oracles) (B : Block) (uns : Bool) (fuel idx : Nat) (c : Ctor) :
+    Except Err Unit :=
+  match ctorLoop O B uns fuel B.params.reverse 0 c.type with
+  | .error e => .error e
+  | .ok t => if validIndAppAt B t idx then .ok () else .error .badReturn
+
+def exT : Name := ["T"]
+def exU : Name := ["U"]
+def tE : Expr := .const exT []
+def natE : Expr := .const ["Nat"] []
+def type0 : Expr := .sort (.succ .zero)
+
+/-- Oracles with no reduction: `whnf` is the identity, every field is a `Type`, `is_def_eq` is
+syntactic equality. -/
+def exO : Oracles where
+  whnf _ e := some e
+  infer _ _ := some type0
+  isDefEq _ a b := Whnf.eqE a b
+  check _ := true
+  nameOk _ := true
+  annot e := e
+  fresh Γ := Γ.length + 100
+  geqFuel := 4
+
+/-- `T : Type`, no parameters, no indices. -/
+def blkT : Block := ⟨[exT], [], [], [0], .succ .zero⟩
+
+/-- `T : Type → Type` with one parameter `α` (free variable 0). -/
+def blkP : Block := ⟨[exT], [], [⟨0, type0⟩], [0], .succ .zero⟩
+
+/-- `T : Type → Type` with one index. -/
+def blkI : Block := ⟨[exT], [], [], [1], .succ .zero⟩
+
+/-- `K := fun _ : Type => Nat` and `Neg := fun X : Type => X → Nat`, as definitions. -/
+def exFind (n : Name) : Option Whnf.ConstInfo :=
+  if n = ["K"] then some ⟨[], .defn (.lam type0 natE) (.regular 1)⟩
+  else if n = ["Neg"] then some ⟨[], .defn (.lam type0 (.pi (.bvar 0) natE)) (.regular 1)⟩
+  else none
+
+/-- TB-K-WHNF's mirror with the two definitions. -/
+def exCfg : Whnf.Cfg where
+  find := exFind
+  E := ⟨fun _ => none, fun _ => false, fun _ => none, fun _ => 0, fun _ => 0, fun _ => false⟩
+  quotInit := false
+  letVal _ := none
+  infer _ := type0
+  isDefEq _ _ := false
+  isProp _ := false
+  k := 63
+  G := Whnf.exGmp
+  wb := 8
+  M := 0
+
+/-- The oracles with TB-K-WHNF's mirror (fuel 16) in the `whnf` slot. -/
+def Oracles.ofWhnf (C : Whnf.Cfg) (fuel : Nat) (O : Oracles) : Oracles :=
+  { O with whnf := fun _ e => Whnf.whnf C fuel e }
+
+def exW : Oracles := Oracles.ofWhnf exCfg 16 exO
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+/-- `(T → Nat) → T`: the field `T → Nat` has `T` in a Pi domain. `check_positivity` rejects it
+as non-positive, and so does the whole constructor check; `(Nat → T) → T` passes. -/
+theorem negCtor_rejected :
+    outcome (checkPos exO blkT 5 [] (.pi tE natE)) = Err.nonPositive.code ∧
+    outcome (checkCtor exO blkT false 5 0 [] ⟨["T", "mk"], .pi (.pi tE natE) tE⟩) =
+      Err.nonPositive.code ∧
+    outcome (checkCtor exO blkT false 5 0 [] ⟨["T", "mk"], .pi (.pi natE tE) tE⟩) = 100 := by
+  decide
+
+/-- A positivity check that ignores Pi domains accepts the field `T → Nat`. -/
+theorem ignoreDomains_refuted :
+    outcome (checkPosNoDom exO blkT 5 [] (.pi tE natE)) = 100 := by
+  decide
+
+/-- `whnf` matters: with TB-K-WHNF's mirror, `K T` (which unfolds to `Nat`) is accepted and
+`Neg T` (which unfolds to `T → Nat`) is rejected as non-positive; without reduction both are
+rejected as invalid occurrences. -/
+theorem checkPos_whnf_matters :
+    outcome (checkPos exW blkT 5 [] (.app (.const ["K"] []) tE)) = 100 ∧
+    outcome (checkPos exW blkT 5 [] (.app (.const ["Neg"] []) tE)) = Err.nonPositive.code ∧
+    outcome (checkPos exO blkT 5 [] (.app (.const ["K"] []) tE)) = Err.nonValid.code := by
+  decide
+
+/-- A positivity check that skips `whnf` rejects `K T` and misreports `Neg T`. -/
+theorem noWhnf_refuted :
+    outcome (checkPosNoWhnf exW blkT 5 [] (.app (.const ["K"] []) tE)) = Err.nonValid.code ∧
+    outcome (checkPosNoWhnf exW blkT 5 [] (.app (.const ["Neg"] []) tE)) = Err.nonValid.code := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+/-- With parameter `α : Type`: `(α : Type) → T α` passes; `(α : Prop) → T α` fails the
+parameter check; `T Nat` after the parameter and `Nat` are invalid results. -/
+theorem wrongParam_rejected :
+    outcome (checkCtor exO blkP false 5 0 [] ⟨["T", "mk"], .pi type0 (.app tE (.bvar 0))⟩) = 100 ∧
+    outcome (checkCtor exO blkP false 5 0 [] ⟨["T", "mk"], .pi (.sort .zero) (.app tE (.bvar 0))⟩) =
+      Err.ctorParam.code := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+theorem wrongResult_rejected :
+    outcome (checkCtor exO blkP false 5 0 [] ⟨["T", "mk"], .pi type0 (.app tE natE)⟩) =
+      Err.badReturn.code ∧
+    outcome (checkCtor exO blkP false 5 0 [] ⟨["T", "mk"], .pi type0 natE⟩) = Err.badReturn.code := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+/-- lean4#2125: an index may not mention the block. `T Nat` passes, `T (T Nat)` does not. -/
+theorem indexOcc_rejected :
+    outcome (checkCtor exO blkI false 5 0 [] ⟨["T", "mk"], .app tE natE⟩) = 100 ∧
+    outcome (checkCtor exO blkI false 5 0 [] ⟨["T", "mk"], .app tE (.app tE natE)⟩) =
+      Err.badReturn.code := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+/-- The free-variable check makes "exactly the parameters" true: the constructor type `T α`,
+with the parameter's free variable and no binder, is rejected; without the check it passes. -/
+theorem noFVarCheck_refuted :
+    outcome (checkCtor exO blkP false 5 0 [] ⟨["T", "mk"], .app tE (.fvar 0)⟩) = Err.fvar.code ∧
+    outcome (checkCtorNoFVar exO blkP false 5 0 ⟨["T", "mk"], .app tE (.fvar 0)⟩) = 100 := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+/-- Mutual types in `Type` and `Prop` are rejected; `Sort (max u 0)` and `Sort u` are accepted,
+being equal under every assignment. -/
+theorem mutualSorts_rejected :
+    outcome (checkInductiveTypes exO 5 ⟨[], 0, [⟨exT, type0, []⟩, ⟨exU, .sort .zero, []⟩], false⟩) =
+      Err.universe.code := by
+  decide
+
+unseal Formalization.Kernel.LevelGeq.isGeq Formalization.Kernel.LevelGeq.normalize Formalization.Kernel.LevelGeq.normLt in
+theorem mutualEquiv_accepted :
+    outcome (checkInductiveTypes exO 5
+      ⟨[0], 0, [⟨exT, .sort (.max (.param 0) .zero), []⟩, ⟨exU, .sort (.param 0), []⟩], false⟩) = 100 := by
+  decide
 
 end Formalization.Kernel.InductivePositivity
