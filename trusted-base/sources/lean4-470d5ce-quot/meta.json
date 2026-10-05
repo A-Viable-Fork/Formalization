@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-470d5ce-quot",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/quot.cpp",
+    "sha256": "500621538bfa97cd63ebf0c4b0e111b69232f5d4fa34aa56b5f6482599782627",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-quot/excerpt.txt",
+      "sha256": "05dda1f641003a2738a191a8024f39c85f29743f2883ff2b2e151d82a558b010",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel quotient declarations (names). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/quot.cpp, sha256 500621538bfa97cd63ebf0c4b0e111b69232f5d4fa34aa56b5f6482599782627."
+    }
+  ]
+}
