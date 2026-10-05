@@ -1,0 +1,857 @@
+import Formalization.Kernel.RecBuild
+
+namespace Formalization.Kernel.RecBuild
+
+open Formalization.Kernel.Level (Level)
+open Formalization.Kernel.Expr (Expr Name)
+open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN anyConst anyFVar)
+open Formalization.Kernel.DeBruijn (instantiate instantiateRev abstract fvars nth rename liftRen lams
+  subst up upN scons instSubst range hasFVar instantiateRev_eq instSubst_zero subst_congr subst_bvar
+  subst_rename subst_subst rename_subst scons_lt scons_ge scons_append upN_add upN_lt len_append
+  len_reverse len_map reverse_append' nth_append_left nth_append_right nth_reverse nth_map
+  abstract_instantiateRev subst_congr_loose looseIn_range range_subst_le range_rename_le upRen
+  rename_rename rename_congr)
+open Formalization.Kernel.Infer (Decl LCtx find mkBinding mkBindingLoop)
+open Formalization.Kernel.ExprData (LooseIn ofExpr)
+open Formalization.Kernel.Whnf (eqE)
+
+/-! ## Opening with free variables -/
+
+/-- `σ ctx`: the substitution `instantiate_rev(·, ctx)` performs: bound variable `j` becomes the
+`j`-th free variable of `ctx` from the end, the ones beyond drop by `|ctx|`. -/
+def sig (ctx : List Nat) : Nat → Expr := scons (fvars ctx).reverse .bvar
+
+/-- A term opened over the free variables `ctx` (`instantiate_rev(e, ctx)`). -/
+def op (ctx : List Nat) (e : Expr) : Expr := instantiateRev e (fvars ctx)
+
+theorem op_eq (ctx : List Nat) (e : Expr) : op ctx e = subst (sig ctx) e := by
+  rw [op, instantiateRev_eq]; exact subst_congr e (instSubst_zero _)
+
+theorem fvars_append (a b : List Nat) : fvars (a ++ b) = fvars a ++ fvars b := List.map_append
+
+theorem len_fvars (a : List Nat) : (fvars a).length = a.length := len_map _ _
+
+theorem sig_append (a b : List Nat) : sig (a ++ b) = scons (fvars b).reverse (sig a) := by
+  funext i; rw [sig, fvars_append, reverse_append', scons_append]; rfl
+
+theorem scons_add : ∀ (l : List Expr) (σ : Nat → Expr) (j : Nat), scons l σ (l.length + j) = σ j
+  | [], _, j => by rw [List.length_nil, Nat.zero_add]; rfl
+  | _ :: l, σ, j => by
+      rw [List.length_cons, Nat.add_right_comm]
+      exact scons_add l σ j
+
+theorem sig_nil (i : Nat) : sig [] i = .bvar i := rfl
+
+theorem op_nil (e : Expr) : op [] e = e := by
+  rw [op_eq, subst_congr e sig_nil, subst_bvar]
+
+theorem op_app (ctx : List Nat) (f a : Expr) : op ctx (.app f a) = .app (op ctx f) (op ctx a) := by
+  simp only [op_eq, subst]
+
+theorem op_const (ctx : List Nat) (n : Name) (ls : List Level) : op ctx (.const n ls) = .const n ls := by
+  simp only [op_eq, subst]
+
+theorem op_sort (ctx : List Nat) (l : Level) : op ctx (.sort l) = .sort l := by
+  simp only [op_eq, subst]
+
+theorem op_mkAppN (ctx : List Nat) : ∀ (f : Expr) (as : List Expr),
+    op ctx (mkAppN f as) = mkAppN (op ctx f) (as.map (op ctx))
+  | f, [] => rfl
+  | f, a :: as => by
+      simp only [mkAppN, List.map_cons]
+      rw [op_mkAppN ctx (.app f a) as, op_app]
+
+theorem op_pi (ctx : List Nat) (t b : Expr) :
+    op ctx (.pi t b) = .pi (op ctx t) (subst (up (sig ctx)) b) := by
+  simp only [op_eq, subst]
+
+theorem sig_eq (ctx : List Nat) (i : Nat) : sig ctx i = instSubst 0 (fvars ctx).reverse i :=
+  (instSubst_zero _ _).symm
+
+/-- `instantiate(binding_body(t), x)` after opening over `ctx`: opening over `ctx ++ [x]`. -/
+theorem open1_op (ctx : List Nat) (b : Expr) (x : Nat) :
+    open1 (subst (up (sig ctx)) b) x = op (ctx ++ [x]) b := by
+  have h := Formalization.Kernel.Infer.instantiate_up b (.fvar x) (fvars ctx)
+  rw [open1, show subst (up (sig ctx)) b = subst (up (instSubst 0 (fvars ctx).reverse)) b from
+    subst_congr b (fun i => by cases i <;> simp only [up, sig_eq]), h, op, fvars_append]; rfl
+
+/-! ### References -/
+
+theorem nth_fvars : ∀ (l : List Nat) (i : Nat), i < l.length → nth (.bvar 0) (fvars l) i = .fvar (nth 0 l i)
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => rfl
+  | _ :: l, i + 1, h => nth_fvars l i (Nat.lt_of_succ_lt_succ h)
+
+theorem sub_sub_self' {n i : Nat} (h : i < n) : n - 1 - (n - 1 - i) = i :=
+  Nat.sub_sub_self (Nat.le_sub_one_of_lt h)
+
+/-- A reference to the `i`-th variable of a block `A`, with `post` after it. -/
+theorem op_ref (pre A post : List Nat) {i k : Nat} (hi : i < A.length)
+    (hk : k = post.length + (A.length - 1 - i)) :
+    op (pre ++ A ++ post) (.bvar k) = .fvar (nth 0 A i) := by
+  rw [op_eq]
+  show sig (pre ++ A ++ post) k = _
+  rw [sig_append, hk, ← len_fvars post, ← len_reverse (fvars post), scons_add, sig_append]
+  have hj : A.length - 1 - i < (fvars A).reverse.length := by
+    rw [len_reverse, len_fvars]; exact Formalization.Kernel.DeBruijn.sub_one_sub_lt hi
+  rw [scons_lt _ _ _ hj, nth_reverse _ _ _ (by rw [len_fvars]; exact Formalization.Kernel.DeBruijn.sub_one_sub_lt hi),
+    len_fvars, sub_sub_self' hi, nth_fvars A i hi]
+
+theorem bvars_length (k : Nat) : ∀ a, (bvars k a).length = a
+  | 0 => rfl
+  | a + 1 => congrArg (· + 1) (bvars_length k a)
+
+/-- The references to a block are its free variables. -/
+theorem op_bvars (post : List Nat) : ∀ (pre A : List Nat) {k a : Nat}, a = A.length → k = post.length →
+    (bvars k a).map (op (pre ++ A ++ post)) = fvars A
+  | _, [], _, _, ha, _ => by subst ha; rfl
+  | pre, x :: A, k, a, ha, hk => by
+      subst ha
+      show op (pre ++ (x :: A) ++ post) (.bvar (k + A.length)) :: (bvars k A.length).map _ = .fvar x :: fvars A
+      have h1 : op (pre ++ (x :: A) ++ post) (.bvar (k + A.length)) = .fvar x := by
+        rw [op_ref pre (x :: A) post (i := 0) (Nat.zero_lt_succ _)
+          (by rw [hk, List.length_cons, Nat.add_sub_cancel, Nat.sub_zero])]; rfl
+      have h2 : pre ++ (x :: A) ++ post = (pre ++ [x]) ++ A ++ post := by simp
+      rw [h1, h2, op_bvars post (pre ++ [x]) A rfl hk]
+
+/-! ### Shifts -/
+
+theorem liftRen_lt {s d i : Nat} (h : i < s) : liftRen s d i = i := by
+  unfold liftRen; rw [ite_eq_left h]
+
+theorem liftRen_ge {s d i : Nat} (h : s ≤ i) : liftRen s d i = i + d := by
+  unfold liftRen; rw [ite_eq_right (Nat.not_lt_of_le h)]
+
+/-- Opening a term shifted past a block `B` over a context that has `B` there is opening the
+term over the context without `B`. -/
+theorem op_sh (A B Cc : List Nat) (e : Expr) {s d : Nat} (hs : s = Cc.length) (hd : d = B.length) :
+    op (A ++ B ++ Cc) (sh s d e) = op (A ++ Cc) e := by
+  rw [op_eq, op_eq, sh, subst_rename]
+  refine subst_congr e (fun i => ?_)
+  rw [sig_append, sig_append, sig_append]
+  by_cases hi : i < s
+  · rw [liftRen_lt hi]
+    have h' : i < (fvars Cc).reverse.length := by rw [len_reverse, len_fvars, ← hs]; exact hi
+    rw [scons_lt _ _ _ h', scons_lt _ _ _ h']
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hi)
+    rw [liftRen_ge (Nat.le_add_right _ _), Nat.add_assoc, hs, hd,
+      ← len_fvars Cc, ← len_reverse (fvars Cc), scons_add, scons_add, ← len_fvars B,
+      ← len_reverse (fvars B), Nat.add_comm, scons_add]
+
+theorem op_sh0 (A B : List Nat) (e : Expr) {d : Nat} (hd : d = B.length) :
+    op (A ++ B) (sh 0 d e) = op A e := by
+  have := op_sh A B [] e (s := 0) (d := d) rfl hd
+  simpa using this
+
+/-! ### Annotations -/
+
+/-- A substitution whose values are variables. -/
+def VarSubst (σ : Nat → Expr) : Prop := ∀ i, (∃ j, σ i = .bvar j) ∨ ∃ x, σ i = .fvar x
+
+theorem cta_var {e : Expr} (h : (∃ j, e = .bvar j) ∨ ∃ x, e = .fvar x) : cta e = e := by
+  rcases h with ⟨j, rfl⟩ | ⟨x, rfl⟩ <;> rfl
+
+theorem cta_app_var {e a : Expr} (h : (∃ j, e = .bvar j) ∨ ∃ x, e = .fvar x) :
+    cta (.app e a) = .app e a := by
+  rcases h with ⟨j, rfl⟩ | ⟨x, rfl⟩ <;> rfl
+
+theorem cta_app_app_var {e a b : Expr} (h : (∃ j, e = .bvar j) ∨ ∃ x, e = .fvar x) :
+    cta (.app (.app e a) b) = .app (.app e a) b := by
+  rcases h with ⟨j, rfl⟩ | ⟨x, rfl⟩ <;> rfl
+
+/-- `consume_type_annotations` commutes with substituting variables. -/
+theorem cta_subst {σ : Nat → Expr} (hσ : VarSubst σ) : ∀ e, cta (subst σ e) = subst σ (cta e)
+  | .app (.app (.const n ls) a) b => by
+      show cta (.app (.app (.const n ls) (subst σ a)) (subst σ b)) = _
+      unfold cta
+      split
+      · exact cta_subst hσ a
+      · rfl
+  | .app (.app (.bvar i) a) b => by
+      show cta (.app (.app (σ i) _) _) = subst σ (.app (.app (.bvar i) a) b)
+      rw [cta_app_app_var (hσ i)]; rfl
+  | .app (.app (.fvar _) _) _ | .app (.app (.sort _) _) _ | .app (.app (.app _ _) _) _
+  | .app (.app (.lam _ _) _) _ | .app (.app (.pi _ _) _) _ | .app (.app (.letE _ _ _) _) _
+  | .app (.app (.lit _) _) _ | .app (.app (.mdata _) _) _ | .app (.app (.proj _ _ _) _) _ => rfl
+  | .app (.const n ls) a => by
+      show cta (.app (.const n ls) (subst σ a)) = _
+      unfold cta
+      split
+      · exact cta_subst hσ a
+      · rfl
+  | .app (.bvar i) a => by
+      show cta (.app (σ i) _) = subst σ (.app (.bvar i) a)
+      rw [cta_app_var (hσ i)]; rfl
+  | .app (.fvar _) _ | .app (.sort _) _ | .app (.lam _ _) _ | .app (.pi _ _) _
+  | .app (.letE _ _ _) _ | .app (.lit _) _ | .app (.mdata _) _ | .app (.proj _ _ _) _ => rfl
+  | .bvar i => by show cta (σ i) = σ i; exact cta_var (hσ i)
+  | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _ | .mdata _
+  | .proj _ _ _ => rfl
+
+theorem sig_var (ctx : List Nat) : VarSubst (sig ctx) := by
+  intro i
+  by_cases h : i < (fvars ctx).reverse.length
+  · right
+    rw [sig, scons_lt _ _ _ h]
+    rw [len_reverse, len_fvars] at h
+    rw [nth_reverse _ _ _ (by rw [len_fvars]; exact h), len_fvars,
+      nth_fvars _ _ (Formalization.Kernel.DeBruijn.sub_one_sub_lt h)]
+    exact ⟨_, rfl⟩
+  · left
+    rw [sig, scons_ge _ _ _ (Nat.le_of_not_lt h)]
+    exact ⟨_, rfl⟩
+
+theorem cta_op (ctx : List Nat) (e : Expr) : cta (op ctx e) = op ctx (cta e) := by
+  rw [op_eq, op_eq]; exact cta_subst (sig_var ctx) e
+
+/-! ### Free variables and ranges -/
+
+/-- A well-scoped term without free variables: at most `R` loose bound variables. -/
+def Good (R : Nat) (e : Expr) : Prop := range e ≤ R ∧ hasFVar e = false
+
+theorem anyFVar_mono {p : Nat → Bool} : ∀ {e : Expr}, hasFVar e = false → anyFVar p e = false := by
+  intro e
+  induction e with
+  | fvar x => intro h; simp [hasFVar, anyFVar] at h
+  | bvar | sort | const | lit => intro _; rfl
+  | app f a ihf iha =>
+      intro h; simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨ihf h.1, iha h.2⟩
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro h; simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨iht h.1, ihb h.2⟩
+  | letE t v b iht ihv ihb =>
+      intro h; simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨⟨iht h.1.1, ihv h.1.2⟩, ihb h.2⟩
+  | mdata e ih | proj _ _ e ih => intro h; simp only [hasFVar, anyFVar] at h ⊢; exact ih h
+
+theorem anyFVar_rename (p : Nat → Bool) : ∀ (e : Expr) (ρ : Nat → Nat), anyFVar p (rename ρ e) = anyFVar p e := by
+  intro e
+  induction e with
+  | bvar | fvar | sort | const | lit => intro _; rfl
+  | app f a ihf iha => intro ρ; simp only [rename, anyFVar, ihf, iha]
+  | lam t b iht ihb | pi t b iht ihb => intro ρ; simp only [rename, anyFVar, iht, ihb]
+  | letE t v b iht ihv ihb => intro ρ; simp only [rename, anyFVar, iht, ihv, ihb]
+  | mdata e ih | proj _ _ e ih => intro ρ; simp only [rename, anyFVar, ih]
+
+theorem anyFVar_subst {p : Nat → Bool} : ∀ (e : Expr) {σ : Nat → Expr}, (∀ i, anyFVar p (σ i) = false) →
+    anyFVar p e = false → anyFVar p (subst σ e) = false := by
+  intro e
+  induction e with
+  | bvar i => intro σ hσ _; exact hσ i
+  | fvar | sort | const | lit => intro _ _ h; exact h
+  | app f a ihf iha =>
+      intro σ hσ h; simp only [subst, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨ihf hσ h.1, iha hσ h.2⟩
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro σ hσ h; simp only [subst, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      refine ⟨iht hσ h.1, ihb (fun i => ?_) h.2⟩
+      cases i with
+      | zero => rfl
+      | succ i => show anyFVar p (rename Nat.succ (σ i)) = false; rw [anyFVar_rename]; exact hσ i
+  | letE t v b iht ihv ihb =>
+      intro σ hσ h; simp only [subst, anyFVar, Bool.or_eq_false_iff] at h ⊢
+      refine ⟨⟨iht hσ h.1.1, ihv hσ h.1.2⟩, ihb (fun i => ?_) h.2⟩
+      cases i with
+      | zero => rfl
+      | succ i => show anyFVar p (rename Nat.succ (σ i)) = false; rw [anyFVar_rename]; exact hσ i
+  | mdata e ih | proj _ _ e ih => intro σ hσ h; simp only [subst, anyFVar] at h ⊢; exact ih hσ h
+
+theorem sig_lt {ctx : List Nat} {j : Nat} (h : j < ctx.length) : sig ctx j = .fvar (nth 0 ctx (ctx.length - 1 - j)) := by
+  have h' : j < (fvars ctx).reverse.length := by rw [len_reverse, len_fvars]; exact h
+  rw [sig, scons_lt _ _ _ h', nth_reverse _ _ _ (by rw [len_fvars]; exact h), len_fvars,
+    nth_fvars _ _ (Formalization.Kernel.DeBruijn.sub_one_sub_lt h)]
+
+theorem sig_ge {ctx : List Nat} {j : Nat} (h : ctx.length ≤ j) : sig ctx j = .bvar (j - ctx.length) := by
+  rw [sig, scons_ge _ _ _ (by rw [len_reverse, len_fvars]; exact h), len_reverse, len_fvars]
+
+theorem mem_nth' : ∀ (l : List Nat) (i : Nat), i < l.length → nth 0 l i ∈ l
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => .head _
+  | _ :: l, i + 1, h => .tail _ (mem_nth' l i (Nat.lt_of_succ_lt_succ h))
+
+theorem sig_noFVar {ctx : List Nat} {x : Nat} (hx : x ∉ ctx) (i : Nat) :
+    anyFVar (· == x) (sig ctx i) = false := by
+  by_cases h : i < ctx.length
+  · rw [sig_lt h]
+    simp only [anyFVar, beq_eq_false_iff_ne]
+    intro he
+    exact hx (he ▸ mem_nth' ctx _ (Formalization.Kernel.DeBruijn.sub_one_sub_lt h))
+  · rw [sig_ge (Nat.le_of_not_lt h)]; rfl
+
+theorem upN_noFVar {p : Nat → Bool} {σ : Nat → Expr} (hσ : ∀ i, anyFVar p (σ i) = false) :
+    ∀ k i, anyFVar p (upN k σ i) = false
+  | 0, i => hσ i
+  | k + 1, 0 => rfl
+  | k + 1, i + 1 => by
+      show anyFVar p (rename Nat.succ (upN k σ i)) = false
+      rw [anyFVar_rename]; exact upN_noFVar hσ k i
+
+/-- Opening over `ctx ++ xs` is opening the `ctx` part under `|xs|` binders, then `xs`. -/
+theorem op_split (ctx xs : List Nat) (e : Expr) (hr : range e ≤ ctx.length + xs.length) :
+    op (ctx ++ xs) e = op xs (subst (upN xs.length (sig ctx)) e) := by
+  rw [op_eq, op_eq, subst_subst]
+  refine subst_congr_loose e (fun i hi => ?_)
+  have hi' : i < ctx.length + xs.length := Nat.lt_of_lt_of_le (looseIn_range hi) hr
+  rw [sig_append]
+  by_cases hx : i < xs.length
+  · rw [upN_lt _ _ _ hx]
+    have h : i < (fvars xs).reverse.length := by rw [len_reverse, len_fvars]; exact hx
+    show _ = sig xs i
+    rw [scons_lt _ _ _ h]; exact (scons_lt _ _ _ h).symm
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hx)
+    have hj : j < ctx.length := by
+      have h2 : xs.length + j < xs.length + ctx.length := by rw [Nat.add_comm xs.length ctx.length]; exact hi'
+      exact Nat.lt_of_add_lt_add_left h2
+    rw [upN_add, sig_lt hj, ← len_fvars xs, ← len_reverse (fvars xs), scons_add, sig_lt hj]
+    rfl
+
+theorem range_upN_sig (ctx xs : List Nat) (e : Expr) (hr : range e ≤ ctx.length + xs.length) :
+    range (subst (upN xs.length (sig ctx)) e) ≤ xs.length := by
+  refine range_subst_le e _ _ (fun i hi => ?_)
+  have hi' : i < ctx.length + xs.length := Nat.lt_of_lt_of_le (looseIn_range hi) hr
+  by_cases hx : i < xs.length
+  · rw [upN_lt _ _ _ hx]; exact hx
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hx)
+    have hj : j < ctx.length := by
+      have h2 : xs.length + j < xs.length + ctx.length := by rw [Nat.add_comm xs.length ctx.length]; exact hi'
+      exact Nat.lt_of_add_lt_add_left h2
+    rw [upN_add, sig_lt hj]; exact Nat.zero_le _
+
+/-- Abstracting the variables just opened gives the term with the outer context still open. -/
+theorem abstract_op (ctx xs : List Nat) (e : Expr) (hnd : xs.Nodup) (hdis : ∀ x ∈ xs, x ∉ ctx)
+    (he : Good (ctx.length + xs.length) e) :
+    abstract (op (ctx ++ xs) e) xs = subst (upN xs.length (sig ctx)) e := by
+  rw [op_split ctx xs e he.1, op]
+  exact abstract_instantiateRev _ xs hnd
+    (fun x hx => anyFVar_subst e (upN_noFVar (sig_noFVar (hdis x hx)) _) (anyFVar_mono he.2))
+    (range_upN_sig ctx xs e he.1)
+
+/-! ### Closing a telescope (`local_ctx::mk_binding`) -/
+
+/-- A Pi or a lambda. -/
+def bnd (isLam : Bool) (t r : Expr) : Expr := if isLam then .lam t r else .pi t r
+
+def binds (isLam : Bool) : List Expr → Expr → Expr
+  | [], b => b
+  | t :: ts, b => bnd isLam t (binds isLam ts b)
+
+theorem binds_false : ∀ (ts : List Expr) (b : Expr), binds false ts b = pis ts b
+  | [], _ => rfl
+  | t :: ts, b => congrArg (Expr.pi t) (binds_false ts b)
+
+theorem binds_true : ∀ (ts : List Expr) (b : Expr), binds true ts b = lams ts b
+  | [], _ => rfl
+  | t :: ts, b => congrArg (Expr.lam t) (binds_true ts b)
+
+theorem binds_append (isLam : Bool) : ∀ (l l' : List Expr) (b : Expr),
+    binds isLam (l ++ l') b = binds isLam l (binds isLam l' b)
+  | [], _, _ => rfl
+  | t :: l, l', b => congrArg (bnd isLam t) (binds_append isLam l l' b)
+
+theorem subst_bnd (isLam : Bool) (σ : Nat → Expr) (t r : Expr) :
+    subst σ (bnd isLam t r) = bnd isLam (subst σ t) (subst (up σ) r) := by
+  cases isLam <;> rfl
+
+theorem subst_binds (isLam : Bool) (σ : Nat → Expr) : ∀ (ts : List Expr) (b : Expr) (k : Nat),
+    subst (upN k σ) (binds isLam ts b) =
+      binds isLam (mapFrom (fun q t => subst (upN q σ) t) k ts) (subst (upN (k + ts.length) σ) b)
+  | [], b, k => rfl
+  | t :: ts, b, k => by
+      rw [binds, subst_bnd, show up (upN k σ) = upN (k + 1) σ from rfl, subst_binds isLam σ ts b (k + 1)]
+      simp only [mapFrom, binds, List.length_cons, Nat.add_assoc, Nat.add_comm 1]
+
+/-- `x` is declared, below the name generator, with type `T` and no value. -/
+def Has (s : St) (x : Nat) (T : Expr) : Prop := x < s.next ∧ find s.lctx x = some ⟨x, T, none⟩
+
+/-- Nested telescope declarations: `x` has type `U` opened over `ctx`, the next over `ctx ++ [x]`. -/
+def Tel (s : St) : List Nat → List Nat → List Expr → Prop
+  | _, [], [] => True
+  | ctx, x :: xs, U :: Us => Has s x (op ctx U) ∧ Tel s (ctx ++ [x]) xs Us
+  | _, _, _ => False
+
+def GoodTel : Nat → List Expr → Prop
+  | _, [] => True
+  | R, U :: Us => Good R U ∧ GoodTel (R + 1) Us
+
+theorem takeE_nth_succ : ∀ (l : List Expr) (i : Nat), i < l.length →
+    l.take (i + 1) = l.take i ++ [nth (.bvar 0) l i]
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => rfl
+  | a :: l, i + 1, h => by
+      show a :: l.take (i + 1) = a :: (l.take i ++ [nth (.bvar 0) l i])
+      rw [takeE_nth_succ l i (Nat.lt_of_succ_lt_succ h)]
+
+theorem len_take {α : Type} : ∀ (l : List α) (i : Nat), i ≤ l.length → (l.take i).length = i
+  | _, 0, _ => rfl
+  | [], _ + 1, h => absurd h (Nat.not_succ_le_zero _)
+  | _ :: l, i + 1, h => congrArg (· + 1) (len_take l i (Nat.le_of_succ_le_succ h))
+
+theorem take_all {α : Type} : ∀ (l : List α), l.take l.length = l
+  | [] => rfl
+  | a :: l => congrArg (a :: ·) (take_all l)
+
+/-- The indexed form of `Tel`. -/
+theorem tel_nth : ∀ {s : St} {ctx xs : List Nat} {Us : List Expr}, Tel s ctx xs Us →
+    xs.length = Us.length ∧ ∀ q, q < xs.length →
+      Has s (nth 0 xs q) (op (ctx ++ xs.take q) (nth (.bvar 0) Us q))
+  | _, _, [], [], _ => ⟨rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩
+  | _, _, [], _ :: _, h => h.elim
+  | _, _, _ :: _, [], h => h.elim
+  | s, ctx, x :: xs, U :: Us, h => by
+      obtain ⟨h1, h2⟩ := tel_nth h.2
+      refine ⟨congrArg (· + 1) h1, fun q hq => ?_⟩
+      cases q with
+      | zero => show Has s x (op (ctx ++ []) U); rw [List.append_nil]; exact h.1
+      | succ q =>
+        have := h2 q (Nat.lt_of_succ_lt_succ hq)
+        show Has s (nth 0 xs q) (op (ctx ++ (x :: xs.take q)) (nth (.bvar 0) Us q))
+        rw [List.append_assoc] at this; exact this
+
+theorem goodTel_nth : ∀ {R : Nat} {Us : List Expr}, GoodTel R Us → ∀ q, q < Us.length →
+    Good (R + q) (nth (.bvar 0) Us q)
+  | _, [], _, _, h => absurd h (Nat.not_lt_zero _)
+  | _, _ :: _, h, 0, _ => h.1
+  | R, _ :: Us, h, q + 1, hq => by
+      have := goodTel_nth h.2 q (Nat.lt_of_succ_lt_succ hq)
+      rwa [Nat.add_right_comm, Nat.add_assoc] at this
+
+theorem nth_mapFrom (g : Nat → Expr → Expr) : ∀ (l : List Expr) (k i : Nat), i < l.length →
+    nth (.bvar 0) (mapFrom g k l) i = g (k + i) (nth (.bvar 0) l i)
+  | [], _, _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, k, 0, _ => rfl
+  | _ :: l, k, i + 1, h => by
+      show nth (.bvar 0) (mapFrom g (k + 1) l) i = _
+      rw [nth_mapFrom g l (k + 1) i (Nat.lt_of_succ_lt_succ h), Nat.add_right_comm, Nat.add_assoc]
+      rfl
+
+theorem len_mapFrom (g : Nat → Expr → Expr) : ∀ (l : List Expr) (k : Nat), (mapFrom g k l).length = l.length
+  | [], _ => rfl
+  | _ :: l, k => congrArg (· + 1) (len_mapFrom g l (k + 1))
+
+theorem nodup_take : ∀ {l : List Nat} (i : Nat), l.Nodup → (l.take i).Nodup
+  | [], i, _ => by cases i <;> exact List.nodup_nil
+  | _ :: _, 0, _ => List.nodup_nil
+  | a :: l, i + 1, h => by
+      rw [List.nodup_cons] at h
+      show (a :: l.take i).Nodup
+      rw [List.nodup_cons]
+      exact ⟨fun hm => h.1 (List.mem_of_mem_take hm), nodup_take i h.2⟩
+
+/-- `mk_binding` over a telescope of declarations opened over `ctx ++ xs` gives the telescope
+opened over `ctx`. -/
+theorem close (isLam : Bool) (s : St) (ctx xs : List Nat) (Us : List Expr) (b : Expr)
+    (ht : Tel s ctx xs Us) (hnd : xs.Nodup) (hdis : ∀ x ∈ xs, x ∉ ctx)
+    (hU : GoodTel ctx.length Us) (hb : Good (ctx.length + xs.length) b) :
+    mkBinding isLam false s.lctx xs (op (ctx ++ xs) b) = op ctx (binds isLam Us b) := by
+  obtain ⟨hlen, hhas⟩ := tel_nth ht
+  have hloop : ∀ i, i ≤ xs.length → ∀ r,
+      mkBindingLoop isLam false s.lctx xs i r =
+        binds isLam ((mapFrom (fun q t => subst (upN q (sig ctx)) t) 0 Us).take i) r := by
+    intro i
+    induction i with
+    | zero => intro _ r; rfl
+    | succ i ih =>
+      intro hi r
+      have hi' : i < xs.length := Nat.lt_of_succ_le hi
+      have hU' : i < Us.length := hlen ▸ hi'
+      have hf := (hhas i hi').2
+      have hab : abstract (op (ctx ++ xs.take i) (nth (.bvar 0) Us i)) (xs.take i) =
+          subst (upN i (sig ctx)) (nth (.bvar 0) Us i) := by
+        have h := abstract_op ctx (xs.take i) (nth (.bvar 0) Us i) (nodup_take i hnd)
+          (fun x hx => hdis x (List.mem_of_mem_take hx))
+          (by rw [len_take _ _ (Nat.le_of_lt hi')]; exact goodTel_nth hU i hU')
+        rwa [len_take _ _ (Nat.le_of_lt hi')] at h
+      rw [mkBindingLoop, hf]
+      simp only
+      rw [hab, ih (Nat.le_of_lt hi'), takeE_nth_succ _ i (by rw [len_mapFrom]; exact hU'),
+        binds_append, nth_mapFrom _ _ _ _ hU', Nat.zero_add]
+      cases isLam <;> rfl
+  rw [mkBinding, abstract_op ctx xs b hnd hdis hb, hloop _ (Nat.le_refl _), op_eq,
+    show subst (sig ctx) (binds isLam Us b) = subst (upN 0 (sig ctx)) (binds isLam Us b) from rfl,
+    subst_binds, Nat.zero_add, ← hlen, hlen, ← len_mapFrom (fun q t => subst (upN q (sig ctx)) t) Us 0,
+    take_all, len_mapFrom]
+
+/-! ## The state: the local context only grows, the name generator only advances -/
+
+/-- `s'` extends `s`: the generator has not gone back and the old names answer as before. -/
+def Ext (s s' : St) : Prop := s.next ≤ s'.next ∧ ∀ x, x < s.next → find s'.lctx x = find s.lctx x
+
+theorem ext_refl (s : St) : Ext s s := ⟨Nat.le_refl _, fun _ _ => rfl⟩
+
+theorem ext_trans {s s' s'' : St} (h : Ext s s') (h' : Ext s' s'') : Ext s s'' :=
+  ⟨Nat.le_trans h.1 h'.1, fun x hx => (h'.2 x (Nat.lt_of_lt_of_le hx h.1)).trans (h.2 x hx)⟩
+
+theorem mkLocal_fst (s : St) (t : Expr) : (mkLocal s t).1 = s.next := rfl
+
+theorem mkLocal_next (s : St) (t : Expr) : (mkLocal s t).2.next = s.next + 1 := rfl
+
+theorem ext_mkLocal (s : St) (t : Expr) : Ext s (mkLocal s t).2 := by
+  refine ⟨Nat.le_succ _, fun x hx => ?_⟩
+  show find (⟨s.next, cta t, none⟩ :: s.lctx) x = _
+  simp only [find]
+  rw [if_neg (by simp only [beq_iff_eq]; exact Nat.ne_of_gt hx)]
+
+theorem has_mkLocal (s : St) (t : Expr) : Has (mkLocal s t).2 s.next (cta t) := by
+  refine ⟨Nat.lt_succ_self _, ?_⟩
+  show find (⟨s.next, cta t, none⟩ :: s.lctx) s.next = _
+  simp [find]
+
+theorem Has.ext {s s' : St} {x : Nat} {T : Expr} (h : Has s x T) (he : Ext s s') : Has s' x T :=
+  ⟨Nat.lt_of_lt_of_le h.1 he.1, (he.2 x h.1).trans h.2⟩
+
+theorem Tel.ext : ∀ {s s' : St} {ctx xs : List Nat} {Us : List Expr}, Tel s ctx xs Us → Ext s s' → Tel s' ctx xs Us
+  | _, _, _, [], [], _, _ => trivial
+  | _, _, _, [], _ :: _, h, _ => h.elim
+  | _, _, _, _ :: _, [], h, _ => h.elim
+  | _, _, _, _ :: _, _ :: _, h, he => ⟨h.1.ext he, Tel.ext h.2 he⟩
+
+/-- Fresh names: increasing, between `lo` and `hi`. -/
+def Fr (lo hi : Nat) (xs : List Nat) : Prop := xs.Pairwise (· < ·) ∧ ∀ x ∈ xs, lo ≤ x ∧ x < hi
+
+theorem Fr.nodup {lo hi : Nat} {xs : List Nat} (h : Fr lo hi xs) : xs.Nodup :=
+  h.1.imp (fun h => Nat.ne_of_lt h)
+
+theorem fr_nil (lo hi : Nat) : Fr lo hi [] := ⟨List.Pairwise.nil, fun _ h => absurd h List.not_mem_nil⟩
+
+theorem Fr.mono {lo hi lo' hi' : Nat} {xs : List Nat} (h : Fr lo hi xs) (h1 : lo' ≤ lo) (h2 : hi ≤ hi') :
+    Fr lo' hi' xs :=
+  ⟨h.1, fun x hx => ⟨Nat.le_trans h1 (h.2 x hx).1, Nat.lt_of_lt_of_le (h.2 x hx).2 h2⟩⟩
+
+theorem fr_cons {lo hi x : Nat} {xs : List Nat} (hx : lo = x) (hxh : x < hi) (h : Fr (x + 1) hi xs) :
+    Fr lo hi (x :: xs) := by
+  subst hx
+  refine ⟨List.Pairwise.cons (fun y hy => Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h.2 y hy).1) h.1, ?_⟩
+  intro y hy
+  cases hy with
+  | head => exact ⟨Nat.le_refl _, hxh⟩
+  | tail _ hy => exact ⟨Nat.le_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h.2 y hy).1), (h.2 y hy).2⟩
+
+theorem fr_append {a b c : Nat} {xs ys : List Nat} (hab : a ≤ b) (hbc : b ≤ c) (h1 : Fr a b xs) (h2 : Fr b c ys) :
+    Fr a c (xs ++ ys) := by
+  refine ⟨List.pairwise_append.2 ⟨h1.1, h2.1, fun x hx y hy => Nat.lt_of_lt_of_le (h1.2 x hx).2 (h2.2 y hy).1⟩, ?_⟩
+  intro x hx
+  rcases List.mem_append.1 hx with hx | hx
+  · exact ⟨(h1.2 x hx).1, Nat.lt_of_lt_of_le (h1.2 x hx).2 hbc⟩
+  · exact ⟨Nat.le_trans hab (h2.2 x hx).1, (h2.2 x hx).2⟩
+
+/-! ## The telescope walks, when `whnf` returns its argument -/
+
+/-- Not a Pi at the top. -/
+def NotPi (e : Expr) : Prop := ∀ t b, e ≠ .pi t b
+
+theorem op_notPi (ctx : List Nat) : ∀ {e : Expr}, NotPi e → NotPi (op ctx e)
+  | .bvar i, _ => by
+      intro t b h
+      rw [op_eq] at h
+      rcases sig_var ctx i with ⟨j, hj⟩ | ⟨x, hx⟩
+      · exact Expr.noConfusion (h.symm.trans (hj ▸ rfl : subst (sig ctx) (.bvar i) = .bvar j))
+      · exact Expr.noConfusion (h.symm.trans (hx ▸ rfl : subst (sig ctx) (.bvar i) = .fvar x))
+  | .pi t b, h => absurd rfl (h t b)
+  | .fvar _, _ | .sort _, _ | .const _ _, _ | .lit _, _ => by
+      intro t b h; rw [op_eq] at h; exact Expr.noConfusion h
+  | .app _ _, _ | .lam _ _, _ | .letE _ _ _, _ | .mdata _, _ | .proj _ _ _, _ => by
+      intro t b h; rw [op_eq] at h; exact Expr.noConfusion h
+
+theorem op_pis (ctx : List Nat) (Y : Expr) (Ys : List Expr) (b : Expr) :
+    op ctx (pis (Y :: Ys) b) = .pi (op ctx Y) (subst (up (sig ctx)) (pis Ys b)) := op_pi ctx Y _
+
+theorem ihWalk_nonpi (C : Cfg) {t : Expr} (h : NotPi t) (f : Nat) (s : St) (acc : List Nat) :
+    ihWalk C f s t acc = some ((acc, t), s) := by
+  cases t with
+  | pi d b => exact absurd rfl (h d b)
+  | _ => cases f <;> rfl
+
+/-- `ihWalk` (and the walk of `is_rec_argument`'s shape) on an opened telescope. -/
+theorem ihWalk_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (b : Expr) (hb : NotPi b) :
+    ∀ (Ys : List Expr) (ctx : List Nat) (f : Nat) (s : St) (acc : List Nat), Ys.length ≤ f →
+    ∃ xs s', ihWalk C f s (op ctx (pis Ys b)) acc = some ((acc ++ xs, op (ctx ++ xs) b), s') ∧
+      Ext s s' ∧ Tel s' ctx xs (Ys.map cta) ∧ Fr s.next s'.next xs ∧ xs.length = Ys.length ∧
+      s'.next = s.next + xs.length
+  | [], ctx, f, s, acc, _ =>
+    ⟨[], s, by rw [show pis [] b = b from rfl, ihWalk_nonpi C (op_notPi ctx hb)]; simp, ext_refl s, trivial, fr_nil _ _, rfl, rfl⟩
+  | Y :: Ys, ctx, f, s, acc, hf => by
+    obtain ⟨f, rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, (Nat.sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hf)).symm⟩
+    obtain ⟨xs, s', h1, h2, h3, h4, h5, h6⟩ := ihWalk_spec C hW b hb Ys (ctx ++ [s.next]) f (mkLocal s (op ctx Y)).2
+      (acc ++ [s.next]) (Nat.le_of_succ_le_succ hf)
+    refine ⟨s.next :: xs, s', ?_, ext_trans (ext_mkLocal _ _) h2, ⟨?_, h3⟩, ?_, congrArg (· + 1) h5, ?_⟩
+    · rw [op_pis]
+      simp only [ihWalk]
+      rw [hW, open1_op, mkLocal_fst, h1]
+      simp
+    · have := has_mkLocal s (op ctx Y)
+      rw [cta_op] at this
+      exact this.ext h2
+    · refine fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h2.1)) ?_
+      exact h4
+    · rw [h6, mkLocal_next, List.length_cons, Nat.add_assoc, Nat.add_comm 1]
+
+theorem pis_stripPis : ∀ e : Expr, pis (stripPis e).1 (stripPis e).2 = e
+  | .pi d b => congrArg (Expr.pi d) (pis_stripPis b)
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .app _ _ | .lam _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => rfl
+
+theorem stripPis_notPi : ∀ e : Expr, NotPi (stripPis e).2
+  | .pi _ b => stripPis_notPi b
+  | .bvar _ | .fvar _ | .sort _ | .const _ _ | .app _ _ | .lam _ _ | .letE _ _ _ | .lit _
+  | .mdata _ | .proj _ _ _ => fun _ _ h => Expr.noConfusion h
+
+theorem recArgLoop_nonpi (C : Cfg) (K : Fixed) {t : Expr} (h : NotPi t) (f : Nat) (s : St) :
+    recArgLoop C K f s t = some (findValid K t K.inds 0, s) := by
+  cases t with
+  | pi d b => exact absurd rfl (h d b)
+  | _ => cases f <;> rfl
+
+/-- The walk of `is_rec_argument`: its answer is `findValid` on the opened end. -/
+theorem recArgLoop_spec (C : Cfg) (K : Fixed) (hW : ∀ Γ e, C.whnf Γ e = e) (b : Expr) (hb : NotPi b) :
+    ∀ (Ys : List Expr) (ctx : List Nat) (f : Nat) (s : St), Ys.length ≤ f →
+    ∃ zs s', recArgLoop C K f s (op ctx (pis Ys b)) = some (findValid K (op (ctx ++ zs) b) K.inds 0, s') ∧
+      Ext s s' ∧ Fr s.next s'.next zs ∧ zs.length = Ys.length
+  | [], ctx, f, s, _ =>
+    ⟨[], s, by rw [show pis [] b = b from rfl, recArgLoop_nonpi C K (op_notPi ctx hb)]; simp, ext_refl s, fr_nil _ _, rfl⟩
+  | Y :: Ys, ctx, f, s, hf => by
+    obtain ⟨f, rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, (Nat.sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hf)).symm⟩
+    obtain ⟨zs, s', h1, h2, h4, h5⟩ := recArgLoop_spec C K hW b hb Ys (ctx ++ [s.next]) f (mkLocal s (op ctx Y)).2
+      (Nat.le_of_succ_le_succ hf)
+    refine ⟨s.next :: zs, s', ?_, ext_trans (ext_mkLocal _ _) h2, ?_, congrArg (· + 1) h5⟩
+    · rw [op_pis]
+      simp only [recArgLoop]
+      rw [hW, open1_op, mkLocal_fst, h1]
+      simp
+    · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h2.1)) h4
+
+/-! ## `is_valid_ind_app` on an opened term -/
+
+theorem map_take' {α β : Type} (g : α → β) : ∀ (l : List α) (n : Nat), (l.map g).take n = (l.take n).map g
+  | [], n => by cases n <;> rfl
+  | _ :: _, 0 => rfl
+  | a :: l, n + 1 => congrArg (g a :: ·) (map_take' g l n)
+
+theorem map_drop' {α β : Type} (g : α → β) : ∀ (l : List α) (n : Nat), (l.map g).drop n = (l.drop n).map g
+  | [], n => by cases n <;> rfl
+  | _ :: _, 0 => rfl
+  | _ :: l, n + 1 => map_drop' g l n
+
+theorem getAppFn_op (L : List Nat) : ∀ t : Expr, getAppFn (op L t) = op L (getAppFn t)
+  | .app f a => by rw [op_app]; exact getAppFn_op L f
+  | .bvar i => by
+      simp only [op_eq]
+      show getAppFn (sig L i) = sig L i
+      rcases sig_var L i with ⟨j, hj⟩ | ⟨x, hx⟩
+      · rw [hj]; rfl
+      · rw [hx]; rfl
+  | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _ | .mdata _
+  | .proj _ _ _ => by simp only [op_eq]; rfl
+
+theorem getAppArgs_op (L : List Nat) : ∀ t : Expr, getAppArgs (op L t) = (getAppArgs t).map (op L)
+  | .app f a => by
+      rw [op_app]
+      show getAppArgs (op L f) ++ [op L a] = (getAppArgs f ++ [a]).map (op L)
+      rw [getAppArgs_op L f, List.map_append]; rfl
+  | .bvar i => by
+      rw [op_eq]
+      show getAppArgs (sig L i) = []
+      rcases sig_var L i with ⟨j, hj⟩ | ⟨x, hx⟩
+      · rw [hj]; rfl
+      · rw [hx]; rfl
+  | .fvar _ | .sort _ | .const _ _ | .lam _ _ | .pi _ _ | .letE _ _ _ | .lit _ | .mdata _
+  | .proj _ _ _ => by rw [op_eq]; rfl
+
+theorem eqE_const_iff {e : Expr} {n : Name} {ls : List Level} :
+    Formalization.Kernel.Whnf.eqE e (.const n ls) = true ↔ e = .const n ls :=
+  Formalization.Kernel.Whnf.eqE_iff
+
+theorem eqE_op_const (L : List Nat) (h : Expr) (n : Name) (ls : List Level) :
+    eqE (op L h) (.const n ls) = eqE h (.const n ls) := by
+  cases h1 : eqE h (.const n ls)
+  · cases h2 : eqE (op L h) (.const n ls)
+    · rfl
+    · exfalso
+      have h2' := eqE_const_iff.1 h2
+      have hne : h ≠ .const n ls := fun he => by rw [he, Formalization.Kernel.Whnf.eqE_self] at h1; cases h1
+      cases h with
+      | const m ks => rw [op_const] at h2'; exact hne h2'
+      | bvar i =>
+          rw [op_eq] at h2'
+          rcases sig_var L i with ⟨j, hj⟩ | ⟨x, hx⟩
+          · exact Expr.noConfusion (h2'.symm.trans (hj ▸ rfl : subst (sig L) (.bvar i) = .bvar j))
+          · exact Expr.noConfusion (h2'.symm.trans (hx ▸ rfl : subst (sig L) (.bvar i) = .fvar x))
+      | _ => rw [op_eq] at h2'; exact Expr.noConfusion h2'
+  · rw [eqE_const_iff.1 h1, op_const]; exact Formalization.Kernel.Whnf.eqE_self _
+
+/-- Substituting variables creates no constant. -/
+theorem anyConst_subst_var (p : Name → Bool) : ∀ (e : Expr) {σ : Nat → Expr}, VarSubst σ →
+    anyConst p (subst σ e) = anyConst p e := by
+  intro e
+  induction e with
+  | bvar i =>
+      intro σ hσ
+      show anyConst p (σ i) = false
+      rcases hσ i with ⟨j, hj⟩ | ⟨x, hx⟩
+      · rw [hj]; rfl
+      · rw [hx]; rfl
+  | fvar | sort | const | lit => intro _ _; rfl
+  | app f a ihf iha => intro σ hσ; simp only [subst, anyConst, ihf hσ, iha hσ]
+  | lam t b iht ihb | pi t b iht ihb =>
+      intro σ hσ
+      have hup : VarSubst (up σ) := fun i => by
+        cases i with
+        | zero => exact Or.inl ⟨0, rfl⟩
+        | succ i =>
+          show (∃ j, rename Nat.succ (σ i) = .bvar j) ∨ ∃ x, rename Nat.succ (σ i) = .fvar x
+          rcases hσ i with ⟨j, hj⟩ | ⟨x, hx⟩
+          · exact Or.inl ⟨j + 1, by rw [hj]; rfl⟩
+          · exact Or.inr ⟨x, by rw [hx]; rfl⟩
+      simp only [subst, anyConst, iht hσ, ihb hup]
+  | letE t v b iht ihv ihb =>
+      intro σ hσ
+      have hup : VarSubst (up σ) := fun i => by
+        cases i with
+        | zero => exact Or.inl ⟨0, rfl⟩
+        | succ i =>
+          show (∃ j, rename Nat.succ (σ i) = .bvar j) ∨ ∃ x, rename Nat.succ (σ i) = .fvar x
+          rcases hσ i with ⟨j, hj⟩ | ⟨x, hx⟩
+          · exact Or.inl ⟨j + 1, by rw [hj]; rfl⟩
+          · exact Or.inr ⟨x, by rw [hx]; rfl⟩
+      simp only [subst, anyConst, iht hσ, ihv hσ, ihb hup]
+  | mdata e ih | proj _ _ e ih => intro σ hσ; simp only [subst, anyConst, ih hσ]
+
+theorem anyConst_op (p : Name → Bool) (L : List Nat) (e : Expr) : anyConst p (op L e) = anyConst p e := by
+  rw [op_eq]; exact anyConst_subst_var p e (sig_var L)
+
+theorem sub_one_sub_inj {n i j : Nat} (hi : i < n) (hj : j < n) (h : n - 1 - i = n - 1 - j) : i = j := by
+  rw [← sub_sub_self' hi, h, sub_sub_self' hj]
+
+/-- A fvar-free argument is an opened bound variable exactly when it is that bound variable. -/
+theorem eqE_op_bvar {L : List Nat} (hnd : L.Nodup) {j : Nat} (hj : j < L.length) :
+    ∀ (a : Expr), hasFVar a = false → eqE (op L a) (op L (.bvar j)) = eqE a (.bvar j)
+  | .bvar i, _ => by
+      rw [op_eq, op_eq]
+      show eqE (sig L i) (sig L j) = (i == j)
+      rw [sig_lt hj]
+      by_cases hi : i < L.length
+      · rw [sig_lt hi]
+        show (nth 0 L (L.length - 1 - i) == nth 0 L (L.length - 1 - j)) = (i == j)
+        by_cases he : i = j
+        · subst he; rw [beq_self_eq_true, beq_self_eq_true]
+        · have : nth 0 L (L.length - 1 - i) ≠ nth 0 L (L.length - 1 - j) := fun hn =>
+            he (sub_one_sub_inj hi hj (Formalization.Kernel.DeBruijn.nodup_nth 0 hnd _ _
+              (Formalization.Kernel.DeBruijn.sub_one_sub_lt hi) (Formalization.Kernel.DeBruijn.sub_one_sub_lt hj) hn))
+          rw [beq_eq_false_iff_ne.2 this, beq_eq_false_iff_ne.2 he]
+      · rw [sig_ge (Nat.le_of_not_lt hi)]
+        have : i ≠ j := fun he => hi (he ▸ hj)
+        simp [eqE, this]
+  | .fvar _, h => by simp [hasFVar, anyFVar] at h
+  | .sort _, _ | .const _ _, _ | .lit _, _ | .app _ _, _ | .lam _ _, _ | .pi _ _, _
+  | .letE _ _ _, _ | .mdata _, _ | .proj _ _ _, _ => by
+      rw [op_eq, op_eq]; show eqE (subst (sig L) _) (sig L j) = _; rw [sig_lt hj]; rfl
+
+theorem hasFVar_args : ∀ (t : Expr), hasFVar t = false → ∀ a ∈ getAppArgs t, hasFVar a = false
+  | .app f a, h, x, hx => by
+      simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h
+      rcases List.mem_append.1 hx with hx | hx
+      · exact hasFVar_args f h.1 x hx
+      · rw [List.mem_singleton.1 hx]; exact h.2
+  | .bvar _, _, _, hx | .fvar _, _, _, hx | .sort _, _, _, hx | .const _ _, _, _, hx
+  | .lam _ _, _, _, hx | .pi _ _, _, _, hx | .letE _ _ _, _, _, hx | .lit _, _, _, hx
+  | .mdata _, _, _, hx | .proj _ _ _, _, _, hx => absurd hx List.not_mem_nil
+
+/-- The parameter check of `is_valid_ind_app` on opened arguments is the check of the bound
+variables before opening. -/
+theorem eqList_op (post : List Nat) : ∀ (pre P : List Nat) (as : List Expr),
+    (pre ++ P ++ post).Nodup → (∀ a ∈ as, hasFVar a = false) →
+    eqList (as.map (op (pre ++ P ++ post))) (fvars P) = eqList as (bvars post.length P.length)
+  | _, [], [], _, _ => rfl
+  | _, [], _ :: _, _, _ => rfl
+  | _, _ :: _, [], _, _ => rfl
+  | pre, p :: P, a :: as, hnd, ha => by
+      have hj : post.length + P.length < (pre ++ (p :: P) ++ post).length := by
+        simp only [List.length_append, List.length_cons]
+        have := Nat.le_add_left (post.length + P.length + 1) pre.length
+        simp +arith at this ⊢
+      have href : op (pre ++ (p :: P) ++ post) (.bvar (post.length + P.length)) = .fvar p := by
+        rw [op_ref pre (p :: P) post (i := 0) (Nat.zero_lt_succ _)
+          (by rw [List.length_cons, Nat.add_sub_cancel, Nat.sub_zero])]; rfl
+      show (eqE (op _ a) (.fvar p) && eqList (as.map _) (fvars P)) =
+        (eqE a (.bvar (post.length + P.length)) && eqList as (bvars post.length P.length))
+      rw [← href, eqE_op_bvar hnd hj a (ha a (.head _))]
+      have h2 : pre ++ (p :: P) ++ post = (pre ++ [p]) ++ P ++ post := by simp
+      rw [h2, eqList_op post (pre ++ [p]) P as (h2 ▸ hnd) (fun x hx => ha x (.tail _ hx))]
+
+/-- What the recursor construction's fixed fields say about a declaration in telescope form. -/
+structure Rel (K : Fixed) (D : DeclD) : Prop where
+  lvls : K.lvls = D.lvls
+  np : K.np = D.np
+  plen : K.params.length = D.np
+  inds : K.inds = D.inds
+
+theorem isIndName_eq {K : Fixed} {D : DeclD} (hK : Rel K D) (n : Name) :
+    isIndName K n = D.names.contains n := by
+  rw [isIndName, hK.inds, DeclD.inds, DeclD.names]
+  induction D.types with
+  | nil => rfl
+  | cons T Ts ih =>
+      rw [List.map_cons, List.map_cons, List.any_cons, List.contains_cons, ih]
+      by_cases hn : T.name = n
+      · subst hn; simp
+      · have hn' : n ≠ T.name := fun h => hn h.symm
+        rw [beq_eq_false_iff_ne.2 hn, beq_eq_false_iff_ne.2 hn']
+
+theorem validAt_op {K : Fixed} {D : DeclD} (hK : Rel K D) (rest : List Nat)
+    (hnd : (K.params ++ rest).Nodup) (t : Expr) (ht : hasFVar t = false) (I : Name) (ni : Nat) :
+    validAt K (op (K.params ++ rest) t) I ni =
+      (eqE (getAppFn t) (.const I D.lvls) && (getAppArgs t).length == D.np + ni &&
+        eqList ((getAppArgs t).take D.np) (bvars rest.length D.np) &&
+        ((getAppArgs t).drop D.np).all (fun a => !anyConst (fun n => D.names.contains n) a)) := by
+  unfold validAt
+  rw [getAppFn_op, eqE_op_const, getAppArgs_op, List.length_map, map_take', map_drop', hK.lvls, hK.np]
+  have h3 : eqList (((getAppArgs t).take D.np).map (op (K.params ++ rest))) (fvars K.params) =
+      eqList ((getAppArgs t).take D.np) (bvars rest.length D.np) := by
+    have := eqList_op rest [] K.params ((getAppArgs t).take D.np) (by simpa using hnd)
+      (fun a ha => hasFVar_args t ht a (List.mem_of_mem_take ha))
+    rw [hK.plen] at this
+    simpa using this
+  rw [h3]
+  congr 1
+  rw [List.all_map]
+  congr 1
+  funext a
+  simp only [Function.comp, hasIndOcc, anyConst_op]
+  congr 2
+  funext n
+  exact isIndName_eq hK n
+
+theorem findValid_op {K : Fixed} {D : DeclD} (hK : Rel K D) (rest : List Nat)
+    (hnd : (K.params ++ rest).Nodup) (t : Expr) (ht : hasFVar t = false) :
+    ∀ (inds : List (Name × Nat)) (i : Nat),
+      findValid K (op (K.params ++ rest) t) inds i = (D.validD rest.length t inds i).map Prod.fst
+  | [], _ => rfl
+  | (I, ni) :: inds, i => by
+      simp only [findValid, DeclD.validD, validAt_op hK rest hnd t ht I ni]
+      split
+      · rfl
+      · exact findValid_op hK rest hnd t ht inds (i + 1)
+
+theorem validD_snd (D : DeclD) (k : Nat) (t : Expr) : ∀ (inds : List (Name × Nat)) (i j : Nat) (xs : List Expr),
+    D.validD k t inds i = some (j, xs) → xs = (getAppArgs t).drop D.np
+  | [], _, _, _, h => by cases h
+  | (I, ni) :: inds, i, j, xs, h => by
+      simp only [DeclD.validD] at h
+      split at h
+      · cases h; rfl
+      · exact validD_snd D k t inds (i + 1) j xs h
+
+theorem getIIndices_op {K : Fixed} {D : DeclD} (hK : Rel K D) (rest : List Nat)
+    (hnd : (K.params ++ rest).Nodup) (t : Expr) (ht : hasFVar t = false) :
+    getIIndices K (op (K.params ++ rest) t) =
+      (D.validD rest.length t D.inds 0).map (fun r => (r.1, r.2.map (op (K.params ++ rest)))) := by
+  unfold getIIndices
+  rw [hK.inds, findValid_op hK rest hnd t ht, getAppArgs_op, map_drop', hK.np]
+  cases h : D.validD rest.length t D.inds 0 with
+  | none => rfl
+  | some r =>
+    obtain ⟨j, xs⟩ := r
+    rw [validD_snd D _ t _ 0 j xs h]
+    rfl
+
+end Formalization.Kernel.RecBuild
