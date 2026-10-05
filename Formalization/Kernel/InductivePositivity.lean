@@ -1405,6 +1405,281 @@ theorem checkCtor_sound (O : Oracles) (B : Block) (uns : Bool) (fuel idx : Nat) 
       exact ⟨t', r, ht', hf, (validIndAppAt_iff B r idx).1 hv⟩
     · rw [ite_f hv] at h; cases h
 
--- PART5
+/-! ## (c) The mutual block: shared parameters, one result universe -/
+
+/-- The first type's leading binders, each after `whnf`, create the parameters: a fresh local of
+the domain's type replaces the bound variable. Ends in context `Γ'` with the rest `t'`. -/
+inductive ParamsMade (O : Oracles) : Ctx → List Local → Expr → Ctx → Expr → Prop where
+  | nil {Γ : Ctx} {t : Expr} : ParamsMade O Γ [] t Γ t
+  | cons {Γ Γ' : Ctx} {ps : List Local} {d b w t' : Expr} :
+      O.whnf (⟨O.fresh Γ, O.annot d⟩ :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) = some w →
+      ParamsMade O (⟨O.fresh Γ, O.annot d⟩ :: Γ) ps w Γ' t' →
+      ParamsMade O Γ (⟨O.fresh Γ, O.annot d⟩ :: ps) (.pi d b) Γ' t'
+
+/-- A later type's leading binders, each after `whnf`, are the parameters `ps`: each domain
+`is_def_eq` to the parameter's type, the parameter replacing the bound variable. -/
+inductive ParamsMatch (O : Oracles) (Γ : Ctx) : List Local → Expr → Expr → Prop where
+  | nil {t : Expr} : ParamsMatch O Γ [] t t
+  | cons {p : Local} {ps : List Local} {d b w t' : Expr} : O.isDefEq Γ d p.type = true →
+      O.whnf Γ (instantiate b 0 [.fvar p.id]) = some w → ParamsMatch O Γ ps w t' →
+      ParamsMatch O Γ (p :: ps) (.pi d b) t'
+
+/-- The rest is a telescope of `k` indices, each after `whnf`, ending in a sort at level `l`. -/
+inductive Indices (O : Oracles) : Ctx → Expr → Nat → Level → Prop where
+  | sort {Γ : Ctx} {t : Expr} {l : Level} : isPi t = false → ensureSort O Γ t = some l → Indices O Γ t 0 l
+  | pi {Γ : Ctx} {d b w : Expr} {k : Nat} {l : Level} :
+      O.whnf (⟨O.fresh Γ, O.annot d⟩ :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) = some w →
+      Indices O (⟨O.fresh Γ, O.annot d⟩ :: Γ) w k l → Indices O Γ (.pi d b) (k + 1) l
+
+theorem typeLoop_indices (O : Oracles) (np : Nat) (first : Bool) :
+    ∀ {n : Nat} {ps : List Local} {Γ : Ctx} {i k : Nat} {t : Expr} {ps' : List Local} {i' k' : Nat}
+      {Γ' : Ctx} {t' : Expr} {l : Level}, np ≤ i →
+      typeLoop O np first n ps Γ i k t = .ok (ps', i', k', Γ', t') → ensureSort O Γ' t' = some l →
+      ps' = ps ∧ i' = i ∧ ∃ j, k' = k + j ∧ Indices O Γ t j l
+  | 0, _, _, _, _, _, _, _, _, _, _, _, _, h, _ => by simp [typeLoop] at h
+  | n + 1, ps, Γ, i, k, t, ps', i', k', Γ', t', l, hi, h, hl => by
+      unfold typeLoop at h
+      cases t with
+      | pi d b =>
+        simp only [ite_f (Nat.not_lt_of_le hi)] at h
+        unfold withWhnf at h
+        cases hw : O.whnf (mkLocal O Γ d :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) with
+        | none => rw [hw] at h; cases h
+        | some w =>
+          rw [hw] at h
+          obtain ⟨h1, h2, j, h3, h4⟩ := typeLoop_indices O np first hi h hl
+          refine ⟨h1, h2, j + 1, by rw [h3, Nat.add_assoc, Nat.add_comm 1 j], .pi hw h4⟩
+      | _ =>
+        simp only [Except.ok.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+        exact ⟨rfl, rfl, 0, rfl, .sort rfl hl⟩
+
+theorem typeLoop_made (O : Oracles) (np : Nat) :
+    ∀ {n : Nat} {ps : List Local} {Γ : Ctx} {i : Nat} {t : Expr} {ps' : List Local} {i' k' : Nat}
+      {Γ' : Ctx} {t' : Expr} {l : Level}, i ≤ np →
+      typeLoop O np true n ps Γ i 0 t = .ok (ps', i', k', Γ', t') → i' = np →
+      ensureSort O Γ' t' = some l →
+      ∃ qs Γ1 t1, ps' = ps ++ qs ∧ qs.length + i = np ∧ ParamsMade O Γ qs t Γ1 t1 ∧
+        Indices O Γ1 t1 k' l
+  | 0, _, _, _, _, _, _, _, _, _, _, _, h, _, _ => by simp [typeLoop] at h
+  | n + 1, ps, Γ, i, t, ps', i', k', Γ', t', l, hi, h, hnp, hl => by
+      rcases Nat.eq_or_lt_of_le hi with he | hlt
+      · subst he
+        obtain ⟨h1, _, j, h3, h4⟩ := typeLoop_indices O i true (Nat.le_refl _) h hl
+        refine ⟨[], Γ, t, by rw [h1, List.append_nil], Nat.zero_add _, .nil, ?_⟩
+        rw [h3, Nat.zero_add]; exact h4
+      · unfold typeLoop at h
+        cases t with
+        | pi d b =>
+          simp only [ite_t hlt, ↓reduceIte] at h
+          unfold withWhnf at h
+          cases hw : O.whnf (mkLocal O Γ d :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) with
+          | none => rw [hw] at h; cases h
+          | some w =>
+            rw [hw] at h
+            obtain ⟨qs, Γ1, t1, h1, h2, h3, h4⟩ := typeLoop_made O np (Nat.succ_le_of_lt hlt) h hnp hl
+            refine ⟨mkLocal O Γ d :: qs, Γ1, t1, by rw [h1, List.append_assoc]; rfl, ?_, .cons hw h3, h4⟩
+            rw [← h2, List.length_cons, Nat.add_assoc, Nat.add_comm 1 i]
+        | _ =>
+          simp only [Except.ok.injEq, Prod.mk.injEq] at h
+          obtain ⟨_, rfl, _⟩ := h
+          exact absurd hnp (Nat.ne_of_lt hlt)
+
+theorem typeLoop_match (O : Oracles) (np : Nat) (ps : List Local) (hlen : ps.length = np) :
+    ∀ {n : Nat} {Γ : Ctx} {i : Nat} {t : Expr} {ps' : List Local} {i' k' : Nat}
+      {Γ' : Ctx} {t' : Expr} {l : Level}, i ≤ np →
+      typeLoop O np false n ps Γ i 0 t = .ok (ps', i', k', Γ', t') → i' = np →
+      ensureSort O Γ' t' = some l →
+      ps' = ps ∧ ∃ t1, ParamsMatch O Γ (ps.drop i) t t1 ∧ Indices O Γ t1 k' l
+  | 0, _, _, _, _, _, _, _, _, _, _, h, _, _ => by simp [typeLoop] at h
+  | n + 1, Γ, i, t, ps', i', k', Γ', t', l, hi, h, hnp, hl => by
+      rcases Nat.eq_or_lt_of_le hi with he | hlt
+      · subst he
+        obtain ⟨h1, _, j, h3, h4⟩ := typeLoop_indices O i false (Nat.le_refl _) h hl
+        refine ⟨h1, t, by rw [← hlen, drop_length']; exact .nil, ?_⟩
+        rw [h3, Nat.zero_add]; exact h4
+      · obtain ⟨p, hp⟩ := getElem?_of_lt (hlen ▸ hlt)
+        unfold typeLoop at h
+        cases t with
+        | pi d b =>
+          simp only [ite_t hlt, Bool.false_eq_true, ↓reduceIte, hp] at h
+          by_cases hd : O.isDefEq Γ d p.type = true
+          · rw [ite_t hd] at h
+            unfold withWhnf at h
+            cases hw : O.whnf Γ (instantiate b 0 [.fvar p.id]) with
+            | none => rw [hw] at h; cases h
+            | some w =>
+              rw [hw] at h
+              obtain ⟨h1, t1, h2, h3⟩ := typeLoop_match O np ps hlen (Nat.succ_le_of_lt hlt) h hnp hl
+              exact ⟨h1, t1, by rw [drop_eq_getElem?_cons hp]; exact .cons hd hw h2, h3⟩
+          · rw [ite_f hd] at h; cases h
+        | _ =>
+          simp only [Except.ok.injEq, Prod.mk.injEq] at h
+          obtain ⟨_, rfl, _⟩ := h
+          exact absurd hnp (Nat.ne_of_lt hlt)
+
+theorem checkType_first (O : Oracles) (np fuel : Nat) (rl : Level) (T : IndType)
+    {ps' : List Local} {k : Nat} {l : Level}
+    (h : checkType O np fuel true [] rl T = .ok (ps', k, l)) :
+    O.check T.type = true ∧ ∃ w Γ1 t1, O.whnf [] T.type = some w ∧ ps'.length = np ∧
+      ParamsMade O [] ps' w Γ1 t1 ∧ Indices O Γ1 t1 k l := by
+  unfold checkType at h
+  by_cases h1 : O.nameOk T.name = false
+  · rw [ite_t h1] at h; cases h
+  rw [ite_f h1] at h
+  by_cases h2 : O.nameOk (T.name ++ ["rec"]) = false
+  · rw [ite_t h2] at h; cases h
+  rw [ite_f h2] at h
+  by_cases h3 : hasFVar T.type = true
+  · rw [ite_t h3] at h; cases h
+  rw [ite_f h3] at h
+  by_cases h4 : O.check T.type = false
+  · rw [ite_t h4] at h; cases h
+  rw [ite_f h4] at h
+  refine ⟨bool_true_of_ne_false h4, ?_⟩
+  simp only [↓reduceIte, withWhnf] at h
+  cases hw : O.whnf [] T.type with
+  | none => rw [hw] at h; cases h
+  | some w =>
+    rw [hw] at h
+    simp only at h
+    cases ht : typeLoop O np true fuel [] [] 0 0 w with
+    | error e => rw [ht] at h; cases h
+    | ok r =>
+      obtain ⟨ps1, i, k1, Γ, t⟩ := r
+      rw [ht] at h
+      simp only at h
+      by_cases hi : (i == np) = true
+      · rw [ite_t hi] at h
+        cases hs : ensureSort O Γ t with
+        | none => rw [hs] at h; cases h
+        | some l1 =>
+          rw [hs] at h
+          simp only [Except.ok.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl, rfl⟩ := h
+          obtain ⟨qs, Γ1, t1, h1, h2, h3, h4⟩ :=
+            typeLoop_made O np (Nat.zero_le _) ht (beq_iff_eq.1 hi) hs
+          rw [List.nil_append] at h1
+          subst h1
+          exact ⟨w, Γ1, t1, rfl, by rw [← h2, Nat.add_zero], h3, h4⟩
+      · rw [ite_f hi] at h; cases h
+
+theorem checkType_rest (O : Oracles) (np fuel : Nat) (ps : List Local) (hlen : ps.length = np)
+    (rl : Level) (T : IndType) {ps' : List Local} {k : Nat} {l : Level}
+    (h : checkType O np fuel false ps rl T = .ok (ps', k, l)) :
+    O.check T.type = true ∧ ∃ w t1, O.whnf ps.reverse T.type = some w ∧
+      ParamsMatch O ps.reverse ps w t1 ∧ Indices O ps.reverse t1 k l ∧ isEquivalentK l rl = true := by
+  unfold checkType at h
+  by_cases h1 : O.nameOk T.name = false
+  · rw [ite_t h1] at h; cases h
+  rw [ite_f h1] at h
+  by_cases h2 : O.nameOk (T.name ++ ["rec"]) = false
+  · rw [ite_t h2] at h; cases h
+  rw [ite_f h2] at h
+  by_cases h3 : hasFVar T.type = true
+  · rw [ite_t h3] at h; cases h
+  rw [ite_f h3] at h
+  by_cases h4 : O.check T.type = false
+  · rw [ite_t h4] at h; cases h
+  rw [ite_f h4] at h
+  refine ⟨bool_true_of_ne_false h4, ?_⟩
+  simp only [Bool.false_eq_true, ↓reduceIte, withWhnf] at h
+  cases hw : O.whnf ps.reverse T.type with
+  | none => rw [hw] at h; cases h
+  | some w =>
+    rw [hw] at h
+    simp only at h
+    cases ht : typeLoop O np false fuel ps ps.reverse 0 0 w with
+    | error e => rw [ht] at h; cases h
+    | ok r =>
+      obtain ⟨ps1, i, k1, Γ, t⟩ := r
+      rw [ht] at h
+      simp only at h
+      by_cases hi : (i == np) = true
+      · rw [ite_t hi] at h
+        cases hs : ensureSort O Γ t with
+        | none => rw [hs] at h; cases h
+        | some l1 =>
+          rw [hs] at h
+          simp only at h
+          by_cases he : isEquivalentK l1 rl = true
+          · rw [ite_t he] at h
+            simp only [Except.ok.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl, rfl⟩ := h
+            obtain ⟨_, t1, h2, h3⟩ := typeLoop_match O np ps hlen (Nat.zero_le _) ht (beq_iff_eq.1 hi) hs
+            exact ⟨w, t1, rfl, h2, h3, he⟩
+          · rw [ite_f he] at h; cases h
+      · rw [ite_f hi] at h; cases h
+
+/-- What `check_inductive_types` establishes for a type after the first, with index count `k`:
+it type-checks, its leading binders after `whnf` are the block's parameters up to `is_def_eq`,
+and its index telescope ends in a sort whose level equals the block's under every assignment. -/
+def LaterTypeOK (O : Oracles) (ps : List Local) (rl : Level) (T : IndType) (k : Nat) : Prop :=
+  O.check T.type = true ∧ ∃ w t1 l, O.whnf ps.reverse T.type = some w ∧
+    ParamsMatch O ps.reverse ps w t1 ∧ Indices O ps.reverse t1 k l ∧
+    ∀ σ, eval σ l = eval σ rl
+
+/-- Two lists related pointwise. -/
+inductive Pairwise2 {α β : Type} (R : α → β → Prop) : List α → List β → Prop where
+  | nil : Pairwise2 R [] []
+  | cons {a : α} {b : β} {as : List α} {bs : List β} : R a b → Pairwise2 R as bs →
+      Pairwise2 R (a :: as) (b :: bs)
+
+theorem restTypes_sound (O : Oracles) (np fuel : Nat) (ps : List Local) (rl : Level)
+    (hlen : ps.length = np) :
+    ∀ {Ts : List IndType} {ks : List Nat}, restTypes O np fuel ps rl Ts = .ok ks →
+      Pairwise2 (LaterTypeOK O ps rl) Ts ks
+  | [], ks, h => by simp only [restTypes, Except.ok.injEq] at h; subst h; exact .nil
+  | T :: Ts, ks, h => by
+      unfold restTypes at h
+      cases h1 : checkType O np fuel false ps rl T with
+      | error e => rw [h1] at h; cases h
+      | ok r =>
+        obtain ⟨ps', k, l⟩ := r
+        rw [h1] at h
+        simp only at h
+        cases h2 : restTypes O np fuel ps rl Ts with
+        | error e => rw [h2] at h; cases h
+        | ok ks' =>
+          rw [h2] at h
+          simp only [Except.ok.injEq] at h
+          subst h
+          obtain ⟨hc, w, t1, hw, hm, hi, he⟩ := checkType_rest O np fuel ps hlen rl T h1
+          exact .cons ⟨hc, w, t1, l, hw, hm, hi, isEquivalentK_sound he⟩
+            (restTypes_sound O np fuel ps rl hlen h2)
+
+/-- (c) An accepted block: the first type's leading `nparams` binders, after `whnf`, create the
+parameters, and its indices end in the sort that fixes the result level; every later type's
+leading binders are those parameters up to `is_def_eq`, and its sort has the same level under
+every universe assignment. -/
+theorem checkInductiveTypes_sound (O : Oracles) (fuel : Nat) (d : Decl) {B : Block}
+    (h : checkInductiveTypes O fuel d = .ok B) :
+    B.names = d.types.map (·.name) ∧ B.levels = d.lparams.map .param ∧
+      B.params.length = d.nparams ∧
+      ∃ T Ts k ks, d.types = T :: Ts ∧ B.nindices = k :: ks ∧ O.check T.type = true ∧
+        (∃ w Γ1 t1, O.whnf [] T.type = some w ∧ ParamsMade O [] B.params w Γ1 t1 ∧
+          Indices O Γ1 t1 k B.result) ∧
+        Pairwise2 (LaterTypeOK O B.params B.result) Ts ks := by
+  unfold checkInductiveTypes at h
+  split at h
+  · cases h
+  · next T Ts hd =>
+    cases h1 : checkType O d.nparams fuel true [] .zero T with
+    | error e => rw [h1] at h; cases h
+    | ok r =>
+      obtain ⟨ps, k, l⟩ := r
+      rw [h1] at h
+      simp only at h
+      cases h2 : restTypes O d.nparams fuel ps l Ts with
+      | error e => rw [h2] at h; cases h
+      | ok ks =>
+        rw [h2] at h
+        simp only [Except.ok.injEq] at h
+        subst h
+        obtain ⟨hc, w, Γ1, t1, hw, hlen, hm, hi⟩ := checkType_first O d.nparams fuel .zero T h1
+        refine ⟨rfl, rfl, hlen, T, Ts, k, ks, hd, rfl, hc, ⟨w, Γ1, t1, hw, hm, hi⟩, ?_⟩
+        exact restTypes_sound O d.nparams fuel ps l hlen h2
+
+-- PART6
 
 end Formalization.Kernel.InductivePositivity
