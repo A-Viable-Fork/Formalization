@@ -36,3 +36,4 @@ import Challenges.Kernel.Whnf
 import Challenges.Kernel.DeBruijn
 import Challenges.Kernel.DefEq
 import Challenges.Kernel.Infer
+import Challenges.Kernel.InductivePositivity
