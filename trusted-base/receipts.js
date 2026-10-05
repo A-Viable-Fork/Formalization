@@ -4762,6 +4762,216 @@ const RECEIPTS = [
     "end": 401,
     "quote": "@[export lean_environment_find]\ndef find? (env : Environment) (n : Name) : Option ConstantInfo :=\n  /- It is safe to use `find'` because we never overwrite imported declarations. -/",
     "note": "environment::find reads the same map; its comment relies on no overwrite (Env.find, addDecl_preserves)."
+  },
+  {
+    "id": "K600",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 220,
+    "end": 335,
+    "quote": "return m_lctx.mk_local_decl(m_ngen, binding_name(t), consume_type_annotations(binding_domain(t)), binding_info(t));",
+    "note": "mk_local_decl_for: a fresh local from the name generator, its type the domain with type annotations consumed (mkLocal, Oracles.fresh, Oracles.annot)."
+  },
+  {
+    "id": "K601",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 784,
+    "end": 999,
+    "quote": "m_env.check_name(ind_type.get_name());\n            m_env.check_name(mk_rec_name(ind_type.get_name()));\n            check_no_metavar_no_fvar(m_env, ind_type.get_name(), type);\n            tc().check(type, m_lparams);",
+    "note": "check_inductive_types: check_name of the type and its recursor, no free variable, the type checks (checkType)."
+  },
+  {
+    "id": "K602",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1077,
+    "end": 1312,
+    "quote": "type = whnf(type);\n            while (is_pi(type)) {\n                if (i < m_nparams) {\n                    if (first) {\n                        expr param = mk_local_decl_for(type);\n                        m_params.push_back(param);",
+    "note": "check_inductive_types: whnf before the loop; the first type's leading binders create the parameters (typeLoop, ParamsMade)."
+  },
+  {
+    "id": "K603",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1437,
+    "end": 1681,
+    "quote": "if (!is_def_eq(binding_domain(type), get_param_type(i)))\n                            throw kernel_exception(m_env, \"parameters of all inductive datatypes must match\");\n                        type = instantiate(binding_body(type), m_params[i]);",
+    "note": "check_inductive_types: a later type's leading binders are is_def_eq to the parameters and replaced by them (ParamsMatch)."
+  },
+  {
+    "id": "K604",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1774,
+    "end": 1972,
+    "quote": "expr local = mk_local_decl_for(type);\n                    type = instantiate(binding_body(type), local);\n                    m_nindices.back()++;\n                }\n                type = whnf(type);",
+    "note": "check_inductive_types: further binders are indices; whnf after every step (Indices)."
+  },
+  {
+    "id": "K605",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1999,
+    "end": 2176,
+    "quote": "if (i != m_nparams)\n                throw kernel_exception(m_env, \"number of parameters mismatch in inductive datatype declaration\");\n\n            type = tc().ensure_sort(type);",
+    "note": "check_inductive_types: exactly nparams parameter binders, then ensure_sort of the end (checkType)."
+  },
+  {
+    "id": "K606",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 2328,
+    "end": 2496,
+    "quote": "} else if (!is_equivalent(sort_level(type), m_result_level)) {\n                throw kernel_exception(m_env, \"mutually inductive types must live in the same universe\");",
+    "note": "check_inductive_types: a later type's level is_equivalent to the first's (isEquivalentK; checkInductiveTypes_sound through isEquivalentK_sound)."
+  },
+  {
+    "id": "K607",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 2945,
+    "end": 3170,
+    "quote": "if (I != m_ind_cnsts[i] || args.size() != m_nparams + m_nindices[i])\n            return false;\n        for (unsigned i = 0; i < m_nparams; i++) {\n            if (m_params[i] != args[i])\n                return false;\n        }",
+    "note": "is_valid_ind_app(t, i): the head is the type's constant at the declaration's levels, nparams + nindices arguments, the first nparams the parameters (validIndAppAt, ValidIndAppAt)."
+  },
+  {
+    "id": "K608",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 3433,
+    "end": 3563,
+    "quote": "for (unsigned i = m_nparams; i < args.size(); i++) {\n            if (has_ind_occ(args[i]))\n                return false;\n        }",
+    "note": "is_valid_ind_app(t, i): no index mentions a type of the block, lean4#2125 (indexOcc_rejected)."
+  },
+  {
+    "id": "K609",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 3778,
+    "end": 3925,
+    "quote": "for (unsigned i = 0; i < m_ind_types.size(); i++) {\n            if (is_valid_ind_app(t, i))\n                return optional<unsigned>(i);\n        }",
+    "note": "is_valid_ind_app(t): the first type of which t is a valid application (validIndApp, findIdx)."
+  },
+  {
+    "id": "K610",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 4152,
+    "end": 4292,
+    "quote": "std::any_of(m_ind_cnsts.begin(), m_ind_cnsts.end(),\n                        [&](expr const & c) { return const_name(e) == const_name(c); });",
+    "note": "is_ind_occ: a constant named like a type of the block, levels ignored (hasIndOcc, OccAt.const)."
+  },
+  {
+    "id": "K611",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 4741,
+    "end": 4932,
+    "quote": "t = whnf(t);\n        while (is_pi(t)) {\n            expr local = mk_local_decl_for(t);\n            t = whnf(instantiate(binding_body(t), local));\n        }\n        return is_valid_ind_app(t);",
+    "note": "is_rec_argument: open the whnf telescope, answer is_valid_ind_app of its end (isRecArg, isRecArg_sound)."
+  },
+  {
+    "id": "K612",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 5132,
+    "end": 5291,
+    "quote": "t = whnf(t);\n        if (!has_ind_occ(t)) {\n            // nonrecursive argument\n        } else if (is_pi(t)) {\n            if (has_ind_occ(binding_domain(t)))",
+    "note": "check_positivity: whnf first; no occurrence accepts; a Pi rejects an occurrence in its domain (checkPos, StrictlyPositive)."
+  },
+  {
+    "id": "K613",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 5573,
+    "end": 5741,
+    "quote": "check_positivity(instantiate(binding_body(t), local), cnstr_name, arg_idx);\n        } else if (is_valid_ind_app(t)) {\n            // recursive argument\n        } else {",
+    "note": "check_positivity: recurse into the opened body; otherwise only a valid application of a block type (checkPos_iff)."
+  },
+  {
+    "id": "K614",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6190,
+    "end": 6424,
+    "quote": "expr t = constructor_type(cnstr);\n                m_env.check_name(n);\n                check_no_metavar_no_fvar(m_env, n, t);\n                tc().check(t, m_lparams);\n                unsigned i = 0;\n                while (is_pi(t)) {",
+    "note": "check_constructors: check_name, no free variable, the type checks, then a syntactic binder loop with no whnf (checkCtor, ctorLoop; noFVarCheck_refuted)."
+  },
+  {
+    "id": "K615",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6490,
+    "end": 6833,
+    "quote": "if (!is_def_eq(binding_domain(t), get_param_type(i)))\n                            throw kernel_exception(m_env, sstream() << \"arg #\" << (i + 1) << \" of '\" << n << \"' \"\n                                                   << \"does not match inductive datatypes parameters'\");\n                        t = instantiate(binding_body(t), m_params[i]);",
+    "note": "check_constructors: the first nparams domains is_def_eq to the parameter types, the parameter substituted (ParamsTele)."
+  },
+  {
+    "id": "K616",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6887,
+    "end": 6932,
+    "quote": "expr s = tc().ensure_type(binding_domain(t));",
+    "note": "check_constructors: each field domain through ensure_type (ensureType, FieldsTele)."
+  },
+  {
+    "id": "K617",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 7381,
+    "end": 7469,
+    "quote": "if (!m_is_unsafe)\n                            check_positivity(binding_domain(t), n, i);",
+    "note": "check_constructors: positivity of each field unless the declaration is unsafe (FieldsTele)."
+  },
+  {
+    "id": "K618",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 7675,
+    "end": 7810,
+    "quote": "if (!is_valid_ind_app(t, idx))\n                    throw kernel_exception(m_env, sstream() << \"invalid return type for '\" << n << \"'\");",
+    "note": "check_constructors: the end, not whnf-ed, is a valid application of the constructor's own type (checkCtor_sound; PId (T a) is rejected in the test)."
+  },
+  {
+    "id": "K619",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 8259,
+    "end": 8348,
+    "quote": "check_inductive_types();\n        declare_inductive_types();\n        check_constructors();",
+    "note": "add_inductive_fn: the types are checked, declared, then the constructors checked (checkDecl; the test's axioms for the constructor phase)."
+  },
+  {
+    "id": "K620",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-positivity.txt",
+    "sha256": "6b981fc7362e85dca4b75bc12da84be97f2e39b10b85246992ab80e7b31b84de",
+    "start": 220,
+    "end": 289,
+    "quote": "expr ensure_type(expr const & e) { return ensure_sort(infer(e), e); }",
+    "note": "ensure_type: ensure_sort of the inferred type, infer-only (ensureType)."
   }
 ];
 

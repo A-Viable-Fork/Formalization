@@ -101,6 +101,11 @@ jobs:
           grep -q "universe disagreements 0" infer.log && grep -q "proof-irrelevance disagreements 0" infer.log
           grep -Eq "infer-only answers on kernel-rejected mutants [1-9]" infer.log && grep -Eq "a max fold caught [1-9]" infer.log
           grep -Eq "\(([1-9][0-9]*) types keep a let\)" infer.log && grep -Eq "infer-only type P [1-9]" infer.log
+      - name: Differential test of the inductive positivity, constructor and mutual-block mirrors against addDecl (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/InductivePositivityDiff.lean | tee indpos.log && grep -q "positivity disagreements 0;" indpos.log
+          grep -q "outside the mirrored checks 0" indpos.log && grep -q "whnf-mirror run disagreements 0" indpos.log
+          grep -Eq "ignoring Pi domains [1-9][0-9]*, without whnf [1-9]" indpos.log
       - name: Differential test of the declaration-path mirror against add_decl (must report 0 disagreements; wrong mirrors must be caught)
         run: |
           lake env lean tests/EnvDiff.lean | tee env.log && grep -q "env disagreements 0" env.log
