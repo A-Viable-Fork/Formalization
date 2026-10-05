@@ -1096,6 +1096,315 @@ theorem checkPos_stable_iff (O : Oracles) (B : Block) (hW : ∀ Γ e, O.whnf Γ 
   · intro h
     exact ⟨_, (checkPos_stable_fuel O B hW hF (piDepth t + 1) Γ t (Nat.lt_succ_self _)).2 h⟩
 
--- PART4
+/-! ## `is_rec_argument` -/
+
+/-- `t` reaches `e` by `whnf` and opening Pis with fresh locals, and `e` is not a Pi. -/
+inductive WhnfEnd (O : Oracles) : Ctx → Expr → Ctx → Expr → Prop where
+  | pi {Γ Γ' : Ctx} {t A b e : Expr} : O.whnf Γ t = some (.pi A b) →
+      WhnfEnd O (⟨O.fresh Γ, O.annot A⟩ :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) Γ' e →
+      WhnfEnd O Γ t Γ' e
+  | stop {Γ : Ctx} {t e : Expr} : O.whnf Γ t = some e → isPi e = false → WhnfEnd O Γ t Γ e
+
+theorem nodup_getElem?_inj {α : Type} : ∀ {l : List α} {i j : Nat} {a : α}, l.Nodup →
+    l[i]? = some a → l[j]? = some a → i = j
+  | [], _, _, _, _, h, _ => by simp at h
+  | _ :: _, 0, 0, _, _, _, _ => rfl
+  | x :: l, 0, j + 1, a, hn, hi, hj => by
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hi
+      simp only [List.getElem?_cons_succ] at hj
+      subst hi
+      exact absurd (List.mem_of_getElem? hj) (List.nodup_cons.1 hn).1
+  | x :: l, i + 1, 0, a, hn, hi, hj => by
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hj
+      simp only [List.getElem?_cons_succ] at hi
+      subst hj
+      exact absurd (List.mem_of_getElem? hi) (List.nodup_cons.1 hn).1
+  | _ :: l, i + 1, j + 1, a, hn, hi, hj => by
+      simp only [List.getElem?_cons_succ] at hi hj
+      rw [nodup_getElem?_inj (List.nodup_cons.1 hn).2 hi hj]
+
+/-- With distinct type names, a term is a valid application of at most one type. -/
+theorem validIndAppAt_unique {B : Block} (hn : B.names.Nodup) {t : Expr} {i j : Nat}
+    (hi : ValidIndAppAt B t i) (hj : ValidIndAppAt B t j) : i = j := by
+  obtain ⟨n, _, _, hni, _, _, rfl, _⟩ := hi
+  obtain ⟨n', _, _, hnj, _, _, he, _⟩ := hj
+  have := congrArg getAppFn he
+  rw [getAppFn_mkAppN_const, getAppFn_mkAppN_const] at this
+  cases this
+  exact nodup_getElem?_inj hn hni hnj
+
+/-- `is_rec_argument` opens the `whnf` telescope and answers the type of which its end is a valid
+application, or none if there is none. -/
+theorem isRecArg_sound (O : Oracles) (B : Block) :
+    ∀ {n : Nat} {Γ : Ctx} {t : Expr} {r : Option Nat}, isRecArg O B n Γ t = some r →
+      ∃ Γ' e, WhnfEnd O Γ t Γ' e ∧ (∀ i, r = some i → ValidIndAppAt B e i) ∧
+        (r = none → ∀ i, ¬ ValidIndAppAt B e i)
+  | 0, _, _, _, h => by simp [isRecArg] at h
+  | n + 1, Γ, t, r, h => by
+      unfold isRecArg at h
+      cases hw : O.whnf Γ t with
+      | none => rw [hw] at h; cases h
+      | some e =>
+        rw [hw] at h
+        cases e with
+        | pi A b =>
+          obtain ⟨Γ', e', he, h1, h2⟩ := isRecArg_sound O B h
+          exact ⟨Γ', e', .pi hw he, h1, h2⟩
+        | _ =>
+          simp only [Option.some.injEq] at h
+          subst h
+          refine ⟨Γ, _, .stop hw rfl, fun i hi => validIndApp_sound hi, fun hn i hv => ?_⟩
+          obtain ⟨j, hj⟩ := (validIndApp_some_iff B _).2 ⟨i, hv⟩
+          rw [hn] at hj; cases hj
+
+/-! ## Free variables under opening -/
+
+theorem anyFVar_rename (q : Nat → Bool) : ∀ (e : Expr) (ρ : Nat → Nat), anyFVar q (rename ρ e) = anyFVar q e
+  | .bvar _, _ | .fvar _, _ | .sort _, _ | .const _ _, _ | .lit _, _ => rfl
+  | .app f a, ρ => by simp only [rename, anyFVar, anyFVar_rename q f, anyFVar_rename q a]
+  | .lam t b, ρ | .pi t b, ρ => by simp only [rename, anyFVar, anyFVar_rename q t, anyFVar_rename q b]
+  | .letE t v b, ρ => by
+      simp only [rename, anyFVar, anyFVar_rename q t, anyFVar_rename q v, anyFVar_rename q b]
+  | .mdata e, ρ | .proj _ _ e, ρ => by simp only [rename, anyFVar, anyFVar_rename q e]
+
+/-- Every substituted term has no free variable but possibly `x`. -/
+def OnlyFVar (x : Nat) (σ : Nat → Expr) : Prop := ∀ (q : Nat → Bool) i, anyFVar q (σ i) = true → q x = true
+
+theorem onlyFVar_up {x : Nat} {σ : Nat → Expr} (h : OnlyFVar x σ) : OnlyFVar x (up σ)
+  | _, 0, hq => by simp [up, anyFVar] at hq
+  | q, i + 1, hq => by
+      simp only [up, anyFVar_rename] at hq
+      exact h q i hq
+
+theorem anyFVar_subst {x : Nat} (q : Nat → Bool) : ∀ (e : Expr) {σ : Nat → Expr}, OnlyFVar x σ →
+    anyFVar q (subst σ e) = true → anyFVar q e = true ∨ q x = true
+  | .bvar i, σ, hσ, h => Or.inr (hσ q i h)
+  | .fvar _, _, _, h | .sort _, _, _, h | .const _ _, _, _, h | .lit _, _, _, h => Or.inl h
+  | .app f a, σ, hσ, h => by
+      simp only [subst, anyFVar, Bool.or_eq_true] at h ⊢
+      rcases h with h | h
+      · exact (anyFVar_subst q f hσ h).imp Or.inl id
+      · exact (anyFVar_subst q a hσ h).imp Or.inr id
+  | .lam t b, σ, hσ, h | .pi t b, σ, hσ, h => by
+      simp only [subst, anyFVar, Bool.or_eq_true] at h ⊢
+      rcases h with h | h
+      · exact (anyFVar_subst q t hσ h).imp Or.inl id
+      · exact (anyFVar_subst q b (onlyFVar_up hσ) h).imp Or.inr id
+  | .letE t v b, σ, hσ, h => by
+      simp only [subst, anyFVar, Bool.or_eq_true] at h ⊢
+      rcases h with (h | h) | h
+      · exact (anyFVar_subst q t hσ h).imp (fun h => Or.inl (Or.inl h)) id
+      · exact (anyFVar_subst q v hσ h).imp (fun h => Or.inl (Or.inr h)) id
+      · exact (anyFVar_subst q b (onlyFVar_up hσ) h).imp Or.inr id
+  | .mdata e, σ, hσ, h | .proj _ _ e, σ, hσ, h => by
+      simp only [subst, anyFVar] at h ⊢
+      exact anyFVar_subst q e hσ h
+
+theorem anyFVar_instantiate {x : Nat} (q : Nat → Bool) (b : Expr)
+    (h : anyFVar q (instantiate b 0 [.fvar x]) = true) : anyFVar q b = true ∨ q x = true := by
+  rw [instantiate_zero] at h
+  refine anyFVar_subst q b (fun q' i hi => ?_) h
+  cases i with
+  | zero => simpa [scons, anyFVar] using hi
+  | succ i => simp [scons, anyFVar] at hi
+
+theorem anyFVar_of_mem_args (q : Nat → Bool) : ∀ (t : Expr) {a : Expr}, a ∈ getAppArgs t →
+    anyFVar q a = true → anyFVar q t = true
+  | .app f x, a, ha, h => by
+      simp only [getAppArgs, List.mem_append, List.mem_singleton] at ha
+      simp only [anyFVar, Bool.or_eq_true]
+      rcases ha with ha | rfl
+      · exact Or.inl (anyFVar_of_mem_args q f ha h)
+      · exact Or.inr h
+  | .bvar _, _, ha, _ | .fvar _, _, ha, _ | .sort _, _, ha, _ | .const _ _, _, ha, _
+  | .lit _, _, ha, _ | .lam _ _, _, ha, _ | .pi _ _, _, ha, _ | .letE _ _ _, _, ha, _
+  | .mdata _, _, ha, _ | .proj _ _ _, _, ha, _ => by simp [getAppArgs] at ha
+
+theorem anyFVar_of_hasFVar_false (q : Nat → Bool) :
+    ∀ e : Expr, anyFVar (fun _ => true) e = false → anyFVar q e = false
+  | .bvar _, _ | .sort _, _ | .const _ _, _ | .lit _, _ => rfl
+  | .fvar _, h => by simp [anyFVar] at h
+  | .app f a, h | .lam f a, h | .pi f a, h => by
+      simp only [anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨anyFVar_of_hasFVar_false q f h.1, anyFVar_of_hasFVar_false q a h.2⟩
+  | .letE t v b, h => by
+      simp only [anyFVar, Bool.or_eq_false_iff] at h ⊢
+      exact ⟨⟨anyFVar_of_hasFVar_false q t h.1.1, anyFVar_of_hasFVar_false q v h.1.2⟩,
+        anyFVar_of_hasFVar_false q b h.2⟩
+  | .mdata e, h | .proj _ _ e, h => by
+      simp only [anyFVar] at h ⊢
+      exact anyFVar_of_hasFVar_false q e h
+
+theorem drop_eq_getElem?_cons {α : Type} : ∀ {l : List α} {i : Nat} {a : α}, l[i]? = some a →
+    l.drop i = a :: l.drop (i + 1)
+  | [], _, _, h => by simp at h
+  | _ :: _, 0, _, h => by simp only [List.getElem?_cons_zero, Option.some.injEq] at h; subst h; rfl
+  | _ :: l, i + 1, _, h => by
+      simp only [List.getElem?_cons_succ] at h
+      exact drop_eq_getElem?_cons (l := l) h
+
+theorem getElem?_of_lt {α : Type} : ∀ {l : List α} {i : Nat}, i < l.length → ∃ a, l[i]? = some a
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | a :: _, 0, _ => ⟨a, rfl⟩
+  | _ :: l, i + 1, h => by
+      simp only [List.getElem?_cons_succ]
+      exact getElem?_of_lt (Nat.lt_of_succ_lt_succ h)
+
+theorem drop_length' {α : Type} : ∀ (l : List α), l.drop l.length = []
+  | [] => rfl
+  | _ :: l => drop_length' l
+
+theorem drop_of_le' {α : Type} : ∀ (l : List α) (i : Nat), l.length ≤ i → l.drop i = []
+  | [], _, _ => by simp
+  | _ :: _, 0, h => absurd h (Nat.not_succ_le_zero _)
+  | _ :: l, i + 1, h => drop_of_le' l i (Nat.le_of_succ_le_succ h)
+
+/-! ## (b) Constructor shape -/
+
+/-- The leading binders of `t` are the parameters `ps` in order: each domain is definitionally
+equal to the parameter's type, and the parameter's free variable replaces the bound variable.
+`t'` is what remains. -/
+inductive ParamsTele (O : Oracles) (Γ : Ctx) : List Local → Expr → Expr → Prop where
+  | nil {t : Expr} : ParamsTele O Γ [] t t
+  | cons {p : Local} {ps : List Local} {d b t' : Expr} : O.isDefEq Γ d p.type = true →
+      ParamsTele O Γ ps (instantiate b 0 [.fvar p.id]) t' → ParamsTele O Γ (p :: ps) (.pi d b) t'
+
+/-- The remaining binders of `t` are fields: each a type whose universe is at most the
+inductive's under every assignment (or the inductive is a predicate under every assignment),
+strictly positive unless the declaration is unsafe, opened with a fresh local. `r` is the end. -/
+inductive FieldsTele (O : Oracles) (B : Block) (uns : Bool) : Ctx → Expr → Expr → Prop where
+  | nil {Γ : Ctx} {t : Expr} : isPi t = false → FieldsTele O B uns Γ t t
+  | cons {Γ : Ctx} {d b r : Expr} {l : Level} : ensureType O Γ d = some l →
+      ((∀ σ, eval σ l ≤ eval σ B.result) ∨ ∀ σ, eval σ B.result = 0) →
+      (uns = false → StrictlyPositive O B Γ d) →
+      FieldsTele O B uns (⟨O.fresh Γ, O.annot d⟩ :: Γ) (instantiate b 0 [.fvar (O.fresh Γ)]) r →
+      FieldsTele O B uns Γ (.pi d b) r
+
+theorem ctorLoop_fields (O : Oracles) (B : Block) (uns : Bool) :
+    ∀ {n : Nat} {Γ : Ctx} {i : Nat} {t r : Expr}, B.params.length ≤ i →
+      ctorLoop O B uns n Γ i t = .ok r → FieldsTele O B uns Γ t r
+  | 0, _, _, _, _, _, h => by simp [ctorLoop] at h
+  | n + 1, Γ, i, t, r, hi, h => by
+      unfold ctorLoop at h
+      cases t with
+      | pi d b =>
+        simp only [ite_f (Nat.not_lt_of_le hi)] at h
+        cases hT : ensureType O Γ d with
+        | none => rw [hT] at h; cases h
+        | some l =>
+          rw [hT] at h
+          simp only at h
+          by_cases hl : fieldLevelOk isort O.geqFuel B.result l = false
+          · rw [ite_t hl] at h; cases h
+          · rw [ite_f hl] at h
+            have hl' : fieldLevelOk isort O.geqFuel B.result l = true := bool_true_of_ne_false hl
+            have hlev := fieldLevelOk_sound isort_spec hl'
+            cases uns with
+            | true =>
+              exact .cons hT hlev (fun h => nomatch h)
+                (ctorLoop_fields O B true (Nat.le_succ_of_le hi) h)
+            | false =>
+              simp only [Bool.false_eq_true, ↓reduceIte] at h
+              cases hp : checkPos O B n Γ d with
+              | error e => rw [hp] at h; cases h
+              | ok u =>
+                rw [hp] at h
+                exact .cons hT hlev (fun _ => (checkPos_iff O B Γ d).1 ⟨n, hp⟩)
+                  (ctorLoop_fields O B false (Nat.le_succ_of_le hi) h)
+      | _ => cases h; exact .nil rfl
+
+/-- The parameter phase: from binder `i`, no free variable of the remaining parameters in `t`. -/
+theorem ctorLoop_params (O : Oracles) (B : Block) (uns : Bool) (idx : Nat)
+    (hnd : (B.params.map (·.id)).Nodup) :
+    ∀ {n : Nat} {i : Nat} {t r : Expr}, i ≤ B.params.length →
+      (∀ p ∈ B.params.drop i, anyFVar (· == p.id) t = false) →
+      ctorLoop O B uns n B.params.reverse i t = .ok r → validIndAppAt B r idx = true →
+      ∃ t', ParamsTele O B.params.reverse (B.params.drop i) t t' ∧
+        FieldsTele O B uns B.params.reverse t' r
+  | 0, _, _, _, _, _, h, _ => by simp [ctorLoop] at h
+  | n + 1, i, t, r, hi, hfv, h, hv => by
+      rcases Nat.eq_or_lt_of_le hi with he | hlt
+      · subst he
+        rw [drop_length']
+        exact ⟨t, .nil, ctorLoop_fields O B uns (Nat.le_refl _) h⟩
+      · obtain ⟨p, hp⟩ := getElem?_of_lt hlt
+        have hdrop := drop_eq_getElem?_cons hp
+        unfold ctorLoop at h
+        cases t with
+        | pi d b =>
+          simp only [ite_t hlt, hp] at h
+          by_cases hd : O.isDefEq B.params.reverse d p.type = true
+          · rw [ite_t hd] at h
+            have hfv' : ∀ q ∈ B.params.drop (i + 1),
+                anyFVar (· == q.id) (instantiate b 0 [.fvar p.id]) = false := by
+              intro q hq
+              apply Bool.eq_false_iff.2
+              intro hc
+              rcases anyFVar_instantiate _ b hc with hc | hc
+              · have := hfv q (by rw [hdrop]; exact List.mem_cons_of_mem _ hq)
+                simp only [anyFVar, Bool.or_eq_false_iff] at this
+                rw [this.2] at hc; cases hc
+              · have hpq : p.id = q.id := by simpa using hc
+                have hnd' : ((B.params.drop i).map (·.id)).Nodup := by
+                  rw [← drop_map']; exact List.Nodup.sublist (List.drop_sublist _ _) hnd
+                rw [hdrop, List.map_cons] at hnd'
+                exact (List.nodup_cons.1 hnd').1 (hpq ▸ List.mem_map_of_mem hq)
+            obtain ⟨t', ht', hf⟩ := ctorLoop_params O B uns idx hnd (Nat.succ_le_of_lt hlt) hfv' h hv
+            exact ⟨t', by rw [hdrop]; exact .cons hd ht', hf⟩
+          · rw [ite_f hd] at h; cases h
+        | _ =>
+          cases h
+          exfalso
+          rw [validIndAppAt] at hv
+          split at hv
+          · simp only [Bool.and_eq_true] at hv
+            obtain ⟨rest, hr⟩ := (paramsOk_iff _ _).1 hv.1.2
+            have hmem : Expr.fvar p.id ∈ List.map (fun p : Local => Expr.fvar p.id) B.params ++ rest :=
+              List.mem_append_left _
+                (List.mem_map_of_mem (f := fun p : Local => Expr.fvar p.id) (List.mem_of_getElem? hp))
+            rw [← hr] at hmem
+            have := anyFVar_of_mem_args (· == p.id) _ hmem (by simp [anyFVar])
+            have h0 := hfv p (by rw [hdrop]; exact List.mem_cons_self)
+            rw [this] at h0; cases h0
+          · cases hv
+
+/-- (b) An accepted constructor of type `idx` takes exactly the block's parameters first, each
+binder's domain `is_def_eq` to the parameter's type; its other binders are fields in the right
+universe and strictly positive; and its end, opened with the parameters and fresh locals, is
+`I params indices` for the type `I` it belongs to, with no block type in the indices. -/
+theorem checkCtor_sound (O : Oracles) (B : Block) (uns : Bool) (fuel idx : Nat) (found : List Name)
+    (c : Ctor) (hnd : (B.params.map (·.id)).Nodup) (h : checkCtor O B uns fuel idx found c = .ok ()) :
+    found.contains c.name = false ∧ O.nameOk c.name = true ∧ hasFVar c.type = false ∧
+      O.check c.type = true ∧
+      ∃ t r, ParamsTele O B.params.reverse B.params c.type t ∧
+        FieldsTele O B uns B.params.reverse t r ∧ ValidIndAppAt B r idx := by
+  unfold checkCtor at h
+  by_cases h1 : found.contains c.name = true
+  · rw [ite_t h1] at h; cases h
+  rw [ite_f h1] at h
+  by_cases h2 : O.nameOk c.name = false
+  · rw [ite_t h2] at h; cases h
+  rw [ite_f h2] at h
+  by_cases h3 : hasFVar c.type = true
+  · rw [ite_t h3] at h; cases h
+  rw [ite_f h3] at h
+  by_cases h4 : O.check c.type = false
+  · rw [ite_t h4] at h; cases h
+  rw [ite_f h4] at h
+  refine ⟨Bool.eq_false_iff.2 h1, bool_true_of_ne_false h2, Bool.eq_false_iff.2 h3,
+    bool_true_of_ne_false h4, ?_⟩
+  cases hl : ctorLoop O B uns fuel B.params.reverse 0 c.type with
+  | error e => rw [hl] at h; cases h
+  | ok r =>
+    rw [hl] at h
+    simp only at h
+    by_cases hv : validIndAppAt B r idx = true
+    · have hfv : ∀ p ∈ B.params.drop 0, anyFVar (· == p.id) c.type = false :=
+        fun p _ => anyFVar_of_hasFVar_false _ _ (Bool.eq_false_iff.2 h3)
+      obtain ⟨t', ht', hf⟩ := ctorLoop_params O B uns idx hnd (Nat.zero_le _) hfv hl hv
+      exact ⟨t', r, ht', hf, (validIndAppAt_iff B r idx).1 hv⟩
+    · rw [ite_f hv] at h; cases h
+
+-- PART5
 
 end Formalization.Kernel.InductivePositivity
