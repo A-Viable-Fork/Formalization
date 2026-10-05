@@ -23,3 +23,4 @@ import Formalization.Kernel.RecReduce
 import Formalization.Kernel.Whnf
 import Formalization.Kernel.DeBruijn
 import Formalization.Kernel.Infer
+import Formalization.Kernel.Env
