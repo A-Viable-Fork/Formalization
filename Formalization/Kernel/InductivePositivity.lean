@@ -66,7 +66,7 @@ What is proved.
   Pi domain, in an argument, under a lambda or a `let`. `checkPos_whnf_matters`: with TB-K-WHNF's
   mirror, a field whose occurrence is erased by delta and beta is accepted.
 * `is_rec_argument` answers the unique block type whose valid application ends the `whnf`
-  telescope (`isRecArg_iff`, `validIndAppAt_unique`).
+  telescope (`isRecArg_sound`, `validIndAppAt_unique`).
 * (b) Constructor shape. `checkCtor_sound`: an accepted constructor's type is a telescope
   whose first `nparams` binders are the block's parameters, each domain `is_def_eq` to the
   parameter's type (`ParamsTele`), whose remaining binders are fields in the inductive's
