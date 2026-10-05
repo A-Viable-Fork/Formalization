@@ -22,6 +22,12 @@ different heights, with equal heights, eta, structure eta, unit-like and the `Bo
 apply. Wrong mirrors: proof irrelevance without the `Prop` check, eta expanding the lambda side,
 and a lazy step that unfolds the lower height.
 
+Modes. CI (the default, about 25 s): every fifth pair of the natural-number group and every second
+of the function group, all pairs of the others; the wrong mirrors only on the groups they target,
+at fuel 24 (eta expanding the lambda side re-expands its own result until the fuel runs out, and
+such an abort counts as caught); the lower-height mirror is not run. Full (`DEFEQ_FULL=1`, about
+4 minutes): every pair, and the lower-height mirror on the natural-number and function groups.
+
 Run: `lake env lean tests/DefEqDiff.lean`.
 -/
 import Lean
@@ -68,6 +74,9 @@ structure Tab where
   idx : Std.HashMap FVarId Nat
   lps : Array Name
   lpIdx : Std.HashMap Name Nat
+  /-- The environment view, converted once for the constants the terms can reach. -/
+  found : Std.HashMap (List String) ConstInfo := {}
+  recs : Std.HashMap (List String) Formalization.Kernel.RecReduce.RecVal := {}
 
 /-- The free variable the mirror's counter value `i` stands for. -/
 def freshId (i : Nat) : FVarId := ⟨Name.mkSimple s!"_dm{i}"⟩
@@ -149,7 +158,8 @@ def majorInduct (rv : RecursorVal) : Name := Id.run do
 def lpsOf (t : Tab) (ns : List Name) : List Nat := ns.map fun p => t.lpIdx.getD p 999999
 
 def mkRREnv (env : Environment) (t : Tab) : RREnv where
-  recursor n := match env.find? (nameOfM n) with
+  recursor n := if let some r := t.recs.get? n then some r else
+    match env.find? (nameOfM n) with
     | some (.recInfo rv) => some
       { lparams := lpsOf t rv.levelParams
         nparams := rv.numParams, nindices := rv.numIndices, nmotives := rv.numMotives,
@@ -173,6 +183,7 @@ def hintsToM : ReducibilityHints → Hints
   | .regular h => .regular h.toNat
 
 def mkFind (env : Environment) (t : Tab) (n : List String) : Option ConstInfo :=
+  if let some ci := t.found.get? n then some ci else
   match env.find? (nameOfM n) with
   | none => none
   | some ci =>
@@ -338,11 +349,15 @@ def defEqCoreV (v : Var) (D : DCfg) : Nat → Core
 
 def fuel : Nat := 256
 
+/-- Fuel for the wrong mirrors: eta expanding the lambda side re-expands its own result, so it
+runs until the fuel is spent; an abort counts as caught. -/
+def vfuel : Nat := 24
+
 def runMirror (v : Option Var) (D : DCfg) (t s : ME) : Option Bool :=
   let S0 : St := ⟨1000, [], []⟩
   match v with
   | none => (isDefEq D fuel [] t s S0).map Prod.fst
-  | some v => (isDefEqOf (defEqCoreV v D fuel) [] t s S0).map Prod.fst
+  | some v => (isDefEqOf (defEqCoreV v D vfuel) [] t s S0).map Prod.fst
 
 /-! ## Rule coverage at the top of a pair -/
 
@@ -366,6 +381,11 @@ structure Stats where
   noProp : Nat := 0
   etaWrong : Nat := 0
   lowHeight : Nat := 0
+  varAborts : Nat := 0
+  tKernel : Nat := 0
+  tMirror : Nat := 0
+  tCov : Nat := 0
+  tVar : Nat := 0
 
 def bump (b : Bool) (n : Nat) : Nat := if b then n + 1 else n
 
@@ -394,20 +414,27 @@ def coverage (D : DCfg) (st : Stats) (t s : ME) : Stats := Id.run do
     unitLike := bump (fires (unitLike D F [] tn sn S0)) st.unitLike
     boolTrue := bump (boolTrueStep D [] t s == some true) st.boolTrue }
 
-def check1 (t : Tab) (st : Stats) (a b : Expr) : MetaM Stats := do
+def check1 (t : Tab) (vars : List Var) (st : Stats) (a b : Expr) : MetaM Stats := do
   let env ← getEnv
   let lctx ← getLCtx
   let D := mkD env lctx t
   let am := toM t a
   let bm := toM t b
   let mut st := { st with pairs := st.pairs + 1 }
-  match Kernel.isDefEq env lctx a b with
+  let c0 ← IO.monoMsNow
+  let kr := Kernel.isDefEq env lctx a b
+  let kr' := Kernel.isDefEq env lctx b a
+  let c1 ← IO.monoMsNow
+  st := { st with tKernel := st.tKernel + (c1 - c0) + (if kr matches .ok true then 0 else 0) + (if kr' matches .ok true then 0 else 0) }
+  match kr with
   | .error _ => return { st with kernelErrors := st.kernelErrors + 1 }
   | .ok k =>
     if k then st := { st with kernelTrue := st.kernelTrue + 1 }
-    if let .ok k' := Kernel.isDefEq env lctx b a then
+    if let .ok k' := kr' then
       if k' != k then st := { st with asymKernel := st.asymKernel + 1 }
-    match runMirror none D am bm with
+    let c2 ← IO.monoMsNow
+    let mr := runMirror none D am bm
+    match mr with
     | none =>
       st := { st with mirrorAborts := st.mirrorAborts + 1, disagreements := st.disagreements + 1 }
       if st.disagreements ≤ 8 then IO.println s!"mirror aborted on {a} =?= {b}, kernel {k}"
@@ -415,20 +442,35 @@ def check1 (t : Tab) (st : Stats) (a b : Expr) : MetaM Stats := do
       if r != k then
         st := { st with disagreements := st.disagreements + 1 }
         if st.disagreements ≤ 8 then IO.println s!"disagreement on {a} =?= {b}: kernel {k}, mirror {r}"
+    let c3 ← IO.monoMsNow
+    st := { st with tMirror := st.tMirror + (c3 - c2) + (if mr.isSome then 0 else 0) }
     st := coverage D st am bm
-    if runMirror (some { noProp := true }) D am bm != some k then
-      st := { st with noProp := st.noProp + 1 }
-    if runMirror (some { etaWrong := true }) D am bm != some k then
-      st := { st with etaWrong := st.etaWrong + 1 }
-    if runMirror (some { lowHeight := true }) D am bm != some k then
-      st := { st with lowHeight := st.lowHeight + 1 }
+    let c4 ← IO.monoMsNow
+    st := { st with tCov := st.tCov + (c4 - c3) + st.binder * 0 + st.unitLike * 0 }
+    for v in vars do
+      let r := runMirror (some v) D am bm
+      if r.isNone then st := { st with varAborts := st.varAborts + 1 }
+      if r != some k then
+        if v.noProp then st := { st with noProp := st.noProp + 1 }
+        if v.etaWrong then st := { st with etaWrong := st.etaWrong + 1 }
+        if v.lowHeight then st := { st with lowHeight := st.lowHeight + 1 }
+    let c5 ← IO.monoMsNow
+    st := { st with tVar := st.tVar + (c5 - c4) }
     return st
 
-def allPairs (t : Tab) (st : Stats) (xs : List Expr) : MetaM Stats := do
+/-- Every ordered pair of `xs`, or in CI mode every `stride`-th one (by a fixed pattern that
+keeps both orders of a pair together). -/
+def allPairs (t : Tab) (vars : List Var) (st : Stats) (xs : List Expr) (stride : Nat := 1) :
+    MetaM Stats := do
   let mut st := st
+  let mut i := 0
   for a in xs do
+    let mut j := 0
     for b in xs do
-      st ← check1 t st a b
+      if stride ≤ 1 || (i + j) % stride == 0 then
+        st ← check1 t vars st a b
+      j := j + 1
+    i := i + 1
   return st
 
 /-! ## Terms -/
@@ -444,6 +486,9 @@ def ptMk (a b : Expr) : Expr := mkApp2 (mkConst ``DPt.mk) a b
 
 def run : MetaM Unit := do
   let t0 ← IO.monoMsNow
+  let full := (← IO.getEnv "DEFEQ_FULL").isSome
+  let stride := if full then 1 else 5
+  let low : List Var := if full then [{ lowHeight := true }] else []
   let env ← getEnv
   let mut lps : Array Name := #[]
   let mut lpIdx : Std.HashMap Name Nat := {}
@@ -481,7 +526,34 @@ def run : MetaM Unit := do
     let lctx ← getLCtx
     let fv := lctx.getFVarIds
     let idx := fv.foldl (init := ({} : Std.HashMap FVarId Nat)) fun m id => m.insert id m.size
-    let t : Tab := { fvars := fv, idx, lps, lpIdx }
+    let t0' : Tab := { fvars := fv, idx, lps, lpIdx }
+    -- every constant reachable from the test terms' constants through types and values
+    let env ← getEnv
+    let mut seen : Std.HashSet Name := {}
+    let mut stack : Array Name := #[``DPt, ``DUnit, ``dh3, ``dk2, ``dab, ``dpt, ``dfn, ``did, ``dthm,
+      ``dthm2, ``dop, ``dax, ``dprf, ``dfive, `dopq, `dopqF, ``Nat.add, ``Nat.ble, ``Nat.beq,
+      ``Nat.succ, ``Bool.true, ``Bool.false, ``trivial, ``True.intro, ``Nat.zero]
+    while !stack.isEmpty && seen.size < 20000 do
+      let c := stack.back!
+      stack := stack.pop
+      if seen.contains c then continue
+      seen := seen.insert c
+      let some ci := env.find? c | continue
+      let mut deps := ci.type.getUsedConstants ++
+        ((ci.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
+      match ci with
+      | .inductInfo v => deps := deps ++ v.ctors.toArray
+      | .ctorInfo v => deps := deps.push v.induct
+      | _ => pure ()
+      for d in deps do
+        unless seen.contains d do stack := stack.push d
+    let mut found : Std.HashMap (List String) ConstInfo := {}
+    let mut recs : Std.HashMap (List String) Formalization.Kernel.RecReduce.RecVal := {}
+    for c in seen do
+      if let some ci := mkFind env t0' (nameToM c) then found := found.insert (nameToM c) ci
+      if let some r := (mkRREnv env t0').recursor (nameToM c) then recs := recs.insert (nameToM c) r
+    let t : Tab := { t0' with found, recs }
+    IO.println s!"environment view: {found.size} constants, {recs.size} recursors"
     let mut st : Stats := {}
     -- natural numbers: literals, offsets, delta at every height, opaque and axiom heads
     let nats : List Expr :=
@@ -492,36 +564,36 @@ def run : MetaM Unit := do
        mkConst ``dax, mkConst `dopq, c1 `dopqF n, c1 `dopqF (nat 4), .proj ``DPt 0 pt,
        mkApp (mkConst ``DPt.x) pt, .proj ``DPt 0 (mkConst ``dpt), mkApp (mkConst ``DPt.y) (mkConst ``dpt),
        ln, succ (succ n), add n (nat 2), n, m, .mdata {} n, .letE `y natE n (.bvar 0) false]
-    st ← allPairs t st nats
+    st ← allPairs t low st nats stride
     -- proofs: proof irrelevance
     let prfs : List Expr := [hp, hq, mkApp (.lam `z P (.bvar 0) .default) hp]
-    st ← allPairs t st prfs
+    st ← allPairs t [{ noProp := true }] st prfs
     let trues : List Expr := [mkConst ``dthm, mkConst ``dthm2, mkConst ``trivial,
       mkConst ``True.intro, mkConst ``dprf]
-    st ← allPairs t st trues
+    st ← allPairs t [{ noProp := true }] st trues
     -- functions: eta, delta, binders
     let fns : List Expr :=
       [f, g, lamN (mkApp f (.bvar 0)), lamN (mkApp g (.bvar 0)), mkConst ``dfn,
        mkConst ``Nat.succ, lamN (succ (.bvar 0)), mkConst ``dh1, lamN (c1 ``dh1 (.bvar 0)),
        lamN (add (.bvar 0) (nat 1)), mkConst ``dab, mkConst ``dh2, mkConst `dopqF,
        lamN (.bvar 0), mkConst ``did, .lam `y natE (c1 ``did (.bvar 0)) .default]
-    st ← allPairs t st fns
+    st ← allPairs t ([{ etaWrong := true }] ++ low) st fns (if full then 1 else 2)
     -- structures: structure eta
     let pts : List Expr :=
       [pt, ptMk (.proj ``DPt 0 pt) (.proj ``DPt 1 pt),
        ptMk (mkApp (mkConst ``DPt.x) pt) (mkApp (mkConst ``DPt.y) pt), mkConst ``dpt,
        ptMk (nat 1) (nat 2), ptMk (nat 2) (nat 1), ptMk n m, ptMk (.proj ``DPt 0 pt) m]
-    st ← allPairs t st pts
+    st ← allPairs t [{ noProp := true }] st pts
     -- unit-like
     let units : List Expr :=
       [u, v, mkConst ``DUnit.mk, mkApp (.lam `z (mkConst ``DUnit) (.bvar 0) .default) u]
-    st ← allPairs t st units
+    st ← allPairs t [{ noProp := true }] st units
     -- booleans: the Bool.true shortcut
     let bools : List Expr :=
       [mkConst ``Bool.true, mkApp2 (mkConst ``Nat.ble) (nat 2) (nat 3),
        mkApp2 (mkConst ``Nat.beq) n n, mkApp2 (mkConst ``Nat.ble) (nat 3) (nat 2), b,
        mkConst ``Bool.false, mkApp2 (mkConst ``Nat.beq) (mkConst ``dfive) (nat 5)]
-    st ← allPairs t st bools
+    st ← allPairs t [] st bools
     -- sorts and binder types
     let sorts : List Expr :=
       [mkSort .zero, mkSort (.succ .zero), mkSort (.max .zero (.succ .zero)),
@@ -531,11 +603,12 @@ def run : MetaM Unit := do
        .forallE `x (mkConst ``DPt) natE .default, .forallE `x natE (mkSort .zero) .default,
        .forallE `x natE (.forallE `y natE (mkConst ``True) .default) .default,
        .forallE `x natE (.forallE `y natE (mkConst ``dP) .default) .default]
-    st ← allPairs t st sorts
+    st ← allPairs t [] st sorts
+    IO.println s!"mode {if full then "full" else "ci"}"
     IO.println s!"pairs {st.pairs}, kernel true {st.kernelTrue}, kernel errors {st.kernelErrors}, mirror aborts {st.mirrorAborts}; kernel answers that change with the order {st.asymKernel}"
     IO.println s!"rules at the top: binders {st.binder}, proof irrelevance {st.proofIrrel}, offsets {st.offset}, reduce_nat {st.natRed}, lazy delta different heights {st.lazyDiff}, same heights {st.lazySame}, eta {st.eta}, structure eta {st.etaStruct}, unit-like {st.unitLike}, Bool.true {st.boolTrue}"
     IO.println s!"defeq disagreements {st.disagreements}"
-    IO.println s!"wrong mirrors caught: proof irrelevance without Prop {st.noProp}, eta expanding the lambda {st.etaWrong}, lower height first {st.lowHeight}"
-    IO.println s!"time {(← IO.monoMsNow) - t0} ms"
+    IO.println s!"wrong mirrors caught: proof irrelevance without Prop {st.noProp}, eta expanding the lambda {st.etaWrong}, lower height first {st.lowHeight} (of these, wrong-mirror aborts {st.varAborts})"
+    IO.println s!"time {(← IO.monoMsNow) - t0} ms (kernel {st.tKernel}, mirror {st.tMirror}, coverage {st.tCov}, wrong mirrors {st.tVar})"
 
 #eval run

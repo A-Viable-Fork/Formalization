@@ -55,26 +55,37 @@ Modelling choices.
 * The constructor's field count comes from `E.ctorNFields` (RecReduce.lean).
 
 What is proved.
-* (a) `isDefEq_sound`: every `true` answer has a derivation (`DefEqDeriv`) from the documented
-  rules, each applied to answers that are themselves derivable and to oracle facts (inference,
-  `whnf`, `whnf_core`, `reduce_nat`, `is_prop`, delta unfolding, projection) at some local
-  context; provided every pair in the success cache has one (`Good`), which every run preserves.
-* (b) `lazyStep_lt`, `lazyStep_gt`, `lazyStep_eq`, `cmpHints_regular`: the lazy delta step unfolds
-  exactly the side the hints order (the greater height, a definition before a theorem or an
-  opaque-hinted definition, an abbreviation first) or both on a tie; `lazyStep_unfolded`: what it
-  unfolds is a definition or a theorem, never an opaque constant or an axiom (TB-K-WHNF,
-  `unfold_kind`, `unfold_noValue`).
-* (c) Symmetry where the code is symmetric: `cmpHints_swap`, `levelsEq_comm`, `offset` and
-  `eta`, `etaStruct`, `strExp` try both orders (`eta_comm`); and precisely where it is not: proof
-  irrelevance reads only the left type, unit-like only the left type, the `Bool.true` shortcut
-  only the right side, `reduce_nat` the left side first (`proofIrrel_asym`, `unitLike_asym`,
-  `boolTrue_asym`).
-* (d) `proofIrrel_fires`: proof irrelevance answers only when `is_prop` holds for the inferred type
-  of the left side, which by TB-K-ISPROP (`isProp_true_iff`) means its sort's level is zero under
-  every assignment.
+* (a) `isDefEq_sound`, `isDefEq_deriv`: every `true` answer has a derivation (`DefEqDeriv`, the
+  inductive `Deriv`) from the documented rules (structural equality, sorts by `is_equivalent`,
+  binders, proof irrelevance with the left type a proposition, offsets, a reduction on either
+  side, constants at equivalent levels, application and projection congruence, eta, structure
+  eta, unit-like, string literals, the `Bool.true` shortcut, symmetry), each applied to answers
+  that are themselves derivable and to oracle facts (inference, `whnf`, `whnf_core`,
+  `reduce_nat`, `is_prop`, delta unfolding, projection) at some local context; provided every
+  pair in the success cache has one (`Good`), which every run preserves. From an empty cache, as
+  at the start of every check, no proviso.
+* (b) `lazyStepG_lt`, `lazyStepG_gt`, `lazyStepG_eq` with `cmpHints_regular`, `cmpHints_order`,
+  `hintsOf_thm`; for the kernel's comparison `lazyStep_higher`, `lazyStep_lower`,
+  `lazyStep_same`: the lazy delta step unfolds exactly the side `compare` orders first (the
+  greater height on two regular definitions, a definition before a theorem or an
+  opaque-hinted definition, an abbreviation first) or both on a tie, unless the argument
+  shortcut answered. `lazyStepG_changed`, `changed_unfold_kind`, `changed_noValue`,
+  `lazyStep_opaque_axiom`: what it unfolds is a definition or a theorem, never an opaque
+  constant or an axiom (TB-K-WHNF, `unfold_kind`, `unfold_noValue`).
+* (c) Symmetry where the code is symmetric: `cmpHints_swap`, `isEquivalentK_comm`,
+  `levelsEq_comm`, `atomSame_comm`; eta and structure eta run their core in both orders
+  (`eta_both`, `etaStruct_both`). Precisely where it is not: proof irrelevance reads only the left
+  side's type (`proofIrrel_left_only`), unit-like only the left side's type
+  (`unitLike_left_only`), the `Bool.true` shortcut only the right side (`boolTrue_right_only`);
+  each answers differently with the sides swapped on a concrete configuration, the last through
+  the whole procedure (`asym_examples`).
+* (d) `proofIrrel_fires`, `proofIrrel_prop`: proof irrelevance answers only when `is_prop` holds
+  for the left side's inferred type, which by TB-K-ISPROP (`isProp_eq_some_iff`,
+  `normalizesToZero_iff`) means the sort of that type has level zero under every assignment.
 * Non-degeneracy: a lazy step that unfolds the lower height, eta that expands the lambda side, and
   proof irrelevance without the `Prop` check are each refuted on a concrete configuration
-  (`wrongHeight_refuted`, `etaWrong_refuted`, `proofIrrelNoProp_refuted`).
+  (`wrongHeight_refuted`, `etaWrong_refuted`, `proofIrrelNoProp_refuted`); the right mirror
+  computes the expected answers (`examples`).
 
 Crux record (CONTRACT.md). Hard step: (a), because the success cache answers pairs proved
 elsewhere in the run, in either order, and lazy delta compares terms other than its inputs.
