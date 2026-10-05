@@ -27,6 +27,17 @@ import Teaching
 #print axioms Teaching.Foundations.pow_pow
 #print axioms Teaching.Foundations.cancel_factor
 #print axioms Teaching.Foundations.abs_eq_two_cases
+#print axioms Teaching.Foundations.euclid_triple
+#print axioms Teaching.Foundations.scale_ratio
+#print axioms Teaching.Foundations.exterior_sum
+#print axioms Teaching.Foundations.area_scales
+#print axioms Teaching.Foundations.midpoint_equidistant
+#print axioms Teaching.Foundations.ratios_on_circle
+#print axioms Teaching.Foundations.rational_circle_point
+#print axioms Teaching.Foundations.deg_rad_inverse
+#print axioms Teaching.Foundations.tan_sq_add_one
+#print axioms Teaching.Foundations.norm_add_sq
+#print axioms Teaching.Foundations.perp_pythagoras
 #print axioms Teaching.Foundations.f_eval_example
 #print axioms Teaching.Foundations.slope_of_line
 #print axioms Teaching.Foundations.intercept_from_point

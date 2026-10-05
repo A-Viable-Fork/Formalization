@@ -7,3 +7,4 @@ is the trusted base; held to the same floor: no `sorry`, only the three standard
 import Teaching.Foundations.Number
 import Teaching.Foundations.Algebra
 import Teaching.Foundations.Functions
+import Teaching.Foundations.Geometry

@@ -127,6 +127,73 @@ function spec(s) {
       const x = m(/^Solve \|(.*)\| = (\d+)$/, q, t);
       return `∀ x : Int, (${L(x[1])}).natAbs = ${x[2]} ↔ x = ${a[0]} ∨ x = ${a[1]}`;
     }
+    case "pythagoras": {
+      const lg = q.match(/legs (\d+) and (\d+)/), hl = q.match(/hypotenuse (\d+) and one leg (\d+)/);
+      if (lg) return `(${lg[1]} : Rat)^2 + ${lg[2]}^2 = ${R(a[0])}^2 ∧ (0 : Rat) < ${a[0]}`;
+      if (hl) return `(${hl[2]} : Rat)^2 + ${R(a[0])}^2 = ${hl[1]}^2 ∧ (0 : Rat) < ${a[0]}`;
+      throw new Error(`pythagoras: question not in the expected form: ${q}`);
+    }
+    case "similar": { const x = m(/AB = (\d+), BC = (\d+) and DE = (\d+)/, q, t); return `${R(a[0])} * ${x[1]} = ${x[3]} * ${x[2]}`; }
+    case "angles": {
+      const tri = q.match(/triangle are (\d+)° and (\d+)°/), poly = q.match(/polygon with (\d+) sides/), sup = q.match(/one is (\d+)°/);
+      if (tri) return `${R(tri[1])} + ${tri[2]} + ${R(a[0])} = 180`;
+      if (poly) return `(${poly[1]} : Rat) * ${R(a[0])} = (${poly[1]} - 2) * 180`;
+      if (sup) return `${R(sup[1])} + ${R(a[0])} = 180`;
+      throw new Error(`angles: question not in the expected form: ${q}`);
+    }
+    case "area": {
+      const tri = q.match(/base (\d+) and height (\d+)/), circ = q.match(/radius (\d+)/), rect = q.match(/is (\d+) by (\d+).* (\d+) times/);
+      if (tri) return `2 * ${R(a[0])} = ${tri[1]} * ${tri[2]}`;
+      if (circ) return `${R(a[0])} = (${circ[1]} : Rat)^2`;
+      if (rect) return `${R(a[0])} = (${rect[3]} * ${rect[1]} : Rat) * (${rect[3]} * ${rect[2]})`;
+      throw new Error(`area: question not in the expected form: ${q}`);
+    }
+    case "distance-midpoint": {
+      const x = m(/\((-?\d+), (-?\d+)\) and \((-?\d+), (-?\d+)\)/, q, t);
+      if (q.startsWith("What is the distance")) return `${R(a[0])}^2 = (${R(x[3])} - ${R(x[1])})^2 + (${R(x[4])} - ${R(x[2])})^2 ∧ (0 : Rat) < ${a[0]}`;
+      return `2 * ${R(a[0])} = ${R(x[1])} + ${R(x[3])} ∧ 2 * ${R(a[1])} = ${R(x[2])} + ${R(x[4])}`;
+    }
+    case "trig-ratios": {
+      // The ratios' definitions, in the right triangle the question names (its sides checked to be one).
+      const x = m(/sides (\d+), (\d+) and (\d+), θ is the angle opposite the side (\d+)\. What is (sin|cos|tan) θ/, q, t);
+      const opp = x[4], adj = opp === x[1] ? x[2] : x[1], hyp = x[3];
+      const ratio = x[5] === "sin" ? `${opp} / ${hyp}` : x[5] === "cos" ? `${adj} / ${hyp}` : `${opp} / ${adj}`;
+      return `(${x[1]} : Rat)^2 + ${x[2]}^2 = ${x[3]}^2 ∧ ${R(a[0])} = ${R(ratio)}`;
+    }
+    case "unit-circle": {
+      // A second route, not a proof (core Lean has no sine): the special triangles give the square of the value
+      // (0, 1/4 from half an equilateral triangle, 3/4, 1), and the quadrant gives its sign.
+      const x = m(/^What is (sin|cos) (\d+)°\?$/, q, t), deg = Number(x[2]);
+      const toRef = (d) => { const r = d % 180; return r > 90 ? 180 - r : r; };
+      const ref = toRef(x[1] === "sin" ? deg : (90 - deg + 360) % 360);
+      const sq = { 0: "0", 30: "1/4", 60: "3/4", 90: "1" }[ref];
+      const sinAt = (d) => (d % 360 === 0 || d % 360 === 180 ? 0 : d % 360 < 180 ? 1 : -1);
+      const sign = x[1] === "sin" ? sinAt(deg) : sinAt((90 - deg + 360) % 360);
+      return `${R(a[0])}^2 = ${R(sq)} ∧ ${sign > 0 ? `(0 : Rat) < ${a[0]}` : sign < 0 ? `${R(a[0])} < 0` : `${R(a[0])} = 0`}`;
+    }
+    case "radians": {
+      const d2r = q.match(/^Write (\S+)° in radians as kπ/), r2d = q.match(/^How many degrees is (\S+)π radians/);
+      if (d2r) return `${R(a[0])} * 180 = ${R(d2r[1])}`;
+      if (r2d) return `${R(a[0])} = ${R(r2d[1])} * 180`;
+      throw new Error(`radians: question not in the expected form: ${q}`);
+    }
+    case "identities": {
+      // sin² + cos² = 1 with the quadrant's signs; for tan, the missing value is recovered from the answer.
+      const x = m(/^(sin|cos) θ = (-?\d+\/\d+), and θ is in quadrant (I|II|III|IV)\. What is (sin|cos|tan) θ\?$/, q, t);
+      const quad = ["I", "II", "III", "IV"].indexOf(x[3]) + 1, sPos = quad <= 2, cPos = quad === 1 || quad === 4;
+      const g = R(x[2]), A = R(a[0]);
+      const sv = x[1] === "sin" ? g : x[4] === "sin" ? A : `(${A} * ${g})`;   // given cos, want tan: sin = tan · cos
+      const cv = x[1] === "cos" ? g : x[4] === "cos" ? A : `(${g} / ${A})`;   // given sin, want tan: cos = sin / tan
+      return `${sv}^2 + ${cv}^2 = 1 ∧ ${sPos ? `(0 : Rat) < ${sv}` : `${sv} < 0`} ∧ ${cPos ? `(0 : Rat) < ${cv}` : `${cv} < 0`}${x[4] === "tan" ? ` ∧ ${A} ≠ 0` : ""}`;
+    }
+    case "vectors": {
+      const len = q.match(/^How long is the vector \((-?\d+), (-?\d+)\)/);
+      if (len) return `${R(a[0])}^2 = ${R(len[1])}^2 + ${R(len[2])}^2 ∧ (0 : Rat) < ${a[0]}`;
+      const uv = m(/u = \((-?\d+), (-?\d+)\)(?: and v = \((-?\d+), (-?\d+)\))?\. What is (u \+ v|-?\d+u|the dot product)/, q, t);
+      if (uv[5] === "u + v") return `${R(a[0])} = ${R(uv[1])} + ${R(uv[3])} ∧ ${R(a[1])} = ${R(uv[2])} + ${R(uv[4])}`;
+      if (uv[5].endsWith("u")) { const k = uv[5].slice(0, -1); return `${R(a[0])} = ${R(k)} * ${R(uv[1])} ∧ ${R(a[1])} = ${R(k)} * ${R(uv[2])}`; }
+      return `${R(a[0])} = ${R(uv[1])} * ${R(uv[3])} + ${R(uv[2])} * ${R(uv[4])}`;
+    }
     default: throw new Error(`no specification for topic ${t}`);
   }
 }
