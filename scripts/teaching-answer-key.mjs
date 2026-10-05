@@ -30,16 +30,23 @@ const pow = (b, n) => (n.startsWith("-") ? `(1 / (${b} : Rat)^${n.slice(1)})` : 
 const rel = (r) => r;   // <, <=, >, >= read the same in Lean
 const m = (re, q, t) => { const x = q.match(re); if (!x) throw new Error(`${t}: question not in the expected form: ${q}`); return x; };
 
-/** Teaching's Dual arithmetic for a polynomial c3x³ + c2x² + c1x + c0 at a + ε. */
-function dualPoly(f, a) {
+/** The coefficients [c3, c2, c1, c0] of a polynomial written as the questions write it: 6x² - x - 2. */
+function coeffs(f) {
   const c = [0, 0, 0, 0];
   const terms = f.replace(/−/g, "-").replace(/\s+/g, "").replace(/-/g, "+-").split("+").filter(Boolean);
   for (const t of terms) {
     const k = t.match(/^(-?\d*)x(³|²)?$/);
-    if (k) { const co = k[1] === "" ? 1 : k[1] === "-" ? -1 : Number(k[1]); c[k[2] === "³" ? 3 : k[2] === "²" ? 2 : 1] += co; }
-    else if (/^-?\d+$/.test(t)) c[0] += Number(t);
-    else throw new Error(`dual: cannot read the term ${t} of ${f}`);
+    if (k) { const co = k[1] === "" ? 1 : k[1] === "-" ? -1 : Number(k[1]); c[k[2] === "³" ? 0 : k[2] === "²" ? 1 : 2] += co; }
+    else if (/^-?\d+$/.test(t)) c[3] += Number(t);
+    else throw new Error(`cannot read the term ${t} of ${f}`);
   }
+  return c;
+}
+
+/** Teaching's Dual arithmetic for a polynomial c3x³ + c2x² + c1x + c0 at a + ε. */
+function dualPoly(f, a) {
+  const [c3, c2, c1, c0] = coeffs(f);
+  const c = [c0, c1, c2, c3];
   const P = `(⟨${a}, 1⟩ : Dual)`, k = (v) => `(⟨${v}, 0⟩ : Dual)`;
   return `dadd (dadd (Dual.mul ${k(c[3])} (Dual.pow ${P} 3)) (Dual.mul ${k(c[2])} (Dual.pow ${P} 2))) (dadd (Dual.mul ${k(c[1])} ${P}) ${k(c[0])})`;
 }
@@ -83,6 +90,43 @@ function spec(s) {
       if (!x) throw new Error(`exp-log: question not in the expected form: ${q}`);
       return `${pow(x[1], a[0])} = ${R(x[2])}`;
     }
+    case "factor-common": {
+      // It expands back, a is positive, and a and b share no factor, so k is the greatest common factor.
+      const x = m(/^Factor out the greatest common factor: (.*) = kx/, q, t);
+      return `(∀ x : Rat, ${L(x[1])} = ${R(a[0])} * x * (${R(a[1])} * x + ${R(a[2])})) ∧ (0 : Int) < ${a[1]} ∧ Nat.gcd ${Math.abs(Number(a[1]))} ${Math.abs(Number(a[2]))} = 1`;
+    }
+    case "factor-trinomial": {
+      const x = m(/^Factor (.*) = \(x \+ p\)/, q, t), r = a.length === 1 ? [a[0], a[0]] : a;
+      return `∀ x : Rat, ${L(x[1])} = (x + ${R(r[0])}) * (x + ${R(r[1])})`;
+    }
+    case "diff-squares": {
+      const x = m(/^Factor (.*) = \(ax/, q, t);
+      return `(∀ x : Rat, ${L(x[1])} = (${R(a[0])} * x + ${R(a[1])}) * (${R(a[0])} * x - ${R(a[1])})) ∧ (0 : Rat) < ${a[0]} ∧ (0 : Rat) < ${a[1]}`;
+    }
+    case "complete-square": { const x = m(/^Write (.*) as \(x \+ h\)/, q, t); return `∀ x : Rat, ${L(x[1])} = (x + ${R(a[0])})^2 + ${R(a[1])}`; }
+    case "quad-formula": {
+      // A quadratic with leading coefficient A and these roots factors as A(x - r₁)(x - r₂): the roots are all of them.
+      const x = m(/^Solve: (.*) = 0$/, q, t), A = coeffs(x[1])[1], r = a.length === 1 ? [a[0], a[0]] : a;
+      return `∀ x : Rat, ${L(x[1])} = ${R(A)} * (x - ${R(r[0])}) * (x - ${R(r[1])})`;
+    }
+    case "discriminant": {
+      const x = m(/^For (.*) = 0, give/, q, t), [, A, B, C] = coeffs(x[1]);
+      return `(${R(`(${B})^2 - 4 * (${A}) * (${C})`)} = ${R(a[0])}) ∧ ((${R(a[0])} > 0 ∧ ${a[1]} = 2) ∨ (${R(a[0])} = 0 ∧ ${a[1]} = 1) ∨ (${R(a[0])} < 0 ∧ ${a[1]} = 0))`;
+    }
+    case "exp-rules": {
+      // At x = 2 the sides agree only for the right n, since 2ⁿ is one-to-one.
+      const x = m(/^(.*) = x\^n\. Give n\.$/, q, t);
+      return `${R(L(x[1].replace(/x/g, "2")))} = ${pow(2, a[0])}`;
+    }
+    case "rational-expr": {
+      const x = m(/^\((.*)\) ÷ \(x ([+-]) (\d+)\)/, q, t), pp = (x[2] === "-" ? "-" : "") + x[3];
+      return `∀ x : Rat, ${L(x[1])} = (x + ${R(pp)}) * (x + ${R(a[0])})`;
+    }
+    case "abs-value": {
+      // The two answers are exactly the solutions: omega decides it over the integers.
+      const x = m(/^Solve \|(.*)\| = (\d+)$/, q, t);
+      return `∀ x : Int, (${L(x[1])}).natAbs = ${x[2]} ↔ x = ${a[0]} ∨ x = ${a[1]}`;
+    }
     default: throw new Error(`no specification for topic ${t}`);
   }
 }
@@ -98,7 +142,10 @@ const out = [
 ];
 try {
   for (const s of samples) {
-    const proof = s.topic === "dual" ? "by simp only [dadd, Dual.mul, Dual.pow, Dual.mk.injEq]; constructor <;> grind" : "by grind";
+    const proof = s.topic === "dual" ? "by simp only [dadd, Dual.mul, Dual.pow, Dual.mk.injEq]; constructor <;> grind"
+      : s.topic === "abs-value" ? "by omega"
+      : s.topic === "factor-common" ? "by refine ⟨by grind, by decide, by decide⟩"
+      : s.topic === "diff-squares" ? "by refine ⟨by grind, by grind, by grind⟩" : "by grind";
     out.push(`-- ${s.topic}: ${s.question}  [answer ${s.answer.join(", ")}${s.relation ? ", x " + s.relation : ""}]`);
     out.push(`example : ${spec(s)} := ${proof}`);
   }

@@ -16,6 +16,17 @@ import Teaching
 #print axioms Teaching.Foundations.eps_sq_zero
 #print axioms Teaching.Foundations.dual_product
 #print axioms Teaching.Foundations.dual_pow
+#print axioms Teaching.Foundations.factor_out
+#print axioms Teaching.Foundations.factor_sum_product
+#print axioms Teaching.Foundations.diff_sq
+#print axioms Teaching.Foundations.complete_sq
+#print axioms Teaching.Foundations.quad_formula
+#print axioms Teaching.Foundations.sq_nonneg'
+#print axioms Teaching.Foundations.no_real_root
+#print axioms Teaching.Foundations.pow_mul_pow
+#print axioms Teaching.Foundations.pow_pow
+#print axioms Teaching.Foundations.cancel_factor
+#print axioms Teaching.Foundations.abs_eq_two_cases
 #print axioms Teaching.Foundations.f_eval_example
 #print axioms Teaching.Foundations.slope_of_line
 #print axioms Teaching.Foundations.intercept_from_point

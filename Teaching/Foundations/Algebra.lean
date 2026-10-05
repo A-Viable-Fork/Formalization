@@ -160,4 +160,142 @@ theorem dual_pow (a : Rat) (n : Nat) : Dual.pow ⟨a, 1⟩ (n + 1) = ⟨a ^ (n +
 -- (2 + ε)³ = 8 + 12ε: 12 is 3x² at x = 2, the tutorial's example
 example : Dual.pow ⟨2, 1⟩ 3 = ⟨8, 12⟩ := (dual_pow 2 2).trans (by congr 1 <;> grind)
 
+/-! ## factor-common: taking out the greatest common factor -/
+
+/-- Factoring undoes expanding: kx(ax + b) = kax² + kbx.
+Crux: none beyond distributing; the work in practice is finding k. Disposition: proved, by distributing
+(`Int.mul_add`) and collecting. -/
+theorem factor_out (k a b x : Int) : k * x * (a * x + b) = k * a * x ^ 2 + k * b * x := by
+  rw [Int.mul_add]                        -- kx·ax + kx·b
+  grind                                   -- kx·ax is kax², kx·b is kbx
+
+example (x : Int) : 6 * x ^ 2 + 9 * x = 3 * x * (2 * x + 3) := by grind   -- the tutorial's example
+
+/-! ## factor-trinomial: two numbers with sum b and product c -/
+
+/-- If p + q = b and pq = c, then x² + bx + c = (x + p)(x + q).
+Crux: seeing that the middle coefficient is a sum and the constant a product. Disposition: proved, by
+substituting b and c and expanding. -/
+theorem factor_sum_product (x p q b c : Int) (hb : p + q = b) (hc : p * q = c) :
+    x ^ 2 + b * x + c = (x + p) * (x + q) := by
+  subst hb hc                             -- b is p + q, c is pq
+  grind                                   -- (x + p)(x + q) = x² + (p + q)x + pq
+
+example (x : Int) : x ^ 2 - x - 12 = (x + 3) * (x - 4) := by grind   -- the tutorial's example
+
+/-! ## diff-squares: A² - B² = (A + B)(A - B) -/
+
+/-- A² - B² = (A + B)(A - B).
+Crux: the cross terms AB and -AB cancelling. Disposition: proved, by expanding the right side. -/
+theorem diff_sq (A B : Int) : A ^ 2 - B ^ 2 = (A + B) * (A - B) := by
+  calc A ^ 2 - B ^ 2
+      = A * A - B * B := by grind                      -- a square is a number times itself
+    _ = (A * A - A * B) + (B * A - B * B) := by grind  -- add AB and take it away again
+    _ = (A + B) * (A - B) := by grind                  -- the two halves are A(A - B) and B(A - B)
+
+example (x : Int) : 4 * x ^ 2 - 25 = (2 * x + 5) * (2 * x - 5) := by grind   -- the tutorial's example
+
+/-! ## complete-square: x² + bx + c = (x + b/2)² + (c - (b/2)²) -/
+
+/-- Every monic quadratic is a shifted square: x² + bx + c = (x + b/2)² + (c - (b/2)²).
+Crux: halving b, because the square's middle term is 2·(b/2)·x. Disposition: proved, by expanding. -/
+theorem complete_sq (x b c : Rat) : x ^ 2 + b * x + c = (x + b / 2) ^ 2 + (c - (b / 2) ^ 2) := by
+  grind                                   -- (x + b/2)² = x² + bx + (b/2)²; the (b/2)² cancel
+
+example (x : Rat) : x ^ 2 + 6 * x + 2 = (x + 3) ^ 2 - 7 := by grind   -- the tutorial's example
+
+/-! ## quad-formula: x = (-b ± √(b² - 4ac)) / 2a -/
+
+/-- With d² = b² - 4ac and a ≠ 0, ax² + bx + c = 0 exactly when x = (-b + d)/2a or x = (-b - d)/2a.
+Core Lean has no square root on the rationals, so the root of the discriminant is named d and given by
+its square: the formula as it is used when b² - 4ac is a perfect square.
+Crux: 4a(ax² + bx + c) = (2ax + b)² - d², a difference of squares. Disposition: proved, by that identity,
+a product being zero, and solving each linear factor. -/
+theorem quad_formula (a b c d x : Rat) (ha : a ≠ 0) (hd : d ^ 2 = b ^ 2 - 4 * a * c) :
+    a * x ^ 2 + b * x + c = 0 ↔ x = (-b + d) / (2 * a) ∨ x = (-b - d) / (2 * a) := by
+  have key : 4 * a * (a * x ^ 2 + b * x + c) = (2 * a * x + b - d) * (2 * a * x + b + d) := by
+    grind                                 -- completing the square, then a difference of squares
+  constructor
+  · intro h
+    have zero : (2 * a * x + b - d) * (2 * a * x + b + d) = 0 := by rw [← key, h]; grind
+    rcases Rat.mul_eq_zero.mp zero with h1 | h2   -- a product is zero only when a factor is
+    · left; grind                         -- 2ax + b - d = 0, so x = (-b + d)/2a
+    · right; grind                        -- 2ax + b + d = 0, so x = (-b - d)/2a
+  · intro h
+    have : (2 * a * x + b - d) * (2 * a * x + b + d) = 0 := by
+      rcases h with h | h <;> subst h <;> grind   -- each value makes one factor zero
+    have h4 : 4 * a * (a * x ^ 2 + b * x + c) = 0 := by rw [key]; exact this
+    rcases Rat.mul_eq_zero.mp h4 with h5 | h5
+    · grind                               -- 4a is not zero
+    · exact h5
+
+-- the tutorial's example: 6x² - x - 2 = 0, with b² - 4ac = 49 = 7²
+example (x : Rat) : 6 * x ^ 2 - x - 2 = 0 ↔ x = 2 / 3 ∨ x = -1 / 2 := by
+  have h := quad_formula 6 (-1) (-2) 7 x (by decide) (by grind)   -- a = 6, b = -1, c = -2, d = 7
+  have e1 : (-(-1 : Rat) + 7) / (2 * 6) = 2 / 3 := by grind        -- (1 + 7)/12
+  have e2 : (-(-1 : Rat) - 7) / (2 * 6) = -1 / 2 := by grind       -- (1 - 7)/12
+  have e3 : (6 : Rat) * x ^ 2 + -1 * x + -2 = 6 * x ^ 2 - x - 2 := by grind
+  rw [e1, e2, e3] at h
+  exact h
+
+/-! ## discriminant: a negative b² - 4ac means no real solution -/
+
+/-- A square is never negative: the fact behind "no real solutions". -/
+theorem sq_nonneg' (y : Rat) : 0 ≤ y * y := by
+  rcases @Rat.le_total 0 y with h | h
+  · exact Rat.mul_nonneg h h              -- both factors non-negative
+  · have hn : 0 ≤ -y := by grind          -- y ≤ 0, so -y ≥ 0
+    have := Rat.mul_nonneg hn hn          -- (-y)(-y) ≥ 0
+    grind                                 -- and (-y)(-y) is y·y
+
+/-- If b² - 4ac < 0 then ax² + bx + c is never 0.
+Crux: (2ax + b)² = b² - 4ac + 4a(ax² + bx + c), so a zero would make a square negative. Disposition:
+proved, by that identity and `sq_nonneg'`. -/
+theorem no_real_root (a b c x : Rat) (hD : b ^ 2 - 4 * a * c < 0) : a * x ^ 2 + b * x + c ≠ 0 := by
+  intro h
+  have key : (2 * a * x + b) * (2 * a * x + b) = b ^ 2 - 4 * a * c + 4 * a * (a * x ^ 2 + b * x + c) := by
+    grind                                 -- the same completing-the-square identity
+  have := sq_nonneg' (2 * a * x + b)
+  rw [key, h] at this
+  grind                                   -- b² - 4ac ≥ 0 contradicts b² - 4ac < 0
+
+example (x : Rat) : x ^ 2 + 2 * x + 5 ≠ 0 := by   -- the tutorial's example: b² - 4ac = 4 - 20 = -16
+  have := no_real_root 1 2 5 x (by grind)
+  grind
+
+/-! ## exp-rules: counting copies of x -/
+
+/-- Multiplying adds exponents: xᵐ · xⁿ = xᵐ⁺ⁿ.
+Crux: none beyond counting the copies of x. Disposition: proved, by the core library's `Int.pow_add`. -/
+theorem pow_mul_pow (x : Int) (m n : Nat) : x ^ m * x ^ n = x ^ (m + n) := by
+  rw [Int.pow_add]                        -- m + n copies is m copies times n copies
+
+/-- A power of a power multiplies exponents: (xᵐ)ⁿ = xᵐⁿ.
+Crux: n groups of m copies. Disposition: proved, by the core library's `Int.pow_mul`. -/
+theorem pow_pow (x : Int) (m n : Nat) : (x ^ m) ^ n = x ^ (m * n) := by
+  rw [Int.pow_mul]                        -- mn copies is n groups of m
+
+-- the tutorial's example: x⁵ · x³ ÷ x² = x⁶, stated without division as x⁵ · x³ = x⁶ · x²
+example (x : Int) : x ^ 5 * x ^ 3 = x ^ 6 * x ^ 2 := by
+  rw [pow_mul_pow, pow_mul_pow]           -- both sides are x⁸
+
+/-! ## rational-expr: cancelling a common factor -/
+
+/-- (x + p)(x + q) ÷ (x + p) = x + q, when x + p ≠ 0.
+Crux: the excluded value: cancelling divides by x + p, which must not be zero. Disposition: proved, using
+the hypothesis that x + p ≠ 0. -/
+theorem cancel_factor (x p q : Rat) (h : x + p ≠ 0) : (x + p) * (x + q) / (x + p) = x + q := by
+  grind                                   -- divide by the non-zero factor
+
+example (x : Rat) (h : x + 3 ≠ 0) : (x ^ 2 - 9) / (x + 3) = x - 3 := by grind   -- the tutorial's example
+
+/-! ## abs-value: |y| = c means y = c or y = -c -/
+
+/-- |y| = n exactly when y = n or y = -n.
+Crux: the distance from zero has two sides. Disposition: proved, by the core library's
+`Int.natAbs_eq_iff`; Lean writes |y| for integers as `y.natAbs`. -/
+theorem abs_eq_two_cases (y : Int) (n : Nat) : y.natAbs = n ↔ y = n ∨ y = -n := Int.natAbs_eq_iff
+
+example (x : Int) : (x - 3).natAbs = 5 ↔ x = 8 ∨ x = -2 := by omega   -- the tutorial's example
+
 end Teaching.Foundations
