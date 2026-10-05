@@ -107,4 +107,53 @@ theorem system_example (x y : Int) : x + y = 5 ∧ x - y = 1 ↔ x = 3 ∧ y = 2
     subst hx hy
     decide                                                               -- the check
 
+/-! ## dual: numbers with ε² = 0 carry a value and a slope -/
+
+/-- a + bε, kept as the pair (value, ε coefficient). The one rule is ε² = 0. -/
+structure Dual where
+  val : Rat
+  eps : Rat
+
+namespace Dual
+
+/-- (a + bε)(c + dε) = ac + (ad + bc)ε + bdε², and the last term is dropped because ε² = 0. -/
+def mul (x y : Dual) : Dual := ⟨x.val * y.val, x.val * y.eps + x.eps * y.val⟩
+
+/-- x to the power n, by repeated multiplication. -/
+def pow (x : Dual) : Nat → Dual
+  | 0 => ⟨1, 0⟩
+  | n + 1 => mul (pow x n) x
+
+end Dual
+
+/-- ε itself squares to zero: the rule the whole topic rests on.
+Crux: none; it is the definition of the product read at (0 + 1ε)(0 + 1ε). Disposition: proved by
+computing both coordinates. -/
+theorem eps_sq_zero : Dual.mul ⟨0, 1⟩ ⟨0, 1⟩ = ⟨0, 0⟩ := by
+  simp only [Dual.mul]                    -- the product's two coordinates
+  congr 1 <;> grind                       -- 0·0 = 0 and 0·1 + 1·0 = 0
+
+/-- The product rule hides in the ε coefficient: the slope of a product is ad + bc.
+Crux: reading b and d as slopes. Disposition: proved; it is the definition, stated as the learner meets it. -/
+theorem dual_product (a b c d : Rat) : Dual.mul ⟨a, b⟩ ⟨c, d⟩ = ⟨a * c, a * d + b * c⟩ := by
+  rfl                                     -- exactly the rule for multiplying
+
+/-- (a + ε)ⁿ⁺¹ = aⁿ⁺¹ + (n + 1)aⁿ ε: the ε coefficient is the power rule's slope.
+Crux: the induction step, where the slope grows by one more copy of aⁿ. Disposition: proved by
+induction on n. -/
+theorem dual_pow (a : Rat) (n : Nat) : Dual.pow ⟨a, 1⟩ (n + 1) = ⟨a ^ (n + 1), (n + 1) * a ^ n⟩ := by
+  induction n with
+  | zero =>
+    simp only [Dual.pow, Dual.mul]        -- (1 + 0ε)(a + ε)
+    congr 1 <;> grind                     -- value a, slope 1
+  | succ k ih =>
+    rw [Dual.pow, ih]                     -- one more factor of (a + ε) on what we had
+    simp only [Dual.mul]
+    congr 1
+    · grind                               -- aᵏ⁺¹ · a = aᵏ⁺²
+    · push_cast; grind                    -- aᵏ⁺¹ · 1 + (k + 1)aᵏ · a = (k + 2)aᵏ⁺¹
+
+-- (2 + ε)³ = 8 + 12ε: 12 is 3x² at x = 2, the tutorial's example
+example : Dual.pow ⟨2, 1⟩ 3 = ⟨8, 12⟩ := (dual_pow 2 2).trans (by congr 1 <;> grind)
+
 end Teaching.Foundations

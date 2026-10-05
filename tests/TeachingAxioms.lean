@@ -13,6 +13,9 @@ import Teaching
 #print axioms Teaching.Foundations.lt_flip_of_neg
 #print axioms Teaching.Foundations.add_equations
 #print axioms Teaching.Foundations.system_example
+#print axioms Teaching.Foundations.eps_sq_zero
+#print axioms Teaching.Foundations.dual_product
+#print axioms Teaching.Foundations.dual_pow
 #print axioms Teaching.Foundations.f_eval_example
 #print axioms Teaching.Foundations.slope_of_line
 #print axioms Teaching.Foundations.intercept_from_point
