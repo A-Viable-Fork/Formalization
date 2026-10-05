@@ -43,7 +43,7 @@ example : (7 : Rat) - 2 * 2 = 3 := by grind   -- the tutorial's example: m = 2 t
 Crux: the order. Disposition: proved; it is the definition of `Function.comp`. -/
 theorem comp_inside_out (f g : Int → Int) (x : Int) : (f ∘ g) x = f (g x) := rfl
 
-example : ((fun x : Int => 2 * x + 1) ∘ (fun x => x - 3)) 5 = 5 := by decide   -- f(g(5)) = f(2)
+example : ((fun x : Int => 2 * x + 1) ∘ (fun x => x - 3)) 5 = 5 := by decide   -- the tutorial's example: f(g(5)) = f(2) = 5
 
 /-! ## inverse: running a function backwards -/
 
@@ -55,7 +55,7 @@ theorem linear_inverse (a b : Rat) (ha : a ≠ 0) :
   · intro x; grind      -- g(f(x)): take b off, divide by a, back to x
   · intro y; grind      -- f(g(y)): times a, add b, back to y
 
-example : (3 : Rat) * 4 - 2 = 10 := by grind   -- the tutorial's check: f(4) = 10, so f⁻¹(10) = 4
+example : (3 : Rat) * 4 - 2 = 10 := by grind   -- the tutorial's example, its check: f(4) = 10, so f⁻¹(10) = 4
 
 /-! ## vertex: the turning point of a parabola -/
 
@@ -80,6 +80,9 @@ theorem symmetric_about_vertex (a b c t : Rat) (ha : a ≠ 0) :
   have : 2 * a * h + b = 0 := by grind      -- 2a times -b/(2a) is -b
   grind                                     -- the difference is 2t(2ah + b), which is 0
 
+-- the tutorial's example: 2x² - 8x + 3 has the same height at 2 + d and 2 - d, so its vertex is at x = 2
+example (d : Rat) : 2 * (2 + d) ^ 2 - 8 * (2 + d) + 3 = 2 * (2 - d) ^ 2 - 8 * (2 - d) + 3 := by grind
+
 /-! ## exp-log: a logarithm undoes a power -/
 
 /-- For a base of at least 2, powers are distinct: b^m = b^n only when m = n. That is what lets a
@@ -99,5 +102,7 @@ theorem pow_inj (b m n : Nat) (hb : 2 ≤ b) (h : b ^ m = b ^ n) : m = n := by
 example (b m n : Nat) (hb : 1 < b) : b ^ m = b ^ n ↔ m = n := Nat.pow_right_inj hb
 
 example : (2 : Nat) ^ 3 = 8 := by decide   -- so log base 2 of 8 is 3
+
+example : (1 / 4 : Rat) = 1 / 2 ^ 2 := by grind   -- the tutorial's example: 1/4 = 2⁻², so log base 2 of 1/4 is -2
 
 end Teaching.Foundations

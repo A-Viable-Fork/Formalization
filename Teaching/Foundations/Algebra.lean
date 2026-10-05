@@ -18,6 +18,8 @@ theorem evalEx_neg_two : evalEx (-2) = 21 := by
   unfold evalEx   -- 3 * (-2)^2 - 4 * (-2) + 1
   decide          -- 12 + 8 + 1
 
+example : evalEx (-2) = 21 := evalEx_neg_two   -- the tutorial's example: if x = -2, 3x² - 4x + 1 is 21
+
 /-! ## linear-1: solving ax + b = c -/
 
 /-- When a ≠ 0, ax + b = c exactly when x = (c - b)/a.
@@ -47,6 +49,8 @@ theorem solve_both_sides (a b c d x : Rat) (hac : a ≠ c) :
     constructor <;> intro h <;> grind            -- take cx from both sides
   rw [gather]
   exact solve_linear (a - c) b d x hne           -- now it is a one-step equation
+
+example (x : Rat) : 5 * x + 2 = 2 * x + 11 ↔ x = 3 := by grind   -- the tutorial's example
 
 /-! ## expand: (x + a)(x + b) -/
 
