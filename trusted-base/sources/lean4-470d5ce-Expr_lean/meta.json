@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt",
       "sha256": "f1d732daa872a292763243204372a39f3b64dab670fbace07c03e96d0356e9d4",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean-side expression definitions: Expr.Data and the computed field. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Outside src/kernel, so not in trusted-base/kernel-inventory.json. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Expr.lean, sha256 b9a91d9d170201c2a3622b9c55d694466f54e0e1b8f6068a2d296ff98650169c."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt",
+      "sha256": "e4c9f170d4e069799055bd08089c7f4cb051f5a002c9b02f1d9e1e4f94018a5b",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean-side expression definitions: the literal types that lit_type exports. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Expr.lean, sha256 b9a91d9d170201c2a3622b9c55d694466f54e0e1b8f6068a2d296ff98650169c."
     }
   ]
 }

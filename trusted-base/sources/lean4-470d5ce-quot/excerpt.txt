@@ -1,0 +1,14 @@
+q, beta_q))), quot_kind::Ind)));
+    new_env.mark_quot_initialized();
+    return new_env;
+}
+
+void initialize_quot() {
+    quot_consts::g_quot      = new name{"Quot"};
+    mark_persistent(quot_consts::g_quot->raw());
+    quot_consts::g_quot_lift = new name{"Quot", "lift"};
+    mark_persistent(quot_consts::g_quot_lift->raw());
+    quot_consts::g_quot_ind  = new name{"Quot", "ind"};
+    mark_persistent(quot_consts::g_quot_ind->raw());
+    quot_consts::g_quot_mk   = new name{"Quot", "mk"};
+ 

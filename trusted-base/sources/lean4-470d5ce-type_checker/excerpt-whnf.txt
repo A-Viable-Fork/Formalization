@@ -1,0 +1,265 @@
+ `.proj S 2^32 c` would be silently truncated into `.proj S 0 c`.
+*/
+static bool to_proj_idx(nat const & idx, unsigned & result) {
+    if (!idx.is_small())
+        return false;
+    size_t v = idx.get_small_value();
+    if (v > std::numeric_limits<unsigned>::max())
+        return false;
+    result = static_cast<unsigned>(v);
+    return true;
+}
+
+expr type_checker::infer_proj(expr const & e, bool infer_only) {
+    expr type = whnf(infer_type_core(proj_expr(e), infer_only));
+    unsigned idx;
+    if (!to_
+
+[...]
+
+lizer extensions to \c e.
+    If `cheap == true`, then we don't perform delta-reduction when reducing major premise. */
+optional<expr> type_checker::reduce_recursor(expr const & e, bool cheap_rec, bool cheap_proj) {
+    if (env().is_quot_initialized()) {
+        if (optional<expr> r = quot_reduce_rec(e, [&](expr const & e) { return whnf(e); })) {
+            return r;
+        }
+    }
+    if (optional<expr> r = inductive_reduce_rec(env(), e,
+                                                [&](expr const & e) { return cheap_rec ? whnf_core(e, cheap_rec, cheap_proj) : whnf(e); },
+                                                [&](expr const & e) { return infer(e); },
+                                                [&](expr const & e1, expr const & e2) { return is_def_eq(e1, e2); },
+            
+
+[...]
+
+_prop(e); })) {
+        return r;
+    }
+    return none_expr();
+}
+
+expr type_checker::whnf_fvar(expr const & e, bool cheap_rec, bool cheap_proj) {
+    if (optional<local_decl> decl = m_lctx.find_local_decl(e)) {
+        if (optional<expr> const & v = decl->get_value()) {
+            /* zeta-reduction */
+            return whnf_core(*v, cheap_rec, cheap_proj);
+        }
+    }
+    return e;
+}
+
+/* Auxiliary method for `reduce_proj` */
+optional<expr> type_checker::reduce_proj_core(expr c, name const & sname, unsigned idx) {
+    if (is_string_lit(c))
+        c = whnf(string_lit_t
+
+[...]
+
+ so a constructor of any other
+       inductive must not be projected. Only an ill-typed projection can reach this, since
+       `infer_proj` rejects a `sname` that disagrees with the projected expression's type. */
+    if (mk_val.get_induct() != sname)
+        return none_expr();
+    unsigned nparams = mk_val.get_nparams();
+    if (nparams + idx < args.size())
+        return some_expr(args[nparams + idx]);
+    else
+        return none_expr();
+}
+
+/* If `cheap == true`, then we don't perform delta-reduction when reducing major premise. */
+optional<expr> type_checker::reduce_proj(expr const & e, bool cheap_rec, bool cheap_proj) {
+    unsigned idx;
+    if (!to_proj_idx(proj_idx(e), idx))
+        return none_expr();
+    expr c;
+    if (cheap_proj)
+        c = whnf_core(proj_expr(e), cheap_rec, cheap_proj);
+    else
+        c = whnf(proj_expr(e));
+    return reduce_proj_core(c, proj_sname(e), idx);
+}
+
+static bool is_let_fvar(local_ctx const & lctx, expr const & e) {
+    lean_assert(is_fvar(e));
+    if (optional<local_decl> decl = lctx.find_local_decl(e)) {
+      
+
+[...]
+
+ases
+    switch (e.kind()) {
+    case expr_kind::BVar: case expr_kind::Sort:  case expr_kind::MVar:
+    case expr_kind::Pi:   case expr_kind::Const: case expr_kind::Lambda:
+    case expr_kind::Lit:
+        return e;
+    case expr_kind::MData:
+        return whnf_core(mdata_expr(e), cheap_rec, cheap_proj);
+    case expr_kind::FVar:
+        if (is_let_fvar(m_lctx, e))
+            break;
+        else
+            return e;
+    case expr_kind::App: case expr_kind::Let:
+    case expr_kind::Proj:
+        break;
+    }
+
+    // check cache
+    auto it = m_st->m_whnf_core.find(e);
+    if (it != m_st->m_whnf_core.end())
+        return it->second;
+
+    // do the actual work
+    expr r;
+    switch (e.kind()) {
+    case expr_kind::BVar:  case expr_kind::Sort:  case expr_kind::MVar:
+    case expr_kind::Pi:    case expr_kind::Const: case expr_kind::Lambda:
+    case e
+
+[...]
+
+ args;
+        expr f0 = get_app_rev_args(e, args);
+        expr f = whnf_core(f0, cheap_rec, cheap_proj);
+        if (is_lambda(f)) {
+            unsigned m = 1;
+            unsigned num_args = args.size();
+            while (is_lambda(binding_body(f)) && m < num_args) {
+                f = binding_body(f);
+                m++;
+            }
+            lean_assert(m <= num_args);
+            r = whnf_core(mk_rev_app(instantiate(binding_body(f), m, args.data() + (num_args - m)), num_args - m, args.data()),
+                          cheap_rec, cheap_proj);
+        } else if (f == f0) {
+            if (auto r = reduce_recursor(e, cheap_rec, cheap_proj)) {
+                if (m_diag) {
+                    auto f = get_app_fn(e);
+                    if (is_constant(f))
+                        m_diag->record_unfold(const_name(f));
+                }
+                /* iota-reduction and quotient reduction rules */
+                return whnf_core(*r, cheap_rec, cheap_proj);
+            } else {
+                return e;
+            }
+        } else {
+            r = whnf_core(mk_rev_app(f, args.size(), args.data()), cheap_rec, cheap_proj);
+        }
+        break;
+    }
+    case expr_kind::Let:
+        r = whnf_core(instantiate(let_body(e), let_value(e)), cheap_rec, cheap_proj);
+        break;
+    }
+
+    if (!cheap_rec && !cheap_proj) {
+        m_st->m_whnf_core.insert(mk_pair(e, r));
+    }
+    return r;
+}
+
+/** \brief Return some definition \c d iff \c e is a target for delta-reduction, and the given definition is the one
+    to be expanded. If \c is_delta succeeds, then \c unfold_definition will als
+
+[...]
+
+. */
+optional<constant_info> type_checker::is_delta(expr const & e) const {
+    expr const & f = get_app_fn(e);
+    if (is_constant(f)) {
+        if (optional<constant_info> info = env().find(const_name(f)))
+            if (info->has_value() && length(const_levels(f)) == info->get_num_lparams())
+                return info;
+    }
+    return none_constant_info();
+}
+
+optional<expr> type_checker::unfold_definition_core(expr const & e) {
+    if (is_constant(e)) {
+        if (auto d = is_delta(e)) {
+            levels const & us = const_levels(e);
+            unsigned len = length(us);
+            if (m_diag) {
+                m_diag->record_unfold(d->get_name());
+            }
+            if (len > 0) {
+                auto it = m_st->m_unfold.find(e);
+                if (it != m_st->m_unfold.end())
+                    return some_expr(it->second);
+                expr result = instantiate_value_lparams(*d, us);
+                m_st->m_unfold.insert(mk_pair(e, result));
+                return some_expr(result);
+            } else {
+                return some_expr(instantiate_value_lparams(*d, us));
+            }
+        }
+    }
+    return none_expr();
+}
+
+/* Unfold head(e) if it is a constant */
+optional<expr> type_checker::unfold_definition(expr const & e) {
+    if (is_app(e)) {
+        expr f0 = get_app_fn(e);
+        if (auto f  = unfold_definition_core(f0)) {
+            buffer<expr> args;
+            get_app_rev_args(e, args);
+            return some_expr(mk_rev_app(*f, args));
+        } else {
+            return none_expr();
+        }
+    } else {
+        return unfold_definition_core(e);
+    }
+}
+
+expr mk_bool_true();
+expr mk_bool_false();
+
+static inline bool is_nat_lit_ext(expr const & e) { 
+
+[...]
+
+er::whnf(expr const & e) {
+    // Do not cache easy cases
+    switch (e.kind()) {
+    case expr_kind::BVar:  case expr_kind::Sort: case expr_kind::MVar: case expr_kind::Pi:
+    case expr_kind::Lit:
+        return e;
+    case expr_kind::MData:
+        return whnf(mdata_expr(e));
+    case expr_kind::FVar:
+        if (is_let_fvar(m_lctx, e))
+            break;
+        else
+            return e;
+    case expr_kind::Lambda: case expr_kind::App:
+    case expr_kind::Const:  case expr_kind::Let: case expr_kind::Proj:
+        break;
+    }
+
+    // check cache
+    auto it = m_st->m_whnf.find(e);
+    if (it != m_st->m_whnf.end())
+        return it->second;
+
+    expr t = e;
+    while (true) {
+        expr t1 = whnf_core(t);
+        if (auto v = reduce_nat(t1)) {
+            m_st->m_whnf.insert(mk_pair(e, *v));
+            return *v;
+        } else if (auto next_t = unfold_definition(t1)) {
+            t = *next_t;
+        } else {
+            auto r = t1;
+            m_st->m_whnf.insert(mk_pair(e, r));
+            return r;
+        }
+    }
+}
+
+/** \brief Given lambda/Pi expressions \c t and \c s, return true iff \c t is def eq to 

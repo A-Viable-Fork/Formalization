@@ -80,12 +80,27 @@ jobs:
         run: |
           lake env lean tests/RecReduceDiff.lean | tee recreduce.log && grep -q "recursor-reduction disagreements 0" recreduce.log && grep -q "kernel errors 0;" recreduce.log
           grep -Eq "parameters [1-9][0-9]*, extra arguments off by one [1-9][0-9]*, first rule [1-9][0-9]*, major index without indices [1-9]" recreduce.log
+      - name: Differential test of the whnf mirror against Kernel.whnf (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/WhnfDiff.lean | tee whnf.log && grep -q "whnf disagreements 0" whnf.log && grep -q "kernel errors 0, mirror aborts 0;" whnf.log
+          grep -Eq "projection field without parameters [1-9][0-9]*, delta unfolding opaque [1-9][0-9]*, Quot.lift premise at 4 [1-9]" whnf.log
+      - name: Differential test of the is_def_eq mirror against Kernel.isDefEq (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/DefEqDiff.lean | tee defeq.log && grep -q "defeq disagreements 0" defeq.log && grep -q "kernel errors 0, mirror aborts 0;" defeq.log
+          grep -Eq "proof irrelevance without Prop [1-9][0-9]*, eta expanding the lambda [1-9]" defeq.log
       - name: Differential test of the de Bruijn mirrors against the kernel (must report 0 disagreements; wrong mirrors must be caught)
         run: |
           lake env lean tests/DeBruijnDiff.lean | tee debruijn.log && grep -q "debruijn disagreements 0;" debruijn.log
           grep -q "part A: [0-9]* comparisons .*; disagreements 0" debruijn.log && grep -q "kernel errors 0; whnf disagreements 0" debruijn.log && grep -q "kernel errors 0; cheap_beta disagreements 0" debruijn.log
           grep -Eq "instantiate strict [1-9][0-9]*, lift by one more [1-9][0-9]*, instantiate_rev off by one [1-9][0-9]*, lift strict [1-9][0-9]*, abstract from the front [1-9]" debruijn.log
           grep -Eq "instantiate in application order [1-9][0-9]*, mk_app on the reversed buffer [1-9]" debruijn.log
+      - name: Differential test of the infer_type_core mirror against the kernel (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/InferDiff.lean | tee infer.log && grep -q "infer disagreements 0;" infer.log
+          grep -q "check disagreements 0; infer-only differs from check 0" infer.log && grep -q "mutant disagreements 0" infer.log
+          grep -q "universe disagreements 0" infer.log && grep -q "proof-irrelevance disagreements 0" infer.log
+          grep -Eq "infer-only answers on kernel-rejected mutants [1-9]" infer.log && grep -Eq "a max fold caught [1-9]" infer.log
+          grep -Eq "\(([1-9][0-9]*) types keep a let\)" infer.log && grep -Eq "infer-only type P [1-9]" infer.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
