@@ -32,6 +32,12 @@ jobs:
           bwrap --ro-bind / / true
       - name: Build both libraries
         run: lake build Formalization Blueprint
+      - name: Teaching library builds and rests on the standard axioms only (Tutor's blueprint cites it as proved)
+        run: |
+          lake build Teaching
+          lake env lean tests/TeachingAxioms.lean | tee teaching-axioms.log
+          test "$(grep -c '' teaching-axioms.log)" -eq "$(grep -c '^#print axioms' tests/TeachingAxioms.lean)"
+          ! grep 'depends on axioms' teaching-axioms.log | grep -vE 'depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'
       - name: GMP and sticky reference counts in the toolchain binaries (con-leche is known to carry GMP 6.1.2 and a pre-fix runtime)
         run: python3 scripts/gmp-version.py --rc-test --known-old con-leche
       - name: Sorry inventory (closed library must have none)
