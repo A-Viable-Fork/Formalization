@@ -1,5 +1,64 @@
 /-
-(header written at the end)
+The recursor construction of `add_inductive_fn` (src/kernel/inductive.cpp at 470d5ce, sha256
+ad549d9a…c7d6): `init_elim_level`, `mk_rec_infos`, `get_rec_levels`, `get_rec_lparams`,
+`collect_Cs`, `collect_minor_premises`, `mk_rec_rules` and `declare_recursors` (lines 579-819),
+with `is_rec_argument`, `is_valid_ind_app`, `has_ind_occ` and `get_I_indices` (lines 381-433,
+618-629) and the parameter loop of `check_inductive_types` (lines 264-284) that creates
+`m_params`; and a declarative specification of the recursors it must produce. The proofs are in
+Formalization/Kernel/RecBuildProof.lean.
+
+What is mirrored, case for case:
+
+* `mk_local_decl` and `mk_local_decl_for`: a fresh free variable from the name generator, its type
+  with `consume_type_annotations` applied (`mkLocal`, `cta`; Lean/Expr.lean, exported to the
+  kernel). `instantiate(binding_body(t), x)` is TB-K-DEBRUIJN's `instantiate` (`open1`);
+  `mk_pi` and `mk_lambda` are TB-K-INFER's `mkBinding` (`local_ctx::mk_binding`).
+* The telescope walks: parameters (`paramWalk`), indices of each type with `whnf` at every step
+  (`typeWalk`), a constructor's fields without `whnf` (`ctorWalk`), the telescope of a recursive
+  field's type with `whnf` at every step (`ihWalk`, `recArgLoop`). Each walk is fuel-indexed;
+  running out is a failure, as a thrown exception is.
+* `is_rec_argument`, `is_valid_ind_app(t)` (the first type whose valid application `t` is: head
+  constant at the declaration's levels, `nparams + nindices` arguments, the parameters first, no
+  block type in the indices), `get_I_indices` (`isRecArg`, `findValid`, `getIIndices`).
+  `infer_type(u_i)` on a free variable is `infer_fvar`, the type in the local context
+  (`inferFVar`; TB-K-INFER).
+* `init_elim_level` (`elimLevel`, `elimName`): zero when `elim_only_at_universe_zero()` (a
+  field of `Cfg`, TB-K-INDELIM's `elimOnlyAtZero` on the declaration's `Shape`), else the first of
+  `u`, `u_1`, … not among the declaration's universe parameters; `get_rec_levels` and
+  `get_rec_lparams` put it first (`recLevels`, `recLParams`).
+* `mk_rec_infos`: per type the indices, the major premise and the motive (`mkInfo`); per
+  constructor the fields, the inductive hypotheses and the minor premise (`mkIHs`, `mkMinor`).
+* `mk_rec_rules` (`mkRecArg`, `mkRule`, `mkRules`) and `declare_recursors` (`declRecs`);
+  `build` runs the phases in the order of `add_inductive_fn::operator()`.
+
+Modelling choices.
+* Terms are Expr.lean's: no binder names and no binder information, so `infer_implicit` (which
+  only marks binders implicit) is the identity and is not mirrored. Names are lists of strings,
+  universe parameters `Nat`; `cand i` is the parameter named `u` (`i = 0`) or `u_i`.
+* The local context and the name generator are threaded as `St`; free variables are numbered by
+  the generator. Locals that `is_rec_argument` creates are created here too.
+* `whnf` is an oracle of the local context (`Cfg.whnf`); `elim_only_at_universe_zero()` and
+  `m_K_target` are inputs (`Cfg.elimZero`, `Cfg.kTarget`), decided by TB-K-INDELIM's mirrors.
+* Nested declarations reach `add_inductive_fn` as their auxiliary declaration; the recursors of the
+  auxiliary types are then restored and renamed (`restore_nested`, TB-K-NESTED). That restoration
+  is not mirrored here.
+* `Cfg.variant` selects three wrong constructions used only for non-degeneracy: no inductive
+  hypotheses, a motive universe that ignores the gate, each type's minor premises reversed.
+
+The specification (`DeclD`, `spec`). A declaration in telescope form: parameter types, and per
+type an index telescope, a sort and constructors, each with a field telescope and the index
+arguments of its result; `DeclD.encode` writes it as an `inductive_decl`. The recursor of type `d`
+is the textbook dependent eliminator, written in de Bruijn form, each piece in its own context and
+shifted into place: `Π params (motive_j : Π indices_j, I_j params indices_j → Sort elim)_j
+(minor_c : Π fields, Π ihs, motive_j res (c params fields))_c (is : indices_d) (t : I_d params is),
+motive_d is t`, one hypothesis `Π ys, motive_k is' (u ys)` per recursive field `u : Π ys,
+I_k params is'` (`recShape`, `recFields`), the minor premises of all types in type then
+constructor order. The rule of constructor `c` is `fun params motives minors fields =>
+minor_c fields (fun ys => I_k.rec params motives minors is' (u ys))…`. Binder types are the given
+ones with `consume_type_annotations` applied, since the kernel declares every local through it.
+
+No theorem in either file reaches `omega`, `Nat.gcd`, `Lean.Syntax` or `LawfulGetElem`
+(tests/KernelExposure.lean).
 -/
 import Formalization.Kernel.Infer
 import Formalization.Kernel.InductiveElim

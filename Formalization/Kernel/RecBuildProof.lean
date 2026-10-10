@@ -1,3 +1,63 @@
+/-
+The recursor construction of inductive.cpp produces the textbook eliminator: proofs about the
+mirror and the specification of Formalization/Kernel/RecBuild.lean.
+
+What is proved.
+* Main theorem (`build_encode`): for a well-formed declaration in telescope form (`WF`: at least
+  one type, distinct type names that are not annotation names, every piece well scoped and free of
+  free variables, constructor results with as many indices as their type and no block type in
+  them, enough fuel), with `whnf` returning its argument, and from any local context and name
+  generator, `build C D.encode s = some (spec C D)`: the names, universe parameters, types, `all`,
+  counts, rules (constructor, number of fields, right-hand side), K and unsafe flags of every
+  recursor are the specification's. This covers mutual blocks, indexed families, reflexive fields
+  (`(y : A) → I …`, the hypothesis `Π ys, motive_k is (u ys)`), dependent fields and indices, and
+  annotated binder types.
+* The steps, each against de Bruijn data: `close` (`local_ctx::mk_binding` over declarations opened
+  over `ctx ++ xs` gives the telescope opened over `ctx`), `abstract_op`, `op_sh` (a term shifted
+  past a block, opened over a context containing the block, is the term opened without it),
+  `cta_op`; `validAt_op`, `findValid_op`, `getIIndices_op` (`is_valid_ind_app` and
+  `get_I_indices` on an opened term decide the de Bruijn condition `validD`); `isRecArg_spec`
+  (`is_rec_argument` answers `recShape`); the walks (`paramWalk_spec`, `typeWalk_params`,
+  `typeWalk_indices`, `ctorWalk_params`, `ctorWalk_fields`, `ihWalk_spec`, `recArgLoop_spec`);
+  `mkInfo_spec` (the motive), `ihHead_spec` and `ihTy_close` (an inductive hypothesis),
+  `mkIHs_spec`, `mkMinor_spec`, `mkMinors_spec`, `mkMinorsAll_spec` (the minor premises),
+  `ihVal_close`, `mkRecArgs_spec`, `mkRule_spec`, `mkRules_spec` (the rules), `close_header`,
+  `recTy_close`, `declRecs_spec` (the recursors).
+* Fit with recursor reduction (TB-K-RECREDUCE): the recursor type has `nparams + nmotives +
+  nminors + nindices + 1` binders, the last the major premise `I_d params indices`
+  (`recTy_binders`); every rule is a lambda over exactly the header and the constructor's fields
+  and records that number of fields, constructor by constructor (`ruleRhs_binders`,
+  `rules_shape`), which is the argument accounting `inductive_reduce_rec` applies it with.
+* Gates (TB-K-INDELIM): the motive universe is zero exactly when the gate refuses large
+  elimination, and otherwise a fresh parameter that leads the recursor's universe parameters
+  (`specElim_gate`); every recursor's K flag is `init_K_target` (`spec_k`).
+* Non-degeneracy, on `inductive N | zero | succ (n : N)` with the identity `whnf`: the declaration
+  is well formed (`natD_wf`), the specification gives the hand-written `N.rec` type and `succ` rule
+  (`natD_spec`), the mirror computes it (`natD_build`), and the three wrong constructions are
+  refuted (`noIH_refuted`, `motiveIgnoresGate_refuted`, `reverseMinors_refuted`).
+
+Scope. The `whnf` hypothesis covers declarations whose type, field and recursive-field telescopes
+are already in weak head normal form at every step, which is how the elaborator sends them; the
+kernel's own `whnf` on other declarations is exercised by tests/RecBuildDiff.lean. Nested
+declarations are not covered: their recursors are restored from the auxiliary declaration's
+(TB-K-NESTED). That the eliminator is sound (its rules preserve types, its motive universe is
+consistent) is metatheory and the job of `check_recursors`, which the kernel runs after
+`declare_recursors`; this file proves the construction builds the documented terms.
+
+Crux record (CONTRACT.md). Hard step: the locally nameless bookkeeping. The C++ opens telescopes
+with fresh free variables and closes them with `mk_pi` and `mk_lambda` in contexts of different
+depths (a motive over the parameters, an inductive hypothesis over the parameters, the motives and
+the fields, the recursor over everything), so each closed piece must come out as the de Bruijn
+term shifted to its place. Disposition: proved, through two lemmas: `close`, from TB-K-DEBRUIJN's
+`abstract_instantiateRev` and the substitution calculus, and `op_sh`, a pointwise computation on
+`scons`. Second: freshness, that the names abstracted are distinct and absent from the context.
+Disposition: proved from the name generator only advancing (`Ext`, `Fr`), with the exact
+allocation of the first loop (`InfosOK`) for the recursor type, where indices and the major
+premise are abstracted inside a context holding later motives. Third: that `is_rec_argument` on an
+opened field agrees with the syntactic definition of a recursive field. Disposition: proved
+(`findValid_op`), from the injectivity of opening on bound variables of a context without
+repeated names.
+-/
 import Formalization.Kernel.RecBuild
 
 namespace Formalization.Kernel.RecBuild
@@ -490,7 +550,7 @@ theorem ext_mkLocal (s : St) (t : Expr) : Ext s (mkLocal s t).2 := by
   refine ⟨Nat.le_succ _, fun x hx => ?_⟩
   show find (⟨s.next, cta t, none⟩ :: s.lctx) x = _
   simp only [find]
-  rw [if_neg (by simp only [beq_iff_eq]; exact Nat.ne_of_gt hx)]
+  rw [ite_eq_right (by simp only [beq_iff_eq]; exact Nat.ne_of_gt hx)]
 
 theorem has_mkLocal (s : St) (t : Expr) : Has (mkLocal s t).2 s.next (cta t) := by
   refine ⟨Nat.lt_succ_self _, ?_⟩
