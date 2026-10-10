@@ -2460,4 +2460,79 @@ theorem mkRules_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant 
     simp only [List.map_cons, mkRules]
     rw [h1]; simp only; rw [h1']; rfl
 
+/-! ## `declare_recursors` -/
+
+/-- The recursor's type, closed from the variables `mk_rec_infos` made. -/
+theorem recTy_close {C : Cfg} {D : DeclD} (hD : WF C D) {elim : Level} {s : St} {P Cs ms : List Nat}
+    (hH : HeaderOK D elim s P Cs ms) {T : TypeD} (hT : T ∈ D.types) {d : Nat} (hd : d < D.types.length)
+    (is : List Nat) (t : Nat) (htel : Tel s P is (T.idx.map cta)) (hlen : is.length = T.idx.length)
+    (ht : Has s t (op (P ++ is) (majorD D T))) (hnd : (is ++ [t]).Nodup) (hdis : ∀ x ∈ is ++ [t], x ∉ P ++ Cs ++ ms) :
+    mkPi s P (mkPi s Cs (mkPi s ms (mkPi s is (mkPi s [t]
+      (.app (mkAppN (.fvar (nth 0 Cs d)) (fvars is)) (.fvar t)))))) = D.recTy elim d T := by
+  have hd' : d < Cs.length := by rw [hH.clen]; exact hd
+  have hndis := (List.nodup_append.1 hnd)
+  obtain ⟨bodyT, hbT⟩ : ∃ b, b = Expr.app (mkAppN (.bvar (D.ctors.length + T.idx.length + 1 + (D.types.length - 1 - d)))
+      (bvars 1 T.idx.length)) (.bvar 0) := ⟨_, rfl⟩
+  obtain ⟨majR, hmR⟩ : ∃ b, b = mkAppN (.const T.name D.lvls)
+      (bvars (D.types.length + D.ctors.length + T.idx.length) D.np ++ bvars 0 T.idx.length) := ⟨_, rfl⟩
+  have hcapp : Expr.app (mkAppN (.fvar (nth 0 Cs d)) (fvars is)) (.fvar t) = op (P ++ Cs ++ ms ++ is ++ [t]) bodyT := by
+    rw [hbT, op_app, op_mkAppN]
+    congr 1
+    · congr 1
+      · rw [show P ++ Cs ++ ms ++ is ++ [t] = P ++ Cs ++ (ms ++ is ++ [t]) by simp,
+          op_ref P Cs (ms ++ is ++ [t]) hd' (by simp [hH.mlen, hH.clen, hlen, Nat.add_assoc])]
+      · rw [op_bvars [t] (P ++ Cs ++ ms) is (k := 1) hlen.symm rfl]
+    · have := op_ref (P ++ Cs ++ ms ++ is) [t] [] (i := 0) (k := 0) (Nat.zero_lt_succ _) rfl
+      rw [List.append_nil] at this; rw [this]; rfl
+  have hmaj : op (P ++ Cs ++ ms ++ is) majR = op (P ++ is) (majorD D T) := by
+    rw [hmR, majorD, op_mkAppN, op_mkAppN, op_const, op_const, List.map_append, List.map_append,
+      show P ++ Cs ++ ms ++ is = [] ++ P ++ (Cs ++ ms ++ is) by simp,
+      op_bvars (Cs ++ ms ++ is) [] P hH.plen.symm (by simp [hH.mlen, hH.clen, hlen, Nat.add_assoc]),
+      show [] ++ P ++ (Cs ++ ms ++ is) = (P ++ Cs ++ ms) ++ is ++ [] by simp,
+      op_bvars [] (P ++ Cs ++ ms) is (k := 0) hlen.symm rfl,
+      show P ++ is = [] ++ P ++ is by simp, op_bvars is [] P hH.plen.symm hlen.symm,
+      show [] ++ P ++ is = P ++ is ++ [] by simp, op_bvars [] P is (k := 0) hlen.symm rfl]
+  have hlenH : (P ++ Cs ++ ms).length = D.np + D.types.length + D.ctors.length := by
+    simp [hH.plen, hH.clen, hH.mlen, Nat.add_assoc]
+  have hgmaj : Good (D.np + D.types.length + D.ctors.length + T.idx.length) majR := by
+    rw [hmR]
+    refine good_mkAppN (good_const _ _ _) (fun e he => ?_)
+    rcases List.mem_append.1 he with he | he
+    · exact good_bvars (by simp +arith) e he
+    · exact good_bvars (by simp +arith) e he
+  have hgb : Good (D.np + D.types.length + D.ctors.length + T.idx.length + 1) bodyT := by
+    rw [hbT]
+    refine good_app (good_mkAppN (good_bvar ?_) (fun e he => good_bvars (by simp +arith) e he)) (good_bvar (by simp +arith))
+    exact lt_of_lt_add (sub_one_sub_lt' hd) (by simp +arith)
+  have c5 := close false s (P ++ Cs ++ ms ++ is) [t] [majR] bodyT ⟨by rw [hmaj]; exact ht, trivial⟩
+    (List.nodup_cons.2 ⟨List.not_mem_nil, List.nodup_nil⟩)
+    (fun x hx hxL => by
+      rw [List.mem_singleton.1 hx] at hxL
+      rcases List.mem_append.1 hxL with h | h
+      · exact hdis t (List.mem_append_right _ (.head _)) h
+      · exact hndis.2.2 t h t (.head _) rfl)
+    ⟨by rw [List.length_append, hlenH, hlen]; exact hgmaj, trivial⟩
+    (by rw [List.length_append, hlenH, hlen]; exact hgb)
+  have hgidx : GoodTel (D.np + D.types.length + D.ctors.length)
+      (mapFrom (fun q e => sh q (D.types.length + D.ctors.length) e) 0 (T.idx.map cta)) := by
+    refine goodTel_mapFrom _ (goodTel_cta (hD.idx T hT)) (fun q e he => ?_)
+    rw [Nat.zero_add]
+    exact (good_sh he q _).mono (by simp +arith)
+  have c4 := close false s (P ++ Cs ++ ms) is _ (binds false [majR] bodyT)
+    (tel_map0 s P (P ++ Cs ++ ms) (fun q e => sh q (D.types.length + D.ctors.length) e)
+      (fun L U => by
+        rw [show P ++ Cs ++ ms ++ L = P ++ (Cs ++ ms) ++ L by simp]
+        exact op_sh P (Cs ++ ms) L U rfl (by simp [hH.clen, hH.mlen])) is _ htel)
+    hndis.1 (fun x hx => hdis x (List.mem_append_left _ hx))
+    (by rw [hlenH]; exact hgidx)
+    (by
+      rw [hlenH, hlen]
+      exact good_binds false (ts := [majR]) ⟨hgmaj, trivial⟩ (by simpa using hgb))
+  have hhd := close_header false hD hH
+    (binds false (mapFrom (fun q e => sh q (D.types.length + D.ctors.length) e) 0 (T.idx.map cta))
+      (binds false [majR] bodyT))
+    (good_binds false hgidx (by rw [len_mapFrom, List.length_map]; exact good_binds false (ts := [majR]) ⟨hgmaj, trivial⟩ (by simpa using hgb)))
+  simp only [mkPi]
+  rw [hcapp, c5, c4, hhd, DeclD.recTy, ← binds_false, binds_append, binds_append, hbT, hmR]
+
 end Formalization.Kernel.RecBuild
