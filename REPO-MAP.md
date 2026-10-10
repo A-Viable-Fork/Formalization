@@ -15,7 +15,6 @@
 | `.infra/templates` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/tools` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `Blueprint` | The blueprint library: stated-but-owed results, each sorry a floor carried as a liability (CONTRACT.md, Floors). |
-| `Blueprint/Kernel` | Blueprint results about the kernel. |
 | `Formalization` | The closed library: no sorry, standard axioms only, the default target. |
 | `Formalization/Kernel` | Lean mirrors of the C++ kernel at 470d5ce and their proofs, one module per trusted-base node. |
 | `challenges` | The gold standard on our own theorems: a separate Lean package of hand-written challenges for lake comparator. |
@@ -39,6 +38,7 @@
 | `reports/layer2` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/leveldata` | Working files of the cached level data report. |
 | `reports/natlit` | GMP census and probes for the Nat literal report. |
+| `reports/nested` | Working files of the nested round trip report (reports/2026-10-05-nested.md). |
 | `reports/normalize` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/explore` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/recreduce` | Working files of the recursor reduction report. |
@@ -151,6 +151,7 @@
 | `reports/layer2/scan.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/tc.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/natlit/gmpcensus.py` | GMP census and probes for the Nat literal report. |
+| `reports/nested/land.py` | Re-lands a fork's excerpts. |
 | `scripts/arena-summary.py` | derives a deterministic plain-text summary of a Lean Kernel Arena results.json and lands it as a source. |
 | `scripts/check.mjs` | checks the trusted-base map and renders TRUSTED-BASE.md. |
 | `scripts/ci-local.mjs` | runs every step of .github/workflows/check.yml on this machine, so a commit is checked without spending Actions minutes. |
@@ -194,8 +195,7 @@
 | `.infra/templates/generation.md` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `AGENTS.md` | Points agents other than Claude Code to CLAUDE.md (kit template). |
 | `Blueprint.lean` | Root module of the blueprint library. |
-| `Blueprint/Basic.lean` | Empty placeholder from the start of the blueprint library. |
-| `Blueprint/Kernel/InductiveNested.lean` | A blueprint module about the kernel; its sorries are owed floors. |
+| `Blueprint/Basic.lean` | Empty placeholder: every blueprint floor stated so far has been paid. |
 | `CLAUDE.md` | Instructions for agents: imports the shared conventions, then this repository's checks, layout and rules. |
 | `CONTRACT.md` | What each status means, floors, the crux record, statement fidelity, subsumption and sublation. |
 | `DISCLOSURE.md` | Tools and computational resources used. |
@@ -209,6 +209,7 @@
 | `Formalization/Kernel/ExprData.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/FVarCache.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/InductiveElim.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
+| `Formalization/Kernel/InductiveNested.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/InductivePositivity.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/InductiveUniform.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/Infer.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
@@ -237,6 +238,7 @@
 | `challenges/Challenges/Kernel/ExprData.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/FVarCache.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/InductiveElim.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
+| `challenges/Challenges/Kernel/InductiveNested.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/InductivePositivity.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/InductiveUniform.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/Infer.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
@@ -296,6 +298,7 @@
 | `reports/2026-10-04-whnf.md` | A dated report. |
 | `reports/2026-10-05-env.md` | A dated report. |
 | `reports/2026-10-05-inductive-positivity.md` | A dated report. |
+| `reports/2026-10-05-nested.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -331,6 +334,7 @@
 | `reports/natlit/gmp-census.tsv` | GMP census and probes for the Nat literal report. |
 | `reports/natlit/gmpops.lean` | GMP census and probes for the Nat literal report. |
 | `reports/natlit/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
+| `reports/nested/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/normalize/Elab.lean` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/elab.log` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/explore/Explore.lean` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
@@ -388,6 +392,7 @@
 | `tests/ExprDataDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/FVarCacheDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/InductiveGateDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
+| `tests/InductiveNestedDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/InductivePositivityDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/InferDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/InferProjPanicProbe.lean` | A differential test, probe or exposure test (README.md, scripts table). |
@@ -473,6 +478,7 @@
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
+| `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
@@ -638,7 +644,6 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `OUTBOUND.md` | names | `tests/NatLitDiff.lean` |
 | `OUTBOUND.md` | names | `tests/negative/comparator-attacks.sh` |
 | `README.md` | names | `.github/workflows/check.yml` |
-| `README.md` | names | `Blueprint/Kernel/InductiveNested.lean` |
 | `README.md` | names | `CONTRACT.md` |
 | `README.md` | names | `DISCLOSURE.md` |
 | `README.md` | names | `Formalization/Kernel/IsProp.lean` |
@@ -736,7 +741,6 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `tests/negative/comparator-attacks.sh` | names | `TRUSTED-BASE.md` |
 | `tests/negative/run.sh` | names | `CONTRACT.md` |
 | `tests/negative/run.sh` | names | `TRUSTED-BASE.md` |
-| `TRUSTED-BASE.md` | names | `Blueprint/Kernel/InductiveNested.lean` |
 | `TRUSTED-BASE.md` | names | `CONTRACT.md` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/DeBruijn.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/DefEq.lean` |
@@ -924,7 +928,6 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4lean-8223d22-LevelStd/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/vulncheck-cve-2026-72711/excerpt.txt` |
 | `trusted-base/bugs.js` | names | `scripts/check.mjs` |
-| `trusted-base/nodes.js` | names | `Blueprint/Kernel/InductiveNested.lean` |
 | `trusted-base/nodes.js` | names | `CONTRACT.md` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/DeBruijn.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/DefEq.lean` |

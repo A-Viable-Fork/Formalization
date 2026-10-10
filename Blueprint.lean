@@ -3,4 +3,3 @@ Blueprint library: statements whose proofs are owed. Each `sorry` is a liability
 (CONTRACT.md). scripts/sorries.lean lists every declaration here that depends on sorryAx.
 -/
 import Blueprint.Basic
-import Blueprint.Kernel.InductiveNested

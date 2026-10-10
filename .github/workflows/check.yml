@@ -106,6 +106,13 @@ jobs:
           lake env lean tests/InductivePositivityDiff.lean | tee indpos.log && grep -q "positivity disagreements 0;" indpos.log
           grep -q "outside the mirrored checks 0" indpos.log && grep -q "whnf-mirror run disagreements 0" indpos.log
           grep -Eq "ignoring Pi domains [1-9][0-9]*, without whnf [1-9]" indpos.log
+      - name: Differential test of the nested-inductive round trip against addDecl (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/InductiveNestedDiff.lean | tee nested-rt.log && grep -q "kernel round-trip failures 0, nested round-trip disagreements 0" nested-rt.log
+          grep -q "hypothesis failures 0, elimination did not rewrite as expected 0" nested-rt.log
+          grep -Eq "parameters reversed [1-9][0-9]*, replace_params skipped [1-9]" nested-rt.log
+          grep -q "probe loose bound variable in a nested constructor type: rejected" nested-rt.log
+          grep -q "accepted, constructor type unchanged true" nested-rt.log
       - name: Differential test of the declaration-path mirror against add_decl (must report 0 disagreements; wrong mirrors must be caught)
         run: |
           lake env lean tests/EnvDiff.lean | tee env.log && grep -q "env disagreements 0" env.log

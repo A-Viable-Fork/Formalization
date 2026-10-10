@@ -28,8 +28,8 @@ or a projection, whose name is `_nested` or under it):
 * `guardDecl_iff`: `add_inductive` passes the guard iff no type and no constructor type of the
   declaration mentions a reserved name;
 * `guardDecl_restore_hyp`: an accepted constructor type meets the hypothesis that
-  Blueprint/Kernel/InductiveNested.lean's round trip (`restore_eliminateCtor`, IND-NESTED-1) takes
-  from this check.
+  Formalization/Kernel/InductiveNested.lean's round trip (`restore_eliminateCtor`, formerly floor
+  IND-NESTED-1) takes from this check.
 
 Non-degeneracy. `preFix_accepts` shows the v4.32.0 behaviour (no guard) accepting the #14616 shape,
 a constructor field of type `_nested.List_1 α`, which mentions a reserved name. `constOnly_misses`
@@ -212,7 +212,7 @@ theorem guardDecl_iff (ts : List IndType) :
   unfold guardDecl
   simp only [List.all_eq_true, Bool.and_eq_true, checkNoNestedAux_iff]
 
-/-- The hypothesis `hres` of `restore_eliminateCtor` (Blueprint/Kernel/InductiveNested.lean) holds
+/-- The hypothesis `hres` of `restore_eliminateCtor` (Formalization/Kernel/InductiveNested.lean) holds
 for every constructor type of an accepted declaration. -/
 theorem guardDecl_restore_hyp {ts : List IndType} (hg : guardDecl ts = true) {t : IndType}
     (ht : t ∈ ts) {c : Name × Expr} (hc : c ∈ t.ctors) :
@@ -233,7 +233,7 @@ def guardDeclPre (_ : List IndType) : Bool := true
 def checkConstOnly (e : Expr) : Bool := !anyConst reserved e
 
 /-- The #14616 shape: `Tree (α : Type) | node : _nested.List_1 α → Tree α`, the constructor field
-naming the auxiliary type of `List (Tree α)` (as in Blueprint/Kernel/InductiveNested.lean). -/
+naming the auxiliary type of `List (Tree α)` (as in Formalization/Kernel/InductiveNested.lean). -/
 def exTree : List IndType :=
   [{ name := ["Tree"], type := .pi (.sort (.succ .zero)) (.sort (.succ .zero)),
      ctors := [(["Tree", "node"],
