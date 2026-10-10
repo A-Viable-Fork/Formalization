@@ -14,7 +14,19 @@
         "tests/**/*.sh"
       ]
     },
-    "repomap": {}
+    "repomap": {},
+    "freshness": {
+      "outputs": [
+        {
+          "path": "TRUSTED-BASE.md",
+          "command": "node scripts/check.mjs"
+        },
+        {
+          "path": "trusted-base/coverage.json",
+          "command": "python3 scripts/coverage.py"
+        }
+      ]
+    }
   },
   "local": [
     {
