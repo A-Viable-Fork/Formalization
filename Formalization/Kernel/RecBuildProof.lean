@@ -786,23 +786,16 @@ structure Rel (K : Fixed) (D : DeclD) : Prop where
   inds : K.inds = D.inds
 
 theorem isIndName_eq {K : Fixed} {D : DeclD} (hK : Rel K D) (n : Name) :
-    isIndName K n = D.names.contains n := by
-  rw [isIndName, hK.inds, DeclD.inds, DeclD.names]
-  induction D.types with
-  | nil => rfl
-  | cons T Ts ih =>
-      rw [List.map_cons, List.map_cons, List.any_cons, List.contains_cons, ih]
-      by_cases hn : T.name = n
-      · subst hn; simp
-      · have hn' : n ≠ T.name := fun h => hn h.symm
-        rw [beq_eq_false_iff_ne.2 hn, beq_eq_false_iff_ne.2 hn']
+    isIndName K n = D.names.any (· == n) := by
+  rw [isIndName, hK.inds, DeclD.inds, DeclD.names, List.any_map, List.any_map]
+  rfl
 
 theorem validAt_op {K : Fixed} {D : DeclD} (hK : Rel K D) (rest : List Nat)
     (hnd : (K.params ++ rest).Nodup) (t : Expr) (ht : hasFVar t = false) (I : Name) (ni : Nat) :
     validAt K (op (K.params ++ rest) t) I ni =
       (eqE (getAppFn t) (.const I D.lvls) && (getAppArgs t).length == D.np + ni &&
         eqList ((getAppArgs t).take D.np) (bvars rest.length D.np) &&
-        ((getAppArgs t).drop D.np).all (fun a => !anyConst (fun n => D.names.contains n) a)) := by
+        ((getAppArgs t).drop D.np).all (fun a => !anyConst (fun n => D.names.any (· == n)) a)) := by
   unfold validAt
   rw [getAppFn_op, eqE_op_const, getAppArgs_op, List.length_map, map_take', map_drop', hK.lvls, hK.np]
   have h3 : eqList (((getAppArgs t).take D.np).map (op (K.params ++ rest))) (fvars K.params) =
@@ -1285,7 +1278,7 @@ structure WF (C : Cfg) (D : DeclD) : Prop where
   fields : ∀ T ∈ D.types, ∀ c ∈ T.ctors, GoodTel D.np c.fields
   resLen : ∀ T ∈ D.types, ∀ c ∈ T.ctors, c.res.length = T.idx.length
   res : ∀ T ∈ D.types, ∀ c ∈ T.ctors, ∀ e ∈ c.res,
-    Good (D.np + c.fields.length) e ∧ anyConst (fun n => D.names.contains n) e = false
+    Good (D.np + c.fields.length) e ∧ anyConst (fun n => D.names.any (· == n)) e = false
   fuelT : ∀ T ∈ D.types, D.np + T.idx.length ≤ C.fuel
   fuelC : ∀ T ∈ D.types, ∀ c ∈ T.ctors, D.np + c.fields.length ≤ C.fuel
   fuelF : ∀ T ∈ D.types, ∀ c ∈ T.ctors, ∀ B ∈ c.fields, (stripPis B).1.length ≤ C.fuel
@@ -1314,7 +1307,7 @@ theorem eqE_const_const (n m : Name) (ls : List Level) (h : n ≠ m) :
 
 /-- A constructor's result is a valid application of its own type, found at its position. -/
 theorem validD_ctor (D : DeclD) (I : Name) (k : Nat) (res : List Expr)
-    (hres : ∀ e ∈ res, anyConst (fun n => D.names.contains n) e = false) :
+    (hres : ∀ e ∈ res, anyConst (fun n => D.names.any (· == n)) e = false) :
     ∀ (pre : List (Name × Nat)) (post : List (Name × Nat)) (i : Nat), (∀ p ∈ pre, p.1 ≠ I) →
       D.validD k (mkAppN (.const I D.lvls) (bvars k D.np ++ res)) (pre ++ (I, res.length) :: post) i =
         some (i + pre.length, res)
@@ -1323,7 +1316,7 @@ theorem validD_ctor (D : DeclD) (I : Name) (k : Nat) (res : List Expr)
         Formalization.Kernel.Whnf.eqE_self, List.length_append, bvars_length, beq_self_eq_true,
         Bool.true_and, take_append_len _ _ (bvars_length k D.np).symm, eqList_self,
         drop_append_len _ _ (bvars_length k D.np).symm, List.length_nil, Nat.add_zero]
-      have : (res.all fun a => !anyConst (fun n => D.names.contains n) a) = true := by
+      have : (res.all fun a => !anyConst (fun n => D.names.any (· == n)) a) = true := by
         rw [List.all_eq_true]; intro e he; rw [hres e he]; rfl
       rw [this]; rfl
   | (I', ni') :: pre, post, i, hpre => by
@@ -2659,10 +2652,10 @@ theorem InfosOK.Cs {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat}
   | lo, T :: _, i :: _, h => by
       have hhi := InfosOK.lo_le h.2.2.2.2.2.2.2
       show Fr lo hi (i.C :: _)
-      refine fr_cons' (show lo ≤ i.C by rw [h.1]; simp +arith)
-        (show i.C < hi by rw [h.1]; exact Nat.lt_of_lt_of_le (by simp +arith) hhi) ?_
+      refine fr_cons' (show lo ≤ i.C by rw [h.1]; exact Nat.le_trans (Nat.le_add_right _ _) (Nat.le_succ _))
+        (show i.C < hi by rw [h.1]; exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hhi) ?_
       rw [h.1]
-      exact (InfosOK.Cs h.2.2.2.2.2.2.2).mono (by simp +arith) (Nat.le_refl _)
+      exact (InfosOK.Cs h.2.2.2.2.2.2.2).mono (Nat.le_refl _) (Nat.le_refl _)
 
 theorem InfosOK.motives {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
     ∀ {lo : Nat} {Ts : List TypeD} {is : List Info} (pre : List Nat), InfosOK D elim P s hi lo Ts is →

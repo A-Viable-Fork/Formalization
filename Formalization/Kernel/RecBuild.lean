@@ -498,7 +498,7 @@ def validD (D : DeclD) (k : Nat) (t : Expr) : List (Name × Nat) → Nat → Opt
   | (I, ni) :: rest, i =>
     if eqE (getAppFn t) (.const I D.lvls) && (getAppArgs t).length == D.np + ni &&
         eqList ((getAppArgs t).take D.np) (bvars k D.np) &&
-        ((getAppArgs t).drop D.np).all (fun a => !anyConst (fun n => D.names.contains n) a)
+        ((getAppArgs t).drop D.np).all (fun a => !anyConst (fun n => D.names.any (· == n)) a)
     then some (i, (getAppArgs t).drop D.np) else validD D k t rest (i + 1)
 
 /-- A recursive field at position `f`: its type is `Π ys, I_k params is`. -/
