@@ -2632,4 +2632,136 @@ theorem declRecs_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant
     rw [← hnth, hty, hilen, hH.clen, hH.mlen, List.length_append, List.length_singleton]
     rfl
 
+/-! ## The construction is the specification -/
+
+theorem InfosOK.len {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is → is.length = Ts.length
+  | _, [], [], _ => rfl
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | _, _ :: _, _ :: _, h => congrArg (· + 1) (InfosOK.len h.2.2.2.2.2.2.2)
+
+theorem InfosOK.inds {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is →
+      ((Ts.map (encT D)).zip is).map (fun p => (p.1.name, p.2.indices.length)) = Ts.map (fun T => (T.name, T.idx.length))
+  | _, [], [], _ => rfl
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | _, T :: _, _ :: _, h => by
+      simp only [List.map_cons, List.zip_cons_cons]
+      rw [h.2.2.2.1, InfosOK.inds h.2.2.2.2.2.2.2]; rfl
+
+theorem InfosOK.Cs {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is → Fr lo hi (is.map (·.C))
+  | _, [], [], _ => fr_nil _ _
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | lo, T :: _, i :: _, h => by
+      have hhi := InfosOK.lo_le h.2.2.2.2.2.2.2
+      show Fr lo hi (i.C :: _)
+      refine fr_cons' (show lo ≤ i.C by rw [h.1]; simp +arith)
+        (show i.C < hi by rw [h.1]; exact Nat.lt_of_lt_of_le (by simp +arith) hhi) ?_
+      rw [h.1]
+      exact (InfosOK.Cs h.2.2.2.2.2.2.2).mono (by simp +arith) (Nat.le_refl _)
+
+theorem InfosOK.motives {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info} (pre : List Nat), InfosOK D elim P s hi lo Ts is →
+      Tel s (P ++ pre) (is.map (·.C)) (D.motives elim pre.length Ts)
+  | _, [], [], _, _ => trivial
+  | _, [], _ :: _, _, h => h.elim
+  | _, _ :: _, [], _, h => h.elim
+  | _, _ :: _, i :: _, pre, h => by
+      refine ⟨?_, ?_⟩
+      · rw [op_sh0 P pre _ rfl]; exact h.2.2.2.2.2.2.1
+      · have := InfosOK.motives (pre ++ [i.C]) h.2.2.2.2.2.2.2
+        rw [List.length_append, List.length_singleton, ← List.append_assoc] at this; exact this
+
+theorem specElim_eq {C : Cfg} (hv : C.variant = .faithful) (lps : List Nat) : elimLevel C lps = specElim C lps := by
+  unfold elimLevel specElim; rw [hv]
+
+/-- **Main theorem.** On a well-formed declaration in telescope form, with `whnf` returning its
+argument (the declaration's telescopes are already in weak head normal form), the kernel's
+recursor construction produces exactly the specification's recursors: names, universe
+parameters, types, counts, rules, K and unsafe flags. -/
+theorem build_encode (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) (D : DeclD) (hD : WF C D)
+    (s : St) : build C D.encode s = some (spec C D) := by
+  obtain ⟨T0, Ts0, hT0⟩ : ∃ T0 Ts0, D.types = T0 :: Ts0 := by
+    cases h : D.types with
+    | nil => exact absurd h hD.ne
+    | cons T0 Ts0 => exact ⟨T0, Ts0, rfl⟩
+  have hT0m : T0 ∈ D.types := by rw [hT0]; exact .head _
+  -- parameters
+  obtain ⟨P, s1, h1, h2, h3, h4, h5⟩ := paramWalk_spec C hW D.np T0.idx (.sort T0.level) D.params C.fuel 0 s []
+    (Nat.zero_add _) (Nat.le_trans (Nat.le_add_right _ _) (hD.fuelT T0 hT0m))
+  rw [List.nil_append, op_nil] at h1
+  have hP : P.length = D.np := h5
+  -- motives
+  obtain ⟨K0, hK0⟩ : ∃ K0 : Fixed, K0 = ⟨D.lvls, D.np, P, []⟩ := ⟨_, rfl⟩
+  obtain ⟨infos, s2, h1', h2', h3'⟩ := mkInfos_spec C hW D hD K0 (by rw [hK0]; exact hP) (by rw [hK0]) (by rw [hK0])
+    (specElim C D.lparams) D.types (fun T h => h) s1 (fun y hy => (h4.2 y (by rw [hK0] at hy; exact hy)).2)
+  rw [hK0] at h3'
+  have hlenI := InfosOK.len h3'
+  obtain ⟨K, hKd⟩ : ∃ K : Fixed,
+      K = ⟨D.lvls, D.np, P, ((D.types.map (encT D)).zip infos).map (fun p => (p.1.name, p.2.indices.length))⟩ :=
+    ⟨_, rfl⟩
+  have hK : Rel K D := by
+    rw [hKd]; exact ⟨rfl, rfl, hP, by show ((D.types.map (encT D)).zip infos).map _ = D.inds; rw [InfosOK.inds h3']; rfl⟩
+  have hKp : K.params = P := by rw [hKd]
+  have hCfr := InfosOK.Cs h3'
+  have hPnd : P.Nodup := h4.nodup
+  -- minor premises
+  obtain ⟨mss, s3, h1'', h2'', h3'', h4'', h5''⟩ := mkMinorsAll_spec C hW hv hD hK (infos.map (·.C))
+    (by rw [List.length_map, hlenI]) (by rw [hKp]; exact hPnd) [] D.types (by simp) s2 []
+    (by
+      rw [hKp]
+      intro y hy
+      rcases List.mem_append.1 hy with hy | hy
+      · exact Nat.lt_of_lt_of_le (h4.2 y hy).2 h2'.1
+      · exact (hCfr.2 y hy).2)
+  simp only [List.length_nil, List.append_nil] at h5''
+  rw [hKp, List.length_map, hlenI] at h5''
+  -- the header
+  have hH : HeaderOK D (specElim C D.lparams) s3 K.params (infos.map (·.C)) mss.flatten := by
+    rw [hKp]
+    refine ⟨((h3.ext h2').ext h2''), ?_, h5'', hP, by rw [List.length_map, hlenI], h4'', ?_⟩
+    · have := InfosOK.motives [] (h3'.ext h2'')
+      simpa using this
+    · refine List.nodup_append.2 ⟨List.nodup_append.2 ⟨hPnd, hCfr.nodup, ?_⟩, h3''.nodup, ?_⟩
+      · intro a ha b hb hab
+        exact Nat.lt_irrefl a (Nat.lt_of_lt_of_le (h4.2 a ha).2 (hab ▸ (hCfr.2 b hb).1))
+      · intro a ha b hb hab
+        rcases List.mem_append.1 ha with ha | ha
+        · exact Nat.lt_irrefl a (Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (h4.2 a ha).2 h2'.1) (hab ▸ (h3''.2 b hb).1))
+        · exact Nat.lt_irrefl a (Nat.lt_of_lt_of_le (hCfr.2 a ha).2 (hab ▸ (h3''.2 b hb).1))
+  -- recursors
+  obtain ⟨s4, h1'''⟩ := declRecs_spec C hW hv hD hK (specElim C D.lparams) (recLParams (specElim C D.lparams) D.lparams)
+    (hi := s2.next) infos rfl
+    (fun y hy i hi => Nat.lt_of_lt_of_le (h4.2 y (by rw [hKp] at hy; exact hy)).2 (InfosOK.C_ge h3' i hi))
+    (fun y hy => (h3''.2 y hy).1)
+    [] D.types [] infos s1.next s3 0 rfl rfl rfl (by rw [hKp]; exact h3'.ext h2'') (fun _ h => absurd h List.not_mem_nil)
+    (fun y hy => (h4.2 y (by rw [hKp] at hy; exact hy)).2) rfl hH
+    (by
+      rw [hKp]
+      intro y hy
+      rcases List.mem_append.1 hy with hy | hy
+      · rcases List.mem_append.1 hy with hy | hy
+        · exact Nat.lt_of_lt_of_le (h4.2 y hy).2 (Nat.le_trans h2'.1 h2''.1)
+        · exact Nat.lt_of_lt_of_le (hCfr.2 y hy).2 h2''.1
+      · exact (h3''.2 y hy).2)
+  unfold build
+  simp only
+  rw [show D.encode.lparams = D.lparams from rfl, show D.encode.types = D.types.map (encT D) from rfl,
+    show D.encode.nparams = D.np from rfl, show List.map Level.param D.lparams = D.lvls from rfl, hT0]
+  simp only [List.map_cons]
+  rw [hW, show (encT D T0).type = pis (D.params ++ T0.idx) (.sort T0.level) from rfl, h1]
+  simp only
+  rw [specElim_eq hv, ← List.map_cons, ← hT0, ← hK0, h1']
+  simp only
+  rw [← hKd, h1'']
+  simp only
+  rw [show recLevels (specElim C D.lparams) D.lparams =
+      (recLParams (specElim C D.lparams) D.lparams).map Level.param from rfl]
+  rw [h1''']
+  rfl
+
 end Formalization.Kernel.RecBuild

@@ -27,3 +27,4 @@ import Formalization.Kernel.Infer
 import Formalization.Kernel.InductivePositivity
 import Formalization.Kernel.Env
 import Formalization.Kernel.RecBuild
+import Formalization.Kernel.RecBuildProof
