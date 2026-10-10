@@ -644,6 +644,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `OUTBOUND.md` | names | `Formalization/Kernel/LevelAdditive.lean` |
 | `OUTBOUND.md` | names | `Formalization/Kernel/LevelEquivDecide.lean` |
 | `OUTBOUND.md` | names | `Formalization/Kernel/NatLit.lean` |
+| `OUTBOUND.md` | names | `Formalization/Kernel/RecBuild.lean` |
 | `OUTBOUND.md` | names | `reports/2026-10-02-gmp-binary.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-03-comparator-audit.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-03-debruijn.md` |
@@ -651,6 +652,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `OUTBOUND.md` | names | `reports/2026-10-03-patch-additive.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-03-patch-compiled.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-04-infer.md` |
+| `OUTBOUND.md` | names | `reports/2026-10-05-recbuild.md` |
 | `OUTBOUND.md` | names | `reports/normalize/normalize-additive.patch` |
 | `OUTBOUND.md` | names | `scripts/gmp-version.py` |
 | `OUTBOUND.md` | names | `tests/CheapBetaLooseProbe.lean` |
@@ -658,6 +660,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `OUTBOUND.md` | names | `tests/LevelAdditiveKernel.lean` |
 | `OUTBOUND.md` | names | `tests/NatLitDiff.lean` |
 | `OUTBOUND.md` | names | `tests/negative/comparator-attacks.sh` |
+| `OUTBOUND.md` | names | `tests/RecBuildAnnotProbe.lean` |
 | `README.md` | names | `.github/workflows/check.yml` |
 | `README.md` | names | `CONTRACT.md` |
 | `README.md` | names | `DISCLOSURE.md` |
@@ -700,6 +703,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `tests/negative/comparator-attacks.sh` |
 | `README.md` | names | `tests/negative/run.sh` |
 | `README.md` | names | `tests/NestedGuardDiff.lean` |
+| `README.md` | names | `tests/RecBuildAnnotProbe.lean` |
+| `README.md` | names | `tests/RecBuildDiff.lean` |
 | `README.md` | names | `tests/RecReduceDiff.lean` |
 | `README.md` | names | `tests/WhnfDiff.lean` |
 | `README.md` | names | `TRUSTED-BASE.md` |
@@ -738,6 +743,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/coverage.py` | names | `tests/LevelPredDiff.lean` |
 | `scripts/coverage.py` | names | `tests/NatLitDiff.lean` |
 | `scripts/coverage.py` | names | `tests/NestedGuardDiff.lean` |
+| `scripts/coverage.py` | names | `tests/RecBuildAnnotProbe.lean` |
+| `scripts/coverage.py` | names | `tests/RecBuildDiff.lean` |
 | `scripts/coverage.py` | names | `tests/RecReduceDiff.lean` |
 | `scripts/coverage.py` | names | `tests/WhnfDiff.lean` |
 | `scripts/coverage.py` | names | `trusted-base/bugs.js` |
@@ -796,6 +803,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/LevelNormalize.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/NatLit.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/NestedGuard.lean` |
+| `TRUSTED-BASE.md` | names | `Formalization/Kernel/RecBuild.lean` |
+| `TRUSTED-BASE.md` | names | `Formalization/Kernel/RecBuildProof.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/RecReduce.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/Whnf.lean` |
 | `TRUSTED-BASE.md` | names | `reports/2026-10-01-kernel-variant-reading.md` |
@@ -825,6 +834,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `reports/2026-10-05-env.md` |
 | `TRUSTED-BASE.md` | names | `reports/2026-10-05-inductive-positivity.md` |
 | `TRUSTED-BASE.md` | names | `reports/2026-10-05-nested.md` |
+| `TRUSTED-BASE.md` | names | `reports/2026-10-05-recbuild.md` |
 | `TRUSTED-BASE.md` | names | `reports/normalize/normalize-additive.patch` |
 | `TRUSTED-BASE.md` | names | `reports/normalize/normalize-compiled.patch` |
 | `TRUSTED-BASE.md` | names | `scripts/check.mjs` |
@@ -851,6 +861,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `tests/NatLitDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/negative/comparator-attacks.sh` |
 | `TRUSTED-BASE.md` | names | `tests/NestedGuardDiff.lean` |
+| `TRUSTED-BASE.md` | names | `tests/RecBuildAnnotProbe.lean` |
+| `TRUSTED-BASE.md` | names | `tests/RecBuildDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/RecReduceDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/WhnfDiff.lean` |
 | `TRUSTED-BASE.md` | names | `trusted-base/kernel-inventory.json` |
@@ -881,9 +893,11 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr_h/excerpt-debruijn.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr_h/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt` |
+| `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-recbuild.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt` |
+| `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-recbuild.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-recreduce.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt` |
@@ -897,6 +911,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` |
+| `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-instantiate_h/excerpt.txt` |
@@ -987,6 +1002,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/LevelNormalize.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/NatLit.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/NestedGuard.lean` |
+| `trusted-base/nodes.js` | names | `Formalization/Kernel/RecBuild.lean` |
+| `trusted-base/nodes.js` | names | `Formalization/Kernel/RecBuildProof.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/RecReduce.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/Whnf.lean` |
 | `trusted-base/nodes.js` | names | `reports/2026-10-01-kernel-variant-reading.md` |
@@ -1016,6 +1033,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `reports/2026-10-05-env.md` |
 | `trusted-base/nodes.js` | names | `reports/2026-10-05-inductive-positivity.md` |
 | `trusted-base/nodes.js` | names | `reports/2026-10-05-nested.md` |
+| `trusted-base/nodes.js` | names | `reports/2026-10-05-recbuild.md` |
 | `trusted-base/nodes.js` | names | `reports/normalize/normalize-additive.patch` |
 | `trusted-base/nodes.js` | names | `reports/normalize/normalize-compiled.patch` |
 | `trusted-base/nodes.js` | names | `scripts/check.mjs` |
@@ -1042,6 +1060,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `tests/NatLitDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/negative/comparator-attacks.sh` |
 | `trusted-base/nodes.js` | names | `tests/NestedGuardDiff.lean` |
+| `trusted-base/nodes.js` | names | `tests/RecBuildAnnotProbe.lean` |
+| `trusted-base/nodes.js` | names | `tests/RecBuildDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/RecReduceDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/WhnfDiff.lean` |
 | `trusted-base/nodes.js` | names | `TRUSTED-BASE.md` |
@@ -1091,9 +1111,11 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr_h/excerpt-debruijn.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr_h/excerpt.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt` |
+| `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-recbuild.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr_maps_h/excerpt.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt` |
+| `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-recbuild.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt-recreduce.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-expr/excerpt.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive_h/excerpt-recreduce.txt` |
@@ -1107,6 +1129,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` |
+| `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-instantiate_h/excerpt.txt` |

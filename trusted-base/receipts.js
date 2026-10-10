@@ -5132,6 +5132,226 @@ const RECEIPTS = [
     "end": 7969,
     "quote": "expr new_type = res.restore_nested(cnstr_info.get_type(), aux_env);",
     "note": "add_inductive: constructor types are restored with the default, empty recursor-name map (hrecAux holds trivially for constructor types)."
+  },
+  {
+    "id": "K650",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 220,
+    "end": 282,
+    "quote": "name mk_rec_name(name const & I) {\n    return I + name(\"rec\");",
+    "note": "mk_rec_name: the recursor of I is I.rec (recName)."
+  },
+  {
+    "id": "K651",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 731,
+    "end": 904,
+    "quote": "expr mk_local_decl(name const & n, expr const & t, binder_info const & bi = binder_info()) {\n        return m_lctx.mk_local_decl(m_ngen, n, consume_type_annotations(t), bi);",
+    "note": "mk_local_decl: a fresh free variable from m_ngen whose type has its annotations consumed (mkLocal, cta)."
+  },
+  {
+    "id": "K652",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 1353,
+    "end": 1634,
+    "quote": "if (elim_only_at_universe_zero()) {\n            m_elim_level = mk_level_zero();\n        } else {\n            name u(\"u\");\n            int i = 1;\n            while (std::find(m_lparams.begin(), m_lparams.end(), u) != m_lparams.end()) {\n                u = name(\"u\").append_after(i);",
+    "note": "init_elim_level: zero when the gate says Prop only, else the first of u, u_1, u_2, … not among the parameters (elimLevel, elimName, specElim_gate)."
+  },
+  {
+    "id": "K653",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 2083,
+    "end": 2200,
+    "quote": "for (unsigned i = m_nparams; i < all_args.size(); i++)\n            indices.push_back(all_args[i]);\n        return *r;",
+    "note": "get_I_indices: the arguments after the parameters, and the type found by is_valid_ind_app (getIIndices)."
+  },
+  {
+    "id": "K654",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 2649,
+    "end": 2732,
+    "quote": "expr idx = mk_local_decl_for(t);\n                    info.m_indices.push_back(idx);",
+    "note": "mk_rec_infos, first loop: the parameters substituted, a fresh variable per index, whnf at every step (typeWalk)."
+  },
+  {
+    "id": "K655",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 2886,
+    "end": 3133,
+    "quote": "info.m_major = mk_local_decl(\"t\", mk_app(mk_app(m_ind_cnsts[d_idx], m_params), info.m_indices));\n            expr C_ty = mk_sort(m_elim_level);\n            C_ty      = mk_pi(info.m_major, C_ty);\n            C_ty      = mk_pi(info.m_indices, C_ty);",
+    "note": "mk_rec_infos: the major premise I params indices and the motive Π indices (t : I params indices), Sort elim (mkInfo, motiveTy)."
+  },
+  {
+    "id": "K656",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 3582,
+    "end": 3794,
+    "quote": "expr C_app      = mk_app(m_rec_infos[it_idx].m_C, it_indices);\n                expr intro_app  = mk_app(mk_app(mk_constant(cnstr_name, m_levels), m_params), b_u);\n                C_app = mk_app(C_app, intro_app);",
+    "note": "mk_rec_infos: the minor premise concludes motive_j res (c params fields), j the constructor's own type (mkMinor, minorTy)."
+  },
+  {
+    "id": "K657",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 4243,
+    "end": 4375,
+    "quote": "expr u_app  = mk_app(u_i, xs);\n                    C_app = mk_app(C_app, u_app);\n                    expr v_i_ty = mk_pi(xs, C_app);",
+    "note": "mk_rec_infos: one inductive hypothesis per recursive field, Π xs, motive_k is (u xs), over u's whnf telescope (mkIHs, ihTy)."
+  },
+  {
+    "id": "K658",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 4647,
+    "end": 4693,
+    "quote": "expr minor_ty   = mk_pi(b_u, mk_pi(v, C_app));",
+    "note": "mk_rec_infos: the minor premise binds the fields, then the hypotheses (mkMinor, minorTy)."
+  },
+  {
+    "id": "K659",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 5055,
+    "end": 5133,
+    "quote": "if (is_param(m_elim_level))\n            return levels(m_elim_level, m_levels);",
+    "note": "get_rec_levels: the elimination level first when it is a parameter (recLevels)."
+  },
+  {
+    "id": "K660",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 5330,
+    "end": 5378,
+    "quote": "return names(param_id(m_elim_level), m_lparams);",
+    "note": "get_rec_lparams: the elimination parameter first (recLParams)."
+  },
+  {
+    "id": "K661",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 5744,
+    "end": 5841,
+    "quote": "for (unsigned i = 0; i < m_ind_types.size(); i++)\n            ms.append(m_rec_infos[i].m_minors);",
+    "note": "collect_minor_premises: the minor premises of all types, in type order (mkMinorsAll, D.ctors)."
+  },
+  {
+    "id": "K662",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 6290,
+    "end": 6460,
+    "quote": "rec_app         = mk_app(mk_app(mk_app(mk_app(mk_app(rec_app, m_params), Cs), minors), it_indices), mk_app(u_i, xs));\n                v.push_back(mk_lambda(xs, rec_app));",
+    "note": "mk_rec_rules: the recursive call fun xs => I_k.rec params Cs minors is (u xs) (mkRecArg, ihVal)."
+  },
+  {
+    "id": "K663",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 6487,
+    "end": 6545,
+    "quote": "expr e_app    = mk_app(mk_app(minors[minor_idx], b_u), v);",
+    "note": "mk_rec_rules: the minor premise applied to the fields and the recursive calls (mkRule, ruleRhs)."
+  },
+  {
+    "id": "K664",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 6664,
+    "end": 6767,
+    "quote": "rules.push_back(recursor_rule(constructor_name(cnstr), b_u.size(), comp_rhs));\n            minor_idx++;",
+    "note": "mk_rec_rules: one rule per constructor with its number of fields; the minor index advances (mkRules, rules_shape)."
+  },
+  {
+    "id": "K665",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 7216,
+    "end": 7680,
+    "quote": "expr C_app            = mk_app(mk_app(info.m_C, info.m_indices), info.m_major);\n            expr rec_ty           = mk_pi(info.m_major, C_app);\n            rec_ty                = mk_pi(info.m_indices, rec_ty);\n            rec_ty                = mk_pi(minors, rec_ty);\n            rec_ty                = mk_pi(Cs, rec_ty);\n            rec_ty                = mk_pi(m_params, rec_ty);\n            rec_ty                = infer_implicit(rec_ty, true /* strict */);",
+    "note": "declare_recursors: the recursor type Π params Cs minors indices (t : I params indices), C indices t; infer_implicit changes binder information only (declRecs, recTy)."
+  },
+  {
+    "id": "K666",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 7908,
+    "end": 8025,
+    "quote": "m_env.check_name(rec_name);\n            m_env.add_core(constant_info(recursor_val(rec_name, rec_lparams, rec_ty, all,",
+    "note": "declare_recursors: the recursor is installed with add_core after check_name (declRecs; TB-K-ENV)."
+  },
+  {
+    "id": "K667",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 8838,
+    "end": 8961,
+    "quote": "init_elim_level();\n        init_K_target();\n        mk_rec_infos();\n        declare_recursors();\n        check_recursors();",
+    "note": "add_inductive_fn: the order of the phases; check_recursors re-checks what declare_recursors installed (build)."
+  },
+  {
+    "id": "K668",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 8307,
+    "end": 8389,
+    "quote": "`add_core` installs a recursor and its computation rules without re-checking them.",
+    "note": "check_recursors: the defensive re-check of the generated recursor types and rules (residual of TB-K-RECBUILD)."
+  },
+  {
+    "id": "K669",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+    "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+    "start": 9410,
+    "end": 9502,
+    "quote": "expr new_rec_type      = res.restore_nested(rec_info.get_type(), aux_env, aux_rec_name_map);",
+    "note": "add_inductive: for nested declarations the recursors of the auxiliary declaration are restored afterwards (not covered: TB-K-INDUCTIVE's restoration floor)."
+  },
+  {
+    "id": "K670",
+    "source": "lean4-470d5ce-expr",
+    "file": "trusted-base/sources/lean4-470d5ce-expr/excerpt-recbuild.txt",
+    "sha256": "3b9b488da4723b00fea2fe17f9d1a7b8174dc4f20e23ab7a5734a5610d23038f",
+    "start": 220,
+    "end": 374,
+    "quote": "} else if (has_loose_bvars_in_domain(new_body, 0, strict)) {\n            return update_binding(t, binding_domain(t), new_body, mk_implicit_binder_info());",
+    "note": "infer_implicit changes only binder information, which the term mirror does not carry."
+  },
+  {
+    "id": "K671",
+    "source": "lean4-470d5ce-Expr_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-recbuild.txt",
+    "sha256": "4ff2cd78f177a9f5818fad01ec79b010039e4e154f0025bdb0788fff49fdc321",
+    "start": 220,
+    "end": 502,
+    "quote": "@[export lean_expr_consume_type_annotations]\npartial def consumeTypeAnnotations (e : Expr) : Expr :=\n  if e.isOptParam || e.isAutoParam then\n    consumeTypeAnnotations e.appFn!.appArg!\n  else if e.isOutParam || e.isSemiOutParam then\n    consumeTypeAnnotations e.appArg!\n  else\n    e",
+    "note": "consume_type_annotations strips optParam _ _, autoParam _ _, outParam _ and semiOutParam _ at the head (cta)."
   }
 ];
 

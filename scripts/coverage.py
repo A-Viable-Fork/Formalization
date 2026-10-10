@@ -214,6 +214,15 @@ PROVED = {
     ('inductive.cpp', 'elim_nested_inductive_fn::replace_params'): _t('InductiveNested', 'restore_rewritten'),
     ('inductive.cpp', 'elim_nested_inductive_fn::replace_if_nested'): _t('InductiveNested', 'restore_eliminateCtor', 'restore_rewritten', 'node_roundTrip'),
     ('inductive.cpp', 'elim_nested_inductive_result::restore_nested'): _t('InductiveNested', 'restore_eliminateCtor', 'restore_guarded', 'restore_rewritten', 'recMap_breaks'),
+    # TB-K-RECBUILD (non-nested blocks; telescopes already in weak head normal form)
+    ('inductive.cpp', 'add_inductive_fn::get_I_indices'): _t('RecBuild', 'getIIndices_op'),
+    ('inductive.cpp', 'add_inductive_fn::mk_rec_infos'): _t('RecBuild', 'build_encode', 'isRecArg_spec', 'findValid_op'),
+    ('inductive.cpp', 'add_inductive_fn::get_rec_levels'): _t('RecBuild', 'build_encode', 'specElim_gate'),
+    ('inductive.cpp', 'add_inductive_fn::get_rec_lparams'): _t('RecBuild', 'build_encode', 'specElim_gate'),
+    ('inductive.cpp', 'add_inductive_fn::collect_Cs'): _t('RecBuild', 'build_encode'),
+    ('inductive.cpp', 'add_inductive_fn::collect_minor_premises'): _t('RecBuild', 'build_encode'),
+    ('inductive.cpp', 'add_inductive_fn::mk_rec_rules'): _t('RecBuild', 'build_encode', 'rules_shape', 'ruleRhs_binders'),
+    ('inductive.cpp', 'add_inductive_fn::declare_recursors'): _t('RecBuild', 'build_encode', 'recTy_binders', 'spec_k', 'natD_build'),
     # TB-K-ENV
     ('environment.cpp', 'check_name'): _t('Env', 'checkConstVal_iff', 'addDecl_iff', 'noName_refuted'),
     ('environment.cpp', 'environment::check_name'): _t('Env', 'checkConstVal_iff'),
@@ -233,6 +242,8 @@ PROVED = {
     ('quot.cpp', 'environment::add_quot'): _t('Env', 'addQuot_iff', 'quot_installs', 'quot_idem', 'quot_needs_eq'),
 }
 PROVED_NOTE = {
+    ('inductive.cpp', 'add_inductive_fn::mk_rec_infos'): 'non-nested blocks; whnf assumed to return its argument (the kernel whnf is covered by tests/RecBuildDiff.lean only)',
+    ('inductive.cpp', 'add_inductive_fn::declare_recursors'): 'non-nested blocks and the auxiliary declaration of a nested one; restoration of nested recursors is not covered',
     ('level.cpp', 'mk_max', 81): 'binary smart constructor, mirrored as mkMax2; it reads the cached depth, which agrees on explicit levels (mkMaxC_kernel)',
     ('level.cpp', 'mk_max', 429): 'component: list form, mirrored as mkMaxList',
     ('level.cpp', 'mk_imax'): 'mirrored as mkImax; the C++ reading of depth and operator== agrees (mkImaxC_kernel)',
@@ -360,6 +371,9 @@ PROVED_NOTE = {
 # compares (directly, or as the answer of the entry point it is), "branch" when the test reaches it
 # only through a caller or compares one path through it.
 TESTS = {
+    ('inductive.cpp', 'add_inductive_fn::declare_recursors'): [('tests/RecBuildDiff.lean', 'function', '3803 recursors and 5482 rules from 2600 accepted declarations and 26 Prelude types')],
+    ('inductive.cpp', 'add_inductive_fn::mk_rec_rules'): [('tests/RecBuildDiff.lean', 'function', '5482 rules')],
+    ('inductive.cpp', 'add_inductive_fn::check_recursors'): [('tests/RecBuildAnnotProbe.lean', 'branch', 'only the rejection of a recursor built through a non-identity outParam')],
     # Levels
     ('level.cpp', 'normalizes_to_zero'): [('tests/LevelPredDiff.lean', 'function', None), ('tests/InductiveGateDiff.lean', 'branch', 'the K and field-universe gates')],
     ('level.cpp', 'is_not_zero'): [('tests/LevelPredDiff.lean', 'function', None), ('tests/InductiveGateDiff.lean', 'branch', 'the large-elimination gate')],

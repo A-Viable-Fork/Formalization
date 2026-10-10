@@ -85,30 +85,30 @@
   "logic_functions": 244,
   "ranked_units": 20,
   "by_status_lines_all_functions": {
-   "proved": 2759,
-   "receipted": 294,
-   "tested": 299,
-   "untouched": 2029
+   "proved": 2944,
+   "receipted": 247,
+   "tested": 337,
+   "untouched": 1853
   },
   "by_status_lines_logic": {
-   "proved": 2622,
-   "receipted": 194,
-   "tested": 142,
-   "untouched": 927
+   "proved": 2807,
+   "receipted": 141,
+   "tested": 180,
+   "untouched": 757
   },
   "by_status_lines_logic_accessor_ffi": {
-   "proved": 2757,
-   "receipted": 209,
-   "tested": 299,
-   "untouched": 1421
+   "proved": 2942,
+   "receipted": 162,
+   "tested": 337,
+   "untouched": 1245
   },
   "by_status_functions": {
-   "proved": 195,
-   "receipted": 34,
-   "tested": 19,
-   "untouched": 676
+   "proved": 203,
+   "receipted": 35,
+   "tested": 20,
+   "untouched": 666
   },
-  "tested_lines_branch_only": 142,
+  "tested_lines_branch_only": 180,
   "by_role_lines": {
    "accessor": 545,
    "diagnostic": 247,
@@ -161,7 +161,8 @@
    "exercise_imputed": true,
    "bugs": [],
    "status_lines": {
-    "untouched": 116
+    "receipted": 17,
+    "untouched": 99
    },
    "inputs": {
     "B": 0.0,
@@ -386,39 +387,6 @@
   },
   {
    "rank": 8,
-   "unit": "recursor-construction",
-   "title": "Recursor construction",
-   "score": 0.2027,
-   "node": "TB-K-INDUCTIVE",
-   "members": [
-    "inductive.cpp:add_inductive_fn::get_I_indices:621",
-    "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
-    "inductive.cpp:add_inductive_fn::get_rec_levels:720",
-    "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
-    "inductive.cpp:add_inductive_fn::collect_Cs:737",
-    "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
-    "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
-    "inductive.cpp:add_inductive_fn::declare_recursors:795",
-    "inductive.cpp:add_inductive_fn::check_recursors:829"
-   ],
-   "lines": 223,
-   "calls_max": 332,
-   "exercise_imputed": false,
-   "bugs": [],
-   "status_lines": {
-    "receipted": 70,
-    "untouched": 153
-   },
-   "inputs": {
-    "B": 0.1045,
-    "E": 0.3933,
-    "T": 0.1012,
-    "U": 1.0
-   },
-   "claim": "the generated recursor type and rules are the standard eliminator of the declared types (the part ind-models checks by building models)"
-  },
-  {
-   "rank": 9,
    "unit": "literal-expansion",
    "title": "Literal expansion",
    "score": 0.1951,
@@ -449,7 +417,7 @@
    "claim": "Nat and String literals expand to the canonical constructor terms (Nat.succ chains, String.mk of a char list), and string-literal defeq tries only that expansion"
   },
   {
-   "rank": 10,
+   "rank": 9,
    "unit": "nested-elimination",
    "title": "Nested inductive elimination and restoration",
    "score": 0.1488,
@@ -486,7 +454,7 @@
    "claim": "restore_nested after elim_nested_inductive is the identity on the user-visible declarations, and the auxiliary types carry every parameter (the #14576 class)"
   },
   {
-   "rank": 11,
+   "rank": 10,
    "unit": "level-basics",
    "title": "Level equality, order and flags",
    "score": 0.1149,
@@ -518,7 +486,7 @@
    "claim": "operator== on levels is structural equality, is_lt is a strict order, and the cached has_param / has_mvar / depth data are exact"
   },
   {
-   "rank": 12,
+   "rank": 11,
    "unit": "eta-rules",
    "title": "Eta and unit-like rules",
    "score": 0.1141,
@@ -546,7 +514,7 @@
    "claim": "function eta, structure eta and unit-like equality answer true only on the shapes their rules state"
   },
   {
-   "rank": 13,
+   "rank": 12,
    "unit": "level-instantiate",
    "title": "Universe instantiation",
    "score": 0.1121,
@@ -577,7 +545,7 @@
    "claim": "eval of instantiate(l, ps, ls) under an assignment equals eval of l under the composed assignment, reusing the proved mk_max and mk_imax facts; plus has_param flag exactness"
   },
   {
-   "rank": 14,
+   "rank": 13,
    "unit": "expr-flags",
    "title": "Cached term data",
    "score": 0.0994,
@@ -608,7 +576,7 @@
    "claim": "the cached hash, loose-bvar range, has_fvar, has_mvar and has_univ_param bits computed at construction are exact; check_no_fvar (the CVE-2026-72711 closure check) reads has_fvar"
   },
   {
-   "rank": 15,
+   "rank": 14,
    "unit": "recursor-reduction",
    "title": "Recursor (iota) reduction",
    "score": 0.0803,
@@ -642,7 +610,7 @@
    "claim": "given whnf, inference and is_def_eq as oracles, a recursor application reduces only by the rule of its major premise constructor, including the K and structure-eta paths"
   },
   {
-   "rank": 16,
+   "rank": 15,
    "unit": "expr-equality",
    "title": "Structural term equality",
    "score": 0.0778,
@@ -672,7 +640,7 @@
    "claim": "expr_eq_fn decides structural equality of terms (with or without binder info), and its pointer-pair cache never changes an answer"
   },
   {
-   "rank": 17,
+   "rank": 16,
    "unit": "elim-level",
    "title": "Large elimination",
    "score": 0.0548,
@@ -700,7 +668,7 @@
    "claim": "elim_only_at_universe_zero answers false only for types that may eliminate into every universe (not an inductive predicate, or a syntactic subsingleton)"
   },
   {
-   "rank": 18,
+   "rank": 17,
    "unit": "quotient",
    "title": "Quotient primitives",
    "score": 0.047,
@@ -728,7 +696,7 @@
    "claim": "add_quot declares exactly the four quotient constants with the expected types, and quot_reduce_rec fires only on Quot.lift/Quot.ind of Quot.mk"
   },
   {
-   "rank": 19,
+   "rank": 18,
    "unit": "nat-literals",
    "title": "Nat literal arithmetic",
    "score": 0.045,
@@ -763,7 +731,7 @@
    "claim": "each GMP-backed reduction (add, sub, mul, div, mod, gcd, beq, ble, land, lor, xor, shiftLeft, shiftRight, pow) returns the literal the unary definition computes, and the size guard only rejects"
   },
   {
-   "rank": 20,
+   "rank": 19,
    "unit": "debruijn",
    "title": "De Bruijn operations",
    "score": 0.0404,
@@ -802,6 +770,39 @@
     "U": 0.1144
    },
    "claim": "instantiate, instantiate_rev, abstract, lift and lower satisfy the substitution lemmas (instantiate after abstract is the identity, lifting commutes with instantiation, loose-bvar ranges are exact) for a mirror of replace_rec_fn"
+  },
+  {
+   "rank": 20,
+   "unit": "recursor-construction",
+   "title": "Recursor construction",
+   "score": 0.0347,
+   "node": "TB-K-INDUCTIVE",
+   "members": [
+    "inductive.cpp:add_inductive_fn::get_I_indices:621",
+    "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
+    "inductive.cpp:add_inductive_fn::get_rec_levels:720",
+    "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
+    "inductive.cpp:add_inductive_fn::collect_Cs:737",
+    "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
+    "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
+    "inductive.cpp:add_inductive_fn::declare_recursors:795",
+    "inductive.cpp:add_inductive_fn::check_recursors:829"
+   ],
+   "lines": 223,
+   "calls_max": 332,
+   "exercise_imputed": false,
+   "bugs": [],
+   "status_lines": {
+    "proved": 185,
+    "tested": 38
+   },
+   "inputs": {
+    "B": 0.1045,
+    "E": 0.3933,
+    "T": 0.1668,
+    "U": 0.1448
+   },
+   "claim": "the generated recursor type and rules are the standard eliminator of the declared types (the part ind-models checks by building models)"
   }
  ],
  "robustness": {
@@ -809,17 +810,17 @@
   "grid": "weights (wB, wE, wT) in {0.5, 1, 2}^3, geometric and additive forms (54 rankings)",
   "top10_jaccard_vs_base": {
    "min": 0.6667,
-   "median": 1.0
+   "median": 0.8182
   },
   "kendall_tau_top30_vs_base": {
-   "min": 0.7368,
-   "median": 0.8842
+   "min": 0.7579,
+   "median": 0.8895
   },
   "base_top10": [
    {
     "unit": "expr-update",
     "rank_min": 1,
-    "rank_max": 5,
+    "rank_max": 4,
     "in_top10_of": 54
    },
    {
@@ -837,7 +838,7 @@
    {
     "unit": "app-spine",
     "rank_min": 2,
-    "rank_max": 8,
+    "rank_max": 7,
     "in_top10_of": 54
    },
    {
@@ -849,45 +850,45 @@
    {
     "unit": "local-context",
     "rank_min": 6,
-    "rank_max": 9,
+    "rank_max": 8,
     "in_top10_of": 54
    },
    {
     "unit": "inductive-admission",
     "rank_min": 1,
-    "rank_max": 10,
+    "rank_max": 9,
     "in_top10_of": 54
-   },
-   {
-    "unit": "recursor-construction",
-    "rank_min": 4,
-    "rank_max": 11,
-    "in_top10_of": 53
    },
    {
     "unit": "literal-expansion",
     "rank_min": 5,
-    "rank_max": 10,
+    "rank_max": 9,
     "in_top10_of": 54
    },
    {
     "unit": "nested-elimination",
-    "rank_min": 6,
-    "rank_max": 15,
-    "in_top10_of": 33
+    "rank_min": 5,
+    "rank_max": 14,
+    "in_top10_of": 40
+   },
+   {
+    "unit": "level-basics",
+    "rank_min": 9,
+    "rank_max": 12,
+    "in_top10_of": 21
    }
   ],
   "other_units_in_some_top10": [
    {
     "unit": "expr-flags",
-    "in_top10_of": 13
+    "in_top10_of": 28
    },
    {
     "unit": "eta-rules",
-    "in_top10_of": 6
+    "in_top10_of": 16
    },
    {
-    "unit": "level-basics",
+    "unit": "recursor-reduction",
     "in_top10_of": 3
    }
   ]
@@ -932,7 +933,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "abstract.cpp:abstract:34",
@@ -971,7 +972,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "abstract.cpp:lean_expr_abstract_core:39",
@@ -11572,7 +11573,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "expr.cpp:operator<:51",
@@ -11987,7 +11988,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_approx_depth:117",
@@ -12121,7 +12122,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.cpp:get_dummy:133",
@@ -13497,7 +13498,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:has_loose_bvar:389",
@@ -13543,7 +13544,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:lean_expr_has_loose_bvar:411",
@@ -13634,7 +13635,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:lower_loose_bvars:436",
@@ -13681,7 +13682,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:lean_expr_lower_loose_bvars:440",
@@ -13774,7 +13775,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:lift_loose_bvars:465",
@@ -13822,7 +13823,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "expr.cpp:lean_expr_lift_loose_bvars:469",
@@ -13878,11 +13879,13 @@
    "nlines": 17,
    "node": "TB-KERNEL",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K670"
+   ],
    "bugs": [],
    "calls": 481,
    "self_instructions": 29965,
@@ -14034,7 +14037,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.h:mk_binder_info:29",
@@ -15481,7 +15484,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.h:has_expr_mvar:138",
@@ -15522,7 +15525,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.h:has_univ_mvar:144",
@@ -15563,7 +15566,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.h:has_mvar:149",
@@ -15645,7 +15648,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-flags",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "expr.h:expr_hash::operator():160",
@@ -18798,7 +18801,7 @@
     "status_factor": 1.0
    },
    "unit": "expr-equality",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:expr_eq_fn::apply:44",
@@ -18849,7 +18852,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-equality",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:expr_eq_fn::expr_eq_fn:114",
@@ -18995,7 +18998,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-equality",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:is_bi_equal:126",
@@ -19031,7 +19034,7 @@
     "status_factor": 0.0
    },
    "unit": "expr-equality",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "expr_eq_fn.cpp:lean_expr_eqv:130",
@@ -19967,11 +19970,13 @@
    "nlines": 3,
    "node": "TB-K-INDUCTIVE",
    "role": "accessor",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K650"
+   ],
    "bugs": [],
    "calls": 237,
    "self_instructions": 7584,
@@ -20326,7 +20331,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.cpp:expand_eta_struct:99",
@@ -20367,7 +20372,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.cpp:get_rec_rule_for:114",
@@ -20405,7 +20410,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.cpp:check_uniform_ind_occs:134",
@@ -20597,11 +20602,13 @@
    "nlines": 3,
    "node": "TB-K-INDUCTIVE",
    "role": "accessor",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K651"
+   ],
    "bugs": [],
    "calls": null,
    "self_instructions": null,
@@ -21604,7 +21611,7 @@
     "status_factor": 0.0
    },
    "unit": "elim-level",
-   "rank": 17
+   "rank": 16
   },
   {
    "id": "inductive.cpp:add_inductive_fn::init_elim_level:580",
@@ -21633,7 +21640,9 @@
      "note": "only whether the recursor gains a universe parameter"
     }
    ],
-   "receipts": [],
+   "receipts": [
+    "K652"
+   ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 6006,
@@ -21651,7 +21660,7 @@
     "status_factor": 0.85
    },
    "unit": "elim-level",
-   "rank": 17
+   "rank": 16
   },
   {
    "id": "inductive.cpp:add_inductive_fn::init_K_target:594",
@@ -21712,17 +21721,21 @@
    "nlines": 9,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.getIIndices_op"
+   ],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K653"
+   ],
    "bugs": [],
    "calls": 332,
    "self_instructions": 22420,
    "exercise_note": "out-of-line symbol, exact signature",
-   "mirrorability": "medium",
-   "mirrorability_why": "pure modulo mutable object state",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "mutable object state"
    ],
@@ -21730,11 +21743,11 @@
     "bug_raw": 0.23,
     "exercise": 0.3933,
     "exercise_source": "observed",
-    "mirror_weight": 0.5,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::mk_rec_infos:632",
@@ -21748,11 +21761,21 @@
    "nlines": 86,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
-   "proved_note": null,
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode",
+    "Formalization.Kernel.RecBuild.isRecArg_spec",
+    "Formalization.Kernel.RecBuild.findValid_op"
+   ],
+   "proved_note": "non-nested blocks; whnf assumed to return its argument (the kernel whnf is covered by tests/RecBuildDiff.lean only)",
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K654",
+    "K655",
+    "K656",
+    "K657",
+    "K658"
+   ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 109105,
@@ -21770,10 +21793,10 @@
     "exercise": 0.2967,
     "exercise_source": "observed",
     "mirror_weight": 0.2,
-    "status_factor": 1.0
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_rec_levels:720",
@@ -21787,17 +21810,22 @@
    "nlines": 6,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode",
+    "Formalization.Kernel.RecBuild.specElim_gate"
+   ],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K659"
+   ],
    "bugs": [],
    "calls": 158,
    "self_instructions": 6106,
    "exercise_note": "out-of-line symbol, exact signature",
-   "mirrorability": "medium",
-   "mirrorability_why": "pure modulo mutable object state",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "mutable object state"
    ],
@@ -21805,11 +21833,11 @@
     "bug_raw": 0.23,
     "exercise": 0.3432,
     "exercise_source": "observed",
-    "mirror_weight": 0.5,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::get_rec_lparams:728",
@@ -21823,17 +21851,22 @@
    "nlines": 6,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode",
+    "Formalization.Kernel.RecBuild.specElim_gate"
+   ],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K660"
+   ],
    "bugs": [],
    "calls": 158,
    "self_instructions": 6468,
    "exercise_note": "out-of-line symbol, exact signature",
-   "mirrorability": "medium",
-   "mirrorability_why": "pure modulo mutable object state",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "mutable object state"
    ],
@@ -21841,11 +21874,11 @@
     "bug_raw": 0.23,
     "exercise": 0.3432,
     "exercise_source": "observed",
-    "mirror_weight": 0.5,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::collect_Cs:737",
@@ -21859,8 +21892,10 @@
    "nlines": 4,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode"
+   ],
    "proved_note": null,
    "tests": [],
    "receipts": [],
@@ -21868,8 +21903,8 @@
    "calls": null,
    "self_instructions": null,
    "exercise_note": "no symbol in libleanshared.so (inlined or not compiled); not observable",
-   "mirrorability": "medium",
-   "mirrorability_why": "pure modulo mutable object state",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "mutable object state"
    ],
@@ -21881,11 +21916,11 @@
     "bug_raw": 0.23,
     "exercise": 0.2967,
     "exercise_source": "caller inductive.cpp:add_inductive_fn::declare_recursors:795",
-    "mirror_weight": 0.5,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::collect_minor_premises:743",
@@ -21899,17 +21934,21 @@
    "nlines": 4,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode"
+   ],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K661"
+   ],
    "bugs": [],
    "calls": 158,
    "self_instructions": 12048,
    "exercise_note": "out-of-line symbol, exact signature",
-   "mirrorability": "medium",
-   "mirrorability_why": "pure modulo mutable object state",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "mutable object state"
    ],
@@ -21917,11 +21956,11 @@
     "bug_raw": 0.23,
     "exercise": 0.3432,
     "exercise_source": "observed",
-    "mirror_weight": 0.5,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::mk_rec_rules:748",
@@ -21935,12 +21974,25 @@
    "nlines": 45,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "receipted",
-   "proved_by": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode",
+    "Formalization.Kernel.RecBuild.rules_shape",
+    "Formalization.Kernel.RecBuild.ruleRhs_binders"
+   ],
    "proved_note": null,
-   "tests": [],
+   "tests": [
+    {
+     "file": "tests/RecBuildDiff.lean",
+     "scope": "function",
+     "note": "5482 rules"
+    }
+   ],
    "receipts": [
-    "K345"
+    "K345",
+    "K662",
+    "K663",
+    "K664"
    ],
    "bugs": [],
    "calls": 79,
@@ -21958,10 +22010,10 @@
     "exercise": 0.2967,
     "exercise_source": "observed",
     "mirror_weight": 0.2,
-    "status_factor": 1.0
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::declare_recursors:795",
@@ -21975,19 +22027,32 @@
    "nlines": 25,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "receipted",
-   "proved_by": [],
-   "proved_note": null,
-   "tests": [],
+   "status": "proved",
+   "proved_by": [
+    "Formalization.Kernel.RecBuild.build_encode",
+    "Formalization.Kernel.RecBuild.recTy_binders",
+    "Formalization.Kernel.RecBuild.spec_k",
+    "Formalization.Kernel.RecBuild.natD_build"
+   ],
+   "proved_note": "non-nested blocks and the auxiliary declaration of a nested one; restoration of nested recursors is not covered",
+   "tests": [
+    {
+     "file": "tests/RecBuildDiff.lean",
+     "scope": "function",
+     "note": "3803 recursors and 5482 rules from 2600 accepted declarations and 26 Prelude types"
+    }
+   ],
    "receipts": [
-    "K346"
+    "K346",
+    "K665",
+    "K666"
    ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 28595,
    "exercise_note": "out-of-line symbol, exact signature",
-   "mirrorability": "low",
-   "mirrorability_why": "depends on extends the environment",
+   "mirrorability": "high",
+   "mirrorability_why": "mirrored and proved (PROVED)",
    "touches": [
     "extends the environment",
     "reads the environment",
@@ -21997,11 +22062,11 @@
     "bug_raw": 0.23,
     "exercise": 0.2967,
     "exercise_source": "observed",
-    "mirror_weight": 0.2,
-    "status_factor": 1.0
+    "mirror_weight": 1.0,
+    "status_factor": 0.0
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::check_recursors:829",
@@ -22015,11 +22080,19 @@
    "nlines": 38,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "tested",
    "proved_by": [],
    "proved_note": null,
-   "tests": [],
-   "receipts": [],
+   "tests": [
+    {
+     "file": "tests/RecBuildAnnotProbe.lean",
+     "scope": "branch",
+     "note": "only the rejection of a recursor built through a non-identity outParam"
+    }
+   ],
+   "receipts": [
+    "K668 (comment above)"
+   ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 70763,
@@ -22037,10 +22110,10 @@
     "exercise": 0.2967,
     "exercise_source": "observed",
     "mirror_weight": 0.2,
-    "status_factor": 1.0
+    "status_factor": 0.85
    },
    "unit": "recursor-construction",
-   "rank": 8
+   "rank": 20
   },
   {
    "id": "inductive.cpp:add_inductive_fn::operator():868",
@@ -22065,7 +22138,8 @@
     }
    ],
    "receipts": [
-    "K619"
+    "K619",
+    "K667"
    ],
    "bugs": [],
    "calls": 79,
@@ -22162,7 +22236,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_result::restore_constructor_name:916",
@@ -22198,7 +22272,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_result::restore_nested:927",
@@ -22254,7 +22328,7 @@
     "status_factor": 0.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::elim_nested_inductive_fn:996",
@@ -22457,7 +22531,7 @@
     "status_factor": 0.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::instantiate_pi_params:1057",
@@ -22491,7 +22565,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::replace_if_nested:1066",
@@ -22551,7 +22625,7 @@
     "status_factor": 0.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::replace_all_nested:1134",
@@ -22593,7 +22667,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::get_params:1138",
@@ -22636,7 +22710,7 @@
     "status_factor": 0.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:elim_nested_inductive_fn::operator():1148",
@@ -22677,7 +22751,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:mk_aux_rec_name_map:1191",
@@ -22719,7 +22793,7 @@
     "status_factor": 1.0
    },
    "unit": "nested-elimination",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "inductive.cpp:check_no_nested_aux:1222",
@@ -22814,7 +22888,8 @@
    ],
    "receipts": [
     "K169",
-    "K715"
+    "K715",
+    "K669"
    ],
    "bugs": [
     {
@@ -22893,7 +22968,7 @@
     "status_factor": 0.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "inductive.cpp:string_lit_to_constructor:1368",
@@ -22927,7 +23002,7 @@
     "status_factor": 1.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "inductive.cpp:initialize_inductive:1383",
@@ -23052,7 +23127,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.h:to_cnstr_when_structure:62",
@@ -23108,7 +23183,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.h:inductive_reduce_rec:76",
@@ -23170,7 +23245,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "inductive.h:inductive_is_stuck:123",
@@ -23208,7 +23283,7 @@
     "status_factor": 1.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "init_module.cpp:initialize_kernel_module:19",
@@ -23332,7 +23407,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:instantiate:39",
@@ -23380,7 +23455,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:instantiate:40",
@@ -23428,7 +23503,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:instantiate:41",
@@ -23476,7 +23551,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:instantiate:42",
@@ -23524,7 +23599,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:lean_expr_instantiate1:44",
@@ -23734,7 +23809,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "instantiate.cpp:lean_expr_instantiate_rev_core:120",
@@ -26174,7 +26249,7 @@
     "status_factor": 0.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:is_explicit:54",
@@ -26280,7 +26355,7 @@
     "status_factor": 1.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:mk_max:81",
@@ -26515,7 +26590,7 @@
     "status_factor": 0.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:lean_level_eqv:152",
@@ -26734,7 +26809,7 @@
     "status_factor": 0.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:is_lt:217",
@@ -26778,7 +26853,7 @@
     "status_factor": 0.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:levels_has_param:228",
@@ -26812,7 +26887,7 @@
     "status_factor": 1.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:levels_has_mvar:236",
@@ -26846,7 +26921,7 @@
     "status_factor": 1.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:has_param:244",
@@ -26950,7 +27025,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:replace_level_fn::apply:261",
@@ -26991,7 +27066,7 @@
     "status_factor": 0.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:occurs:279",
@@ -27025,7 +27100,7 @@
     "status_factor": 1.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:get_undef_param:289",
@@ -27062,7 +27137,7 @@
     "status_factor": 0.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:update_succ:301",
@@ -27100,7 +27175,7 @@
     "status_factor": 0.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:update_max:308",
@@ -27138,7 +27213,7 @@
     "status_factor": 0.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:instantiate:317",
@@ -27186,7 +27261,7 @@
     "status_factor": 0.0
    },
    "unit": "level-instantiate",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "level.cpp:print_child:344",
@@ -27671,7 +27746,7 @@
     "status_factor": 1.0
    },
    "unit": "level-basics",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "level.cpp:level::level:552",
@@ -31454,7 +31529,7 @@
     "status_factor": 0.0
    },
    "unit": "quotient",
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "quot.cpp:environment::add_quot:47",
@@ -31512,7 +31587,7 @@
     "status_factor": 0.0
    },
    "unit": "quotient",
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "quot.cpp:initialize_quot:106",
@@ -31705,7 +31780,7 @@
     "status_factor": 0.0
    },
    "unit": "quotient",
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "quot.h:quot_is_stuck:76",
@@ -31742,7 +31817,7 @@
     "status_factor": 1.0
    },
    "unit": "quotient",
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::key_hasher::operator():18",
@@ -31814,7 +31889,7 @@
     "status_factor": 1.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::apply:32",
@@ -31858,7 +31933,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "replace_fn.cpp:replace_rec_fn::replace_rec_fn:76",
@@ -31969,7 +32044,7 @@
     "status_factor": 0.0
    },
    "unit": "debruijn",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "replace_fn.cpp:replace_fn::save_result:91",
@@ -33317,7 +33392,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:get_count_arg:308",
@@ -33359,7 +33434,7 @@
     "status_factor": 0.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "type_checker.cpp:type_checker::infer_lit:315",
@@ -33411,7 +33486,7 @@
     "status_factor": 0.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "type_checker.cpp:type_checker::infer_type_core:325",
@@ -33804,7 +33879,7 @@
     "status_factor": 0.0
    },
    "unit": "recursor-reduction",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "type_checker.cpp:type_checker::whnf_fvar:409",
@@ -34215,7 +34290,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:get_nat_val:608",
@@ -34257,7 +34332,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_bin_nat_op:614",
@@ -34318,7 +34393,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_pow:630",
@@ -34373,7 +34448,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_shiftLeft:647",
@@ -34424,7 +34499,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_bin_nat_pred:662",
@@ -34475,7 +34550,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::reduce_nat:672",
@@ -34535,7 +34610,7 @@
     "status_factor": 0.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:type_checker::whnf:706",
@@ -34865,7 +34940,7 @@
     "status_factor": 0.0
    },
    "unit": "eta-rules",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "type_checker.cpp:type_checker::try_eta_struct_core:856",
@@ -34908,7 +34983,7 @@
     "status_factor": 0.0
    },
    "unit": "eta-rules",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_app:878",
@@ -35546,7 +35621,7 @@
     "status_factor": 1.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "type_checker.cpp:type_checker::try_string_lit_expansion:1113",
@@ -35580,7 +35655,7 @@
     "status_factor": 1.0
    },
    "unit": "literal-expansion",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_unit_like:1120",
@@ -35622,7 +35697,7 @@
     "status_factor": 0.0
    },
    "unit": "eta-rules",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "type_checker.cpp:type_checker::is_def_eq_core:1132",
@@ -35768,7 +35843,7 @@
     "status_factor": 1.0
    },
    "unit": "eta-rules",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "type_checker.cpp:type_checker::type_checker:1239",
@@ -35994,7 +36069,7 @@
     "status_factor": 1.0
    },
    "unit": "nat-literals",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "type_checker.cpp:initialize_type_checker:1279",

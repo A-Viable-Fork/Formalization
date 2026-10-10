@@ -872,6 +872,133 @@
         "propext"
       ]
     },
+    "Formalization.Kernel.RecBuild.build_encode": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.close": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.op_sh": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.cta_op": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.findValid_op": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.getIIndices_op": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.isRecArg_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.recTy_binders": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.ruleRhs_binders": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.rules_shape": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.specElim_gate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.spec_k": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.natD_wf": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.natD_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.natD_build": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.noIH_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.motiveIgnoresGate_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecBuild.reverseMinors_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
     "Formalization.Kernel.InductiveElim.elimOnlyAtZero_eq_false_iff": {
       "status": "proved",
       "axioms": [
