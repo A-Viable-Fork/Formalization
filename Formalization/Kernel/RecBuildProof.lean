@@ -2776,13 +2776,11 @@ theorem len_header (D : DeclD) (elim : Level) :
 major premise `I_d params indices`: the major premise sits at `get_major_idx()`, as
 `inductive_reduce_rec` (TB-K-RECREDUCE) reads it. -/
 theorem recTy_binders (D : DeclD) (elim : Level) (d : Nat) (T : TypeD) :
-    (stripPis (D.recTy elim d T)).1.length = D.np + D.types.length + D.ctors.length + T.idx.length + 1 ∧
-      getAppFn ((stripPis (D.recTy elim d T)).1.getLast?.getD (.sort .zero)) = .const T.name D.lvls := by
+    ∃ L m, (stripPis (D.recTy elim d T)).1 = L ++ [m] ∧
+      L.length = D.np + D.types.length + D.ctors.length + T.idx.length ∧ getAppFn m = .const T.name D.lvls := by
   unfold DeclD.recTy
   rw [stripPis_pis _ _ (fun t b h => Expr.noConfusion h)]
-  refine ⟨by simp [len_header, len_mapFrom, Nat.add_assoc], ?_⟩
-  rw [List.getLast?_append, List.getLast?_singleton]
-  exact getAppFn_mkAppN _ _
+  exact ⟨_, _, rfl, by simp [len_header, len_mapFrom], getAppFn_mkAppN _ _⟩
 
 /-- Each rule's right-hand side is a lambda over exactly the header and the constructor's fields,
 and records that number of fields: `inductive_reduce_rec` applies it to `nparams + nmotives +
