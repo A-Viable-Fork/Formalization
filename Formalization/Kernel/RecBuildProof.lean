@@ -4,7 +4,7 @@ namespace Formalization.Kernel.RecBuild
 
 open Formalization.Kernel.Level (Level)
 open Formalization.Kernel.Expr (Expr Name)
-open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN anyConst anyFVar)
+open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN anyConst anyFVar getAppFn_mkAppN getAppArgs_mkAppN mkAppN_append)
 open Formalization.Kernel.DeBruijn (instantiate instantiateRev abstract fvars nth rename liftRen lams
   subst up upN scons instSubst range hasFVar instantiateRev_eq instSubst_zero subst_congr subst_bvar
   subst_rename subst_subst rename_subst scons_lt scons_ge scons_append upN_add upN_lt len_append
@@ -1075,5 +1075,199 @@ theorem typeWalk_indices (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (K : Fixed) 
       exact this.ext h2
     · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h2.1)) h4
     · rw [h6, mkLocal_next, List.length_cons, Nat.add_assoc, Nat.add_comm 1]
+
+/-! ## Scoping of the specification's pieces -/
+
+theorem good_bvar {R i : Nat} (h : i < R) : Good R (.bvar i) := ⟨h, rfl⟩
+theorem good_const (R : Nat) (n : Name) (ls : List Level) : Good R (.const n ls) := ⟨Nat.zero_le _, rfl⟩
+theorem good_sort (R : Nat) (l : Level) : Good R (.sort l) := ⟨Nat.zero_le _, rfl⟩
+
+theorem Good.mono {R R' : Nat} {e : Expr} (h : Good R e) (hR : R ≤ R') : Good R' e := ⟨Nat.le_trans h.1 hR, h.2⟩
+
+theorem good_app {R : Nat} {f a : Expr} (hf : Good R f) (ha : Good R a) : Good R (.app f a) :=
+  ⟨Nat.max_le.2 ⟨hf.1, ha.1⟩, by simp only [hasFVar, anyFVar, Bool.or_eq_false_iff]; exact ⟨hf.2, ha.2⟩⟩
+
+theorem good_app_iff {R : Nat} {f a : Expr} : Good R (.app f a) ↔ Good R f ∧ Good R a := by
+  constructor
+  · intro h
+    have h1 := Nat.max_le.1 h.1
+    simp only [Good, hasFVar, anyFVar, Bool.or_eq_false_iff] at h ⊢
+    exact ⟨⟨h1.1, h.2.1⟩, ⟨h1.2, h.2.2⟩⟩
+  · exact fun h => good_app h.1 h.2
+
+theorem good_mkAppN {R : Nat} : ∀ {f : Expr} {as : List Expr}, Good R f → (∀ a ∈ as, Good R a) → Good R (mkAppN f as)
+  | _, [], hf, _ => hf
+  | f, a :: _, hf, ha => good_mkAppN (f := .app f a) (good_app hf (ha a (List.mem_cons_self))) (fun x hx => ha x (List.mem_cons_of_mem a hx))
+
+theorem good_pi_iff {R : Nat} {t b : Expr} : Good R (.pi t b) ↔ Good R t ∧ Good (R + 1) b := by
+  simp only [Good, hasFVar, anyFVar, Bool.or_eq_false_iff, range]
+  constructor
+  · intro ⟨h1, h2⟩
+    have h3 := Nat.max_le.1 h1
+    exact ⟨⟨h3.1, h2.1⟩, ⟨Nat.le_add_of_sub_le h3.2, h2.2⟩⟩
+  · intro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+    exact ⟨Nat.max_le.2 ⟨h1, Nat.sub_le_of_le_add h3⟩, ⟨h2, h4⟩⟩
+
+theorem good_lam_iff {R : Nat} {t b : Expr} : Good R (.lam t b) ↔ Good R t ∧ Good (R + 1) b := by
+  simp only [Good, hasFVar, anyFVar, Bool.or_eq_false_iff, range]
+  constructor
+  · intro ⟨h1, h2⟩
+    have h3 := Nat.max_le.1 h1
+    exact ⟨⟨h3.1, h2.1⟩, ⟨Nat.le_add_of_sub_le h3.2, h2.2⟩⟩
+  · intro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+    exact ⟨Nat.max_le.2 ⟨h1, Nat.sub_le_of_le_add h3⟩, ⟨h2, h4⟩⟩
+
+theorem good_binds (isLam : Bool) : ∀ {R : Nat} {ts : List Expr} {b : Expr}, GoodTel R ts →
+    Good (R + ts.length) b → Good R (binds isLam ts b)
+  | _, [], _, _, hb => hb
+  | R, t :: ts, b, ht, hb => by
+      have e1 : R + (ts.length + 1) = R + 1 + ts.length := by simp +arith
+      have hrest := good_binds isLam ht.2 (by rw [List.length_cons, e1] at hb; exact hb)
+      cases isLam
+      · exact good_pi_iff.2 ⟨ht.1, hrest⟩
+      · exact good_lam_iff.2 ⟨ht.1, hrest⟩
+
+theorem goodTel_pis : ∀ {R : Nat} {ts : List Expr} {b : Expr}, Good R (pis ts b) →
+    GoodTel R ts ∧ Good (R + ts.length) b
+  | _, [], _, h => ⟨trivial, h⟩
+  | R, t :: ts, b, h => by
+      have h1 := good_pi_iff.1 h
+      have h2 := goodTel_pis h1.2
+      refine ⟨⟨h1.1, h2.1⟩, ?_⟩
+      have e1 : R + (ts.length + 1) = R + 1 + ts.length := by simp +arith
+      rw [List.length_cons, e1]; exact h2.2
+
+theorem goodTel_append : ∀ {R : Nat} {l l' : List Expr}, GoodTel R l → GoodTel (R + l.length) l' →
+    GoodTel R (l ++ l')
+  | _, [], _, _, h => by simpa using h
+  | R, t :: l, l', h, h' => ⟨h.1, goodTel_append h.2 (by
+      have e1 : R + (l.length + 1) = R + 1 + l.length := by simp +arith
+      rw [List.length_cons, e1] at h'; exact h')⟩
+
+theorem goodTel_of_nth : ∀ {R : Nat} {l : List Expr}, (∀ q, q < l.length → Good (R + q) (nth (.bvar 0) l q)) →
+    GoodTel R l
+  | _, [], _ => trivial
+  | R, t :: l, h => ⟨h 0 (Nat.zero_lt_succ _), goodTel_of_nth (fun q hq => by
+      have := h (q + 1) (Nat.succ_lt_succ hq)
+      rwa [← Nat.add_assoc, Nat.add_right_comm] at this)⟩
+
+theorem good_sh {R : Nat} {e : Expr} (h : Good R e) (s d : Nat) : Good (R + d) (sh s d e) := by
+  refine ⟨range_rename_le e _ _ (fun i hi => ?_), ?_⟩
+  · have hi' := Nat.lt_of_lt_of_le (looseIn_range hi) h.1
+    unfold liftRen
+    split
+    · exact Nat.lt_of_lt_of_le hi' (Nat.le_add_right _ _)
+    · exact Nat.add_lt_add_right hi' d
+  · rw [sh, hasFVar, anyFVar_rename]; exact h.2
+
+theorem good_bvars {R k : Nat} : ∀ {a : Nat}, k + a ≤ R → ∀ e ∈ bvars k a, Good R e
+  | 0, _, _, h => absurd h List.not_mem_nil
+  | a + 1, h, e, he => by
+      cases he with
+      | head => exact good_bvar (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by rw [← Nat.add_assoc] at h; exact h))
+      | tail _ he => exact good_bvars (Nat.le_trans (Nat.add_le_add_left (Nat.le_succ a) k) h) e he
+
+/-- `cta` keeps scoping (it returns the term or a subterm). -/
+theorem good_cta {R : Nat} : ∀ {e : Expr}, Good R e → Good R (cta e)
+  | .app (.app (.const n ls) a) b, h => by
+      unfold cta
+      split
+      · exact good_cta (good_app_iff.1 (good_app_iff.1 h).1).2
+      · exact h
+  | .app (.const n ls) a, h => by
+      unfold cta
+      split
+      · exact good_cta (good_app_iff.1 h).2
+      · exact h
+  | .app (.app (.bvar _) _) _, h | .app (.app (.fvar _) _) _, h | .app (.app (.sort _) _) _, h
+  | .app (.app (.app _ _) _) _, h | .app (.app (.lam _ _) _) _, h | .app (.app (.pi _ _) _) _, h
+  | .app (.app (.letE _ _ _) _) _, h | .app (.app (.lit _) _) _, h | .app (.app (.mdata _) _) _, h
+  | .app (.app (.proj _ _ _) _) _, h => h
+  | .app (.bvar _) _, h | .app (.fvar _) _, h | .app (.sort _) _, h | .app (.lam _ _) _, h
+  | .app (.pi _ _) _, h | .app (.letE _ _ _) _, h | .app (.lit _) _, h | .app (.mdata _) _, h
+  | .app (.proj _ _ _) _, h => h
+  | .bvar _, h | .fvar _, h | .sort _, h | .const _ _, h | .lam _ _, h | .pi _ _, h | .letE _ _ _, h
+  | .lit _, h | .mdata _, h | .proj _ _ _, h => h
+
+theorem goodTel_cta : ∀ {R : Nat} {l : List Expr}, GoodTel R l → GoodTel R (l.map cta)
+  | _, [], _ => trivial
+  | _, _ :: _, h => ⟨good_cta h.1, goodTel_cta h.2⟩
+
+theorem goodTel_mapFrom (g : Nat → Expr → Expr) : ∀ {R R' k : Nat} {l : List Expr}, GoodTel R l →
+    (∀ q e, Good (R + q) e → Good (R' + q) (g (k + q) e)) → GoodTel R' (mapFrom g k l)
+  | _, _, _, [], _, _ => trivial
+  | R, R', k, t :: l, h, hg => by
+      refine ⟨?_, goodTel_mapFrom g h.2 (fun q e he => ?_)⟩
+      · have := hg 0 t (by simpa using h.1); simpa using this
+      · have e1 : R + 1 + q = R + (q + 1) := by simp +arith
+        have e2 : R' + 1 + q = R' + (q + 1) := by simp +arith
+        have e3 : k + 1 + q = k + (q + 1) := by simp +arith
+        rw [e1] at he; rw [e2, e3]; exact hg (q + 1) e he
+
+/-- The annotation names. -/
+def annotNames : List Name := [optParamN, autoParamN, outParamN, semiOutParamN]
+
+/-- `cta` is the identity on a term whose head is not an annotation constant. -/
+theorem cta_of_head : ∀ (e : Expr), (∀ n ls, getAppFn e = .const n ls → n ∉ annotNames) → cta e = e
+  | .app (.app (.const n ls) a) b, h => by
+      have hn := h n ls rfl
+      unfold cta
+      rw [if_neg]
+      intro hc
+      apply hn
+      simp only [Bool.or_eq_true, beq_iff_eq] at hc
+      rcases hc with hc | hc <;> simp [annotNames, hc]
+  | .app (.const n ls) a, h => by
+      have hn := h n ls rfl
+      unfold cta
+      rw [if_neg]
+      intro hc
+      apply hn
+      simp only [Bool.or_eq_true, beq_iff_eq] at hc
+      rcases hc with hc | hc <;> simp [annotNames, hc]
+  | .app (.app (.bvar _) _) _, _ | .app (.app (.fvar _) _) _, _ | .app (.app (.sort _) _) _, _
+  | .app (.app (.app _ _) _) _, _ | .app (.app (.lam _ _) _) _, _ | .app (.app (.pi _ _) _) _, _
+  | .app (.app (.letE _ _ _) _) _, _ | .app (.app (.lit _) _) _, _ | .app (.app (.mdata _) _) _, _
+  | .app (.app (.proj _ _ _) _) _, _ => rfl
+  | .app (.bvar _) _, _ | .app (.fvar _) _, _ | .app (.sort _) _, _ | .app (.lam _ _) _, _
+  | .app (.pi _ _) _, _ | .app (.letE _ _ _) _, _ | .app (.lit _) _, _ | .app (.mdata _) _, _
+  | .app (.proj _ _ _) _, _ => rfl
+  | .bvar _, _ | .fvar _, _ | .sort _, _ | .const _ _, _ | .lam _ _, _ | .pi _ _, _ | .letE _ _ _, _
+  | .lit _, _ | .mdata _, _ | .proj _ _ _, _ => rfl
+
+theorem cta_pi (t b : Expr) : cta (.pi t b) = .pi t b := rfl
+
+theorem cta_mkAppN_var (i : Nat) (as : List Expr) : cta (mkAppN (.bvar i) as) = mkAppN (.bvar i) as :=
+  cta_of_head _ (fun n ls h => by rw [getAppFn_mkAppN] at h; cases h)
+
+theorem cta_mkAppN_fvar (x : Nat) (as : List Expr) : cta (mkAppN (.fvar x) as) = mkAppN (.fvar x) as :=
+  cta_of_head _ (fun n ls h => by rw [getAppFn_mkAppN] at h; cases h)
+
+theorem cta_mkAppN_const {I : Name} (hI : I ∉ annotNames) (ls : List Level) (as : List Expr) :
+    cta (mkAppN (.const I ls) as) = mkAppN (.const I ls) as :=
+  cta_of_head _ (fun n ls' h => by rw [getAppFn_mkAppN] at h; cases h; exact hI)
+
+/-! ## Moving telescope declarations to another context -/
+
+theorem tel_map (s : St) (ctx ctx' : List Nat) (g : Nat → Expr → Expr)
+    (H : ∀ (L : List Nat) (U : Expr), op (ctx' ++ L) (g L.length U) = op (ctx ++ L) U) :
+    ∀ (pre xs : List Nat) (Us : List Expr), Tel s (ctx ++ pre) xs Us →
+      Tel s (ctx' ++ pre) xs (mapFrom g pre.length Us)
+  | _, [], [], _ => trivial
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | pre, x :: xs, U :: Us, h => by
+      refine ⟨?_, ?_⟩
+      · show Has s x (op (ctx' ++ pre) (g pre.length U))
+        rw [H]; exact h.1
+      · have := tel_map s ctx ctx' g H (pre ++ [x]) xs Us (by rw [← List.append_assoc]; exact h.2)
+        rw [List.length_append, List.length_singleton, ← List.append_assoc] at this
+        exact this
+
+theorem tel_map0 (s : St) (ctx ctx' : List Nat) (g : Nat → Expr → Expr)
+    (H : ∀ (L : List Nat) (U : Expr), op (ctx' ++ L) (g L.length U) = op (ctx ++ L) U)
+    (xs : List Nat) (Us : List Expr) (h : Tel s ctx xs Us) : Tel s ctx' xs (mapFrom g 0 Us) := by
+  have := tel_map s ctx ctx' g H [] xs Us (by rw [List.append_nil]; exact h)
+  rwa [List.append_nil] at this
 
 end Formalization.Kernel.RecBuild
