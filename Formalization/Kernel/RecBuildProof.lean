@@ -1979,4 +1979,84 @@ theorem mkMinor_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant 
     rw [cta_op, cta_minorTy] at this
     rw [mkLocal_next, Nat.add_sub_cancel]; exact this
 
+theorem fr_cons' {lo hi x : Nat} {xs : List Nat} (hx : lo ≤ x) (hxh : x < hi) (h : Fr (x + 1) hi xs) :
+    Fr lo hi (x :: xs) :=
+  (fr_cons rfl hxh h).mono hx (Nat.le_refl _)
+
+theorem tel_append {s : St} : ∀ {ctx xs ys : List Nat} {Us Vs : List Expr},
+    Tel s ctx xs Us → Tel s (ctx ++ xs) ys Vs → Tel s ctx (xs ++ ys) (Us ++ Vs)
+  | _, [], _, [], _, _, h => by simpa using h
+  | _, [], _, _ :: _, _, h, _ => h.elim
+  | _, _ :: _, _, [], _, h, _ => h.elim
+  | ctx, x :: xs, ys, U :: Us, Vs, h, h' => ⟨h.1, tel_append h.2 (by simpa [List.append_assoc] using h')⟩
+
+theorem minors_append (D : DeclD) (n : Nat) : ∀ (l l' : List (Nat × CtorD)) (m : Nat),
+    D.minors n m (l ++ l') = D.minors n m l ++ D.minors n (m + l.length) l'
+  | [], l', m => by simp [DeclD.minors]
+  | (j, c) :: l, l', m => by
+      simp only [List.cons_append, DeclD.minors, List.length_cons]
+      rw [minors_append D n l l' (m + 1), Nat.add_assoc, Nat.add_comm 1]
+
+/-- The minor premises of one type's constructors. -/
+theorem mkMinors_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D)
+    {K : Fixed} (hK : Rel K D) (Cs : List Nat) (hCs : Cs.length = D.types.length) (hPnd : K.params.Nodup)
+    (Tpre : List TypeD) (T : TypeD) (Tpost : List TypeD) (hTs : D.types = Tpre ++ T :: Tpost) :
+    ∀ (cs : List CtorD), (∀ c ∈ cs, c ∈ T.ctors) → ∀ (s : St) (pre : List Nat), (∀ y ∈ K.params ++ Cs, y < s.next) →
+    ∃ ms s', mkMinors C K Cs s (cs.map (fun c => (c.name, D.ctorType T c))) = some (ms, s') ∧ Ext s s' ∧
+      Fr s.next s'.next ms ∧ ms.length = cs.length ∧
+      Tel s' (K.params ++ Cs ++ pre) ms (D.minors Cs.length pre.length (cs.map (fun c => (Tpre.length, c))))
+  | [], _, s, _, _ => ⟨[], s, rfl, ext_refl s, fr_nil _ _, rfl, trivial⟩
+  | c :: cs, hcs, s, pre, hlt => by
+    obtain ⟨s1, h1, h2, h3, h4⟩ := mkMinor_spec C hW hv hD hK Cs hCs hPnd Tpre T Tpost hTs c (hcs c (.head _)) s hlt
+    obtain ⟨ms, s', h1', h2', h3', h4', h5'⟩ := mkMinors_spec C hW hv hD hK Cs hCs hPnd Tpre T Tpost hTs cs
+      (fun c h => hcs c (.tail _ h)) s1 (pre ++ [s1.next - 1]) (lt_mono hlt h2.1)
+    have hm : s1.next - 1 + 1 = s1.next := Nat.sub_add_cancel (Nat.lt_of_le_of_lt (Nat.zero_le _) h3)
+    refine ⟨(s1.next - 1) :: ms, s', ?_, ext_trans h2 h2', ?_, congrArg (· + 1) h4', ⟨?_, ?_⟩⟩
+    · simp only [List.map_cons, mkMinors]
+      rw [h1]; simp only; rw [h1']
+    · refine fr_cons' (Nat.le_sub_one_of_lt h3) (Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) h3)
+        Nat.one_pos) h2'.1) ?_
+      rw [hm]; exact h3'
+    · show Has s' (s1.next - 1) (op (K.params ++ Cs ++ pre) (sh 0 pre.length (D.minorTy Cs.length Tpre.length c)))
+      rw [op_sh0 _ pre _ rfl]; exact h4.ext h2'
+    · rw [List.length_append, List.length_singleton, ← List.append_assoc] at h5'
+      exact h5'
+
+theorem len_minors (D : DeclD) (n : Nat) : ∀ (l : List (Nat × CtorD)) (m : Nat), (D.minors n m l).length = l.length
+  | [], _ => rfl
+  | (_, _) :: l, m => congrArg (· + 1) (len_minors D n l (m + 1))
+
+theorem len_allCtors : ∀ (j : Nat) (Ts : List TypeD), (allCtors j Ts).length = (Ts.map (fun T => T.ctors.length)).sum
+  | _, [] => rfl
+  | j, T :: Ts => by simp [allCtors, len_allCtors (j + 1) Ts]
+
+/-- The minor premises of all types (`collect_minor_premises`). -/
+theorem mkMinorsAll_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D)
+    {K : Fixed} (hK : Rel K D) (Cs : List Nat) (hCs : Cs.length = D.types.length) (hPnd : K.params.Nodup) :
+    ∀ (Tpre Ts : List TypeD), D.types = Tpre ++ Ts → ∀ (s : St) (pre : List Nat), (∀ y ∈ K.params ++ Cs, y < s.next) →
+    ∃ mss s', mkMinorsAll C K Cs s (Ts.map (encT D)) = some (mss, s') ∧ Ext s s' ∧
+      Fr s.next s'.next mss.flatten ∧ mss.flatten.length = (allCtors Tpre.length Ts).length ∧
+      Tel s' (K.params ++ Cs ++ pre) mss.flatten (D.minors Cs.length pre.length (allCtors Tpre.length Ts))
+  | _, [], _, s, _, _ => ⟨[], s, rfl, ext_refl s, fr_nil _ _, rfl, trivial⟩
+  | Tpre, T :: Ts, hTs, s, pre, hlt => by
+    obtain ⟨ms, s1, h1, h2, h3, h4, h5⟩ := mkMinors_spec C hW hv hD hK Cs hCs hPnd Tpre T Ts hTs T.ctors
+      (fun c h => h) s pre hlt
+    obtain ⟨mss, s', h1', h2', h3', h4', h5'⟩ := mkMinorsAll_spec C hW hv hD hK Cs hCs hPnd (Tpre ++ [T]) Ts
+      (by rw [hTs]; simp) s1 (pre ++ ms) (lt_mono hlt h2.1)
+    refine ⟨ms :: mss, s', ?_, ext_trans h2 h2', ?_, ?_, ?_⟩
+    · simp only [List.map_cons, mkMinorsAll]
+      rw [show (encT D T).ctors = T.ctors.map (fun c => (c.name, D.ctorType T c)) from rfl, h1]
+      simp only
+      rw [h1', hv]
+    · exact fr_append h2.1 h2'.1 h3 h3'
+    · rw [List.flatten_cons, List.length_append, h4, h4', List.length_append, List.length_singleton]
+      simp [allCtors]
+    · rw [List.flatten_cons, allCtors, minors_append]
+      refine tel_append ?_ ?_
+      · exact h5.ext h2'
+      · have e1 : (Tpre ++ [T]).length = Tpre.length + 1 := by simp
+        rw [e1, List.length_append] at h5'
+        rw [List.length_map, ← h4, List.append_assoc]
+        exact h5'
+
 end Formalization.Kernel.RecBuild
