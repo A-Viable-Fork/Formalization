@@ -52,11 +52,11 @@ for (const n of NODES) {
   if (n.status === "proved" && !(n.lean?.length)) err.push(`${n.id}: proved without Lean theorems`);
   for (const t of n.lean ?? []) {
     const ns = t.split("."), last = ns.pop();
-    if (!new RegExp(`theorem\\s+${last}\\b`).test(closed) || !closed.includes(`namespace ${ns.join(".")}`))
+    if (!new RegExp(`theorem\\s+${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w'])`).test(closed) || !closed.includes(`namespace ${ns.join(".")}`))
       err.push(`${n.id}: Lean theorem ${t} not found in the closed library`);
     if (n.status === "proved") {
       if (!chCfg.theorem_names.includes(t)) err.push(`${n.id}: ${t} is not judged by challenges/comparator.json`);
-      if (!new RegExp(`theorem\\s+${last}\\b`).test(chSrc) || !chSrc.includes(`namespace ${ns.join(".")}`))
+      if (!new RegExp(`theorem\\s+${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w'])`).test(chSrc) || !chSrc.includes(`namespace ${ns.join(".")}`))
         err.push(`${n.id}: ${t} has no challenge in challenges/Challenges`);
     }
   }

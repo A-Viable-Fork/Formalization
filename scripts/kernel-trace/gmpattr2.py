@@ -1,3 +1,4 @@
+# Role: gdb script: gmpattr.py with the output path taken from GMPOUT.
 import gdb, re, collections
 C = collections.Counter()
 EX = collections.defaultdict(list)

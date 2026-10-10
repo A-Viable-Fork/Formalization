@@ -1,0 +1,2591 @@
+{
+  "sources": "553310efbad07639a93d3e08b8efa2dde265600cad7bb9bb9f543a68ed31442b",
+  "decls": {
+    "Formalization.Kernel.ExprData.dHash_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dDepth_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasFVar_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasExprMVar_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasLevelMVar_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasLevelParam_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dRange_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHash_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dDepth_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dRange_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasFVar_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasExprMVar_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasLevelMVar_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.dHasLevelParam_mkAppData": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasFVar_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasExprMVar_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasLevelMVar_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasLevelParam_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.occFVar_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.occMVar_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.range_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.panics_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.depth_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.lbr_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.isEqual_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.isBiEqual_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hashSound_data": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.data_erase": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.checkNoMVarNoFVar_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.check_subterm": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.check_instantiateRevFV": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasLooseBVarGE_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.instantiate1_of_lbr": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.liftLoose_of_lbr": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.instantiateRevFV_of_lbr": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasLevelParam_exact": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.hasLevelMVar_exact": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.depth_clamped": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.binder_examples": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.ExprData.badCache": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_eq_lbr": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.subst_subst": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.upN_lt": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.upN_add": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lift_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lower_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate_zero": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiateRev_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiateRev_eq_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.hasLooseBVar_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.abstract_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.liftLoose_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate1_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate1_eq_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiateRev_abstract": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.abstract_instantiateRev": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lift_zero": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lift_lift": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lower_lift": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate_lift": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lower_eq_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_lift": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_lower": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_instantiate_closed": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_instantiateRev_closed": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.range_abstract": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.getAppRevArgs_mkAppN": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.mkRevApp_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.betaStep_lams": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.betaSeq_lams": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.betaStep_betaSeq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.applyBeta_eq_betaStep": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.headBetaStep_lams": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.cheapBeta_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.betaStepFwd_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.betaStepApp_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.mkRevApp_example": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.DeBruijn.instStrict_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instLift1_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instRevOff_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.instantiate_vs_rev": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.liftStrict_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.abstractFwd_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.lower_needs_precondition": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DeBruijn.cheapBeta_examples": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.inferF_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.instRev_pi": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.instantiate_up": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.appOnly_snoc": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.derive_only": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.check_infer_only": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.derive_det": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.derive_closed": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.fvar_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.lit_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.sort_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.const_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.mdata_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.app_check_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.app_only_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.app_only_type": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.app_check_of_only": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.const_check_of_only": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.sort_check_of_only": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.pi_one_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.pi_sort": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.mkBinding_one_pi": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.lam_one_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.mkBinding_one_let": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.let_one_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.let_type": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.proj_inv": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.isProp_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.pi_imax_example": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.app_order_example": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Infer.skip_arg_check_example": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.const_count_example": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Infer.proj_example": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NestedGuard.checkNoNestedAux_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NestedGuard.guardDecl_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NestedGuard.guardDecl_restore_hyp": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NestedGuard.preFix_accepts": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NestedGuard.constOnly_misses": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.restore_eliminateCtor": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.restore_guarded": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.restore_rewritten": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.exprEq_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false'": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.loose_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.recMap_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.node_roundTrip": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.nestedAux_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveElim.elimOnlyAtZero_eq_false_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveElim.largeElim_at": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveElim.kTarget_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveElim.kTarget_largeElim": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveElim.fieldLevelOk_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveUniform.checkUniform_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveUniform.checkUniform_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveUniform.uniform_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.fieldsOf_append": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_ctorApp": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_lit_zero": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_lit_succ": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_structEta": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_K": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.reduceRec_fires": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.prepMajor_cases": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.kStep_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.kStep_gate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.instLParams_of_noParam": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.recParams_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.extrasOff_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.firstRule_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.RecReduce.noIndices_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.hasIndOcc_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.validIndAppAt_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.validIndApp_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkPos_mono": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkPos_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.occAt_subst": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.validAt_subst": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkPos_stable_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.validIndAppAt_unique": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.isRecArg_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkCtor_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkInductiveTypes_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.negCtor_rejected": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.ignoreDomains_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.checkPos_whnf_matters": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.noWhnf_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.wrongParam_rejected": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.wrongResult_rejected": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.indexOcc_rejected": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.noFVarCheck_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.mutualSorts_rejected": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductivePositivity.mutualEquiv_accepted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.eval_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.eval_instantiateK": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.substAssign_of_not_mem": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.substAssign_of_mem_zip": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.exists_mem_zip": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.normalizesToZero_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.isNotZero_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.isGeq_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.isEquivalentK_instantiate": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelInst.hasParam_sound": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.LevelInst.beq_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.IsProp.ensureSort_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.isProp_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.isProp_true_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.isProp_false_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.isProp_none_of_not_sort": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.normalizesToZero_congr": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.isProp_congr_equiv": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.IsProp.bug14613_shape": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.IsProp.bug14807_shape": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.LevelData.dHash_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.dHasMVar_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.dHasParam_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.dDepth_mkData": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.mkData_lt": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.hasParam_data": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.hasMVar_data": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.occParam_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.depth_data": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.panics_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelData.ne_of_hash_ne": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.LevelData.ne_of_depth_ne": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.LevelData.levelEq_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.hpK_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.hpK_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.eval_instantiate_data": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.eqK_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.eqK_ofLevel": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.mkMaxC_kernel": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.mkImaxC_kernel": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLt_irrefl": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLt_trans": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLt_total": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLtList_irrefl": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLtList_trans": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLtList_total": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelData.isLtK_strictTotal": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Level.normalizesToZero_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Level.isNotZero_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelGeq.normLt_irrefl": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelGeq.normLt_trans": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelGeq.normLt_total": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelGeq.eval_normalize": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelGeq.isGeq_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.lookup_storeAll": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.lookup_symm": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.lookup_storeAll_congr": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.runDefEq_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.preFix_closure": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.preFix_order": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEqCache.fixed_order": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.DefEqCache.exD_symm": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.nameAt_injective": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.nameAt_prefix": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.nameAt_ne_of_not_prefix": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.nameAt_disjoint": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.kernel_ne_ind": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.kernel_ne_nested": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.kernelName_first": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.gen_not_input": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.FVarCache.scoped_input": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.scoped_open": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.decl_fixed": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.cache_valid": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.run_eq_runNC": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.kernel_run_eq_runNC": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.FVarCache.findType_local": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.FVarCache.restart_stale": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.FVarCache.unscoped_stale": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.Whnf.fns_mono": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceRecM_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceNatM_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_let": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.zeta_subst": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_fvar_let": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceProj_eq_some_some": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceProjCore_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceProjCore_ctorApp": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceProjCore_other": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_beta": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.beta_lams": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_iota": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_head": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_steps": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfold_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfold_kind": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfold_opaque": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfold_defn": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfold_thm": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.instantiateValue_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.core_normal": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.whnf_nf": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.quotReduce_eq_some_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Whnf.reduceRecursor_quot": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.cachedCore_cases": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.cheap_ne_full": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.projNoParams_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.unfoldOpaque_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Whnf.quotWrongPos_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.isDefEq_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.isDefEq_deriv": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.cmpHints_regular": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.cmpHints_order": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.hintsOf_thm": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStepG_lt": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStepG_gt": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStepG_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStep_higher": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStep_lower": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStep_same": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStepG_changed": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.changed_unfold_kind": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.changed_noValue": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.lazyStep_opaque_axiom": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.cmpHints_swap": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.levelsEq_comm": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.atomSame_comm": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.eta_both": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.etaStruct_both": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.proofIrrel_left_only": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.unitLike_left_only": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.boolTrue_right_only": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.asym_examples": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.proofIrrel_fires": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.proofIrrel_prop": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.DefEq.examples": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.wrongHeight_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.etaWrong_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.DefEq.proofIrrelNoProp_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.LevelNormalize.isort_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelNormalize.normalize_sort_indep": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelNormalize.eval_normalizeK": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelNormalize.isEquivalent_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelNormalize.isEquivalentK_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.eval_normalizePatched": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.imaxFree_canonical": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.complete_imaxNZ": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.equiv_iff_caseSplit": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.isEquivalent_patched_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.decideEq_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.isEquivalentPatchedK_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.complete_imaxNZK": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelEquivDecide.decideEqK_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.normalizeFlag_false": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.normalizeFlag_true": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqWith_normalize": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_of_pin": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqAdd_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_of_pin": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_of_patched": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isEquivalentAdd_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.complete_imaxNZ_add": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqAddK_of_pin": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isGeqAddK_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isEquivalentAddK_of_pin": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.isEquivalentAddK_sound": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.LevelAdditive.complete_imaxNZ_addK": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.closedOK_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.checkConstVal_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.checkValue_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.isPropOK_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.mutualHeaders_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.eqTypeOK_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addQuot_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_induct": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.admissible_addDecl": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_admissible": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_extends": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_preserves": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_finds": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.addDecl_unchecked": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.quot_installs": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.quot_idem": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.quot_needs_eq": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.thm_prop": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.thm_value": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.thm_derive": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.Env.header_derive": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.noProp_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.noName_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.unchecked_overwrites": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.mutualDup_refuted": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.Env.quot_examples": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NatLit.reduceNat_val": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.reduceNat_fires": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.reduceNat_bounded": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.shiftLeft_overshoot": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.reduceNat_abort": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.preFix_unbounded": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.preFix_abort": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.postFix_rejects": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.natMul_canon": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.refGmp_spec": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.NatLit.inferLit_fix": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.NatLit.inferLit_ok": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.NatLit.natLitToConstructor_val": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NatLit.isNatSucc_val": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NatLit.isDefEqOffset_true": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    }
+  }
+}

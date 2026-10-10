@@ -1,3 +1,4 @@
+# Role: gdb script: rule outcomes at function exit, sampling the hot rules (1 in 10 or 50) (reports/2026-10-02-kernel-feature-profile.md).
 import gdb, collections
 C = collections.Counter()
 def u8(a): return bytes(gdb.selected_inferior().read_memory(a, 1))[0]

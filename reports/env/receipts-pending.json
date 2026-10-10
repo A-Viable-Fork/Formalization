@@ -1,0 +1,268 @@
+[
+ {
+  "id": "K530",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "static void check_name(environment const & env, name const & n) {\n    if (env.find(n))\n        throw already_declared_exception(env, n);",
+  "note": "check_name: a name already in the environment is rejected; the only name check of the add paths (Header.fresh; no reserved-name test here)."
+ },
+ {
+  "id": "K531",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (std::find(ls.begin(), ls.end(), p) != ls.end()) {",
+  "note": "check_duplicated_univ_params: each parameter must not occur again in the rest of the list (noDupParams, noDupParams_iff)."
+ },
+ {
+  "id": "K532",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "static void check_constant_val(environment const & env, constant_val const & v, type_checker & checker) {\n    check_name(env, v.get_name());",
+  "note": "check_constant_val starts with check_name against the environment the checker was built over (checkConstVal, Header)."
+ },
+ {
+  "id": "K533",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "expr sort = checker.check(v.get_type(), v.get_lparams());\n    checker.ensure_sort(sort, v.get_type());",
+  "note": "check_constant_val: the type is checked with the declaration's universe parameters and its type must be a sort through ensure_sort (Header.sort)."
+ },
+ {
+  "id": "K534",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "void environment::add_core(constant_info const & info) {\n    m_obj = lean_environment_add(m_obj, info.to_obj_arg());",
+  "note": "add_core inserts into the constant map without a check of its own (Env.add, addAll)."
+ },
+ {
+  "id": "K535",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "check_constant_val(*this, v.to_constant_val(), diag.get(), !d.is_unsafe());",
+  "note": "add_axiom: the header only, in safe mode unless the axiom is unsafe (addDecl, axiomD)."
+ },
+ {
+  "id": "K536",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (v.is_unsafe()) {\n        /* Meta definition can be recursive.\n           So, we check the header, add, and then type check the body. */",
+  "note": "add_definition: an unsafe definition is added before its value is checked, so the value may refer to it (the unsafeS branch; Admissible checks the value in E.add (defnInfo d))."
+ },
+ {
+  "id": "K537",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "environment new_env = add(constant_info(d));\n        if (check) {\n            type_checker checker(new_env, diag.get(), definition_safety::unsafe);\n            check_no_metavar_no_fvar(new_env, v.get_name(), v.get_value());",
+  "note": "add_definition, unsafe: closure check and value check in the extended environment, unsafe mode (checkValue at E.add (defnInfo d), .unsafeOk)."
+ },
+ {
+  "id": "K538",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "} else {\n        if (check) {\n            type_checker checker(*this, diag.get());\n            check_constant_val(*this, v.to_constant_val(), checker);\n            check_no_metavar_no_fvar(*this, v.get_name(), v.get_value());",
+  "note": "add_definition, safe and partial: one checker with the default (safe) mode over the old environment, header then closure of the value (the non-unsafe branch)."
+ },
+ {
+  "id": "K539",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "check_constant_val(*this, v.to_constant_val(), checker);\n        if (!checker.is_prop(type))\n            throw theorem_type_is_not_prop(*this, v.get_name(), type);\n        check_no_metavar_no_fvar(*this, v.get_name(), val);\n        expr val_type = checker.check(val, v.get_lparams());\n        if (!checker.is_def_eq(val_type, type))",
+  "note": "add_theorem: header, is_prop of the type, closure of the value, value check, is_def_eq with the type (thmD; thm_prop, thm_value)."
+ },
+ {
+  "id": "K540",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "opaque_val const & v = d.to_opaque_val();\n    if (check) {\n        type_checker checker(*this, diag.get());",
+  "note": "add_opaque: the checker is built in the default safe mode whatever the opaque's unsafe flag, so an unsafe opaque cannot use unsafe constants (opaqueD; tests/EnvDiff.lean part C)."
+ },
+ {
+  "id": "K541",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (empty(vs))\n        throw kernel_exception(*this, \"invalid empty mutual definition\");",
+  "note": "add_mutual: an empty block is rejected, checks on or off (addMutual [])."
+ },
+ {
+  "id": "K542",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (safety == definition_safety::safe)\n        throw kernel_exception(*this, \"invalid mutual definition, declaration is not tagged as unsafe/partial\");",
+  "note": "add_mutual: a block whose first member is safe is rejected, checks on or off."
+ },
+ {
+  "id": "K543",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (v.get_safety() != safety)",
+  "note": "add_mutual: every member has the first member's safety (mutualHeaders)."
+ },
+ {
+  "id": "K544",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (v.get_lparams() != lparams)",
+  "note": "add_mutual: every member has the first member's universe parameters (mutualHeaders; BUG-14608)."
+ },
+ {
+  "id": "K545",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "Otherwise every member but the last would be added and then overwritten.",
+  "note": "add_mutual: check_name sees only the old environment, so a repeated name inside the block needs its own check (mutualHeaders found; mutualDup_refuted)."
+ },
+ {
+  "id": "K546",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "if (found.contains(v.get_name()))",
+  "note": "add_mutual: the block-internal duplicate check (nameIn found)."
+ },
+ {
+  "id": "K547",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "environment new_env = *this;\n    for (definition_val const & v : vs) {\n        new_env.add_core(constant_info(v));\n    }",
+  "note": "add_mutual: every member is added before any value is checked (addAll E (ds.map defnInfo))."
+ },
+ {
+  "id": "K548",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "case declaration_kind::Axiom:            return add_axiom(d, check);\n    case declaration_kind::Definition:       return add_definition(d, check);\n    case declaration_kind::Theorem:          return add_theorem(d, check);\n    case declaration_kind::Opaque:           return add_opaque(d, check);\n    case declaration_kind::MutualDefinition: return add_mutual(d, check);\n    case declaration_kind::Quot:             return add_quot();\n    case declaration_kind::Inductive:        return add_inductive(d);",
+  "note": "environment::add: the dispatch; add_quot and add_inductive receive no check flag (addDecl)."
+ },
+ {
+  "id": "K549",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "return environment(env).add(declaration(decl, true));",
+  "note": "lean_add_decl (Kernel.Environment.addDecl, addDeclCore) passes check = true."
+ },
+ {
+  "id": "K550",
+  "source": "lean4-470d5ce-environment",
+  "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+  "quote": "return environment(env).add(declaration(decl, true), false);",
+  "note": "lean_add_decl_without_checking passes check = false: no check at all on axioms, definitions, theorems and opaques (addDecl_unchecked, unchecked_overwrites)."
+ },
+ {
+  "id": "K551",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "if (is_quot_initialized())\n        return *this;\n    check_eq_type(*this);",
+  "note": "add_quot: a no-op once Quot is initialized; otherwise Eq is checked first (addQuot, quot_idem)."
+ },
+ {
+  "id": "K552",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "constant_info eq_info = env.get(\"Eq\");\n    if (!eq_info.is_inductive())",
+  "note": "check_eq_type: Eq must exist (env.get throws) and be an inductive type (eqTypeOK, EqOK)."
+ },
+ {
+  "id": "K553",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "if (length(eq_info.get_lparams()) != 1)",
+  "note": "check_eq_type: Eq has exactly one universe parameter."
+ },
+ {
+  "id": "K554",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "if (length(eq_val.get_cnstrs()) != 1)",
+  "note": "check_eq_type: Eq has exactly one constructor."
+ },
+ {
+  "id": "K555",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "expr expected_eq_type = lctx.mk_pi(alpha, mk_arrow(alpha, mk_arrow(alpha, mk_Prop())));\n        if (expected_eq_type != eq_info.get_type())",
+  "note": "check_eq_type: Eq.{u} : {α : Sort u} → α → α → Prop, compared with expr == (binder names and information ignored) (eqType)."
+ },
+ {
+  "id": "K556",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "constant_info eq_refl_info = env.get(head(eq_val.get_cnstrs()));\n        level u = mk_univ_param(head(eq_refl_info.get_lparams()));",
+  "note": "check_eq_type: the constructor, whatever its name, at its own first universe parameter (eqReflType u'; the name is not checked)."
+ },
+ {
+  "id": "K557",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "expr expected_eq_refl_type = lctx.mk_pi({alpha, a}, mk_app(mk_constant(\"Eq\", {u}), alpha, a, a));",
+  "note": "check_eq_type: the constructor's type is {α : Sort u} → (a : α) → @Eq α a a (eqReflType)."
+ },
+ {
+  "id": "K558",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "/* The `add_core` calls below overwrite, so a name already taken would be silently replaced,\n       leaving any declaration checked against the old constant ill typed. */\n    check_name(*quot_consts::g_quot);",
+  "note": "add_quot: check_name on the four names before any add_core (quot_installs; Quot taken and Quot.ind taken in tests/EnvDiff.lean part B)."
+ },
+ {
+  "id": "K559",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "new_env.add_core(constant_info(quot_val(*quot_consts::g_quot, {u_name}, lctx.mk_pi({alpha, r}, Sort_u), quot_kind::Type)));",
+  "note": "add_quot: Quot.{u} : {α : Sort u} → (α → α → Prop) → Sort u (quotType)."
+ },
+ {
+  "id": "K560",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "new_env.add_core(constant_info(quot_val(*quot_consts::g_quot_mk, {u_name}, lctx.mk_pi({alpha, r, a}, quot_r), quot_kind::Mk)));",
+  "note": "add_quot: Quot.mk.{u} : {α : Sort u} → (r : α → α → Prop) → α → @Quot α r (quotMkType)."
+ },
+ {
+  "id": "K561",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "expr sanity     = lctx.mk_pi({a, b}, mk_arrow(r_a_b, f_a_eq_f_b));",
+  "note": "add_quot: the soundness premise of Quot.lift, ∀ a b, r a b → f a = f b, at Eq.{v} (sanity)."
+ },
+ {
+  "id": "K562",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "lctx.mk_pi({alpha, r, beta, f}, mk_arrow(sanity, mk_arrow(quot_r, beta))), quot_kind::Lift)));",
+  "note": "add_quot: Quot.lift.{u, v} (quotLiftType)."
+ },
+ {
+  "id": "K563",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "lctx.mk_pi({alpha, r, beta}, mk_pi(\"mk\", all_quot, lctx.mk_pi(q, beta_q))), quot_kind::Ind)));",
+  "note": "add_quot: Quot.ind.{u} (quotIndType)."
+ },
+ {
+  "id": "K564",
+  "source": "lean4-470d5ce-quot",
+  "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+  "quote": "new_env.mark_quot_initialized();\n    return new_env;",
+  "note": "add_quot: the flag is set after the four constants are added (quot_installs)."
+ },
+ {
+  "id": "K565",
+  "source": "lean4-470d5ce-type_checker_h",
+  "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-env.txt",
+  "quote": "type_checker(environment const & env, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe):type_checker(env, local_ctx(), diag, ds) {}",
+  "note": "A checker built without a safety argument is in safe mode: add_definition (safe and partial), add_theorem and add_opaque (DSafety.mode, Safety.safe)."
+ },
+ {
+  "id": "K566",
+  "source": "lean4-470d5ce-Environment_lean",
+  "file": "trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt",
+  "quote": "@[export lean_environment_add]\nprivate def add (env : Environment) (cinfo : ConstantInfo) : Environment :=\n  { env with constants := env.constants.insert cinfo.name cinfo }",
+  "note": "lean_environment_add is a map insert: a second constant of the same name replaces the first (Env.add; no add path relies on it, addDecl_extends)."
+ },
+ {
+  "id": "K567",
+  "source": "lean4-470d5ce-Environment_lean",
+  "file": "trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt",
+  "quote": "@[export lean_environment_find]\ndef find? (env : Environment) (n : Name) : Option ConstantInfo :=\n  /- It is safe to use `find'` because we never overwrite imported declarations. -/",
+  "note": "environment::find reads the same map; its comment relies on no overwrite (Env.find, addDecl_preserves)."
+ }
+]

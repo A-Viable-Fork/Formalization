@@ -4382,6 +4382,756 @@ const RECEIPTS = [
     "end": 1228,
     "quote": "if (is_definition())\n        return static_cast<reducibility_hints const &>(cnstr_get_ref(to_val(), 2));\n    else\n        return *g_opaque;",
     "note": "get_hints: a theorem's hints are opaque (hintsOf, hintsOf_thm)."
+  },
+  {
+    "id": "K530",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 220,
+    "end": 356,
+    "quote": "static void check_name(environment const & env, name const & n) {\n    if (env.find(n))\n        throw already_declared_exception(env, n);",
+    "note": "check_name: a name already in the environment is rejected; the only name check of the add paths (Header.fresh; no reserved-name test here)."
+  },
+  {
+    "id": "K531",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 620,
+    "end": 673,
+    "quote": "if (std::find(ls.begin(), ls.end(), p) != ls.end()) {",
+    "note": "check_duplicated_univ_params: each parameter must not occur again in the rest of the list (noDupParams, noDupParams_iff)."
+  },
+  {
+    "id": "K532",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 1039,
+    "end": 1179,
+    "quote": "static void check_constant_val(environment const & env, constant_val const & v, type_checker & checker) {\n    check_name(env, v.get_name());",
+    "note": "check_constant_val starts with check_name against the environment the checker was built over (checkConstVal, Header)."
+  },
+  {
+    "id": "K533",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 1303,
+    "end": 1405,
+    "quote": "expr sort = checker.check(v.get_type(), v.get_lparams());\n    checker.ensure_sort(sort, v.get_type());",
+    "note": "check_constant_val: the type is checked with the declaration's universe parameters and its type must be a sort through ensure_sort (Header.sort)."
+  },
+  {
+    "id": "K534",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 1842,
+    "end": 1958,
+    "quote": "void environment::add_core(constant_info const & info) {\n    m_obj = lean_environment_add(m_obj, info.to_obj_arg());",
+    "note": "add_core inserts into the constant map without a check of its own (Env.add, addAll)."
+  },
+  {
+    "id": "K535",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 2297,
+    "end": 2372,
+    "quote": "check_constant_val(*this, v.to_constant_val(), diag.get(), !d.is_unsafe());",
+    "note": "add_axiom: the header only, in safe mode unless the axiom is unsafe (addDecl, axiomD)."
+  },
+  {
+    "id": "K536",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 2607,
+    "end": 2746,
+    "quote": "if (v.is_unsafe()) {\n        /* Meta definition can be recursive.\n           So, we check the header, add, and then type check the body. */",
+    "note": "add_definition: an unsafe definition is added before its value is checked, so the value may refer to it (the unsafeS branch; Admissible checks the value in E.add (defnInfo d))."
+  },
+  {
+    "id": "K537",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 2935,
+    "end": 3158,
+    "quote": "environment new_env = add(constant_info(d));\n        if (check) {\n            type_checker checker(new_env, diag.get(), definition_safety::unsafe);\n            check_no_metavar_no_fvar(new_env, v.get_name(), v.get_value());",
+    "note": "add_definition, unsafe: closure check and value check in the extended environment, unsafe mode (checkValue at E.add (defnInfo d), .unsafeOk)."
+  },
+  {
+    "id": "K538",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 3425,
+    "end": 3650,
+    "quote": "} else {\n        if (check) {\n            type_checker checker(*this, diag.get());\n            check_constant_val(*this, v.to_constant_val(), checker);\n            check_no_metavar_no_fvar(*this, v.get_name(), v.get_value());",
+    "note": "add_definition, safe and partial: one checker with the default (safe) mode over the old environment, header then closure of the value (the non-unsafe branch)."
+  },
+  {
+    "id": "K539",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 4099,
+    "end": 4431,
+    "quote": "check_constant_val(*this, v.to_constant_val(), checker);\n        if (!checker.is_prop(type))\n            throw theorem_type_is_not_prop(*this, v.get_name(), type);\n        check_no_metavar_no_fvar(*this, v.get_name(), val);\n        expr val_type = checker.check(val, v.get_lparams());\n        if (!checker.is_def_eq(val_type, type))",
+    "note": "add_theorem: header, is_prop of the type, closure of the value, value check, is_def_eq with the type (thmD; thm_prop, thm_value)."
+  },
+  {
+    "id": "K540",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 4688,
+    "end": 4795,
+    "quote": "opaque_val const & v = d.to_opaque_val();\n    if (check) {\n        type_checker checker(*this, diag.get());",
+    "note": "add_opaque: the checker is built in the default safe mode whatever the opaque's unsafe flag, so an unsafe opaque cannot use unsafe constants (opaqueD; tests/EnvDiff.lean part C)."
+  },
+  {
+    "id": "K541",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 5244,
+    "end": 5332,
+    "quote": "if (empty(vs))\n        throw kernel_exception(*this, \"invalid empty mutual definition\");",
+    "note": "add_mutual: an empty block is rejected, checks on or off (addMutual [])."
+  },
+  {
+    "id": "K542",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 5391,
+    "end": 5542,
+    "quote": "if (safety == definition_safety::safe)\n        throw kernel_exception(*this, \"invalid mutual definition, declaration is not tagged as unsafe/partial\");",
+    "note": "add_mutual: a block whose first member is safe is rejected, checks on or off."
+  },
+  {
+    "id": "K543",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 5787,
+    "end": 5816,
+    "quote": "if (v.get_safety() != safety)",
+    "note": "add_mutual: every member has the first member's safety (mutualHeaders)."
+  },
+  {
+    "id": "K544",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 5956,
+    "end": 5987,
+    "quote": "if (v.get_lparams() != lparams)",
+    "note": "add_mutual: every member has the first member's universe parameters (mutualHeaders; BUG-14608)."
+  },
+  {
+    "id": "K545",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 6341,
+    "end": 6413,
+    "quote": "Otherwise every member but the last would be added and then overwritten.",
+    "note": "add_mutual: check_name sees only the old environment, so a repeated name inside the block needs its own check (mutualHeaders found; mutualDup_refuted)."
+  },
+  {
+    "id": "K546",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 6429,
+    "end": 6462,
+    "quote": "if (found.contains(v.get_name()))",
+    "note": "add_mutual: the block-internal duplicate check (nameIn found)."
+  },
+  {
+    "id": "K547",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 6800,
+    "end": 6920,
+    "quote": "environment new_env = *this;\n    for (definition_val const & v : vs) {\n        new_env.add_core(constant_info(v));\n    }",
+    "note": "add_mutual: every member is added before any value is checked (addAll E (ds.map defnInfo))."
+  },
+  {
+    "id": "K548",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 7369,
+    "end": 7872,
+    "quote": "case declaration_kind::Axiom:            return add_axiom(d, check);\n    case declaration_kind::Definition:       return add_definition(d, check);\n    case declaration_kind::Theorem:          return add_theorem(d, check);\n    case declaration_kind::Opaque:           return add_opaque(d, check);\n    case declaration_kind::MutualDefinition: return add_mutual(d, check);\n    case declaration_kind::Quot:             return add_quot();\n    case declaration_kind::Inductive:        return add_inductive(d);",
+    "note": "environment::add: the dispatch; add_quot and add_inductive receive no check flag (addDecl)."
+  },
+  {
+    "id": "K549",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 8321,
+    "end": 8374,
+    "quote": "return environment(env).add(declaration(decl, true));",
+    "note": "lean_add_decl (Kernel.Environment.addDecl, addDeclCore) passes check = true."
+  },
+  {
+    "id": "K550",
+    "source": "lean4-470d5ce-environment",
+    "file": "trusted-base/sources/lean4-470d5ce-environment/excerpt-env.txt",
+    "sha256": "28f48b0f1c7b8d5e387af103ab58f1b21a270c342f6d1906a7e2749650f3a4f7",
+    "start": 8552,
+    "end": 8612,
+    "quote": "return environment(env).add(declaration(decl, true), false);",
+    "note": "lean_add_decl_without_checking passes check = false: no check at all on axioms, definitions, theorems and opaques (addDecl_unchecked, unchecked_overwrites)."
+  },
+  {
+    "id": "K551",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 1809,
+    "end": 1883,
+    "quote": "if (is_quot_initialized())\n        return *this;\n    check_eq_type(*this);",
+    "note": "add_quot: a no-op once Quot is initialized; otherwise Eq is checked first (addQuot, quot_idem)."
+  },
+  {
+    "id": "K552",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 220,
+    "end": 291,
+    "quote": "constant_info eq_info = env.get(\"Eq\");\n    if (!eq_info.is_inductive())",
+    "note": "check_eq_type: Eq must exist (env.get throws) and be an inductive type (eqTypeOK, EqOK)."
+  },
+  {
+    "id": "K553",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 442,
+    "end": 481,
+    "quote": "if (length(eq_info.get_lparams()) != 1)",
+    "note": "check_eq_type: Eq has exactly one universe parameter."
+  },
+  {
+    "id": "K554",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 598,
+    "end": 635,
+    "quote": "if (length(eq_val.get_cnstrs()) != 1)",
+    "note": "check_eq_type: Eq has exactly one constructor."
+  },
+  {
+    "id": "K555",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 952,
+    "end": 1091,
+    "quote": "expr expected_eq_type = lctx.mk_pi(alpha, mk_arrow(alpha, mk_arrow(alpha, mk_Prop())));\n        if (expected_eq_type != eq_info.get_type())",
+    "note": "check_eq_type: Eq.{u} : {α : Sort u} → α → α → Prop, compared with expr == (binder names and information ignored) (eqType)."
+  },
+  {
+    "id": "K556",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 1204,
+    "end": 1335,
+    "quote": "constant_info eq_refl_info = env.get(head(eq_val.get_cnstrs()));\n        level u = mk_univ_param(head(eq_refl_info.get_lparams()));",
+    "note": "check_eq_type: the constructor, whatever its name, at its own first universe parameter (eqReflType u'; the name is not checked)."
+  },
+  {
+    "id": "K557",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 1484,
+    "end": 1581,
+    "quote": "expr expected_eq_refl_type = lctx.mk_pi({alpha, a}, mk_app(mk_constant(\"Eq\", {u}), alpha, a, a));",
+    "note": "check_eq_type: the constructor's type is {α : Sort u} → (a : α) → @Eq α a a (eqReflType)."
+  },
+  {
+    "id": "K558",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 1888,
+    "end": 2096,
+    "quote": "/* The `add_core` calls below overwrite, so a name already taken would be silently replaced,\n       leaving any declaration checked against the old constant ill typed. */\n    check_name(*quot_consts::g_quot);",
+    "note": "add_quot: check_name on the four names before any add_core (quot_installs; Quot taken and Quot.ind taken in tests/EnvDiff.lean part B)."
+  },
+  {
+    "id": "K559",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 2545,
+    "end": 2668,
+    "quote": "new_env.add_core(constant_info(quot_val(*quot_consts::g_quot, {u_name}, lctx.mk_pi({alpha, r}, Sort_u), quot_kind::Type)));",
+    "note": "add_quot: Quot.{u} : {α : Sort u} → (α → α → Prop) → Sort u (quotType)."
+  },
+  {
+    "id": "K560",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 2897,
+    "end": 3024,
+    "quote": "new_env.add_core(constant_info(quot_val(*quot_consts::g_quot_mk, {u_name}, lctx.mk_pi({alpha, r, a}, quot_r), quot_kind::Mk)));",
+    "note": "add_quot: Quot.mk.{u} : {α : Sort u} → (r : α → α → Prop) → α → @Quot α r (quotMkType)."
+  },
+  {
+    "id": "K561",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 3473,
+    "end": 3539,
+    "quote": "expr sanity     = lctx.mk_pi({a, b}, mk_arrow(r_a_b, f_a_eq_f_b));",
+    "note": "add_quot: the soundness premise of Quot.lift, ∀ a b, r a b → f a = f b, at Eq.{v} (sanity)."
+  },
+  {
+    "id": "K562",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 3851,
+    "end": 3945,
+    "quote": "lctx.mk_pi({alpha, r, beta, f}, mk_arrow(sanity, mk_arrow(quot_r, beta))), quot_kind::Lift)));",
+    "note": "add_quot: Quot.lift.{u, v} (quotLiftType)."
+  },
+  {
+    "id": "K563",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 4394,
+    "end": 4488,
+    "quote": "lctx.mk_pi({alpha, r, beta}, mk_pi(\"mk\", all_quot, lctx.mk_pi(q, beta_q))), quot_kind::Ind)));",
+    "note": "add_quot: Quot.ind.{u} (quotIndType)."
+  },
+  {
+    "id": "K564",
+    "source": "lean4-470d5ce-quot",
+    "file": "trusted-base/sources/lean4-470d5ce-quot/excerpt-env.txt",
+    "sha256": "04329e576ca8630ae26ba792330b79ae6e8b8f1b3e3055443a21e5e3bf100e8f",
+    "start": 4493,
+    "end": 4545,
+    "quote": "new_env.mark_quot_initialized();\n    return new_env;",
+    "note": "add_quot: the flag is set after the four constants are added (quot_installs)."
+  },
+  {
+    "id": "K565",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-env.txt",
+    "sha256": "740f99bb00cc8014361880386b532bca4c72513f5c94abc20e0396fadf4c2f82",
+    "start": 220,
+    "end": 379,
+    "quote": "type_checker(environment const & env, diagnostics * diag = nullptr, definition_safety ds = definition_safety::safe):type_checker(env, local_ctx(), diag, ds) {}",
+    "note": "A checker built without a safety argument is in safe mode: add_definition (safe and partial), add_theorem and add_opaque (DSafety.mode, Safety.safe)."
+  },
+  {
+    "id": "K566",
+    "source": "lean4-470d5ce-Environment_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt",
+    "sha256": "a919dd300431cfb01cf58e2e7cfb5539f567faead2b7e7a7c5d367344197642b",
+    "start": 850,
+    "end": 1022,
+    "quote": "@[export lean_environment_add]\nprivate def add (env : Environment) (cinfo : ConstantInfo) : Environment :=\n  { env with constants := env.constants.insert cinfo.name cinfo }",
+    "note": "lean_environment_add is a map insert: a second constant of the same name replaces the first (Env.add; no add path relies on it, addDecl_extends)."
+  },
+  {
+    "id": "K567",
+    "source": "lean4-470d5ce-Environment_lean",
+    "file": "trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt",
+    "sha256": "a919dd300431cfb01cf58e2e7cfb5539f567faead2b7e7a7c5d367344197642b",
+    "start": 220,
+    "end": 401,
+    "quote": "@[export lean_environment_find]\ndef find? (env : Environment) (n : Name) : Option ConstantInfo :=\n  /- It is safe to use `find'` because we never overwrite imported declarations. -/",
+    "note": "environment::find reads the same map; its comment relies on no overwrite (Env.find, addDecl_preserves)."
+  },
+  {
+    "id": "K600",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 220,
+    "end": 335,
+    "quote": "return m_lctx.mk_local_decl(m_ngen, binding_name(t), consume_type_annotations(binding_domain(t)), binding_info(t));",
+    "note": "mk_local_decl_for: a fresh local from the name generator, its type the domain with type annotations consumed (mkLocal, Oracles.fresh, Oracles.annot)."
+  },
+  {
+    "id": "K601",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 784,
+    "end": 999,
+    "quote": "m_env.check_name(ind_type.get_name());\n            m_env.check_name(mk_rec_name(ind_type.get_name()));\n            check_no_metavar_no_fvar(m_env, ind_type.get_name(), type);\n            tc().check(type, m_lparams);",
+    "note": "check_inductive_types: check_name of the type and its recursor, no free variable, the type checks (checkType)."
+  },
+  {
+    "id": "K602",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1077,
+    "end": 1312,
+    "quote": "type = whnf(type);\n            while (is_pi(type)) {\n                if (i < m_nparams) {\n                    if (first) {\n                        expr param = mk_local_decl_for(type);\n                        m_params.push_back(param);",
+    "note": "check_inductive_types: whnf before the loop; the first type's leading binders create the parameters (typeLoop, ParamsMade)."
+  },
+  {
+    "id": "K603",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1437,
+    "end": 1681,
+    "quote": "if (!is_def_eq(binding_domain(type), get_param_type(i)))\n                            throw kernel_exception(m_env, \"parameters of all inductive datatypes must match\");\n                        type = instantiate(binding_body(type), m_params[i]);",
+    "note": "check_inductive_types: a later type's leading binders are is_def_eq to the parameters and replaced by them (ParamsMatch)."
+  },
+  {
+    "id": "K604",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1774,
+    "end": 1972,
+    "quote": "expr local = mk_local_decl_for(type);\n                    type = instantiate(binding_body(type), local);\n                    m_nindices.back()++;\n                }\n                type = whnf(type);",
+    "note": "check_inductive_types: further binders are indices; whnf after every step (Indices)."
+  },
+  {
+    "id": "K605",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 1999,
+    "end": 2176,
+    "quote": "if (i != m_nparams)\n                throw kernel_exception(m_env, \"number of parameters mismatch in inductive datatype declaration\");\n\n            type = tc().ensure_sort(type);",
+    "note": "check_inductive_types: exactly nparams parameter binders, then ensure_sort of the end (checkType)."
+  },
+  {
+    "id": "K606",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 2328,
+    "end": 2496,
+    "quote": "} else if (!is_equivalent(sort_level(type), m_result_level)) {\n                throw kernel_exception(m_env, \"mutually inductive types must live in the same universe\");",
+    "note": "check_inductive_types: a later type's level is_equivalent to the first's (isEquivalentK; checkInductiveTypes_sound through isEquivalentK_sound)."
+  },
+  {
+    "id": "K607",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 2945,
+    "end": 3170,
+    "quote": "if (I != m_ind_cnsts[i] || args.size() != m_nparams + m_nindices[i])\n            return false;\n        for (unsigned i = 0; i < m_nparams; i++) {\n            if (m_params[i] != args[i])\n                return false;\n        }",
+    "note": "is_valid_ind_app(t, i): the head is the type's constant at the declaration's levels, nparams + nindices arguments, the first nparams the parameters (validIndAppAt, ValidIndAppAt)."
+  },
+  {
+    "id": "K608",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 3433,
+    "end": 3563,
+    "quote": "for (unsigned i = m_nparams; i < args.size(); i++) {\n            if (has_ind_occ(args[i]))\n                return false;\n        }",
+    "note": "is_valid_ind_app(t, i): no index mentions a type of the block, lean4#2125 (indexOcc_rejected)."
+  },
+  {
+    "id": "K609",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 3778,
+    "end": 3925,
+    "quote": "for (unsigned i = 0; i < m_ind_types.size(); i++) {\n            if (is_valid_ind_app(t, i))\n                return optional<unsigned>(i);\n        }",
+    "note": "is_valid_ind_app(t): the first type of which t is a valid application (validIndApp, findIdx)."
+  },
+  {
+    "id": "K610",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 4152,
+    "end": 4292,
+    "quote": "std::any_of(m_ind_cnsts.begin(), m_ind_cnsts.end(),\n                        [&](expr const & c) { return const_name(e) == const_name(c); });",
+    "note": "is_ind_occ: a constant named like a type of the block, levels ignored (hasIndOcc, OccAt.const)."
+  },
+  {
+    "id": "K611",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 4741,
+    "end": 4932,
+    "quote": "t = whnf(t);\n        while (is_pi(t)) {\n            expr local = mk_local_decl_for(t);\n            t = whnf(instantiate(binding_body(t), local));\n        }\n        return is_valid_ind_app(t);",
+    "note": "is_rec_argument: open the whnf telescope, answer is_valid_ind_app of its end (isRecArg, isRecArg_sound)."
+  },
+  {
+    "id": "K612",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 5132,
+    "end": 5291,
+    "quote": "t = whnf(t);\n        if (!has_ind_occ(t)) {\n            // nonrecursive argument\n        } else if (is_pi(t)) {\n            if (has_ind_occ(binding_domain(t)))",
+    "note": "check_positivity: whnf first; no occurrence accepts; a Pi rejects an occurrence in its domain (checkPos, StrictlyPositive)."
+  },
+  {
+    "id": "K613",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 5573,
+    "end": 5741,
+    "quote": "check_positivity(instantiate(binding_body(t), local), cnstr_name, arg_idx);\n        } else if (is_valid_ind_app(t)) {\n            // recursive argument\n        } else {",
+    "note": "check_positivity: recurse into the opened body; otherwise only a valid application of a block type (checkPos_iff)."
+  },
+  {
+    "id": "K614",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6190,
+    "end": 6424,
+    "quote": "expr t = constructor_type(cnstr);\n                m_env.check_name(n);\n                check_no_metavar_no_fvar(m_env, n, t);\n                tc().check(t, m_lparams);\n                unsigned i = 0;\n                while (is_pi(t)) {",
+    "note": "check_constructors: check_name, no free variable, the type checks, then a syntactic binder loop with no whnf (checkCtor, ctorLoop; noFVarCheck_refuted)."
+  },
+  {
+    "id": "K615",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6490,
+    "end": 6833,
+    "quote": "if (!is_def_eq(binding_domain(t), get_param_type(i)))\n                            throw kernel_exception(m_env, sstream() << \"arg #\" << (i + 1) << \" of '\" << n << \"' \"\n                                                   << \"does not match inductive datatypes parameters'\");\n                        t = instantiate(binding_body(t), m_params[i]);",
+    "note": "check_constructors: the first nparams domains is_def_eq to the parameter types, the parameter substituted (ParamsTele)."
+  },
+  {
+    "id": "K616",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 6887,
+    "end": 6932,
+    "quote": "expr s = tc().ensure_type(binding_domain(t));",
+    "note": "check_constructors: each field domain through ensure_type (ensureType, FieldsTele)."
+  },
+  {
+    "id": "K617",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 7381,
+    "end": 7469,
+    "quote": "if (!m_is_unsafe)\n                            check_positivity(binding_domain(t), n, i);",
+    "note": "check_constructors: positivity of each field unless the declaration is unsafe (FieldsTele)."
+  },
+  {
+    "id": "K618",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 7675,
+    "end": 7810,
+    "quote": "if (!is_valid_ind_app(t, idx))\n                    throw kernel_exception(m_env, sstream() << \"invalid return type for '\" << n << \"'\");",
+    "note": "check_constructors: the end, not whnf-ed, is a valid application of the constructor's own type (checkCtor_sound; PId (T a) is rejected in the test)."
+  },
+  {
+    "id": "K619",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
+    "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
+    "start": 8259,
+    "end": 8348,
+    "quote": "check_inductive_types();\n        declare_inductive_types();\n        check_constructors();",
+    "note": "add_inductive_fn: the types are checked, declared, then the constructors checked (checkDecl; the test's axioms for the constructor phase)."
+  },
+  {
+    "id": "K620",
+    "source": "lean4-470d5ce-type_checker_h",
+    "file": "trusted-base/sources/lean4-470d5ce-type_checker_h/excerpt-positivity.txt",
+    "sha256": "6b981fc7362e85dca4b75bc12da84be97f2e39b10b85246992ab80e7b31b84de",
+    "start": 220,
+    "end": 289,
+    "quote": "expr ensure_type(expr const & e) { return ensure_sort(infer(e), e); }",
+    "note": "ensure_type: ensure_sort of the inferred type, infer-only (ensureType)."
+  },
+  {
+    "id": "K700",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 220,
+    "end": 259,
+    "quote": "m_aux2nested.insert(p.second, p.first);",
+    "note": "elim_nested_inductive_result: m_aux2nested maps each auxiliary name to its nested occurrence over m_params (RestoreCtx.aux2nested; hinv)."
+  },
+  {
+    "id": "K701",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 708,
+    "end": 859,
+    "quote": "As.push_back(lctx.mk_local_decl(m_ngen, binding_name(e), binding_domain(e), binding_info(e)));\n            e = instantiate(binding_body(e), As.back());",
+    "note": "restore_nested: the parameters are opened as fresh free variables As, pi or lambda binders (openBinders true; As' in restore_eliminateCtor)."
+  },
+  {
+    "id": "K702",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 941,
+    "end": 1133,
+    "quote": "if (is_constant(t)) {\n                    if (name const * rec_name = aux_rec_name_map.find(const_name(t))) {\n                        return some_expr(mk_constant(*rec_name, const_levels(t)));",
+    "note": "restore_nested: the recursor-name map is consulted first, on a bare constant (restoreStep viaRec; recMap_breaks, the reason for hrecAux)."
+  },
+  {
+    "id": "K703",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 1582,
+    "end": 1805,
+    "quote": "expr new_t = instantiate_rev(abstract(*nested, m_params.size(), m_params.data()), As.size(), As.data());\n                        return some_expr(mk_app(new_t, args.size() - m_params.size(), args.data() + m_params.size()));",
+    "note": "restore_nested: an auxiliary application becomes the nested occurrence, m_params replaced by As, applied to the arguments after the parameters (restoreStep; restore_rewritten)."
+  },
+  {
+    "id": "K704",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 2254,
+    "end": 2308,
+    "quote": "return pi ? lctx.mk_pi(As, e) : lctx.mk_lambda(As, e);",
+    "note": "restore_nested: closed again over As, pi if the input was a pi (closeBinders isPi)."
+  },
+  {
+    "id": "K705",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 3020,
+    "end": 3234,
+    "quote": "expr replace_params(expr const & e, buffer<expr> const & As) {\n        lean_assert(m_params.size() == As.size());\n        return instantiate_rev(abstract(e, As.size(), As.data()), m_params.size(), m_params.data());",
+    "note": "replace_params: a term over the constructor's As re-expressed over m_params (replaceParams; the first two of the three passes)."
+  },
+  {
+    "id": "K706",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 3683,
+    "end": 3890,
+    "quote": "if (loose_bvars)\n            throw kernel_exception(m_env, sstream() << \"invalid nested inductive datatype '\" << const_name(fn) << \"', nested inductive datatypes parameters cannot contain local variables.\");",
+    "note": "is_nested_inductive_app: the parametric arguments Ds of a nested occurrence have no loose bound variable, else it throws (isNestedApp; the premise of the parameter round trip)."
+  },
+  {
+    "id": "K707",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 4339,
+    "end": 4378,
+    "quote": "expr Iparams = replace_params(IAs, As);",
+    "note": "replace_if_nested: the key is I Ds over m_params (nestedKey)."
+  },
+  {
+    "id": "K708",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 4798,
+    "end": 4884,
+    "quote": "if (p.first == Iparams) {\n                auxI_name = p.second;\n                break;",
+    "note": "replace_if_nested: the first table entry structurally equal to the key (find? with exprEq)."
+  },
+  {
+    "id": "K709",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 4946,
+    "end": 5126,
+    "quote": "expr auxI = mk_constant(*auxI_name, m_lvls);\n            auxI      = mk_app(auxI, As);\n            return some_expr(mk_app(auxI, args.size() - I_nparams, args.data() + I_nparams));",
+    "note": "replace_if_nested: the occurrence I Ds is becomes Iaux As is at the declaration's levels (replaceIfNested)."
+  },
+  {
+    "id": "K710",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 2757,
+    "end": 2793,
+    "quote": "name r = n.append_after(m_next_idx);",
+    "note": "mk_unique_name: auxiliary type names end in _<idx>, so never in .rec (why hrecAux holds for recursors too)."
+  },
+  {
+    "id": "K711",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 5575,
+    "end": 5667,
+    "quote": "return replace(e, [&](expr const & e, unsigned) { return replace_if_nested(lctx, As, e); });",
+    "note": "replace_all_nested: top-down replace with replace_if_nested; a rewritten node is not descended into (replaceM)."
+  },
+  {
+    "id": "K712",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 6000,
+    "end": 6174,
+    "quote": "params.push_back(lctx.mk_local_decl(m_ngen, binding_name(type), binding_domain(type), binding_info(type)));\n            type = instantiate(binding_body(type), params.back());",
+    "note": "get_params: nparams pi binders opened as fresh free variables, else it throws (openBinders false)."
+  },
+  {
+    "id": "K713",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 6623,
+    "end": 6878,
+    "quote": "cnstr_type = get_params(cnstr_type, d_nparams, lctx, As);\n                lean_assert(As.size() == d_nparams);\n                expr new_cnstr_type = replace_all_nested(lctx, As, cnstr_type);\n                new_cnstr_type = lctx.mk_pi(As, new_cnstr_type);",
+    "note": "elimination loop: each constructor type is opened over fresh As, its nested occurrences replaced, closed over As (eliminateCtor)."
+  },
+  {
+    "id": "K714",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 7327,
+    "end": 7453,
+    "quote": "old_rec_names.push_back(mk_rec_name(ind_name));\n            name new_rec_name = mk_rec_name(main_name).append_after(next_idx);",
+    "note": "mk_aux_rec_name_map: the map's keys are X.rec for auxiliary X (hrecAux holds for recursor restoration)."
+  },
+  {
+    "id": "K715",
+    "source": "lean4-470d5ce-inductive",
+    "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+    "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
+    "start": 7902,
+    "end": 7969,
+    "quote": "expr new_type = res.restore_nested(cnstr_info.get_type(), aux_env);",
+    "note": "add_inductive: constructor types are restored with the default, empty recursor-name map (hrecAux holds trivially for constructor types)."
   }
 ];
 

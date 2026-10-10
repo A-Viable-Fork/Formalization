@@ -1,3 +1,4 @@
+# Role: derives a deterministic plain-text summary of a Lean Kernel Arena results.json and lands it as a source.
 """Derive a plain-text summary of a Lean Kernel Arena results.json and land it as a source.
 
 Usage: python3 scripts/arena-summary.py <results.json> <source_id>

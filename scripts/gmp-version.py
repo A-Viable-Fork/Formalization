@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Role: identifies the GMP linked into the installed Lean toolchain from its machine code, checks sticky reference counts, and flags bundled kernels on an older runtime.
 """Which GMP is linked into the installed Lean toolchain, read from the binaries.
 
 The official Linux build links GMP statically into libleanshared.so, and the

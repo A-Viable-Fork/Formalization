@@ -1,0 +1,216 @@
+ & t, binder_info const & bi = binder_info()) {
+        return m_lctx.mk_local_decl(m_ngen, n, consume_type_annotations(t), bi);
+    }
+
+    expr mk_local_decl_for(expr const & t) {
+        lean_assert(is_pi(t));
+        return m_lctx.mk_local_decl(m_ngen, binding_name(t), consume_type_annotations(binding_domain(t)), binding_info(t));
+    }
+
+    expr whnf(expr const & t) { return tc().whnf(t); }
+
+    expr infer_type(expr const & t) { return tc().infer(t); }
+
+    bool is_def_eq(expr const & t1, expr const & t2) { return tc().is_def_eq(t1, t2); }
+
+    
+
+[...]
+
+ck_inductive_types() {
+        m_levels   = lparams_to_levels(m_lparams);
+        bool first = true;
+        for (inductive_type const & ind_type : m_ind_types) {
+            expr type = ind_type.get_type();
+            m_env.check_name(ind_type.get_name());
+            m_env.check_name(mk_rec_name(ind_type.get_name()));
+            check_no_metavar_no_fvar(m_env, ind_type.get_name(), type);
+            tc().check(type, m_lparams);
+            m_nindices.push_back(0);
+            unsigned i = 0;
+            type = whnf(type);
+            while (is_pi(type)) {
+                if (i < m_nparams) {
+                    if (first) {
+                        expr param = mk_local_decl_for(type);
+                        m_params.push_back(param);
+                        type = instantiate(binding_body(type), param);
+                    } else {
+                        if (!is_def_eq(binding_domain(type), get_param_type(i)))
+                            throw kernel_exception(m_env, "parameters of all inductive datatypes must match");
+                        type = instantiate(binding_body(type), m_params[i]);
+                    }
+                    i++;
+                } else {
+                    expr local = mk_local_decl_for(type);
+                    type = instantiate(binding_body(type), local);
+                    m_nindices.back()++;
+                }
+                type = whnf(type);
+            }
+            if (i != m_nparams)
+                throw kernel_exception(m_env, "number of parameters mismatch in inductive datatype declaration");
+
+            type = tc().ensure_sort(type);
+
+            if (first) {
+                m_result_level = sort_level(type);
+                m_is_not_zero  = is_not_zero(m_result_level);
+            } else if (!is_equivalent(sort_level(type), m_result_level)) {
+                throw kernel_exception(m_env, "mutually inductive types must live in the same universe");
+            }
+
+            m_ind_cnsts.push_back(mk_constant(ind_type.get_name(), m_levels));
+            first = false;
+        }
+
+        lean_assert(length(m_levels) == length(m_lparams));
+        lean_assert(m_nindi
+
+[...]
+
+ declaration,
+        and `t` does not contain any inductive datatype being declared. */
+    bool is_valid_ind_app(expr const & t, unsigned i) {
+        buffer<expr> args;
+        expr I = get_app_args(t, args);
+        if (I != m_ind_cnsts[i] || args.size() != m_nparams + m_nindices[i])
+            return false;
+        for (unsigned i = 0; i < m_nparams; i++) {
+            if (m_params[i] != args[i])
+                return false;
+        }
+        /*
+        Ensure that `t` does not contain the inductive datatype that is being declared.
+        Such occurrences are unsound in general. https://github.com/leanprover/lean4/issues/2125
+        We also used to reject them in Lean 3.
+        */
+        for (unsigned i = m_nparams; i < args.size(); i++) {
+            if (has_ind_occ(args[i]))
+                return false;
+        }
+        return true;
+    }
+
+    /** \brief Return some(i) iff `t` is of the form `I As t` where `I` the inductive `i`-th datatype being defined. */
+    optional<unsigned> is_valid_ind_app(expr const & t) {
+        for (unsigned i = 0; i < m_ind_types.size(); i++) {
+            if (is_valid_ind_app(t, i))
+                return optional<unsigned>(i);
+        }
+        return optional<unsigned>();
+    }
+
+    /** \brief Return true iff `e` is one of the inductive datatype being declared. */
+    bool is_ind_occ(expr const & e) {
+        return
+            is_constant(e) &&
+            std::any_of(m_ind_cnsts.begin(), m_ind_cnsts.end(),
+                        [&](expr const & c) { return const_name(e) == const_name(c); });
+    }
+
+    /** \brief Return true iff `t` does not contain any occurrence of a datatype being declared. */
+    bool has_ind_occ(expr const & t) {
+        return static_cast<bool>(find(t, [&](expr const & e, unsigned) { 
+
+[...]
+
+   /** \brief Return `some(d_idx)` iff `t` is a recursive argument, `d_idx` is the index of the
+        recursive inductive datatype. Otherwise, return `none`. */
+    optional<unsigned> is_rec_argument(expr t) {
+        t = whnf(t);
+        while (is_pi(t)) {
+            expr local = mk_local_decl_for(t);
+            t = whnf(instantiate(binding_body(t), local));
+        }
+        return is_valid_ind_app(t);
+    }
+
+    /** \brief Check if \c t contains only positive occurrences of the inductive datatypes being declared. */
+    void check_positivity(expr t, name const & cnstr_name, int arg_idx) {
+        t = whnf(t);
+        if (!has_ind_occ(t)) {
+            // nonrecursive argument
+        } else if (is_pi(t)) {
+            if (has_ind_occ(binding_domain(t)))
+                throw kernel_exception(m_env, sstream() << "arg #" << (arg_idx + 1) << " of '" << cnstr_name << "' "
+                                       "has a non positive occurrence of the datatypes being declared");
+            expr local = mk_local_decl_for(t);
+            check_positivity(instantiate(binding_body(t), local), cnstr_name, arg_idx);
+        } else if (is_valid_ind_app(t)) {
+            // recursive argument
+        } else {
+            throw kernel_exception(m_env, sstream() << "arg #" << (arg_idx + 1) << " of '" << cnstr_name << "' "
+                                   "contains a non valid occurrence of the datatypes being declared");
+   
+
+[...]
+
+      if (found_cnstrs.contains(n)) {
+                    throw kernel_exception(m_env, sstream() << "duplicate constructor name '" << n << "'");
+                }
+                found_cnstrs.insert(n);
+                expr t = constructor_type(cnstr);
+                m_env.check_name(n);
+                check_no_metavar_no_fvar(m_env, n, t);
+                tc().check(t, m_lparams);
+                unsigned i = 0;
+                while (is_pi(t)) {
+                    if (i < m_nparams) {
+                        if (!is_def_eq(binding_domain(t), get_param_type(i)))
+                            throw kernel_exception(m_env, sstream() << "arg #" << (i + 1) << " of '" << n << "' "
+                                                   << "does not match inductive datatypes parameters'");
+                        t = instantiate(binding_body(t), m_params[i]);
+                    } else {
+                        expr s = tc().ensure_type(binding_domain(t));
+                        // the sort is ok IF
+                        //   1- its level is <= inductive datatype level, OR
+                        //   2- is an inductive predicate
+                        if (!(is_geq(m_
+
+[...]
+
+level of type_of(arg #" << (i + 1) << ") "
+                                                   << "of '" << n << "' is too big for the corresponding inductive datatype");
+                        }
+                        if (!m_is_unsafe)
+                            check_positivity(binding_domain(t), n, i);
+                        expr local = mk_local_decl_for(t);
+                        t = instantiate(binding_body(t), local);
+                    }
+                    i++;
+                }
+                if (!is_valid_ind_app(t, idx))
+                    throw kernel_exception(m_env, sstream() << "invalid return type for '" << n << "'");
+            }
+        }
+    }
+
+    void declare_constructors() {
+        for (unsigned idx = 0; idx < m_ind_types.size(); idx++) {
+            inductive_type const & ind_type = m_ind_types[idx];
+            unsigned cid
+
+[...]
+
+                                    << constructor_name(cnstr) << "' is not type-preserving");
+            }
+        }
+    }
+
+    environment operator()() {
+        m_env.check_duplicated_univ_params(m_lparams);
+        check_inductive_types();
+        declare_inductive_types();
+        check_constructors();
+        declare_constructors();
+        init_elim_level();
+        init_K_target();
+        mk_rec_infos();
+        declare_recursors();
+        check_recursors();
+        return m_env;
+    }
+};
+
+static name * g_nested 

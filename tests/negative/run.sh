@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Role: negative controls for the checking pipeline: the gold-standard commands must accept a correct proof and reject each bad case.
 # Negative controls for the checking pipeline (CONTRACT.md; TRUSTED-BASE.md, TB-PIPELINE).
 # Each case builds a throwaway package and asserts that `lake check` or `lake comparator`
 # gives the expected verdict with the expected message. A pipeline that accepts any of the
