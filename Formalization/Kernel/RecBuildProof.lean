@@ -2535,4 +2535,101 @@ theorem recTy_close {C : Cfg} {D : DeclD} (hD : WF C D) {elim : Level} {s : St} 
   simp only [mkPi]
   rw [hcapp, c5, c4, hhd, DeclD.recTy, ← binds_false, binds_append, binds_append, hbT, hmR]
 
+theorem InfosOK.C_ge {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is → ∀ j ∈ is, lo ≤ j.C
+  | _, [], [], _, _, hj => absurd hj List.not_mem_nil
+  | _, [], _ :: _, h, _, _ => h.elim
+  | _, _ :: _, [], h, _, _ => h.elim
+  | lo, T :: _, i :: _, h, j, hj => by
+      rcases List.mem_cons.1 hj with rfl | hj
+      · rw [h.1]; exact Nat.le_trans (Nat.le_add_right _ _) (Nat.le_succ _)
+      · exact Nat.le_trans (Nat.le_trans (Nat.le_add_right lo (T.idx.length + 2)) (Nat.le_of_eq (Nat.add_assoc _ _ _).symm))
+          (InfosOK.C_ge h.2.2.2.2.2.2.2 j hj)
+
+theorem allCtors_append : ∀ (A B : List TypeD) (j : Nat), allCtors j (A ++ B) = allCtors j A ++ allCtors (j + A.length) B
+  | [], B, j => by simp [allCtors]
+  | T :: A, B, j => by
+      simp only [List.cons_append, allCtors, List.append_assoc, List.length_cons]
+      rw [allCtors_append A B (j + 1), Nat.add_assoc, Nat.add_comm 1]
+
+theorem encode_names (D : DeclD) : (D.types.map (encT D)).map (·.name) = D.names := by
+  rw [List.map_map]; rfl
+
+/-- The loop of `declare_recursors`: each type's recursor is the specification's. -/
+theorem declRecs_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D)
+    {K : Fixed} (hK : Rel K D) (elim : Level) (rlps : List Nat) {Cs ms : List Nat} {hi : Nat}
+    (allI : List Info) (hCs : Cs = allI.map (·.C)) (hPlo : ∀ y ∈ K.params, ∀ i ∈ allI, y < i.C)
+    (hms : ∀ y ∈ ms, hi ≤ y) :
+    ∀ (Tpre Ts : List TypeD) (ipre is : List Info) (lo : Nat) (s : St) (mi : Nat),
+      D.types = Tpre ++ Ts → allI = ipre ++ is → ipre.length = Tpre.length →
+      InfosOK D elim K.params s hi lo Ts is → (∀ i ∈ ipre, i.C < lo) → (∀ y ∈ K.params, y < lo) →
+      mi = (allCtors 0 Tpre).length → HeaderOK D elim s K.params Cs ms → (∀ y ∈ K.params ++ Cs ++ ms, y < s.next) →
+    ∃ s', declRecs C K D.encode rlps (rlps.map Level.param) Cs ms mi s ((Ts.map (encT D)).zip is) =
+        some (D.recs elim rlps C.kTarget Tpre.length mi Ts, s')
+  | _, [], _, [], _, s, _, _, _, _, _, _, _, _, _, _ => ⟨s, rfl⟩
+  | _, [], _, _ :: _, _, _, _, _, _, _, h, _, _, _, _, _ => h.elim
+  | _, _ :: _, _, [], _, _, _, _, _, _, h, _, _, _, _, _ => h.elim
+  | Tpre, T :: Ts, ipre, i :: is, lo, s, mi, hTs, hall, hlen, hok, hpre, hP, hmi, hH, hlt => by
+    obtain ⟨hC, hmaj, hfr, hilen, htel, hhmaj, _, hrest⟩ := hok
+    have hT : T ∈ D.types := by rw [hTs]; exact List.mem_append_right _ (.head _)
+    have hd : Tpre.length < D.types.length := by
+      rw [hTs, List.length_append, List.length_cons]; exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp +arith)
+    have hhi := InfosOK.lo_le hrest
+    have hrestC := InfosOK.C_ge hrest
+    have hnth : nth 0 Cs Tpre.length = i.C := by
+      rw [hCs, hall, List.map_append, List.map_cons, ← hlen, ← List.length_map (f := fun i : Info => i.C)]
+      have := nth_append_right 0 (ipre.map (·.C)) (i.C :: is.map (·.C)) 0
+      rw [Nat.add_zero] at this; exact this
+    -- the indices and the major premise are fresh against the header
+    have hmem : ∀ x ∈ i.indices ++ [i.major], lo ≤ x ∧ x ≤ lo + T.idx.length := by
+      intro x hx
+      rcases List.mem_append.1 hx with hx | hx
+      · exact ⟨(hfr.2 x hx).1, Nat.le_of_lt (hfr.2 x hx).2⟩
+      · rw [List.mem_singleton.1 hx, hmaj]; exact ⟨Nat.le_add_right _ _, Nat.le_refl _⟩
+    have hdis : ∀ x ∈ i.indices ++ [i.major], x ∉ K.params ++ Cs ++ ms := by
+      intro x hx hxL
+      obtain ⟨h1, h2⟩ := hmem x hx
+      rcases List.mem_append.1 hxL with hxL | hxL
+      · rcases List.mem_append.1 hxL with hxL | hxL
+        · exact Nat.lt_irrefl x (Nat.lt_of_lt_of_le (hP x hxL) h1)
+        · rw [hCs, hall] at hxL
+          obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hxL
+          rcases List.mem_append.1 hj with hj | hj
+          · exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (hpre j hj) h1)
+          · rcases List.mem_cons.1 hj with rfl | hj
+            · rw [hC] at h2; exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) h2)
+            · have := hrestC j hj
+              exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (Nat.lt_of_le_of_lt h2 (by simp +arith)) this)
+      · have := hms x hxL
+        exact Nat.lt_irrefl x (Nat.lt_of_le_of_lt h2 (Nat.lt_of_lt_of_le (by simp +arith) (Nat.le_trans hhi this)))
+    have hnd : (i.indices ++ [i.major]).Nodup :=
+      nodup_append_fresh hfr.nodup (fun y hy => by rw [hmaj]; exact (hfr.2 y hy).2) (fr_cons rfl (Nat.lt_succ_self _) (fr_nil _ _))
+    have hty := recTy_close hD hH hT hd i.indices i.major htel hilen hhmaj hnd hdis
+    -- the rules
+    have hmiC : mi + T.ctors.length ≤ D.ctors.length := by
+      rw [hmi, DeclD.ctors, hTs, allCtors_append, List.length_append, allCtors, List.length_append, List.length_map]
+      simp +arith
+    obtain ⟨s1, h1, h2⟩ := mkRules_spec C hW hv hD hK (D.types.map (·.name)) rfl elim (rlps.map Level.param) hT T.ctors mi s
+      (fun c h => h) hmiC hH hlt
+    obtain ⟨s', h1'⟩ := declRecs_spec C hW hv hD hK elim rlps allI hCs hPlo hms (Tpre ++ [T]) Ts (ipre ++ [i]) is
+      (lo + T.idx.length + 2) s1 (mi + T.ctors.length) (by rw [hTs]; simp) (by rw [hall]; simp)
+      (by simp [hlen]) (hrest.ext h2)
+      (by
+        intro j hj
+        rcases List.mem_append.1 hj with hj | hj
+        · exact Nat.lt_of_lt_of_le (hpre j hj) (by simp +arith)
+        · rw [List.mem_singleton.1 hj, hC]; simp +arith)
+      (fun y hy => Nat.lt_of_lt_of_le (hP y hy) (by simp +arith))
+      (by rw [hmi, allCtors_append, List.length_append]; simp [allCtors])
+      (hH.ext h2) (lt_mono hlt h2.1)
+    refine ⟨s', ?_⟩
+    simp only [List.map_cons, List.zip_cons_cons, declRecs]
+    rw [show (encT D T).ctors = T.ctors.map (fun c => (c.name, D.ctorType T c)) from rfl,
+      show D.encode.types.map (·.name) = D.types.map (·.name) from encode_names D, h1]
+    simp only
+    rw [List.length_map, h1']
+    simp only [DeclD.recs]
+    rw [← hnth, hty, hilen, hH.clen, hH.mlen, List.length_append, List.length_singleton]
+    rfl
+
 end Formalization.Kernel.RecBuild
