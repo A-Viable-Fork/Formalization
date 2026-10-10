@@ -1,3 +1,4 @@
+# Role: gdb script: logs every call the C++ kernel makes to its universe-level functions.
 # gdb script: log every call the C++ kernel makes to its universe-level functions.
 import gdb, struct
 inf = None

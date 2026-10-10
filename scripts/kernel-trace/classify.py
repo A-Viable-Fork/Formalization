@@ -1,3 +1,4 @@
+# Role: classifies traced kernel level calls by the code paths they take (level.cpp at 470d5ce).
 """Classify traced kernel level calls by the code paths they take (level.cpp at 470d5ce)."""
 import collections, sys
 def parse(s):

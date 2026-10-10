@@ -1,3 +1,4 @@
+# Role: gdb script: for each kernel rule, counts entries and whether it decided.
 # gdb script: for each kernel rule, count entries and whether it decided (succeeded).
 import gdb, struct, collections
 C = collections.Counter()

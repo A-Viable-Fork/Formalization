@@ -1,3 +1,4 @@
+# Role: gdb script: exact outcomes at function exit for the rare is_def_eq rules (unit-like, function and structure eta, string literal expansion).
 import gdb, collections
 C = collections.Counter()
 def u8(a): return bytes(gdb.selected_inferior().read_memory(a, 1))[0]

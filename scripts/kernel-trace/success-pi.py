@@ -1,3 +1,4 @@
+# Role: gdb script: outcomes at function exit for proof irrelevance and projection reduction, the prefix sample (reports/2026-10-02-kernel-feature-profile.md).
 import gdb, collections
 C = collections.Counter()
 def u8(a): return bytes(gdb.selected_inferior().read_memory(a, 1))[0]
