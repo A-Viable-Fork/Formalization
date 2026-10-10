@@ -806,6 +806,72 @@
         "propext"
       ]
     },
+    "Formalization.Kernel.InductiveNested.restore_eliminateCtor": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.restore_guarded": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.restore_rewritten": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.exprEq_iff": {
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false'": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.loose_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.recMap_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.node_roundTrip": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.InductiveNested.nestedAux_breaks": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
     "Formalization.Kernel.InductiveElim.elimOnlyAtZero_eq_false_iff": {
       "status": "proved",
       "axioms": [

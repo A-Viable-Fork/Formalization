@@ -670,6 +670,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `tests/ExprDataDiff.lean` |
 | `README.md` | names | `tests/FVarCacheDiff.lean` |
 | `README.md` | names | `tests/InductiveGateDiff.lean` |
+| `README.md` | names | `tests/InductiveNestedDiff.lean` |
 | `README.md` | names | `tests/InductivePositivityDiff.lean` |
 | `README.md` | names | `tests/InferDiff.lean` |
 | `README.md` | names | `tests/IsPropDiff.lean` |
@@ -750,6 +751,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/ExprData.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/FVarCache.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/InductiveElim.lean` |
+| `TRUSTED-BASE.md` | names | `Formalization/Kernel/InductiveNested.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/InductivePositivity.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/InductiveUniform.lean` |
 | `TRUSTED-BASE.md` | names | `Formalization/Kernel/Infer.lean` |
@@ -791,6 +793,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `reports/2026-10-04-whnf.md` |
 | `TRUSTED-BASE.md` | names | `reports/2026-10-05-env.md` |
 | `TRUSTED-BASE.md` | names | `reports/2026-10-05-inductive-positivity.md` |
+| `TRUSTED-BASE.md` | names | `reports/2026-10-05-nested.md` |
 | `TRUSTED-BASE.md` | names | `reports/normalize/normalize-additive.patch` |
 | `TRUSTED-BASE.md` | names | `reports/normalize/normalize-compiled.patch` |
 | `TRUSTED-BASE.md` | names | `scripts/check.mjs` |
@@ -802,6 +805,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `tests/ExprDataDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/FVarCacheDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/InductiveGateDiff.lean` |
+| `TRUSTED-BASE.md` | names | `tests/InductiveNestedDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/InductivePositivityDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/InferDiff.lean` |
 | `TRUSTED-BASE.md` | names | `tests/InferProjPanicProbe.lean` |
@@ -860,6 +864,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` |
+| `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` |
 | `TRUSTED-BASE.md` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` |
@@ -937,6 +942,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/ExprData.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/FVarCache.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/InductiveElim.lean` |
+| `trusted-base/nodes.js` | names | `Formalization/Kernel/InductiveNested.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/InductivePositivity.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/InductiveUniform.lean` |
 | `trusted-base/nodes.js` | names | `Formalization/Kernel/Infer.lean` |
@@ -978,6 +984,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `reports/2026-10-04-whnf.md` |
 | `trusted-base/nodes.js` | names | `reports/2026-10-05-env.md` |
 | `trusted-base/nodes.js` | names | `reports/2026-10-05-inductive-positivity.md` |
+| `trusted-base/nodes.js` | names | `reports/2026-10-05-nested.md` |
 | `trusted-base/nodes.js` | names | `reports/normalize/normalize-additive.patch` |
 | `trusted-base/nodes.js` | names | `reports/normalize/normalize-compiled.patch` |
 | `trusted-base/nodes.js` | names | `scripts/check.mjs` |
@@ -989,6 +996,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/nodes.js` | names | `tests/ExprDataDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/FVarCacheDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/InductiveGateDiff.lean` |
+| `trusted-base/nodes.js` | names | `tests/InductiveNestedDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/InductivePositivityDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/InferDiff.lean` |
 | `trusted-base/nodes.js` | names | `tests/InferProjPanicProbe.lean` |
@@ -1066,6 +1074,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fixsites.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-fvarcache.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` |
+| `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` |
 | `trusted-base/receipts.js` | names | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` |

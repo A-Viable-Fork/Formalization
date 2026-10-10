@@ -86,27 +86,27 @@
   "ranked_units": 35,
   "by_status_lines_all_functions": {
    "proved": 226,
-   "receipted": 2654,
+   "receipted": 2813,
    "tested": 169,
-   "untouched": 2332
+   "untouched": 2173
   },
   "by_status_lines_logic": {
    "proved": 223,
-   "receipted": 2343,
+   "receipted": 2496,
    "tested": 169,
-   "untouched": 1150
+   "untouched": 997
   },
   "by_status_lines_logic_accessor_ffi": {
    "proved": 226,
-   "receipted": 2573,
+   "receipted": 2726,
    "tested": 169,
-   "untouched": 1718
+   "untouched": 1565
   },
   "by_status_functions": {
    "proved": 14,
-   "receipted": 189,
+   "receipted": 196,
    "tested": 6,
-   "untouched": 715
+   "untouched": 708
   },
   "tested_lines_branch_only": 169,
   "by_role_lines": {
@@ -863,8 +863,8 @@
     "BUG-14576"
    ],
    "status_lines": {
-    "receipted": 66,
-    "untouched": 178
+    "receipted": 219,
+    "untouched": 25
    },
    "inputs": {
     "B": 0.5591,
@@ -22124,11 +22124,13 @@
    "nlines": 6,
    "node": "TB-K-INDUCTIVE",
    "role": "infrastructure",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K700"
+   ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 7016,
@@ -22235,11 +22237,16 @@
    "nlines": 49,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K701",
+    "K702",
+    "K703",
+    "K704"
+   ],
    "bugs": [],
    "calls": null,
    "self_instructions": null,
@@ -22318,7 +22325,8 @@
    "proved_note": null,
    "tests": [],
    "receipts": [
-    "K171"
+    "K171",
+    "K710"
    ],
    "bugs": [],
    "calls": 0,
@@ -22399,7 +22407,8 @@
    "proved_note": null,
    "tests": [],
    "receipts": [
-    "K427"
+    "K427",
+    "K705"
    ],
    "bugs": [],
    "calls": 0,
@@ -22432,11 +22441,13 @@
    "nlines": 33,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K706"
+   ],
    "bugs": [],
    "calls": 1322,
    "self_instructions": 45936,
@@ -22508,7 +22519,10 @@
    "proved_note": null,
    "tests": [],
    "receipts": [
-    "K170"
+    "K170",
+    "K707",
+    "K708",
+    "K709"
    ],
    "bugs": [
     {
@@ -22550,11 +22564,13 @@
    "nlines": 3,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K711"
+   ],
    "bugs": [],
    "calls": null,
    "self_instructions": null,
@@ -22590,11 +22606,13 @@
    "nlines": 9,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K712"
+   ],
    "bugs": [],
    "calls": 205,
    "self_instructions": 19060,
@@ -22629,11 +22647,13 @@
    "nlines": 32,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K713"
+   ],
    "bugs": [],
    "calls": 79,
    "self_instructions": 45352,
@@ -22668,11 +22688,13 @@
    "nlines": 27,
    "node": "TB-K-INDUCTIVE",
    "role": "logic",
-   "status": "untouched",
+   "status": "receipted",
    "proved_by": [],
    "proved_note": null,
    "tests": [],
-   "receipts": [],
+   "receipts": [
+    "K714"
+   ],
    "bugs": [],
    "calls": null,
    "self_instructions": null,
@@ -22758,7 +22780,8 @@
    "proved_note": null,
    "tests": [],
    "receipts": [
-    "K169"
+    "K169",
+    "K715"
    ],
    "bugs": [
     {
