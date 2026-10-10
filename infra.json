@@ -1,8 +1,18 @@
 {
   "checks": {
-    "instructions": {}
+    "instructions": {},
+    "dashes": {
+      "exclude": [],
+      "verbatim": [
+        "trusted-base/sources/**/excerpt*.txt"
+      ]
+    },
+    "leak": {}
   },
   "local": [
-    { "name": "map", "run": "scripts/map-check.mjs" }
+    {
+      "name": "map",
+      "run": "scripts/map-check.mjs"
+    }
   ]
 }
