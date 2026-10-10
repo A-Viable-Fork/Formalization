@@ -26,6 +26,21 @@
           "command": "python3 scripts/coverage.py"
         }
       ]
+    },
+    "lean-audit": {
+      "project": ".",
+      "audit": "trusted-base/lean-audit.json",
+      "imports": [
+        "Formalization"
+      ],
+      "sources": [
+        "lakefile.toml",
+        "lean-toolchain",
+        "lake-manifest.json",
+        "Formalization.lean",
+        "Formalization/**/*.lean"
+      ],
+      "stated": "fail"
     }
   },
   "local": [

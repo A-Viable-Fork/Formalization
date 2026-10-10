@@ -9,6 +9,7 @@ The Lean side of the map. This repository owns the toolchain (`lean-toolchain`, 
 - `node .infra/run.mjs` before every commit: the kit's checks (`infra.json`) and the local map check (`scripts/map-check.mjs`, which runs `node scripts/check.mjs --check`). Commit only on PASS.
 - `node scripts/ci-local.mjs` before every push: every step of `.github/workflows/check.yml`, read from the workflow itself, run on this machine (the builds, the sorry inventory, every differential test, `lake check --paranoid`, the negative controls, the comparator attacks, and the gold standard through `GOLD_REV=WORKTREE scripts/gold.sh`). `--job map|lean|gold` runs one job; `--list` prints the steps.
 - GitHub Actions minutes are held [ruling: operator, 2026-10-10]: checks run locally, and a push carries `[skip ci]` in its head commit's message so it starts no workflow run. Do not re-run workflows. This holds until the operator lifts it.
+- Generated files the gate compares: `TRUSTED-BASE.md` (`node scripts/check.mjs`), `trusted-base/coverage.json` (`python3 scripts/coverage.py`), `REPO-MAP.md` (`node .infra/tools/repo-map.mjs`, after any file is added or removed), and `trusted-base/lean-audit.json` (`node scripts/lean-audit.mjs`, after any change under `Formalization/`, with the library built).
 - Lean lives in `~/.elan/bin`; put it on `PATH`.
 
 ## Layout
