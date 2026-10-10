@@ -556,4 +556,4 @@ def run (n : Nat) : MetaM Unit := do
   IO.println s!"wrong mirrors caught: no inductive hypotheses {st.noIH}, motive universe ignoring the gate {st.motiveGate}, minor premises reversed {st.revMinors}"
   IO.println s!"time {(← IO.monoMsNow) - t0} ms"
 
-#eval run 300
+#eval run 3000
