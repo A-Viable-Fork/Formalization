@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "instructions": {}
+  },
+  "local": [
+    { "name": "map", "run": "scripts/map-check.mjs" }
+  ]
+}
