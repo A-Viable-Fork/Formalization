@@ -258,6 +258,7 @@
 | `challenges/Challenges/Kernel/NatLit.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/NestedGuard.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/RecBuild.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
+| `challenges/Challenges/Kernel/RecBuildProof.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/RecReduce.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/Whnf.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Negative/Complete.lean` | A negative-control challenge the gold run must reject. |

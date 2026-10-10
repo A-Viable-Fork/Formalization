@@ -11,7 +11,8 @@ import os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SRCS = [os.path.join(ROOT, 'Formalization', 'Kernel', 'RecBuild.lean'),
         os.path.join(ROOT, 'Formalization', 'Kernel', 'RecBuildProof.lean')]
-OUT = os.path.join(ROOT, 'challenges', 'Challenges', 'Kernel', 'RecBuild.lean')
+OUTS = [os.path.join(ROOT, 'challenges', 'Challenges', 'Kernel', 'RecBuild.lean'),
+        os.path.join(ROOT, 'challenges', 'Challenges', 'Kernel', 'RecBuildProof.lean')]
 NS = 'Formalization.Kernel.RecBuild.'
 
 CHALLENGED = [
@@ -79,8 +80,9 @@ open Formalization.Kernel.Infer (Decl LCtx find mkBinding mkBindingLoop)
 open Formalization.Kernel.Whnf (eqE)
 '''
 
-out, seen = [], []
+outs, seen = [[], []], []
 for k, src in enumerate(SRCS):
+    out = outs[k]
     text = open(src).read()
     body = text[text.index('namespace Formalization.Kernel.RecBuild'):]
     for ch in chunks_of(body):
@@ -107,6 +109,13 @@ for k, src in enumerate(SRCS):
 
 missing = [n for n in CHALLENGED if n not in seen]
 assert not missing, missing
-open(OUT, 'w').write(HEADER + '\n' + '\n'.join(out).rstrip() + '\n')
+open(OUTS[0], 'w').write(HEADER + '\n' + '\n'.join(outs[0]).rstrip() + '\n')
+open(OUTS[1], 'w').write('''/-
+Challenge for Formalization/Kernel/RecBuildProof.lean: the statements over the mirror and the
+specification of Challenges/Kernel/RecBuild.lean (see its header). Kept as a second module, as in
+the solution, so that the compiled auxiliary definitions (matchers) agree.
+-/
+import Challenges.Kernel.RecBuild
+''' + '\n' + '\n'.join(outs[1]).rstrip() + '\n')
 print(' '.join('"' + NS + n + '"' for n in CHALLENGED))
 print(len(CHALLENGED), 'challenged')
