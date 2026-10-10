@@ -1,0 +1,16 @@
+licit(binding_body(t), num_params-1, strict);
+        if (!is_explicit(binding_info(t))) {
+            // argument is already marked as implicit
+            return update_binding(t, binding_domain(t), new_body);
+        } else if (has_loose_bvars_in_domain(new_body, 0, strict)) {
+            return update_binding(t, binding_domain(t), new_body, mk_implicit_binder_info());
+        } else {
+            return update_binding(t, binding_domain(t), new_body);
+        }
+    } else {
+        return t;
+    }
+}
+
+expr infer_implicit(expr const & t, bool strict) {
+    return infer_implicit(t, std::

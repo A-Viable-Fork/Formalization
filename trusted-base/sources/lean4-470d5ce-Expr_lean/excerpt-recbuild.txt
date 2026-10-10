@@ -1,0 +1,19 @@
+not remove nested annotations.
+Examples:
+- Given `e` of the form `outParam (optParam Nat b)`, `consumeTypeAnnotations e = b`.
+- Given `e` of the form `Nat → outParam (optParam Nat b)`, `consumeTypeAnnotations e = e`.
+-/
+@[export lean_expr_consume_type_annotations]
+partial def consumeTypeAnnotations (e : Expr) : Expr :=
+  if e.isOptParam || e.isAutoParam then
+    consumeTypeAnnotations e.appFn!.appArg!
+  else if e.isOutParam || e.isSemiOutParam then
+    consumeTypeAnnotations e.appArg!
+  else
+    e
+
+/--
+Remove metadata annotations and `outParam`, `optParam`, and `autoParam` applications/annotations from `e`.
+Note that it does not remove nested annotations.
+Examples:
+- Given `e` of the form `outParam (optParam Nat 

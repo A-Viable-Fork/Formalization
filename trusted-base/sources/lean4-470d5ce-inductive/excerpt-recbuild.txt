@@ -1,0 +1,265 @@
+ude "kernel/find_fn.h"
+#include "kernel/replace_fn.h"
+#include "kernel/kernel_exception.h"
+
+namespace lean {
+static name * g_ind_fresh = nullptr;
+
+/** \brief Return recursor name for the given inductive datatype name */
+name mk_rec_name(name const & I) {
+    return I + name("rec");
+}
+
+/** \brief Return true if the given declaration is a non-recursive structure (an inductive type with one constructor and no indices). */
+bool is_non_rec_structure(environment const & env, name const & decl_name) {
+  
+
+[...]
+
+_safety::unsafe : definition_safety::safe); }
+
+    /** Return type of the parameter at position `i` */
+    expr get_param_type(unsigned i) const {
+        return m_lctx.get_local_decl(m_params[i]).get_type();
+    }
+
+    expr mk_local_decl(name const & n, expr const & t, binder_info const & bi = binder_info()) {
+        return m_lctx.mk_local_decl(m_ngen, n, consume_type_annotations(t), bi);
+    }
+
+    expr mk_local_decl_for(expr const & t) {
+        lean_assert(is_pi(t));
+        return m_lctx.mk_local_decl(m_ngen, binding_name(t), consume_type_annotations(binding_domain(t)), binding_info(t));
+    }
+
+    e
+
+[...]
+
+ result_args.end(), arg) == result_args.end())
+                return true; /* Condition 2 failed */
+        }
+        return false;
+    }
+
+    /** \brief Initialize m_elim_level. */
+    void init_elim_level() {
+        if (elim_only_at_universe_zero()) {
+            m_elim_level = mk_level_zero();
+        } else {
+            name u("u");
+            int i = 1;
+            while (std::find(m_lparams.begin(), m_lparams.end(), u) != m_lparams.end()) {
+                u = name("u").append_after(i);
+                i++;
+            }
+            m_elim_level = mk_univ_param(u);
+        }
+    }
+
+    void init_K_target() {
+        /* A declaration is target for K-like reduction when
+           it has one intro, the i
+
+[...]
+
+
+    unsigned get_I_indices(expr const & t, buffer<expr> & indices) {
+        optional<unsigned> r = is_valid_ind_app(t);
+        lean_assert(r);
+        buffer<expr> all_args;
+        get_app_args(t, all_args);
+        for (unsigned i = m_nparams; i < all_args.size(); i++)
+            indices.push_back(all_args[i]);
+        return *r;
+    }
+
+    /** \brief Populate m_rec_infos. */
+    void mk_rec_infos() {
+        unsigned d_idx = 0;
+        /* First, populate the fields, m_C, m_indices, m_major */
+        for (inductive_type const & ind_type : m_ind
+
+[...]
+
+signed i  = 0;
+            t = whnf(t);
+            while (is_pi(t)) {
+                if (i < m_nparams) {
+                    t = instantiate(binding_body(t), m_params[i]);
+                } else {
+                    expr idx = mk_local_decl_for(t);
+                    info.m_indices.push_back(idx);
+                    t = instantiate(binding_body(t), idx);
+                }
+                i++;
+                t = whnf(t);
+            }
+            info.m_major = mk_local_decl("t", mk_app(mk_app(m_ind_cnsts[d_idx], m_params), info.m_indices));
+            expr C_ty = mk_sort(m_elim_level);
+            C_ty      = mk_pi(info.m_major, C_ty);
+            C_ty      = mk_pi(info.m_indices, C_ty);
+            name C_name("motive");
+            if (m_ind_types.size() > 1)
+                C_name = name(C_name).append_after(d_idx+1);
+            info.m_C = mk_local_decl(C_name, C_ty);
+            m_rec_infos.push_ba
+
+[...]
+
+ instantiate(binding_body(t), l);
+                    }
+                    i++;
+                }
+                buffer<expr> it_indices;
+                unsigned it_idx = get_I_indices(t, it_indices);
+                expr C_app      = mk_app(m_rec_infos[it_idx].m_C, it_indices);
+                expr intro_app  = mk_app(mk_app(mk_constant(cnstr_name, m_levels), m_params), b_u);
+                C_app = mk_app(C_app, intro_app);
+                /* populate v using u */
+                for (unsigned i = 0; i < u.size(); i++) {
+                    expr u_i    = u[i];
+                    expr u_i_ty = whnf(infer_type(u_i));
+                    buf
+
+[...]
+
+ }
+                    buffer<expr> it_indices;
+                    unsigned it_idx = get_I_indices(u_i_ty, it_indices);
+                    expr C_app  = mk_app(m_rec_infos[it_idx].m_C, it_indices);
+                    expr u_app  = mk_app(u_i, xs);
+                    C_app = mk_app(C_app, u_app);
+                    expr v_i_ty = mk_pi(xs, C_app);
+                    local_decl u_i_decl = m_lctx.get_local_decl(fvar_name(u_i));
+                    expr v_i    = mk_local_decl(u_i_decl.get_user_name().append_after("_ih"), v_i_ty, binder_info());
+                    v.push_back(v_i);
+                }
+                expr minor_ty   = mk_pi(b_u, mk_pi(v, C_app));
+                name minor_name = cnstr_name.replace_prefix(ind_type_name, name());
+                expr minor      = mk_local_decl(minor_name, minor_ty);
+                m_rec_infos[d_idx].m_minors.push_back(minor);
+            }
+            d_idx++;
+        }
+    }
+
+    /** \brief Return the levels for the recursor. */
+    levels get_rec_levels() {
+        if (is_param(m_elim_level))
+            return levels(m_elim_level, m_levels);
+        else
+            return m_levels;
+    }
+
+    /** \brief Return the level parameter names for the recursor. */
+    names get_rec_lparams() {
+        if (is_param(m_elim_level))
+            return names(param_id(m_elim_level), m_lparams);
+        else
+            return m_lparams;
+    }
+
+
+    /** \brief Store all type formers in `Cs` */
+    void collect_Cs(buffer<expr> & Cs) {
+        for (unsigned i = 0; i < m_ind_types.size(); i++)
+            Cs.push_back(m_rec_infos[i].m_C);
+    }
+
+    /** \brief Store all minor premises in `ms`. */
+    void collect_minor_premises(buffer<expr> & ms) {
+        for (unsigned i = 0; i < m_ind_types.size(); i++)
+            ms.append(m_rec_infos[i].m_minors);
+    }
+
+    recursor_rules mk_rec_rules(unsigned d_idx, buffer<expr> const & Cs, buffer<expr> const & minors, unsigned & minor_idx) {
+        inductive_type const & d = m_ind_types[d_idx];
+        levels lvls = get_rec_l
+
+[...]
+
+         unsigned it_idx = get_I_indices(u_i_ty, it_indices);
+                name rec_name   = mk_rec_name(m_ind_types[it_idx].get_name());
+                expr rec_app    = mk_constant(rec_name, lvls);
+                rec_app         = mk_app(mk_app(mk_app(mk_app(mk_app(rec_app, m_params), Cs), minors), it_indices), mk_app(u_i, xs));
+                v.push_back(mk_lambda(xs, rec_app));
+            }
+            expr e_app    = mk_app(mk_app(minors[minor_idx], b_u), v);
+            expr comp_rhs = mk_lambda(m_params, mk_lambda(Cs, mk_lambda(minors, mk_lambda(b_u, e_app))));
+            rules.push_back(recursor_rule(constructor_name(cnstr), b_u.size(), comp_rhs));
+            minor_idx++;
+        }
+        return recursor_rules(rules);
+    }
+
+    /** \brief Declare recursors. */
+    void declare_recursors() {
+        buffer<expr> Cs; collect_Cs(Cs);
+        buffer<expr> minors; collect_minor_premises(min
+
+[...]
+
+names all          = get_all_inductive_names();
+        unsigned minor_idx = 0;
+        for (unsigned d_idx = 0; d_idx < m_ind_types.size(); d_idx++) {
+            rec_info const & info = m_rec_infos[d_idx];
+            expr C_app            = mk_app(mk_app(info.m_C, info.m_indices), info.m_major);
+            expr rec_ty           = mk_pi(info.m_major, C_app);
+            rec_ty                = mk_pi(info.m_indices, rec_ty);
+            rec_ty                = mk_pi(minors, rec_ty);
+            rec_ty                = mk_pi(Cs, rec_ty);
+            rec_ty                = mk_pi(m_params, rec_ty);
+            rec_ty                = infer_implicit(rec_ty, true /* strict */);
+            recursor_rules rules  = mk_rec_rules(d_idx, Cs, minors, minor_idx);
+            name rec_name         = mk_rec_name(m_ind_types[d_idx].get_name());
+            names rec_lparams     = get_rec_lparams();
+            m_env.check_name(rec_name);
+            m_env.add_core(constant_info(recursor_val(rec_name, rec_lparams, rec_ty, all,
+                                                      m_nparams, m_nindices[d_idx], nmotives, nminors,
+                                                      rules, m_K_target, m_is_unsafe)));
+        }
+    }
+
+    /** \brief Defensively type-check the generated recursors.
+
+        `add_core` installs a recursor and its computation rules without re-checking them. We verify
+        here that (1) each recursor's type is well typed, and (2) each computation rule is
+        type-preserving: reducing the recursor applied to a constructor yields a term whose type is
+        the recurs
+
+[...]
+
+environment operator()() {
+        m_env.check_duplicated_univ_params(m_lparams);
+        check_inductive_types();
+        declare_inductive_types();
+        check_constructors();
+        declare_constructors();
+        init_elim_level();
+        init_K_target();
+        mk_rec_infos();
+        declare_recursors();
+        check_recursors();
+        return m_env;
+    }
+};
+
+static name * g_nested = nullptr;
+static name * g_nested_fresh = nullptr;
+
+/* Result produced by elim_nested_inductive_fn */
+struct elim_nested_inductive_result {
+    name_generator      
+
+[...]
+
+me new_rec_name      = rec_name;
+            if (name const * new_name = aux_rec_name_map.find(rec_name))
+                new_rec_name = *new_name;
+            constant_info rec_info = aux_env.get(rec_name);
+            expr new_rec_type      = res.restore_nested(rec_info.get_type(), aux_env, aux_rec_name_map);
+            recursor_val rec_val   = rec_info.to_recursor_val();
+            buffer<recursor_rule> new_rules;
+            for (recursor_rule const & rule : rec_val.get_rules()) {
+                expr new_rhs        = re

@@ -39,3 +39,5 @@ import Challenges.Kernel.DefEq
 import Challenges.Kernel.Infer
 import Challenges.Kernel.InductivePositivity
 import Challenges.Kernel.Env
+import Challenges.Kernel.RecBuild
+import Challenges.Kernel.RecBuildProof

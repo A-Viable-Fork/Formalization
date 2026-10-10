@@ -119,6 +119,13 @@ jobs:
           grep -q "quot disagreements 0" env.log && grep -q "targeted disagreements 0" env.log
           grep -q "installed types differ 0; accepted names [1-9][0-9]*, overwritten at the end 0" env.log
           grep -Eq "^wrong mirrors caught: no is_prop check [1-9][0-9]*, no check_name [1-9][0-9]*, no block duplicate check [1-9]" env.log
+      - name: Differential test of the recursor-construction mirror and specification against the installed recursors (must report 0 disagreements; wrong mirrors must be caught)
+        run: |
+          lake env lean tests/RecBuildDiff.lean | tee recbuild.log && grep -q "recbuild disagreements 0" recbuild.log
+          grep -q "mirror failures 0, whnf errors 0;" recbuild.log && grep -Eq "spec compared [1-9][0-9]*, spec disagreements 0" recbuild.log
+          grep -q "gate disagreements 0" recbuild.log
+          grep -Eq "wrong mirrors caught: no inductive hypotheses [1-9][0-9]*, motive universe ignoring the gate [1-9][0-9]*, minor premises reversed [1-9]" recbuild.log
+          lake env lean tests/RecBuildAnnotProbe.lean | tee annot.log && grep -q "^T rejected" annot.log
       - name: Closed library stays free of omega's kernel exposure (must report 0 exposed)
         run: lake env lean tests/KernelExposure.lean | tee exposure.log && grep -q "exposed 0" exposure.log
       - name: lake check --paranoid
