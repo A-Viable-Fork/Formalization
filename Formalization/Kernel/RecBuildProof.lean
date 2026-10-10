@@ -2757,4 +2757,143 @@ theorem build_encode (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant 
   rw [h1''']
   rfl
 
+/-! ## The shape the iota rule relies on, and the gates -/
+
+theorem stripPis_pis : ∀ (Ts : List Expr) (b : Expr), NotPi b → stripPis (pis Ts b) = (Ts, b)
+  | [], b, hb => by
+      cases b with
+      | pi t b' => exact absurd rfl (hb t b')
+      | _ => rfl
+  | T :: Ts, b, hb => by
+      show ((T :: (stripPis (pis Ts b)).1), (stripPis (pis Ts b)).2) = _
+      rw [stripPis_pis Ts b hb]
+
+theorem len_header (D : DeclD) (elim : Level) :
+    (D.header elim).length = D.np + D.types.length + D.ctors.length := by
+  simp [DeclD.header, len_motives, len_minors, DeclD.np, Nat.add_assoc]
+
+/-- The recursor's type has `nparams + nmotives + nminors + nindices + 1` binders, the last the
+major premise `I_d params indices`: the major premise sits at `get_major_idx()`, as
+`inductive_reduce_rec` (TB-K-RECREDUCE) reads it. -/
+theorem recTy_binders (D : DeclD) (elim : Level) (d : Nat) (T : TypeD) :
+    (stripPis (D.recTy elim d T)).1.length = D.np + D.types.length + D.ctors.length + T.idx.length + 1 ∧
+      getAppFn ((stripPis (D.recTy elim d T)).1.getLast?.getD (.sort .zero)) = .const T.name D.lvls := by
+  unfold DeclD.recTy
+  rw [stripPis_pis _ _ (fun t b h => Expr.noConfusion h)]
+  refine ⟨by simp [len_header, len_mapFrom, Nat.add_assoc], ?_⟩
+  rw [List.getLast?_append, List.getLast?_singleton]
+  exact getAppFn_mkAppN _ _
+
+/-- Each rule's right-hand side is a lambda over exactly the header and the constructor's fields,
+and records that number of fields: `inductive_reduce_rec` applies it to `nparams + nmotives +
+nminors` arguments of the recursor and the last `nfields` arguments of the major premise
+(TB-K-RECREDUCE, `reduceRec_eq_some_iff`), so the beta reduct is the minor premise applied to the
+fields and the recursive calls. -/
+theorem ruleRhs_binders (D : DeclD) (elim : Level) (rlvls : List Level) (m : Nat) (c : CtorD) :
+    ∃ L b, D.ruleRhs elim rlvls m c = lams L b ∧
+      L.length = D.np + D.types.length + D.ctors.length + c.fields.length ∧ ∀ t b', b ≠ .lam t b' := by
+  refine ⟨_, _, rfl, by simp [len_header, len_mapFrom], fun t b' h => ?_⟩
+  have := congrArg getAppFn h
+  rw [getAppFn_mkAppN] at this
+  cases this
+
+theorem rules_shape (D : DeclD) (elim : Level) (rlvls : List Level) :
+    ∀ (m : Nat) (cs : List CtorD), (D.rules elim rlvls m cs).map (fun r => (r.cnstr, r.nfields)) =
+      cs.map (fun c => (c.name, c.fields.length))
+  | _, [] => rfl
+  | m, c :: cs => by simp only [DeclD.rules, List.map_cons]; rw [rules_shape D elim rlvls (m + 1) cs]
+
+/-- The motive's universe follows TB-K-INDELIM's gate: zero exactly when the gate refuses large
+elimination, a fresh parameter (added first to the recursor's) otherwise. -/
+theorem specElim_gate (C : Cfg) (s : Formalization.Kernel.InductiveElim.Shape)
+    (hs : C.elimZero = Formalization.Kernel.InductiveElim.elimOnlyAtZero s) (lps : List Nat) :
+    (specElim C lps = .zero ↔ ¬ Formalization.Kernel.InductiveElim.LargeElim s) ∧
+      (Formalization.Kernel.InductiveElim.LargeElim s →
+        specElim C lps = .param (elimName C.cand lps) ∧
+        recLParams (specElim C lps) lps = elimName C.cand lps :: lps) := by
+  have hiff := Formalization.Kernel.InductiveElim.elimOnlyAtZero_eq_false_iff s
+  unfold specElim
+  rw [hs]
+  cases h : Formalization.Kernel.InductiveElim.elimOnlyAtZero s
+  · have hl := hiff.1 h
+    refine ⟨⟨fun he => Level.noConfusion he, fun hn => absurd hl hn⟩, fun _ => ⟨rfl, rfl⟩⟩
+  · have hl : ¬ Formalization.Kernel.InductiveElim.LargeElim s := fun hl => by
+      rw [hiff.2 hl] at h; cases h
+    exact ⟨⟨fun _ => hl, fun _ => rfl⟩, fun h' => absurd h' hl⟩
+
+/-- The K flag of every recursor is TB-K-INDELIM's `init_K_target`. -/
+theorem spec_k (C : Cfg) (D : DeclD) (s : Formalization.Kernel.InductiveElim.Shape)
+    (hk : C.kTarget = Formalization.Kernel.InductiveElim.kTarget s) :
+    ∀ r ∈ spec C D, (r.k = true ↔ Formalization.Kernel.InductiveElim.KTarget s) := by
+  intro r hr
+  rw [← Formalization.Kernel.InductiveElim.kTarget_iff, ← hk]
+  have : ∀ (d o : Nat) (Ts : List TypeD) (elim : Level) (rlps : List Nat), ∀ r ∈ D.recs elim rlps C.kTarget d o Ts, r.k = C.kTarget := by
+    intro d o Ts elim rlps
+    induction Ts generalizing d o with
+    | nil => intro r h; cases h
+    | cons T Ts ih =>
+      intro r h
+      rcases List.mem_cons.1 h with rfl | h
+      · rfl
+      · exact ih _ _ r h
+  rw [this 0 0 D.types _ _ r hr]
+
+/-! ## Non-degeneracy, on a concrete declaration -/
+
+section Examples
+
+/-- An oracle that leaves terms alone, no elimination gate, the candidates `u`, `u_1`, … as `10`,
+`11`, …, enough fuel. -/
+def exC : Cfg := ⟨fun _ e => e, false, false, fun i => i + 10, 20, .faithful⟩
+
+/-- `inductive N | zero | succ (n : N)`. -/
+def natD : DeclD :=
+  ⟨[], [], [⟨["N"], [], .succ .zero, [⟨["N", "zero"], [], []⟩, ⟨["N", "succ"], [.const ["N"] []], []⟩]⟩], false⟩
+
+/-- The textbook `N.rec.{u} : (motive : N → Sort u) → motive N.zero →
+((n : N) → motive n → motive (N.succ n)) → (t : N) → motive t`, written by hand. -/
+def natRecTy : Expr :=
+  .pi (.pi (.const ["N"] []) (.sort (.param 10)))
+    (.pi (.app (.bvar 0) (.const ["N", "zero"] []))
+      (.pi (.pi (.const ["N"] []) (.pi (.app (.bvar 2) (.bvar 0)) (.app (.bvar 3) (.app (.const ["N", "succ"] []) (.bvar 1)))))
+        (.pi (.const ["N"] []) (.app (.bvar 3) (.bvar 0)))))
+
+/-- The textbook rule for `succ`: `fun motive zero succ n => succ n (N.rec motive zero succ n)`. -/
+def natSuccRule : Expr :=
+  .lam (.pi (.const ["N"] []) (.sort (.param 10)))
+    (.lam (.app (.bvar 0) (.const ["N", "zero"] []))
+      (.lam (.pi (.const ["N"] []) (.pi (.app (.bvar 2) (.bvar 0)) (.app (.bvar 3) (.app (.const ["N", "succ"] []) (.bvar 1)))))
+        (.lam (.const ["N"] [])
+          (.app (.app (.bvar 1) (.bvar 0))
+            (mkAppN (.const ["N", "rec"] [.param 10]) [.bvar 3, .bvar 2, .bvar 1, .bvar 0])))))
+
+/-- The declaration is well formed: the main theorem's hypotheses are met. -/
+theorem natD_wf : WF exC natD := by
+  refine ⟨by decide, by decide, by decide, trivial, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [natD, GoodTel, Good, DeclD.np, exC] <;> decide
+
+/-- The specification gives the textbook type and rule, and so does the mirror (`build_encode`). -/
+theorem natD_spec : eqList ((spec exC natD).map (·.type)) [natRecTy] = true ∧
+    eqList ((spec exC natD).flatMap (fun r => r.rules.map (·.rhs))).tail [natSuccRule] = true := by
+  decide
+
+theorem natD_build : build exC natD.encode ⟨[], 0⟩ = some (spec exC natD) :=
+  build_encode exC (fun _ _ => rfl) rfl natD natD_wf _
+
+/-- The three wrong constructions are refuted on `N`: without inductive hypotheses, with the motive
+universe ignoring the gate (when the gate says Prop only), with the minor premises reversed. -/
+theorem noIH_refuted :
+    eqList (((build { exC with variant := .noIH } natD.encode ⟨[], 0⟩).getD []).map (·.type))
+      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+
+theorem motiveIgnoresGate_refuted :
+    eqList (((build { exC with elimZero := true, variant := .motiveIgnoresGate } natD.encode ⟨[], 0⟩).getD []).map (·.type))
+      (((build { exC with elimZero := true } natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+
+theorem reverseMinors_refuted :
+    eqList (((build { exC with variant := .reverseMinors } natD.encode ⟨[], 0⟩).getD []).map (·.type))
+      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+
+end Examples
+
 end Formalization.Kernel.RecBuild
