@@ -2059,4 +2059,76 @@ theorem mkMinorsAll_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.vari
         rw [List.length_map, ← h4, List.append_assoc]
         exact h5'
 
+/-! ## `mk_rec_rules` -/
+
+/-- The recursive call `mk_rec_rules` builds for a recursive field. -/
+theorem ihVal_close (P Cs ms bu xs : List Nat) (s1 : St) {np : Nat} (hP : P.length = np) (D : DeclD)
+    (hnp : D.np = np) (rlvls : List Level)
+    {f : Nat} {ys : List Expr} {k : Nat} {is : List Expr} (hf : f < bu.length)
+    (htel : Tel s1 (P ++ bu.take f) xs (ys.map cta)) (hxs : xs.length = ys.length)
+    (hnd : xs.Nodup) (hdis : ∀ x ∈ xs, x ∉ P ++ Cs ++ ms ++ bu)
+    (hys : GoodTel (np + f) ys) (his : ∀ e ∈ is, Good (np + f + ys.length) e) :
+    mkLam s1 xs (mkAppN (.const (recName (nth [] D.names k)) rlvls)
+        (fvars P ++ fvars Cs ++ fvars ms ++ is.map (op (P ++ bu.take f ++ xs)) ++ [mkAppN (.fvar (nth 0 bu f)) (fvars xs)])) =
+      op (P ++ Cs ++ ms ++ bu) (D.ihVal rlvls Cs.length ms.length bu.length (f, ys, k, is)) := by
+  have hCM : (Cs ++ ms).length = Cs.length + ms.length := List.length_append
+  obtain ⟨bodyV, hbV⟩ : ∃ b, b = mkAppN (.const (recName (nth [] D.names k)) rlvls)
+        (bvars (Cs.length + ms.length + bu.length + ys.length) D.np ++ bvars (ms.length + bu.length + ys.length) Cs.length ++
+          bvars (bu.length + ys.length) ms.length ++
+          is.map (fun e => sh ys.length (bu.length - f) (sh (f + ys.length) (Cs.length + ms.length) e)) ++
+          [mkAppN (.bvar (ys.length + (bu.length - 1 - f))) (bvars 0 ys.length)]) := ⟨_, rfl⟩
+  have hb : mkAppN (.const (recName (nth [] D.names k)) rlvls)
+        (fvars P ++ fvars Cs ++ fvars ms ++ is.map (op (P ++ bu.take f ++ xs)) ++ [mkAppN (.fvar (nth 0 bu f)) (fvars xs)]) =
+      op (P ++ Cs ++ ms ++ bu ++ xs) bodyV := by
+    rw [hbV]
+    have hPm : (bvars (Cs.length + ms.length + bu.length + ys.length) D.np).map (op (P ++ Cs ++ ms ++ bu ++ xs)) = fvars P := by
+      rw [show P ++ Cs ++ ms ++ bu ++ xs = [] ++ P ++ (Cs ++ ms ++ bu ++ xs) by simp,
+        op_bvars (Cs ++ ms ++ bu ++ xs) [] P (by rw [hP, hnp]) (by simp [hxs, Nat.add_assoc])]
+    have hCm : (bvars (ms.length + bu.length + ys.length) Cs.length).map (op (P ++ Cs ++ ms ++ bu ++ xs)) = fvars Cs := by
+      rw [show P ++ Cs ++ ms ++ bu ++ xs = P ++ Cs ++ (ms ++ bu ++ xs) by simp,
+        op_bvars (ms ++ bu ++ xs) P Cs rfl (by simp [hxs, Nat.add_assoc])]
+    have hMm : (bvars (bu.length + ys.length) ms.length).map (op (P ++ Cs ++ ms ++ bu ++ xs)) = fvars ms := by
+      rw [show P ++ Cs ++ ms ++ bu ++ xs = (P ++ Cs) ++ ms ++ (bu ++ xs) by simp,
+        op_bvars (bu ++ xs) (P ++ Cs) ms rfl (by simp [hxs])]
+    have hIs : (is.map (fun e => sh ys.length (bu.length - f) (sh (f + ys.length) (Cs.length + ms.length) e))).map
+        (op (P ++ Cs ++ ms ++ bu ++ xs)) = is.map (op (P ++ bu.take f ++ xs)) := by
+      rw [List.map_map]
+      refine List.map_congr_left (fun e _ => ?_)
+      show op (P ++ Cs ++ ms ++ bu ++ xs) (sh ys.length (bu.length - f) (sh (f + ys.length) (Cs.length + ms.length) e)) = _
+      rw [← hCM, ← hxs, show P ++ Cs ++ ms ++ bu ++ xs = P ++ (Cs ++ ms) ++ bu ++ xs by simp,
+        op_tr P (Cs ++ ms) bu xs f (Nat.le_of_lt hf) e]
+    have hY : op (P ++ Cs ++ ms ++ bu ++ xs) (mkAppN (.bvar (ys.length + (bu.length - 1 - f))) (bvars 0 ys.length)) =
+        mkAppN (.fvar (nth 0 bu f)) (fvars xs) := by
+      rw [op_mkAppN, op_ref (P ++ Cs ++ ms) bu xs hf (by rw [hxs]),
+        show P ++ Cs ++ ms ++ bu ++ xs = P ++ Cs ++ ms ++ bu ++ xs ++ [] by simp,
+        op_bvars [] (P ++ Cs ++ ms ++ bu) xs (k := 0) (a := ys.length) hxs.symm rfl]
+    rw [op_mkAppN, op_const]
+    simp only [List.map_append, List.map_cons, List.map_nil, hPm, hCm, hMm, hIs, hY]
+  have ht' := tel_map0 s1 (P ++ bu.take f) (P ++ Cs ++ ms ++ bu)
+    (fun q e => sh q (bu.length - f) (sh (f + q) (Cs.length + ms.length) e))
+    (fun L U => by
+      rw [← hCM, show P ++ Cs ++ ms ++ bu ++ L = P ++ (Cs ++ ms) ++ bu ++ L by simp]
+      exact op_tr P (Cs ++ ms) bu L f (Nat.le_of_lt hf) U) xs (ys.map cta) htel
+  have hlen4 : (P ++ Cs ++ ms ++ bu).length = np + (Cs.length + ms.length) + bu.length := by
+    simp [hP, Nat.add_assoc]
+  have hc := close true s1 (P ++ Cs ++ ms ++ bu) xs _ bodyV ht' hnd hdis
+    (by
+      rw [hlen4]
+      refine goodTel_mapFrom _ (goodTel_cta hys) (fun q e he => ?_)
+      rw [Nat.zero_add]; exact good_tr (Nat.le_of_lt hf) he)
+    (by
+      rw [hlen4, hxs, hbV]
+      refine good_mkAppN (good_const _ _ _) (fun e he => ?_)
+      simp only [List.mem_append, List.mem_singleton] at he
+      rcases he with (((he | he) | he) | he) | rfl
+      · exact good_bvars (by rw [hnp]; simp +arith) e he
+      · exact good_bvars (by simp +arith) e he
+      · exact good_bvars (by simp +arith) e he
+      · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+        exact good_tr (Nat.le_of_lt hf) (his e' he')
+      · refine good_mkAppN (good_bvar ?_) (fun e he => good_bvars (by simp +arith) e he)
+        exact lt_of_lt_add (sub_one_sub_lt' hf) (by simp +arith))
+  rw [mkLam, hb, hc, binds_true, hbV]
+  rfl
+
 end Formalization.Kernel.RecBuild
