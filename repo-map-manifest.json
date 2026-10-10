@@ -19,7 +19,8 @@
     "trusted-base/sources": "Landed sources, one directory each: meta.json (url, hashes, purpose) and verbatim excerpts.",
     "Teaching": "The Teaching library: proofs written for a learner, each the fact a Tutor practice topic rests on; no sorry, standard axioms only.",
     "Teaching/Foundations": "Teaching modules by rung of Tutor's math-foundations course.",
-    "tests/teaching-answer-key": "Tutor's answer-key samples, checked in Lean by scripts/teaching-answer-key.mjs."
+    "tests/teaching-answer-key": "Tutor's answer-key samples, checked in Lean by scripts/teaching-answer-key.mjs.",
+    "reports/wip": "Unfinished work saved for the next session (see HANDOFF.md)."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -59,7 +60,9 @@
     "Teaching.lean": "Root module of the Teaching library.",
     "tests/teaching-answer-key/SOURCE.json": "Where samples.json was copied from in A-Viable-Fork/Tutor (commit, path, sha256).",
     "tests/teaching-answer-key/samples.json": "Verbatim copy of Tutor's answer-key samples; refused if its sha256 differs from SOURCE.json.",
-    "tests/TeachingAxioms.lean": "Lists the axioms of every Teaching theorem; fails on any beyond the standard three."
+    "tests/TeachingAxioms.lean": "Lists the axioms of every Teaching theorem; fails on any beyond the standard three.",
+    "HANDOFF.md": "What is in flight for the next session: state, unfinished work, what waits on the operator.",
+    "reports/wip/inductive-admission.bundle": "Git bundle of the unfinished inductive-admission work (four commits on 4d897c3); recovery in HANDOFF.md."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
