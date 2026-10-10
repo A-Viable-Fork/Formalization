@@ -1771,4 +1771,212 @@ theorem mkIHs_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {D : DeclD} (hD : 
       exact this.ext h2'
     · rw [List.length_append, List.length_singleton, ← List.append_assoc] at h5'; exact h5'
 
+theorem goodTel_mem : ∀ {R : Nat} {l : List Expr}, GoodTel R l → ∀ B ∈ l, hasFVar B = false
+  | _, [], _, _, hB => absurd hB List.not_mem_nil
+  | _, _ :: _, h, B, hB => by
+      rcases List.mem_cons.1 hB with rfl | hB
+      · exact h.1.2
+      · exact goodTel_mem h.2 B hB
+
+theorem notPi_mkAppN_const (n : Name) (ls : List Level) : ∀ (as : List Expr), NotPi (mkAppN (.const n ls) as) := by
+  intro as t b h
+  have := congrArg getAppFn h
+  rw [getAppFn_mkAppN] at this
+  cases this
+
+theorem pis_append (l l' : List Expr) (b : Expr) : pis (l ++ l') b = pis l (pis l' b) := by
+  rw [← binds_false, binds_append, binds_false, binds_false]
+
+theorem good_ihTy {np n nf : Nat} {h : Nat × List Expr × Nat × List Expr} (hf : h.1 < nf) (hk : h.2.2.1 < n)
+    (hys : GoodTel (np + h.1) h.2.1) (his : ∀ e ∈ h.2.2.2, Good (np + h.1 + h.2.1.length) e) :
+    Good (np + n + nf) (DeclD.ihTy n nf h) := by
+  unfold DeclD.ihTy
+  rw [← binds_false]
+  refine good_binds false ?_ ?_
+  · refine goodTel_mapFrom _ (goodTel_cta hys) (fun q e he => ?_)
+    rw [Nat.zero_add]; exact good_tr (Nat.le_of_lt hf) he
+  · rw [len_mapFrom, List.length_map]
+    refine good_app (good_mkAppN (good_bvar ?_) (fun e he => ?_)) (good_mkAppN (good_bvar ?_) (fun e he => ?_))
+    · exact lt_of_lt_add (sub_one_sub_lt' hk) (by simp +arith)
+    · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+      exact good_tr (Nat.le_of_lt hf) (his e' he')
+    · exact lt_of_lt_add (sub_one_sub_lt' hf) (by simp +arith)
+    · exact good_bvars (by simp +arith) e he
+
+theorem goodTel_ihTys (n nf B0 : Nat) : ∀ (hs : List (Nat × List Expr × Nat × List Expr)) (r : Nat),
+    (∀ h ∈ hs, Good B0 (DeclD.ihTy n nf h)) → GoodTel (B0 + r) (DeclD.ihTys n nf r hs)
+  | [], _, _ => trivial
+  | h :: hs, r, hh => ⟨good_sh (hh h (.head _)) 0 r,
+      by rw [Nat.add_assoc]; exact goodTel_ihTys n nf B0 hs (r + 1) (fun h hm => hh h (.tail _ hm))⟩
+
+theorem len_ihTys (n nf : Nat) : ∀ (hs : List (Nat × List Expr × Nat × List Expr)) (r : Nat),
+    (DeclD.ihTys n nf r hs).length = hs.length
+  | [], _ => rfl
+  | _ :: hs, r => congrArg (· + 1) (len_ihTys n nf hs (r + 1))
+
+theorem minorBody_head (D : DeclD) (n j : Nat) (c : CtorD) (nf nR : Nat) :
+    ∀ nn ls, getAppFn (Expr.app (mkAppN (.bvar (nf + nR + (n - 1 - j)))
+        (c.res.map (fun e => sh 0 nR (sh nf n e))))
+      (mkAppN (.const c.name D.lvls) (bvars (n + nf + nR) D.np ++ bvars nR nf))) ≠ .const nn ls := by
+  intro nn ls hc
+  rw [getAppFn_app, getAppFn_mkAppN] at hc
+  cases hc
+
+theorem cta_minorTy (D : DeclD) (n j : Nat) (c : CtorD) : cta (D.minorTy n j c) = D.minorTy n j c :=
+  cta_pis_head (minorBody_head D n j c _ _) _
+
+theorem recFields_ok {C : Cfg} {D : DeclD} (hD : WF C D) {F : List Expr} (hF : GoodTel D.np F) :
+    ∀ h ∈ D.recFields 0 F, h.1 < F.length ∧ D.recShape h.1 (nth (.bvar 0) F h.1) = some h.2 ∧
+      h.2.2.1 < D.types.length := by
+  intro h hm
+  obtain ⟨_, h2, h3⟩ := recFields_mem D F 0 h hm
+  rw [Nat.zero_add] at h2
+  rw [Nat.sub_zero] at h3
+  refine ⟨h2, h3, ?_⟩
+  exact (recShape_facts h3 (goodTel_nth hF _ h2)).2.2.1
+
+/-- The minor premise of one constructor, declared with its documented type. -/
+theorem mkMinor_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D) {K : Fixed} (hK : Rel K D)
+    (Cs : List Nat) (hCs : Cs.length = D.types.length) (hPnd : K.params.Nodup)
+    (Tpre : List TypeD) (T : TypeD) (Tpost : List TypeD) (hTs : D.types = Tpre ++ T :: Tpost)
+    (c : CtorD) (hc : c ∈ T.ctors) (s : St) (hlt : ∀ y ∈ K.params ++ Cs, y < s.next) :
+    ∃ s', mkMinor C K Cs s (c.name, D.ctorType T c) = some (s'.next - 1, s') ∧ Ext s s' ∧
+      s.next < s'.next ∧ Has s' (s'.next - 1) (op (K.params ++ Cs) (D.minorTy Cs.length Tpre.length c)) := by
+  have hT : T ∈ D.types := by rw [hTs]; exact List.mem_append_right _ (.head _)
+  have hP : K.params.length = D.np := hK.plen
+  have hF := hD.fields T hT c hc
+  have hfuel := hD.fuelC T hT c hc
+  -- the constructor walk
+  have hF' : C.fuel = (C.fuel - D.np) + D.params.length := (Nat.sub_add_cancel (Nat.le_trans (Nat.le_add_right _ _) hfuel)).symm
+  have hwp := ctorWalk_params C K (hP.trans hK.np.symm) c.fields
+    (mkAppN (.const T.name D.lvls) (bvars c.fields.length D.np ++ c.res)) D.params 0 (C.fuel - D.np) s [] []
+    (by rw [Nat.zero_add, hK.np]; rfl)
+  rw [List.take_zero, op_nil, ← hF'] at hwp
+  have hlt0 : ∀ y ∈ K.params ++ [], y < s.next := by
+    rw [List.append_nil]; exact fun y hy => hlt y (List.mem_append_left _ hy)
+  obtain ⟨bu, s1, h1, h2, h3, h4, h5⟩ := ctorWalk_fields C hW hK _ (notPi_mkAppN_const _ _ _) c.fields
+    (C.fuel - D.np) K.np s [] [] (Nat.le_sub_of_add_le (by rw [Nat.add_comm]; exact hfuel)) (Nat.le_refl _)
+    (fun B hB => ⟨goodTel_mem hF B hB, hD.fuelF T hT c hc B hB⟩) (by rw [List.append_nil]; exact hPnd) hlt0
+  simp only [List.append_nil, List.nil_append] at h1 h3
+  have hbuF : bu.length = c.fields.length := by rw [h5]
+  have hnd : (K.params ++ bu).Nodup := nodup_append_fresh hPnd (fun y hy => hlt y (List.mem_append_left _ hy)) h4
+  -- the result's indices
+  have hres := hD.res T hT c hc
+  have hRg : Good (D.np + c.fields.length) (mkAppN (.const T.name D.lvls) (bvars c.fields.length D.np ++ c.res)) := by
+    refine good_mkAppN (good_const _ _ _) (fun e he => ?_)
+    rcases List.mem_append.1 he with he | he
+    · exact good_bvars (Nat.le_of_eq (Nat.add_comm _ _)) e he
+    · exact (hres e he).1
+  have hgi := getIIndices_op hK bu hnd _ hRg.2
+  have hinds : D.inds = Tpre.map (fun T => (T.name, T.idx.length)) ++ (T.name, c.res.length) ::
+      Tpost.map (fun T => (T.name, T.idx.length)) := by
+    rw [DeclD.inds, hTs, List.map_append, List.map_cons, hD.resLen T hT c hc]
+  have hpre : ∀ p ∈ Tpre.map (fun T => (T.name, T.idx.length)), p.1 ≠ T.name := by
+    intro p hp heq
+    obtain ⟨T', hT', rfl⟩ := List.mem_map.1 hp
+    have hnodup := hD.names
+    rw [DeclD.names, hTs, List.map_append, List.map_cons, List.nodup_append] at hnodup
+    exact hnodup.2.2 _ (List.mem_map_of_mem hT') _ (.head _) heq
+  rw [hbuF, hinds, validD_ctor D T.name c.fields.length c.res (fun e he => (hres e he).2) _ _ 0 hpre,
+    List.length_map, Nat.zero_add] at hgi
+  -- the hypotheses
+  have hok := recFields_ok hD hF
+  obtain ⟨v, s2, h1', h2', h3', h4', h5'⟩ := mkIHs_spec C hW hD hK Cs c.fields hF (hD.fuelF T hT c hc) bu hbuF hnd
+    (D.recFields 0 c.fields) s1 [] (fun h hm => by rw [hCs]; exact hok h hm) h3
+    (by
+      intro y hy
+      rcases List.mem_append.1 hy with hy | hy
+      · exact Nat.lt_of_lt_of_le (hlt y hy) h2.1
+      · exact (h4.2 y hy).2)
+  simp only [List.append_nil, List.length_nil] at h5'
+  -- the conclusion's body
+  have hj : Tpre.length < Cs.length := by
+    rw [hCs, hTs, List.length_append, List.length_cons]; exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp +arith)
+  obtain ⟨bodyM, hbM⟩ : ∃ b, b = Expr.app (mkAppN (.bvar (c.fields.length + (D.recFields 0 c.fields).length +
+          (Cs.length - 1 - Tpre.length))) (c.res.map (fun e => sh 0 (D.recFields 0 c.fields).length (sh c.fields.length Cs.length e))))
+        (mkAppN (.const c.name D.lvls) (bvars (Cs.length + c.fields.length + (D.recFields 0 c.fields).length) D.np ++
+          bvars (D.recFields 0 c.fields).length c.fields.length)) := ⟨_, rfl⟩
+  have hbody : Expr.app (mkAppN (.fvar (nth 0 Cs Tpre.length)) (c.res.map (op (K.params ++ bu))))
+        (mkAppN (mkAppN (.const c.name K.lvls) (fvars K.params)) (fvars bu)) =
+      op (K.params ++ Cs ++ bu ++ v) bodyM := by
+    rw [hbM, op_app, op_mkAppN, op_mkAppN, op_const, List.map_map, List.map_append, mkAppN_append, hK.lvls]
+    congr 1
+    · congr 1
+      · rw [List.append_assoc (K.params ++ Cs) bu v, op_ref K.params Cs (bu ++ v) hj
+          (by rw [List.length_append, hbuF, h4'])]
+      · refine List.map_congr_left (fun e _ => ?_)
+        show _ = op (K.params ++ Cs ++ bu ++ v) (sh 0 (D.recFields 0 c.fields).length (sh c.fields.length Cs.length e))
+        rw [op_sh0 _ v _ h4'.symm, op_sh K.params Cs bu e hbuF.symm rfl]
+    · congr 1
+      · rw [show K.params ++ Cs ++ bu ++ v = [] ++ K.params ++ (Cs ++ bu ++ v) by simp,
+          op_bvars (Cs ++ bu ++ v) [] K.params hP.symm (by simp [hbuF, h4', Nat.add_assoc])]
+      · rw [op_bvars v (K.params ++ Cs) bu hbuF.symm h4'.symm]
+  -- closing
+  have hgfs : GoodTel D.np (c.fields.map cta) := goodTel_cta hF
+  have hlenPC : (K.params ++ Cs).length = D.np + Cs.length := by rw [List.length_append, hP]
+  have hgih : ∀ h ∈ D.recFields 0 c.fields, Good (D.np + Cs.length + c.fields.length) (DeclD.ihTy Cs.length c.fields.length h) := by
+    intro h hm
+    obtain ⟨hf, hr, hk⟩ := hok h hm
+    obtain ⟨_, _, _, _, hgys, his, _⟩ := recShape_facts hr (goodTel_nth hF _ hf)
+    exact good_ihTy hf (hCs ▸ hk) hgys his
+  have hgihs : GoodTel (D.np + Cs.length + c.fields.length) (DeclD.ihTys Cs.length c.fields.length 0 (D.recFields 0 c.fields)) := by
+    have := goodTel_ihTys Cs.length c.fields.length (D.np + Cs.length + c.fields.length) _ 0 hgih
+    simpa using this
+  have hgb : Good (D.np + Cs.length + c.fields.length + (D.recFields 0 c.fields).length) bodyM := by
+    rw [hbM]
+    refine good_app (good_mkAppN (good_bvar ?_) (fun e he => ?_)) (good_mkAppN (good_const _ _ _) (fun e he => ?_))
+    · exact lt_of_lt_add (sub_one_sub_lt' hj) (by simp +arith)
+    · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+      have := good_sh (good_sh (hres e' he').1 c.fields.length Cs.length) 0 (D.recFields 0 c.fields).length
+      exact this.mono (by simp +arith)
+    · rcases List.mem_append.1 he with he | he
+      · exact good_bvars (by simp +arith) e he
+      · exact good_bvars (by simp +arith) e he
+  have hlt1 : ∀ y ∈ K.params ++ Cs ++ bu, y < s1.next := by
+    intro y hy
+    rcases List.mem_append.1 hy with hy | hy
+    · exact Nat.lt_of_lt_of_le (hlt y hy) h2.1
+    · exact (h4.2 y hy).2
+  have hci := close false s2 (K.params ++ Cs ++ bu) v _ bodyM (by rw [hbuF] at h5'; exact h5') h3'.nodup
+    (fr_lt h3' hlt1)
+    (by rw [List.length_append, hlenPC, hbuF]; exact hgihs)
+    (by rw [List.length_append, hlenPC, hbuF, h4']; exact hgb)
+  have hco := close false s2 (K.params ++ Cs) bu (mapFrom (fun q e => sh q Cs.length e) 0 (c.fields.map cta))
+    (binds false (DeclD.ihTys Cs.length c.fields.length 0 (D.recFields 0 c.fields)) bodyM)
+    (tel_map0 s2 K.params (K.params ++ Cs) (fun q e => sh q Cs.length e) (fun L U => op_sh K.params Cs L U rfl rfl)
+      bu _ (h3.ext h2'))
+    h4.nodup (fr_lt h4 hlt)
+    (by
+      rw [hlenPC]
+      refine goodTel_mapFrom _ hgfs (fun q e he => ?_)
+      rw [Nat.zero_add]
+      exact (good_sh he q Cs.length).mono (by simp +arith))
+    (by
+      rw [hlenPC, hbuF]
+      refine good_binds false hgihs ?_
+      rw [len_ihTys]; exact hgb)
+  have hmin : mkPi s2 bu (mkPi s2 v (Expr.app (mkAppN (.fvar (nth 0 Cs Tpre.length)) (c.res.map (op (K.params ++ bu))))
+        (mkAppN (mkAppN (.const c.name K.lvls) (fvars K.params)) (fvars bu)))) =
+      op (K.params ++ Cs) (D.minorTy Cs.length Tpre.length c) := by
+    rw [mkPi, mkPi, hbody, hci, hco, binds_false, binds_false, ← pis_append, hbM]
+    rfl
+  refine ⟨(mkLocal s2 (op (K.params ++ Cs) (D.minorTy Cs.length Tpre.length c))).2, ?_, ?_, ?_, ?_⟩
+  · simp only [mkMinor]
+    rw [show D.ctorType T c = pis (D.params ++ c.fields) (mkAppN (.const T.name D.lvls)
+      (bvars c.fields.length D.np ++ c.res)) from rfl, hwp, h1]
+    simp only [List.length_nil]
+    rw [hgi]
+    try simp only
+    rw [hv]
+    try simp only
+    rw [h1']
+    simp only [Option.map]
+    rw [hmin, mkLocal_next, Nat.add_sub_cancel]
+    rfl
+  · exact ext_trans h2 (ext_trans h2' (ext_mkLocal _ _))
+  · rw [mkLocal_next]; exact Nat.lt_succ_of_le (Nat.le_trans h2.1 h2'.1)
+  · have := has_mkLocal s2 (op (K.params ++ Cs) (D.minorTy Cs.length Tpre.length c))
+    rw [cta_op, cta_minorTy] at this
+    rw [mkLocal_next, Nat.add_sub_cancel]; exact this
+
 end Formalization.Kernel.RecBuild
