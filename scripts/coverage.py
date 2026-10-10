@@ -5,7 +5,7 @@
 # Contract: `python3 scripts/coverage.py` writes trusted-base/coverage.json; `--check` fails (exit 1)
 #   if that file is stale. Inputs: trusted-base/kernel-inventory.json (pin, paths, git blob hashes),
 #   trusted-base/{receipts,bugs,nodes}.js (read through node), the kernel source at the pin (fetched
-#   from GitHub raw into .lake/kernel-src/<commit>/ and refused unless every file's git blob hash
+#   from GitHub raw into ~/.cache/formalization/kernel-src/<commit>/ (shared by every clone and by the gate's temporary copies; safe because each file is checked) and refused unless every file's git blob hash
 #   matches the inventory), reports/coverage/cg-counts.tsv and kernel-symbols.tsv (exercise), and the
 #   hand annotations below (mirrors, tests, bug sites, mirrorability overrides).
 #   `--trace` regenerates the two exercise files: it exports the closure of every declaration in the
@@ -1329,13 +1329,14 @@ def build(src_dir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default=None, help='directory holding the pinned kernel files (default .lake/kernel-src/<commit>)')
+    ap.add_argument('--src', default=None, help='directory holding the pinned kernel files (default $XDG_CACHE_HOME or ~/.cache, formalization/kernel-src/<commit>)')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--trace', action='store_true')
     a = ap.parse_args()
     if a.trace: run_trace()
     inv = json.load(open(os.path.join(ROOT, 'trusted-base', 'kernel-inventory.json')))
-    src_dir = a.src or os.path.join(ROOT, '.lake', 'kernel-src', inv['commit'])
+    cache = os.environ.get('XDG_CACHE_HOME') or os.path.join(os.path.expanduser('~'), '.cache')
+    src_dir = a.src or os.path.join(cache, 'formalization', 'kernel-src', inv['commit'])
     data = build(src_dir)
     text = json.dumps(data, indent=1, sort_keys=False, ensure_ascii=False) + '\n'
     if a.check:
