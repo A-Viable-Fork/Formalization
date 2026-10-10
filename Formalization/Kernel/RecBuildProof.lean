@@ -2942,15 +2942,18 @@ theorem natD_build : build exC natD.encode ⟨[], 0⟩ = some (spec exC natD) :=
 universe ignoring the gate (when the gate says Prop only), with the minor premises reversed. -/
 theorem noIH_refuted :
     eqList (((build { exC with variant := .noIH } natD.encode ⟨[], 0⟩).getD []).map (·.type))
-      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by
+  decide
 
 theorem motiveIgnoresGate_refuted :
     eqList (((build { exC with elimZero := true, variant := .motiveIgnoresGate } natD.encode ⟨[], 0⟩).getD []).map (·.type))
-      (((build { exC with elimZero := true } natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+      (((build { exC with elimZero := true } natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by
+  decide
 
 theorem reverseMinors_refuted :
     eqList (((build { exC with variant := .reverseMinors } natD.encode ⟨[], 0⟩).getD []).map (·.type))
-      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by decide
+      (((build exC natD.encode ⟨[], 0⟩).getD []).map (·.type)) = false := by
+  decide
 
 end Examples
 
