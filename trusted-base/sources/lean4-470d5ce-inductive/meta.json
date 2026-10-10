@@ -55,6 +55,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt",
       "sha256": "7ffd7970c951520744ccdf6ea7d40f8a4517351c2b9a86fb137039113dd2d328",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive declarations: check_inductive_types, is_valid_ind_app, has_ind_occ, is_rec_argument, check_positivity, check_constructors. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+      "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive declarations: the recursor construction (init_elim_level, mk_rec_infos, mk_rec_rules, declare_recursors). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
     }
   ]
 }

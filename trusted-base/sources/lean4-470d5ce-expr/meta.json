@@ -20,6 +20,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt",
       "sha256": "6767f676b8d5c002006356b57b9d27d60443f12ff48f9347b1bb9401f8e5623a",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel expressions (de Bruijn operations). Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr.cpp, sha256 cb02c18964aca67289b8c1d64864355bb5c10fc93d55bd3c3c9646776af9c592."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-expr/excerpt-recbuild.txt",
+      "sha256": "3b9b488da4723b00fea2fe17f9d1a7b8174dc4f20e23ab7a5734a5610d23038f",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel terms (infer_implicit). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/expr.cpp, sha256 cb02c18964aca67289b8c1d64864355bb5c10fc93d55bd3c3c9646776af9c592."
     }
   ]
 }
