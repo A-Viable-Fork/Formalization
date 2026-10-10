@@ -462,7 +462,17 @@
     "Formalization.Kernel.Env.noName_refuted",
     "Formalization.Kernel.Env.unchecked_overwrites",
     "Formalization.Kernel.Env.mutualDup_refuted",
-    "Formalization.Kernel.Env.quot_examples"
+    "Formalization.Kernel.Env.quot_examples",
+    "Formalization.Kernel.InductiveNested.exprEq_iff",
+    "Formalization.Kernel.InductiveNested.restore_rewritten",
+    "Formalization.Kernel.InductiveNested.restore_eliminateCtor",
+    "Formalization.Kernel.InductiveNested.restore_guarded",
+    "Formalization.Kernel.InductiveNested.loose_breaks",
+    "Formalization.Kernel.InductiveNested.recMap_breaks",
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false",
+    "Formalization.Kernel.InductiveNested.blueprintStatement_false'",
+    "Formalization.Kernel.InductiveNested.node_roundTrip",
+    "Formalization.Kernel.InductiveNested.nestedAux_breaks"
   ],
   "definition_names": [],
   "permitted_axioms": [

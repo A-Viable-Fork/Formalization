@@ -1,0 +1,200 @@
+uffer<pair<expr, name>> const & nested_aux, declaration const & d):
+        m_ngen(ngen), m_params(params), m_params_lctx(params_lctx), m_aux_decl(d) {
+        for (pair<expr, name> const & p : nested_aux) {
+            m_aux2nested.insert(p.second, p.first);
+        }
+    }
+
+    /* If `c` is an constructor name associated with an auxiliary inductive type, then return the
+       nested inductive associated with it and the name of its inductive type. Return none. */
+    optio
+
+[...]
+
+gned i = 0; i < m_params.size(); i++) {
+            if (!is_pi(e) && !is_lambda(e))
+                throw kernel_exception(aux_env, "failed to restore nested inductive types, fewer binders than parameters");
+            As.push_back(lctx.mk_local_decl(m_ngen, binding_name(e), binding_domain(e), binding_info(e)));
+            e = instantiate(binding_body(e), As.back());
+        }
+        e = replace(e, [&](expr const & t, unsigned) {
+                if (is_constant(t)) {
+                    if (name const * rec_name = aux_rec_name_map.find(const_name(t))) {
+                        return some_expr(mk_constant(*rec_name, const_levels(t)));
+                    }
+                }
+                expr const & fn = get_app_fn(t);
+                if (is_constant(fn)) {
+                    if (expr const * nested = m_aux2nested.find(const_name(fn))) {
+        
+
+[...]
+
+       if (args.size() < m_params.size())
+                            throw kernel_exception(aux_env, "failed to restore nested inductive types, auxiliary type is not applied to all parameters");
+                        expr new_t = instantiate_rev(abstract(*nested, m_params.size(), m_params.data()), As.size(), As.data());
+                        return some_expr(mk_app(new_t, args.size() - m_params.size(), args.data() + m_params.size()));
+                    }
+                    if (optional<pair<expr, name>> r = get_nested_if_aux_constructor(aux_env, const_name(fn))) {
+                        expr nested    = r->first;
+                        name auxI
+
+[...]
+
+_args), args.size() - m_params.size(), args.data() + m_params.size());
+                        return some_expr(new_t);
+                    }
+                }
+                return none_expr();
+            });
+        return pi ? lctx.mk_pi(As, e) : lctx.mk_lambda(As, e);
+    }
+};
+
+/* Eliminate nested inductive datatypes by creating a new (auxiliary) declaration which contains and inductive types in `d`
+   and copies of the nested inductive datatypes used in `d`. For each nested occurren
+
+[...]
+
+onst & d):
+        m_env(env), m_d(d), m_ngen(*g_nested_fresh) {
+        m_lvls = lparams_to_levels(inductive_decl(m_d).get_lparams());
+    }
+
+    name mk_unique_name(name const & n) {
+        while (true) {
+            name r = n.append_after(m_next_idx);
+            m_next_idx++;
+            if (!m_env.find(r)) return r;
+        }
+    }
+
+    void throw_ill_formed() {
+        throw kernel_exception(m_env, "invalid nested inductive datatype, ill-formed declaration");
+    }
+
+    expr replace_params(expr const & e, buffer<expr> const & As) {
+        lean_assert(m_params.size() == As.size());
+        return instantiate_rev(abstract(e, As.size(), As.data()), m_params.size(), m_params.data());
+    }
+
+    /* IF `e` is of the form `I Ds is` where
+          1) `I` is a nested inductive datatype (i.e., a previously declared inductive datatype),
+          2) the parametric arguments `Ds` do not contain loose bound
+
+[...]
+
+    }
+                        }
+                        return false;
+                    })) {
+                is_nested = true;
+            }
+        }
+        if (!is_nested) return optional<inductive_val>();
+        if (loose_bvars)
+            throw kernel_exception(m_env, sstream() << "invalid nested inductive datatype '" << const_name(fn) << "', nested inductive datatypes parameters cannot contain local variables.");
+        return optional<inductive_val>(info->to_inductive_val());
+    }
+
+    expr instantiate_pi_params(expr e, unsigned nparams, expr const * params) {
+        for (unsigned i = 0; i < nparams; i++) {
+            if (!
+
+[...]
+
+nal<name> auxI_name;
+        /* Replace `As` with `m_params` before searching at `m_nested_aux`.
+           We need this step because we re-create parameters for each constructor with the correct binding info */
+        expr Iparams = replace_params(IAs, As);
+        for (pair<expr, name> const & p : m_nested_aux) {
+            /* Remark: we could have used `is_def_eq` here instead of structural equality.
+               It is probably not needed, but if one day we decide to do it, we have to populate
+               an auxiliary environment with the inductive datatypes we are defining since `p.first` and `Iparams`
+               contain references to them. */
+            if (p.first == Iparams) {
+                auxI_name = p.second;
+                break;
+            }
+        }
+        if (auxI_name) {
+            expr auxI = mk_constant(*auxI_name, m_lvls);
+            auxI      = mk_app(auxI, As);
+            return some_expr(mk_app(auxI, args.size() - I_nparams, args.data() + I_nparams));
+        } else {
+            optional<expr> result;
+            /* We should copy all inductive datatypes `J` in the mutual declaration containing `I` to
+               the `m_new_types` mutual declaration as new auxili
+
+[...]
+
+lt);
+            return result;
+        }
+    }
+
+    /* Replace all nested inductive datatype occurrences in `e`. */
+    expr replace_all_nested(local_ctx const & lctx, buffer<expr> const & As, expr const & e) {
+        return replace(e, [&](expr const & e, unsigned) { return replace_if_nested(lctx, As, e); });
+    }
+
+    expr get_params(expr type, unsigned nparams, local_ctx & lctx, buffer<expr> & params) {
+        lean_assert(params.empty());
+        for (unsigned i = 0; i < nparams; i++) {
+            if (!is_pi(type)) throw kernel_exception(m_env, "invalid inductive datatype declaration, incorrect number of parameters");
+            params.push_back(lctx.mk_local_decl(m_ngen, binding_name(type), binding_domain(type), binding_info(type)));
+            type = instantiate(binding_body(type), params.back());
+        }
+        return type;
+    }
+
+    elim_nested_inductive_result operator()() {
+        inductive_decl ind_d(m_d);
+        if (!ind_d.get_nparams().is_small()) throw_ill_formed();
+        unsigned d_nparams = ind_
+
+[...]
+
+l_ctx lctx;
+                buffer<expr> As;
+                /* Consume parameters.
+
+                   We (re-)create the parameters for each constructor because we want to preserve the binding_info. */
+                cnstr_type = get_params(cnstr_type, d_nparams, lctx, As);
+                lean_assert(As.size() == d_nparams);
+                expr new_cnstr_type = replace_all_nested(lctx, As, cnstr_type);
+                new_cnstr_type = lctx.mk_pi(As, new_cnstr_type);
+                new_cnstrs.push_back(constructor(constructor_name(cnstr), new_cnstr_type));
+            }
+            m_new_types[qhead] = inductive_type(ind_type.get_name(), ind_type.get_type(), constructors(new_cnstrs
+
+[...]
+
+ we have simple names. */
+    buffer<name>   old_rec_names;
+    name_map<name> rec_map;
+    unsigned i = 0;
+    unsigned next_idx = 1;
+    for (name const & ind_name : all_names) {
+        if (i >= ntypes) {
+            old_rec_names.push_back(mk_rec_name(ind_name));
+            name new_rec_name = mk_rec_name(main_name).append_after(next_idx);
+            next_idx++;
+            rec_map.insert(old_rec_names.back(), new_rec_name);
+        }
+        i++;
+    }
+    return mk_pair(names(old_rec_names), rec_map);
+}
+
+/* The auxiliary types created by `elim_nested_i
+
+[...]
+
+ for (name const & cnstr_name : ind_val.get_cnstrs()) {
+                constant_info   cnstr_info = aux_env.get(cnstr_name);
+                constructor_val cnstr_val  = cnstr_info.to_constructor_val();
+                expr new_type = res.restore_nested(cnstr_info.get_type(), aux_env);
+                new_env.check_name(cnstr_info.get_name());
+                new_env.add_core(constant_info(constructor_val(cnstr_info.get_name(), cnstr_info.get_lparams(), new_type,
+                                      

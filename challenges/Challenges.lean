@@ -26,6 +26,7 @@ import Challenges.Kernel.NestedGuard
 import Challenges.Kernel.LevelEquivDecide
 import Challenges.Kernel.InductiveElim
 import Challenges.Kernel.InductiveUniform
+import Challenges.Kernel.InductiveNested
 import Challenges.Kernel.LevelData
 import Challenges.Kernel.ExprData
 import Challenges.Kernel.LevelAdditive

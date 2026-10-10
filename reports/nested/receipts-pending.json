@@ -1,0 +1,114 @@
+[
+ {
+  "id": "K700",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "m_aux2nested.insert(p.second, p.first);",
+  "note": "elim_nested_inductive_result: m_aux2nested maps each auxiliary name to its nested occurrence over m_params (RestoreCtx.aux2nested; hinv)."
+ },
+ {
+  "id": "K701",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "As.push_back(lctx.mk_local_decl(m_ngen, binding_name(e), binding_domain(e), binding_info(e)));\n            e = instantiate(binding_body(e), As.back());",
+  "note": "restore_nested: the parameters are opened as fresh free variables As, pi or lambda binders (openBinders true; As' in restore_eliminateCtor)."
+ },
+ {
+  "id": "K702",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "if (is_constant(t)) {\n                    if (name const * rec_name = aux_rec_name_map.find(const_name(t))) {\n                        return some_expr(mk_constant(*rec_name, const_levels(t)));",
+  "note": "restore_nested: the recursor-name map is consulted first, on a bare constant (restoreStep viaRec; recMap_breaks, the reason for hrecAux)."
+ },
+ {
+  "id": "K703",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "expr new_t = instantiate_rev(abstract(*nested, m_params.size(), m_params.data()), As.size(), As.data());\n                        return some_expr(mk_app(new_t, args.size() - m_params.size(), args.data() + m_params.size()));",
+  "note": "restore_nested: an auxiliary application becomes the nested occurrence, m_params replaced by As, applied to the arguments after the parameters (restoreStep; restore_rewritten)."
+ },
+ {
+  "id": "K704",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "return pi ? lctx.mk_pi(As, e) : lctx.mk_lambda(As, e);",
+  "note": "restore_nested: closed again over As, pi if the input was a pi (closeBinders isPi)."
+ },
+ {
+  "id": "K705",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "expr replace_params(expr const & e, buffer<expr> const & As) {\n        lean_assert(m_params.size() == As.size());\n        return instantiate_rev(abstract(e, As.size(), As.data()), m_params.size(), m_params.data());",
+  "note": "replace_params: a term over the constructor's As re-expressed over m_params (replaceParams; the first two of the three passes)."
+ },
+ {
+  "id": "K706",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "if (loose_bvars)\n            throw kernel_exception(m_env, sstream() << \"invalid nested inductive datatype '\" << const_name(fn) << \"', nested inductive datatypes parameters cannot contain local variables.\");",
+  "note": "is_nested_inductive_app: the parametric arguments Ds of a nested occurrence have no loose bound variable, else it throws (isNestedApp; the premise of the parameter round trip)."
+ },
+ {
+  "id": "K707",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "expr Iparams = replace_params(IAs, As);",
+  "note": "replace_if_nested: the key is I Ds over m_params (nestedKey)."
+ },
+ {
+  "id": "K708",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "if (p.first == Iparams) {\n                auxI_name = p.second;\n                break;",
+  "note": "replace_if_nested: the first table entry structurally equal to the key (find? with exprEq)."
+ },
+ {
+  "id": "K709",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "expr auxI = mk_constant(*auxI_name, m_lvls);\n            auxI      = mk_app(auxI, As);\n            return some_expr(mk_app(auxI, args.size() - I_nparams, args.data() + I_nparams));",
+  "note": "replace_if_nested: the occurrence I Ds is becomes Iaux As is at the declaration's levels (replaceIfNested)."
+ },
+ {
+  "id": "K710",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "name r = n.append_after(m_next_idx);",
+  "note": "mk_unique_name: auxiliary type names end in _<idx>, so never in .rec (why hrecAux holds for recursors too)."
+ },
+ {
+  "id": "K711",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "return replace(e, [&](expr const & e, unsigned) { return replace_if_nested(lctx, As, e); });",
+  "note": "replace_all_nested: top-down replace with replace_if_nested; a rewritten node is not descended into (replaceM)."
+ },
+ {
+  "id": "K712",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "params.push_back(lctx.mk_local_decl(m_ngen, binding_name(type), binding_domain(type), binding_info(type)));\n            type = instantiate(binding_body(type), params.back());",
+  "note": "get_params: nparams pi binders opened as fresh free variables, else it throws (openBinders false)."
+ },
+ {
+  "id": "K713",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "cnstr_type = get_params(cnstr_type, d_nparams, lctx, As);\n                lean_assert(As.size() == d_nparams);\n                expr new_cnstr_type = replace_all_nested(lctx, As, cnstr_type);\n                new_cnstr_type = lctx.mk_pi(As, new_cnstr_type);",
+  "note": "elimination loop: each constructor type is opened over fresh As, its nested occurrences replaced, closed over As (eliminateCtor)."
+ },
+ {
+  "id": "K714",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "old_rec_names.push_back(mk_rec_name(ind_name));\n            name new_rec_name = mk_rec_name(main_name).append_after(next_idx);",
+  "note": "mk_aux_rec_name_map: the map's keys are X.rec for auxiliary X (hrecAux holds for recursor restoration)."
+ },
+ {
+  "id": "K715",
+  "source": "lean4-470d5ce-inductive",
+  "file": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
+  "quote": "expr new_type = res.restore_nested(cnstr_info.get_type(), aux_env);",
+  "note": "add_inductive: constructor types are restored with the default, empty recursor-name map (hrecAux holds trivially for constructor types)."
+ }
+]

@@ -2,7 +2,7 @@
 Nested-inductive elimination is undone exactly by restoration, on constructor types
 (src/kernel/inductive.cpp at 470d5ce: `elim_nested_inductive_fn`, `replace_if_nested`,
 `replace_params`, `get_params`, `elim_nested_inductive_result::restore_nested`; receipts K062,
-K063 and the pending K700 to K7xx in reports/nested/receipts-pending.json). This was blueprint
+K063 and the pending K700 to K715 in reports/nested/receipts-pending.json). This was blueprint
 floor IND-NESTED-1 (Blueprint/Kernel/InductiveNested.lean, `restore_eliminateCtor`), paid here.
 
 The kernel checks a nested declaration (`Tree α` with a field `List (Tree α)`) by translating it to
@@ -107,7 +107,7 @@ def exprEq : Expr → Expr → Bool
   | .proj s i e, .proj s' i' e' => s == s' && i == i' && exprEq e e'
   | _, _ => false
 
-/-! ## The mirror (Blueprint/Kernel/InductiveNested.lean, with `==` written out) -/
+/-! ## The mirror (as the blueprint stated it, with `==` written out) -/
 
 /-- `replace(e, f)` with the binder offset: top down, a node the callback rewrites is not
 descended into. The callback may throw. -/

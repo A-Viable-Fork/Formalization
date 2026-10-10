@@ -17,6 +17,10 @@ open Formalization.Kernel.Level (Level)
 /-- Hierarchical names, root first. -/
 abbrev Name := List String
 
+/-- `name::replace_prefix(p, p')`. -/
+def replacePrefix (n p p' : Name) : Name :=
+  if p.isPrefixOf n then p' ++ n.drop p.length else n
+
 /-- Kernel expressions (src/kernel/expr.h), without metavariables. -/
 inductive Expr where
   | bvar (i : Nat)
