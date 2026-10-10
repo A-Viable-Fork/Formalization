@@ -854,4 +854,226 @@ theorem getIIndices_op {K : Fixed} {D : DeclD} (hK : Rel K D) (rest : List Nat)
     rw [validD_snd D _ t _ 0 j xs h]
     rfl
 
+/-! ## The walks over the declaration's telescopes -/
+
+theorem nodup_append_fresh {L zs : List Nat} {lo hi : Nat} (hL : L.Nodup) (hlt : ∀ y ∈ L, y < lo)
+    (hz : Fr lo hi zs) : (L ++ zs).Nodup :=
+  List.nodup_append.2 ⟨hL, hz.nodup, fun a ha b hb hab => Nat.lt_irrefl a
+    (Nat.lt_of_lt_of_le (hlt a ha) (hab ▸ (hz.2 b hb).1))⟩
+
+theorem nodup_snoc {L : List Nat} {x : Nat} (hL : L.Nodup) (hx : ∀ y ∈ L, y < x) : (L ++ [x]).Nodup :=
+  nodup_append_fresh hL hx (lo := x) (hi := x + 1) (fr_cons rfl (Nat.lt_succ_self _) (fr_nil _ _))
+
+theorem lt_snoc {L : List Nat} {x n : Nat} (hL : ∀ y ∈ L, y < x) (hx : x < n) : ∀ y ∈ L ++ [x], y < n := by
+  intro y hy
+  rcases List.mem_append.1 hy with hy | hy
+  · exact Nat.lt_trans (hL y hy) hx
+  · rw [List.mem_singleton.1 hy]; exact hx
+
+theorem lt_mono {L : List Nat} {n m : Nat} (hL : ∀ y ∈ L, y < n) (h : n ≤ m) : ∀ y ∈ L, y < m :=
+  fun y hy => Nat.lt_of_lt_of_le (hL y hy) h
+
+/-- `is_rec_argument` on an opened field type: its answer is the specification's `recShape`. -/
+theorem isRecArg_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {K : Fixed} {D : DeclD} (hK : Rel K D)
+    (bu : List Nat) (B : Expr) (hB : hasFVar B = false) (hfuel : (stripPis B).1.length ≤ C.fuel)
+    (s : St) (hnd : (K.params ++ bu).Nodup) (hlt : ∀ y ∈ K.params ++ bu, y < s.next) :
+    ∃ s', isRecArg C K s (op (K.params ++ bu) B) =
+      some ((D.recShape bu.length B).map (fun h => h.2.1), s') ∧ Ext s s' := by
+  have hpis := pis_stripPis B
+  obtain ⟨zs, s', h1, h2, h3, h4⟩ := recArgLoop_spec C K hW _ (stripPis_notPi B) (stripPis B).1
+    (K.params ++ bu) C.fuel s hfuel
+  refine ⟨s', ?_, h2⟩
+  rw [isRecArg, hW]
+  conv => lhs; rw [← hpis]
+  rw [h1, List.append_assoc]
+  have hb : hasFVar (stripPis B).2 = false := by
+    have : ∀ e : Expr, hasFVar e = false → hasFVar (stripPis e).2 = false := by
+      intro e
+      induction e with
+      | pi d b _ ihb => intro h; simp only [hasFVar, anyFVar, Bool.or_eq_false_iff] at h; exact ihb h.2
+      | _ => intro h; exact h
+    exact this B hB
+  rw [findValid_op hK (bu ++ zs) (by rw [← List.append_assoc]; exact nodup_append_fresh hnd hlt h3) _ hb,
+    hK.inds, DeclD.recShape, List.length_append, h4]
+  cases D.validD (bu.length + (stripPis B).1.length) (stripPis B).2 D.inds 0 <;> rfl
+
+theorem take_succ_nth' : ∀ (l : List Nat) (i : Nat), i < l.length → l.take (i + 1) = l.take i ++ [nth 0 l i]
+  | [], _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, 0, _ => rfl
+  | a :: l, i + 1, h => by
+      show a :: l.take (i + 1) = a :: (l.take i ++ [nth 0 l i])
+      rw [take_succ_nth' l i (Nat.lt_of_succ_lt_succ h)]
+
+/-- The parameter steps of the constructor walk substitute the parameters. -/
+theorem ctorWalk_params (C : Cfg) (K : Fixed) (hP : K.params.length = K.np) (Fs : List Expr) (R : Expr) :
+    ∀ (A : List Expr) (i f : Nat) (s : St) (bu u : List Nat), i + A.length = K.np →
+      ctorWalk C K (f + A.length) i s (op (K.params.take i) (pis (A ++ Fs) R)) bu u =
+        ctorWalk C K f K.np s (op K.params (pis Fs R)) bu u
+  | [], i, f, s, bu, u, hi => by
+      simp only [List.length_nil, Nat.add_zero] at hi; subst hi
+      rw [← hP, take_all, List.nil_append]; rfl
+  | A0 :: A, i, f, s, bu, u, hi => by
+      have hlt : i < K.np := by
+        rw [← hi, List.length_cons]
+        exact Nat.lt_of_lt_of_le (Nat.lt_succ_self i) (Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le _)) i)
+      rw [List.cons_append, op_pis, List.length_cons, ← Nat.add_assoc]
+      simp only [ctorWalk, if_pos hlt]
+      rw [open1_op, ← take_succ_nth' _ _ (hP ▸ hlt)]
+      exact ctorWalk_params C K hP Fs R A (i + 1) f s bu u (by rw [← hi, List.length_cons]; simp +arith)
+
+theorem ctorWalk_nonpi (C : Cfg) (K : Fixed) {t : Expr} (h : NotPi t) (f i : Nat) (s : St) (bu u : List Nat) :
+    ctorWalk C K f i s t bu u = some ((bu, u, t), s) := by
+  cases t with
+  | pi d b => exact absurd rfl (h d b)
+  | _ => cases f <;> rfl
+
+/-- The field steps of the constructor walk: fresh fields with the documented types, and the
+recursive ones are those of `recFields`. -/
+theorem ctorWalk_fields (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {K : Fixed} {D : DeclD} (hK : Rel K D)
+    (R : Expr) (hR : NotPi R) :
+    ∀ (Fs : List Expr) (f i : Nat) (s : St) (bu u : List Nat), Fs.length ≤ f → K.np ≤ i →
+      (∀ B ∈ Fs, hasFVar B = false ∧ (stripPis B).1.length ≤ C.fuel) →
+      (K.params ++ bu).Nodup → (∀ y ∈ K.params ++ bu, y < s.next) →
+    ∃ bu' s', ctorWalk C K f i s (op (K.params ++ bu) (pis Fs R)) bu u =
+        some ((bu ++ bu', u ++ (D.recFields bu.length Fs).map (fun h => nth 0 (bu ++ bu') h.1),
+          op (K.params ++ bu ++ bu') R), s') ∧
+      Ext s s' ∧ Tel s' (K.params ++ bu) bu' (Fs.map cta) ∧ Fr s.next s'.next bu' ∧ bu'.length = Fs.length
+  | [], f, i, s, bu, u, _, _, _, _, _ =>
+    ⟨[], s, by rw [show pis [] R = R from rfl, ctorWalk_nonpi C K (op_notPi _ hR)]; simp [DeclD.recFields],
+      ext_refl s, trivial, fr_nil _ _, rfl⟩
+  | F :: Fs, f, i, s, bu, u, hf, hi, hF, hnd, hlt => by
+    obtain ⟨f, rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, (Nat.sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hf)).symm⟩
+    have hs1 := ext_mkLocal s (op (K.params ++ bu) F)
+    obtain ⟨s2, hr, hs2⟩ := isRecArg_spec C hW hK bu F (hF F (.head _)).1 (hF F (.head _)).2
+      (mkLocal s (op (K.params ++ bu) F)).2 hnd (lt_mono hlt hs1.1)
+    have hnd' : (K.params ++ (bu ++ [s.next])).Nodup := by
+      rw [← List.append_assoc]; exact nodup_snoc hnd hlt
+    have hlt' : ∀ y ∈ K.params ++ (bu ++ [s.next]), y < s2.next := by
+      rw [← List.append_assoc]
+      exact lt_snoc (lt_mono hlt (Nat.le_refl _)) (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hs2.1)
+    have key : ∀ (u0 : List Nat), ∃ bu' s', ctorWalk C K f (i + 1) s2 (op (K.params ++ (bu ++ [s.next])) (pis Fs R))
+          (bu ++ [s.next]) u0 =
+        some ((bu ++ [s.next] ++ bu', u0 ++ (D.recFields (bu.length + 1) Fs).map (fun h => nth 0 (bu ++ [s.next] ++ bu') h.1),
+          op (K.params ++ (bu ++ [s.next]) ++ bu') R), s') ∧
+        Ext s2 s' ∧ Tel s' (K.params ++ (bu ++ [s.next])) bu' (Fs.map cta) ∧ Fr s2.next s'.next bu' ∧
+        bu'.length = Fs.length := by
+      intro u0
+      have := ctorWalk_fields C hW hK R hR Fs f (i + 1) s2 (bu ++ [s.next]) u0
+        (Nat.le_of_succ_le_succ hf) (Nat.le_succ_of_le hi) (fun B hB => hF B (.tail _ hB)) hnd' hlt'
+      simpa [List.length_append] using this
+    have hstep : ∀ (r : Option Nat) (u0 : List Nat), (D.recShape bu.length F).map (fun h => h.2.1) = r →
+        (match r with | some _ => u ++ [s.next] | none => u) = u0 →
+        ctorWalk C K (f + 1) i s (op (K.params ++ bu) (pis (F :: Fs) R)) bu u =
+          ctorWalk C K f (i + 1) s2 (op (K.params ++ (bu ++ [s.next])) (pis Fs R)) (bu ++ [s.next]) u0 := by
+      intro r u0 hr' hu0
+      rw [op_pis]
+      simp only [ctorWalk, if_neg (Nat.not_lt_of_le hi)]
+      rw [mkLocal_fst, hr, hr']
+      subst hu0
+      simp only
+      rw [open1_op, List.append_assoc]
+      cases r <;> rfl
+    have e1 : bu ++ [s.next] ++ ([] : List Nat) = bu ++ [s.next] := List.append_nil _
+    rcases hrs : D.recShape bu.length F with _ | ⟨ys, k, is⟩
+    · obtain ⟨bu', s', h1, h2, h3, h4, h5⟩ := key u
+      refine ⟨s.next :: bu', s', ?_, ext_trans hs1 (ext_trans hs2 h2), ⟨?_, ?_⟩, ?_, congrArg (· + 1) h5⟩
+      · rw [hstep none u (by rw [hrs]; rfl) rfl, h1]
+        simp [DeclD.recFields, hrs]
+      · have := has_mkLocal s (op (K.params ++ bu) F)
+        rw [cta_op] at this
+        exact this.ext (ext_trans hs2 h2)
+      · rw [← List.append_assoc] at h3; exact h3
+      · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_trans hs2.1 h2.1))
+          (h4.mono (Nat.le_trans (Nat.le_refl _) hs2.1) (Nat.le_refl _))
+    · obtain ⟨bu', s', h1, h2, h3, h4, h5⟩ := key (u ++ [s.next])
+      refine ⟨s.next :: bu', s', ?_, ext_trans hs1 (ext_trans hs2 h2), ⟨?_, ?_⟩, ?_, congrArg (· + 1) h5⟩
+      · rw [hstep (some k) (u ++ [s.next]) (by rw [hrs]; rfl) rfl, h1]
+        have hn : nth 0 (bu ++ s.next :: bu') bu.length = s.next := by
+          have := nth_append_right 0 bu (s.next :: bu') 0
+          rw [Nat.add_zero] at this; exact this
+        simp [DeclD.recFields, hrs, hn]
+      · have := has_mkLocal s (op (K.params ++ bu) F)
+        rw [cta_op] at this
+        exact this.ext (ext_trans hs2 h2)
+      · rw [← List.append_assoc] at h3; exact h3
+      · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_trans hs2.1 h2.1))
+          (h4.mono (Nat.le_trans (Nat.le_refl _) hs2.1) (Nat.le_refl _))
+
+/-- The parameters: `check_inductive_types` on the first type opens its first `np` binders. -/
+theorem paramWalk_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (np : Nat) (X : List Expr) (b : Expr) :
+    ∀ (A : List Expr) (f i : Nat) (s : St) (ps : List Nat), i + A.length = np → A.length ≤ f →
+    ∃ xs s', paramWalk C np f i s (op ps (pis (A ++ X) b)) ps = some (ps ++ xs, s') ∧
+      Ext s s' ∧ Tel s' ps xs (A.map cta) ∧ Fr s.next s'.next xs ∧ xs.length = A.length
+  | [], f, i, s, ps, hi, _ => by
+    simp only [List.length_nil, Nat.add_zero] at hi
+    subst hi
+    refine ⟨[], s, ?_, ext_refl s, trivial, fr_nil _ _, rfl⟩
+    rw [List.nil_append, List.append_nil]
+    generalize op ps (pis X b) = t
+    cases t with
+    | pi d b' => cases f <;> simp [paramWalk]
+    | _ => cases f <;> simp [paramWalk]
+  | A0 :: A, f, i, s, ps, hi, hf => by
+    obtain ⟨f, rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, (Nat.sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hf)).symm⟩
+    have hlt : i < np := by
+      rw [← hi, List.length_cons]
+      exact Nat.lt_of_lt_of_le (Nat.lt_succ_self i) (Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le _)) i)
+    obtain ⟨xs, s', h1, h2, h3, h4, h5⟩ := paramWalk_spec C hW np X b A f (i + 1) (mkLocal s (op ps A0)).2
+      (ps ++ [s.next]) (by rw [← hi, List.length_cons]; simp +arith) (Nat.le_of_succ_le_succ hf)
+    refine ⟨s.next :: xs, s', ?_, ext_trans (ext_mkLocal _ _) h2, ⟨?_, h3⟩, ?_, congrArg (· + 1) h5⟩
+    · rw [List.cons_append, op_pis]
+      simp only [paramWalk, if_pos hlt]
+      rw [hW, open1_op, mkLocal_fst, h1]
+      simp
+    · have := has_mkLocal s (op ps A0)
+      rw [cta_op] at this
+      exact this.ext h2
+    · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) h2.1) h4
+
+theorem typeWalk_params (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (K : Fixed) (hP : K.params.length = K.np)
+    (X : List Expr) (b : Expr) :
+    ∀ (A : List Expr) (i f : Nat) (s : St) (is : List Nat), i + A.length = K.np →
+      typeWalk C K (f + A.length) i s (op (K.params.take i) (pis (A ++ X) b)) is =
+        typeWalk C K f K.np s (op K.params (pis X b)) is
+  | [], i, f, s, is, hi => by
+      simp only [List.length_nil, Nat.add_zero] at hi; subst hi
+      rw [← hP, take_all, List.nil_append]; rfl
+  | A0 :: A, i, f, s, is, hi => by
+      have hlt : i < K.np := by
+        rw [← hi, List.length_cons]
+        exact Nat.lt_of_lt_of_le (Nat.lt_succ_self i) (Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le _)) i)
+      rw [List.cons_append, op_pis, List.length_cons, ← Nat.add_assoc]
+      simp only [typeWalk, if_pos hlt]
+      rw [hW, open1_op, ← take_succ_nth' _ _ (hP ▸ hlt)]
+      exact typeWalk_params C hW K hP X b A (i + 1) f s is (by rw [← hi, List.length_cons]; simp +arith)
+
+theorem typeWalk_nonpi (C : Cfg) (K : Fixed) {t : Expr} (h : NotPi t) (f i : Nat) (s : St) (is : List Nat) :
+    typeWalk C K f i s t is = some ((is, t), s) := by
+  cases t with
+  | pi d b => exact absurd rfl (h d b)
+  | _ => cases f <;> rfl
+
+theorem typeWalk_indices (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (K : Fixed) (b : Expr) (hb : NotPi b) :
+    ∀ (X : List Expr) (ctx : List Nat) (f i : Nat) (s : St) (acc : List Nat), X.length ≤ f → K.np ≤ i →
+    ∃ xs s', typeWalk C K f i s (op ctx (pis X b)) acc = some ((acc ++ xs, op (ctx ++ xs) b), s') ∧
+      Ext s s' ∧ Tel s' ctx xs (X.map cta) ∧ Fr s.next s'.next xs ∧ xs.length = X.length ∧
+      s'.next = s.next + xs.length
+  | [], ctx, f, i, s, acc, _, _ =>
+    ⟨[], s, by rw [show pis [] b = b from rfl, typeWalk_nonpi C K (op_notPi ctx hb)]; simp, ext_refl s, trivial,
+      fr_nil _ _, rfl, rfl⟩
+  | Y :: Ys, ctx, f, i, s, acc, hf, hi => by
+    obtain ⟨f, rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, (Nat.sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hf)).symm⟩
+    obtain ⟨xs, s', h1, h2, h3, h4, h5, h6⟩ := typeWalk_indices C hW K b hb Ys (ctx ++ [s.next]) f (i + 1)
+      (mkLocal s (op ctx Y)).2 (acc ++ [s.next]) (Nat.le_of_succ_le_succ hf) (Nat.le_succ_of_le hi)
+    refine ⟨s.next :: xs, s', ?_, ext_trans (ext_mkLocal _ _) h2, ⟨?_, h3⟩, ?_, congrArg (· + 1) h5, ?_⟩
+    · rw [op_pis]
+      simp only [typeWalk, if_neg (Nat.not_lt_of_le hi)]
+      rw [hW, open1_op, mkLocal_fst, h1]
+      simp
+    · have := has_mkLocal s (op ctx Y)
+      rw [cta_op] at this
+      exact this.ext h2
+    · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (h2.1)) h4
+    · rw [h6, mkLocal_next, List.length_cons, Nat.add_assoc, Nat.add_comm 1]
+
 end Formalization.Kernel.RecBuild
