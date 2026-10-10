@@ -1270,4 +1270,274 @@ theorem tel_map0 (s : St) (ctx ctx' : List Nat) (g : Nat → Expr → Expr)
   have := tel_map s ctx ctx' g H [] xs Us (by rw [List.append_nil]; exact h)
   rwa [List.append_nil] at this
 
+/-! ## Well-formed declarations -/
+
+/-- What the main theorem assumes of a declaration in telescope form: at least one type, distinct
+type names that are not annotation names, every piece well scoped and without free variables, each
+constructor's result indices as many as its type's indices and free of the block's types, and fuel
+for every telescope. -/
+structure WF (C : Cfg) (D : DeclD) : Prop where
+  ne : D.types ≠ []
+  names : D.names.Nodup
+  annot : ∀ T ∈ D.types, T.name ∉ annotNames
+  params : GoodTel 0 D.params
+  idx : ∀ T ∈ D.types, GoodTel D.np T.idx
+  fields : ∀ T ∈ D.types, ∀ c ∈ T.ctors, GoodTel D.np c.fields
+  resLen : ∀ T ∈ D.types, ∀ c ∈ T.ctors, c.res.length = T.idx.length
+  res : ∀ T ∈ D.types, ∀ c ∈ T.ctors, ∀ e ∈ c.res,
+    Good (D.np + c.fields.length) e ∧ anyConst (fun n => D.names.contains n) e = false
+  fuelT : ∀ T ∈ D.types, D.np + T.idx.length ≤ C.fuel
+  fuelC : ∀ T ∈ D.types, ∀ c ∈ T.ctors, D.np + c.fields.length ≤ C.fuel
+  fuelF : ∀ T ∈ D.types, ∀ c ∈ T.ctors, ∀ B ∈ c.fields, (stripPis B).1.length ≤ C.fuel
+
+theorem eqList_self : ∀ l : List Expr, eqList l l = true
+  | [] => rfl
+  | a :: l => by simp [eqList, Formalization.Kernel.Whnf.eqE_self, eqList_self l]
+
+theorem take_append_len {α : Type} : ∀ (l l' : List α) {n : Nat}, n = l.length → (l ++ l').take n = l
+  | l, l', _, rfl => Formalization.Kernel.DeBruijn.take_left l l'
+
+theorem drop_append_len {α : Type} : ∀ (l l' : List α) {n : Nat}, n = l.length → (l ++ l').drop n = l'
+  | l, l', _, rfl => Formalization.Kernel.DeBruijn.drop_left l l'
+
+theorem getAppFn_mkAppN_const' (n : Name) (ls : List Level) (as : List Expr) :
+    getAppFn (mkAppN (.const n ls) as) = .const n ls := getAppFn_mkAppN _ _
+
+theorem getAppArgs_mkAppN_const' (n : Name) (ls : List Level) (as : List Expr) :
+    getAppArgs (mkAppN (.const n ls) as) = as := by rw [getAppArgs_mkAppN]; rfl
+
+theorem eqE_const_const (n m : Name) (ls : List Level) (h : n ≠ m) :
+    eqE (.const n ls) (.const m ls) = false := by
+  cases hc : eqE (.const n ls) (.const m ls)
+  · rfl
+  · exact absurd (by cases Formalization.Kernel.Whnf.eqE_iff.1 hc; rfl) h
+
+/-- A constructor's result is a valid application of its own type, found at its position. -/
+theorem validD_ctor (D : DeclD) (I : Name) (k : Nat) (res : List Expr)
+    (hres : ∀ e ∈ res, anyConst (fun n => D.names.contains n) e = false) :
+    ∀ (pre : List (Name × Nat)) (post : List (Name × Nat)) (i : Nat), (∀ p ∈ pre, p.1 ≠ I) →
+      D.validD k (mkAppN (.const I D.lvls) (bvars k D.np ++ res)) (pre ++ (I, res.length) :: post) i =
+        some (i + pre.length, res)
+  | [], post, i, _ => by
+      simp only [List.nil_append, DeclD.validD, getAppFn_mkAppN_const', getAppArgs_mkAppN_const',
+        Formalization.Kernel.Whnf.eqE_self, List.length_append, bvars_length, beq_self_eq_true,
+        Bool.true_and, take_append_len _ _ (bvars_length k D.np).symm, eqList_self,
+        drop_append_len _ _ (bvars_length k D.np).symm, List.length_nil, Nat.add_zero]
+      have : (res.all fun a => !anyConst (fun n => D.names.contains n) a) = true := by
+        rw [List.all_eq_true]; intro e he; rw [hres e he]; rfl
+      rw [this]; rfl
+  | (I', ni') :: pre, post, i, hpre => by
+      have hne : I' ≠ I := hpre (I', ni') (.head _)
+      simp only [List.cons_append, DeclD.validD, getAppFn_mkAppN_const', eqE_const_const I I' D.lvls (Ne.symm hne),
+        Bool.false_and, Bool.false_eq_true, ite_false]
+      rw [validD_ctor D I k res hres pre post (i + 1) (fun p hp => hpre p (.tail _ hp)), List.length_cons]
+      simp +arith
+
+theorem validD_some (D : DeclD) (kk : Nat) (t : Expr) : ∀ (inds : List (Name × Nat)) (i k : Nat) (is : List Expr),
+    D.validD kk t inds i = some (k, is) →
+      i ≤ k ∧ k < i + inds.length ∧ (∃ I ni, (I, ni) ∈ inds ∧ getAppFn t = .const I D.lvls) ∧
+        is = (getAppArgs t).drop D.np
+  | [], _, _, _, h => by cases h
+  | (I, ni) :: inds, i, k, is, h => by
+      simp only [DeclD.validD] at h
+      split at h
+      · next hc =>
+        cases h
+        simp only [Bool.and_eq_true] at hc
+        refine ⟨Nat.le_refl _, Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp +arith), ⟨I, ni, .head _,
+          Formalization.Kernel.Whnf.eqE_iff.1 hc.1.1.1⟩, rfl⟩
+      · obtain ⟨h1, h2, ⟨I', ni', hm, hf⟩, h4⟩ := validD_some D kk t inds (i + 1) k is h
+        refine ⟨Nat.le_of_succ_le h1, by simpa [Nat.add_assoc, Nat.add_comm 1] using h2, ⟨I', ni', .tail _ hm, hf⟩, h4⟩
+
+theorem good_stripPis : ∀ {R : Nat} {B : Expr}, Good R B →
+    GoodTel R (stripPis B).1 ∧ Good (R + (stripPis B).1.length) (stripPis B).2
+  | R, B, h => by
+      have := goodTel_pis (ts := (stripPis B).1) (b := (stripPis B).2) (by rw [pis_stripPis]; exact h)
+      exact this
+
+theorem good_args : ∀ {R : Nat} {t : Expr}, Good R t → ∀ a ∈ getAppArgs t, Good R a
+  | R, .app f a, h, x, hx => by
+      have h' := good_app_iff.1 h
+      rcases List.mem_append.1 hx with hx | hx
+      · exact good_args h'.1 x hx
+      · rw [List.mem_singleton.1 hx]; exact h'.2
+  | _, .bvar _, _, _, hx | _, .fvar _, _, _, hx | _, .sort _, _, _, hx | _, .const _ _, _, _, hx
+  | _, .lam _ _, _, _, hx | _, .pi _ _, _, _, hx | _, .letE _ _ _, _, _, hx | _, .lit _, _, _, hx
+  | _, .mdata _, _, _, hx | _, .proj _ _ _, _, _, hx => absurd hx List.not_mem_nil
+
+theorem mem_drop' {α : Type} {a : α} : ∀ {l : List α} {n : Nat}, a ∈ l.drop n → a ∈ l
+  | [], 0, h => h
+  | [], _ + 1, h => h
+  | _ :: _, 0, h => h
+  | _ :: l, n + 1, h => .tail _ (mem_drop' (l := l) (n := n) h)
+
+/-- What a recursive field's shape gives: its telescope and end, the type's position (below the
+number of types), a head that is a block type, and well-scoped index arguments. -/
+theorem recShape_facts {D : DeclD} {f : Nat} {B : Expr} {ys : List Expr} {k : Nat} {is : List Expr}
+    (h : D.recShape f B = some (ys, k, is)) (hB : Good (D.np + f) B) :
+    ys = (stripPis B).1 ∧ D.validD (f + ys.length) (stripPis B).2 D.inds 0 = some (k, is) ∧
+      k < D.types.length ∧ (∃ T ∈ D.types, getAppFn (stripPis B).2 = .const T.name D.lvls) ∧
+      GoodTel (D.np + f) ys ∧ (∀ e ∈ is, Good (D.np + f + ys.length) e) ∧
+      is = (getAppArgs (stripPis B).2).drop D.np := by
+  unfold DeclD.recShape at h
+  split at h
+  · next k' is' hv =>
+    cases h
+    obtain ⟨_, h2, ⟨I, ni, hm, hf⟩, h4⟩ := validD_some D _ _ _ 0 k is hv
+    have hg := good_stripPis hB
+    refine ⟨rfl, hv, by simpa [DeclD.inds] using h2, ?_, hg.1, fun e he => ?_, h4⟩
+    · simp only [DeclD.inds, List.mem_map] at hm
+      obtain ⟨T, hT, he⟩ := hm
+      cases he
+      exact ⟨T, hT, hf⟩
+    · rw [h4] at he
+      exact good_args hg.2 e (mem_drop' he)
+  · cases h
+
+/-! ## `mk_rec_infos`, first loop: motives -/
+
+/-- A type of the declaration, as `encode` hands it to the kernel. -/
+def encT (D : DeclD) (T : TypeD) : IndType :=
+  ⟨T.name, D.indType T, T.ctors.map (fun c => (c.name, D.ctorType T c))⟩
+
+theorem encode_types (D : DeclD) : D.encode.types = D.types.map (encT D) := rfl
+
+/-- The major premise's type over the parameters and indices: `I params is`. -/
+def majorD (D : DeclD) (T : TypeD) : Expr :=
+  mkAppN (.const T.name D.lvls) (bvars T.idx.length D.np ++ bvars 0 T.idx.length)
+
+theorem op_appRefs (P is : List Nat) (I : Name) (ls : List Level) :
+    mkAppN (mkAppN (.const I ls) (fvars P)) (fvars is) =
+      op (P ++ is) (mkAppN (.const I ls) (bvars is.length P.length ++ bvars 0 is.length)) := by
+  rw [op_mkAppN, op_const, List.map_append, mkAppN_append,
+    show P ++ is = [] ++ P ++ is by simp, op_bvars is [] P rfl rfl,
+    show [] ++ P ++ is = P ++ is ++ [] by simp, op_bvars [] P is (k := 0) (a := is.length) rfl rfl]
+
+theorem good_majorD (D : DeclD) (T : TypeD) : Good (D.np + T.idx.length) (majorD D T) := by
+  refine good_mkAppN (good_const _ _ _) (fun e he => ?_)
+  rcases List.mem_append.1 he with he | he
+  · exact good_bvars (Nat.le_of_eq (Nat.add_comm _ _)) e he
+  · exact good_bvars (by rw [Nat.zero_add]; exact Nat.le_add_left _ _) e he
+
+theorem fr_lt {lo hi : Nat} {xs : List Nat} (h : Fr lo hi xs) {L : List Nat} (hL : ∀ y ∈ L, y < lo) :
+    ∀ x ∈ xs, x ∉ L := fun x hx hxL => Nat.lt_irrefl x (Nat.lt_of_lt_of_le (hL x hxL) (h.2 x hx).1)
+
+theorem mkInfo_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (D : DeclD) (hD : WF C D) (K : Fixed)
+    (hP : K.params.length = D.np) (hnp : K.np = D.np) (hl : K.lvls = D.lvls)
+    (elim : Level) (T : TypeD) (hT : T ∈ D.types) (s : St) (hlt : ∀ y ∈ K.params, y < s.next) :
+    ∃ is s', mkInfo C K elim (encT D T) s =
+        some (⟨s.next + T.idx.length + 1, is, s.next + T.idx.length⟩, s') ∧
+      Ext s s' ∧ s'.next = s.next + T.idx.length + 2 ∧ Fr s.next (s.next + T.idx.length) is ∧
+      is.length = T.idx.length ∧ Tel s' K.params is (T.idx.map cta) ∧
+      Has s' (s.next + T.idx.length) (op (K.params ++ is) (majorD D T)) ∧
+      Has s' (s.next + T.idx.length + 1) (op K.params (D.motiveTy elim T)) := by
+  have hfuel := hD.fuelT T hT
+  have hF : C.fuel = (C.fuel - D.np) + D.params.length := (Nat.sub_add_cancel (Nat.le_trans (Nat.le_add_right _ _) hfuel)).symm
+  have hwalk := typeWalk_params C hW K (hP.trans hnp.symm) T.idx (.sort T.level) D.params 0 (C.fuel - D.np) s []
+    (by rw [Nat.zero_add, hnp]; rfl)
+  rw [List.take_zero, op_nil, ← hF] at hwalk
+  obtain ⟨is, s1, h1, h2, h3, h4, h5, h6⟩ := typeWalk_indices C hW K (.sort T.level) (fun _ _ h => Expr.noConfusion h)
+    T.idx K.params (C.fuel - D.np) K.np s [] (Nat.le_sub_of_add_le (by rw [Nat.add_comm]; exact hfuel)) (Nat.le_refl _)
+  rw [hnp] at h1
+  have hmaj := op_appRefs K.params is T.name K.lvls
+  rw [h5, hP] at hmaj
+  -- the walk
+  have hw : typeWalk C K C.fuel 0 s (C.whnf s.lctx (encT D T).type) [] = some ((is, op (K.params ++ is) (.sort T.level)), s1) := by
+    rw [hW]; show typeWalk C K C.fuel 0 s (D.indType T) [] = _
+    rw [DeclD.indType, hwalk, hnp]; simpa using h1
+  obtain ⟨s2, hs2def⟩ : ∃ s2, s2 = (mkLocal s1 (mkAppN (mkAppN (.const T.name K.lvls) (fvars K.params)) (fvars is))).2 :=
+    ⟨_, rfl⟩
+  have hs2 : Ext s1 s2 := by rw [hs2def]; exact ext_mkLocal _ _
+  have ht : Has s2 s1.next (op (K.params ++ is) (majorD D T)) := by
+    have := has_mkLocal s1 (mkAppN (mkAppN (.const T.name K.lvls) (fvars K.params)) (fvars is))
+    have e : cta (mkAppN (mkAppN (.const T.name K.lvls) (fvars K.params)) (fvars is)) =
+        op (K.params ++ is) (mkAppN (.const T.name K.lvls) (bvars T.idx.length D.np ++ bvars 0 T.idx.length)) := by
+      rw [hmaj, cta_op, cta_mkAppN_const (hD.annot T hT)]
+    rw [e, ← hs2def] at this
+    rw [majorD, ← hl]; exact this
+  have hn1 : s1.next = s.next + T.idx.length := by rw [h6, h5]
+  -- closing the motive's type
+  have hlt1 : ∀ y ∈ K.params ++ is, y < s1.next := by
+    intro y hy
+    rcases List.mem_append.1 hy with hy | hy
+    · exact Nat.lt_of_lt_of_le (hlt y hy) h2.1
+    · exact (h4.2 y hy).2
+  have hc1 := close false s2 (K.params ++ is) [s1.next] [majorD D T] (.sort elim) ⟨ht, trivial⟩
+    (List.nodup_cons.2 ⟨List.not_mem_nil, List.nodup_nil⟩)
+    (fun x hx hxL => by rw [List.mem_singleton.1 hx] at hxL; exact Nat.lt_irrefl _ (hlt1 _ hxL))
+    ⟨by rw [List.length_append, hP, h5]; exact good_majorD D T, trivial⟩ (good_sort _ _)
+  rw [op_sort] at hc1
+  have hgidx := goodTel_cta (hD.idx T hT)
+  have hc2 := close false s2 K.params is (T.idx.map cta) (binds false [majorD D T] (.sort elim)) (h3.ext hs2) h4.nodup
+    (fr_lt h4 hlt) (by rw [hP]; exact hgidx)
+    (by
+      rw [hP, h5]
+      exact good_binds false (ts := [majorD D T]) ⟨good_majorD D T, trivial⟩ (good_sort _ _))
+  have hmot : binds false (T.idx.map cta) (binds false [majorD D T] (.sort elim)) = D.motiveTy elim T := by
+    rw [binds_false, binds_false]; rfl
+  rw [hmot] at hc2
+  have hfr : Fr s.next (s.next + T.idx.length) is := by
+    rw [← hn1]; exact h4.mono (Nat.le_refl _) (Nat.le_refl _)
+  refine ⟨is, (mkLocal s2 (op K.params (D.motiveTy elim T))).2, ?_, ?_, ?_, hfr, h5, ?_, ?_, ?_⟩
+  · simp only [mkInfo]
+    rw [hw]
+    simp only [mkPi, mkLocal_fst, encT]
+    have e2 : mkBinding false false s2.lctx is (mkBinding false false s2.lctx [s1.next] (Expr.sort elim)) =
+        op K.params (D.motiveTy elim T) := by rw [hc1, hc2]
+    have hs2n : s2.next = s.next + T.idx.length + 1 := by rw [hs2def, mkLocal_next, hn1]
+    rw [← hs2def, e2, hs2n, hn1]
+  · exact ext_trans h2 (ext_trans hs2 (ext_mkLocal _ _))
+  · rw [mkLocal_next, hs2def, mkLocal_next, hn1]
+  · exact (h3.ext hs2).ext (ext_mkLocal _ _)
+  · rw [← hn1]; exact ht.ext (ext_mkLocal _ _)
+  · have := has_mkLocal s2 (op K.params (D.motiveTy elim T))
+    rw [cta_op] at this
+    have hc : cta (D.motiveTy elim T) = D.motiveTy elim T := by
+      unfold DeclD.motiveTy
+      cases T.idx.map cta <;> rfl
+    rw [hc, show s2.next = s.next + T.idx.length + 1 by rw [hs2def, mkLocal_next, hn1]] at this
+    exact this
+
+/-- What `mk_rec_infos`' first loop leaves, type by type: the indices, major premise and motive of
+each type, allocated in order from `lo`, below `hi`, declared with their documented types. -/
+def InfosOK (D : DeclD) (elim : Level) (P : List Nat) (s : St) (hi : Nat) : Nat → List TypeD → List Info → Prop
+  | lo, [], [] => lo ≤ hi
+  | lo, T :: Ts, i :: is =>
+    i.C = lo + T.idx.length + 1 ∧ i.major = lo + T.idx.length ∧ Fr lo (lo + T.idx.length) i.indices ∧
+    i.indices.length = T.idx.length ∧ Tel s P i.indices (T.idx.map cta) ∧
+    Has s i.major (op (P ++ i.indices) (majorD D T)) ∧ Has s i.C (op P (D.motiveTy elim T)) ∧
+    InfosOK D elim P s hi (lo + T.idx.length + 2) Ts is
+  | _, _, _ => False
+
+theorem InfosOK.ext {D : DeclD} {elim : Level} {P : List Nat} {s s' : St} {hi : Nat} (he : Ext s s') :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is → InfosOK D elim P s' hi lo Ts is
+  | _, [], [], h => h
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | _, _ :: _, _ :: _, h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1.ext he, h.2.2.2.2.2.1.ext he,
+      h.2.2.2.2.2.2.1.ext he, InfosOK.ext he h.2.2.2.2.2.2.2⟩
+
+theorem InfosOK.lo_le {D : DeclD} {elim : Level} {P : List Nat} {s : St} {hi : Nat} :
+    ∀ {lo : Nat} {Ts : List TypeD} {is : List Info}, InfosOK D elim P s hi lo Ts is → lo ≤ hi
+  | _, [], [], h => h
+  | _, [], _ :: _, h => h.elim
+  | _, _ :: _, [], h => h.elim
+  | lo, T :: _, _ :: _, h => Nat.le_trans (Nat.le_add_right lo (T.idx.length + 2))
+      (by rw [← Nat.add_assoc]; exact InfosOK.lo_le h.2.2.2.2.2.2.2)
+
+theorem mkInfos_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (D : DeclD) (hD : WF C D) (K : Fixed)
+    (hP : K.params.length = D.np) (hnp : K.np = D.np) (hl : K.lvls = D.lvls) (elim : Level) :
+    ∀ (Ts : List TypeD), (∀ T ∈ Ts, T ∈ D.types) → ∀ (s : St), (∀ y ∈ K.params, y < s.next) →
+    ∃ infos s', mkInfos C K elim (Ts.map (encT D)) s = some (infos, s') ∧ Ext s s' ∧
+      InfosOK D elim K.params s' s'.next s.next Ts infos
+  | [], _, s, _ => ⟨[], s, rfl, ext_refl s, Nat.le_refl _⟩
+  | T :: Ts, hTs, s, hlt => by
+    obtain ⟨is, s1, h1, h2, h3, h4, h5, h6, h7, h8⟩ := mkInfo_spec C hW D hD K hP hnp hl elim T (hTs T (.head _)) s hlt
+    obtain ⟨infos, s', h1', h2', h3'⟩ := mkInfos_spec C hW D hD K hP hnp hl elim Ts (fun T h => hTs T (.tail _ h)) s1
+      (lt_mono hlt h2.1)
+    refine ⟨⟨s.next + T.idx.length + 1, is, s.next + T.idx.length⟩ :: infos, s', ?_, ext_trans h2 h2', ⟨rfl, rfl, h4, h5, h6.ext h2', h7.ext h2', h8.ext h2', ?_⟩⟩
+    · simp only [List.map_cons, mkInfos]
+      rw [h1]; simp only; rw [h1']
+    · rw [h3] at h3'; exact h3'
+
 end Formalization.Kernel.RecBuild
