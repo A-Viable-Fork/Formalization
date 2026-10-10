@@ -299,6 +299,7 @@
 | `reports/2026-10-05-env.md` | A dated report. |
 | `reports/2026-10-05-inductive-positivity.md` | A dated report. |
 | `reports/2026-10-05-nested.md` | A dated report. |
+| `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
