@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Role: the gold standard on this repository's own theorems: exports the challenges from an isolated copy, then runs lake comparator --challenge-from-export --paranoid against the closed library.
 # Gold standard on this repository's own theorems (TRUSTED-BASE.md, TB-PIPELINE, TB-COMPARATOR).
 #
 # The challenge is built where the solution cannot reach it: challenges/ alone is copied into an

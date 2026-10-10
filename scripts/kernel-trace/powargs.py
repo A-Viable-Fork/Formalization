@@ -1,3 +1,4 @@
+# Role: gdb script: prints the arguments of every reduce_pow call during a kernel replay.
 import gdb, struct
 def rd(a, n): return bytes(gdb.selected_inferior().read_memory(a, n))
 def u64(a): return struct.unpack('<Q', rd(a, 8))[0]

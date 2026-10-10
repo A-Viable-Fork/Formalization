@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Role: adversarial cases against lake comparator: statement-match attacks and the trust-boundary attacks B1 and B2.
 # Adversarial cases against `lake comparator` (TRUSTED-BASE.md, TB-COMPARATOR;
 # reports/2026-10-03-comparator-audit.md). Sibling of run.sh, same package shape.
 #

@@ -1,3 +1,4 @@
+# Role: HTML to plain text for landing web sources (scripts/land-source.py).
 """HTML to plain text for landing web sources (scripts/land-source.py).
 
 Drops script, style, nav, header, footer, noscript, svg and any element whose class names

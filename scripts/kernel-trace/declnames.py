@@ -1,3 +1,4 @@
+# Role: lists the declaration names in a Lean export (ndjson), one per line with its kind.
 import json,sys
 names={0:''}; decls=[]
 for line in open(sys.argv[1]):
