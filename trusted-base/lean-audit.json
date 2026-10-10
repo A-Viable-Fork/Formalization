@@ -2560,6 +2560,32 @@
         "propext",
         "Quot.sound"
       ]
+    },
+    "Formalization.Kernel.NatLit.inferLit_fix": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.NatLit.inferLit_ok": {
+      "status": "proved",
+      "axioms": []
+    },
+    "Formalization.Kernel.NatLit.natLitToConstructor_val": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NatLit.isNatSucc_val": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
+    },
+    "Formalization.Kernel.NatLit.isDefEqOffset_true": {
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ]
     }
   }
 }

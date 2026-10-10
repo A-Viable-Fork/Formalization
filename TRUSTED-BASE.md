@@ -324,7 +324,7 @@ Proved for a Lean mirror (Formalization/Kernel/NatLit.lean) of reduce_nat, reduc
 
 Receipts: K060, K030, K270, K271, K272, K273, K274, K275, K276, K277, K278, K279, K280, K281, K282, K283, K284, K285, K286, K287, K288, K289, K290, K291, K292, K293, K294, K295, K296, K297, K298, K299, K300, K301, K302, K303, K304, K305, K306, K307, K308, K309, K310, K311, K312, K313, K314, K315, K316, K317.
 
-Lean: `Formalization.Kernel.NatLit.reduceNat_val`, `Formalization.Kernel.NatLit.reduceNat_fires`, `Formalization.Kernel.NatLit.reduceNat_bounded`, `Formalization.Kernel.NatLit.shiftLeft_overshoot`, `Formalization.Kernel.NatLit.reduceNat_abort`, `Formalization.Kernel.NatLit.preFix_unbounded`, `Formalization.Kernel.NatLit.preFix_abort`, `Formalization.Kernel.NatLit.postFix_rejects`, `Formalization.Kernel.NatLit.natMul_canon`, `Formalization.Kernel.NatLit.refGmp_spec`.
+Lean: `Formalization.Kernel.NatLit.reduceNat_val`, `Formalization.Kernel.NatLit.reduceNat_fires`, `Formalization.Kernel.NatLit.reduceNat_bounded`, `Formalization.Kernel.NatLit.shiftLeft_overshoot`, `Formalization.Kernel.NatLit.reduceNat_abort`, `Formalization.Kernel.NatLit.preFix_unbounded`, `Formalization.Kernel.NatLit.preFix_abort`, `Formalization.Kernel.NatLit.postFix_rejects`, `Formalization.Kernel.NatLit.natMul_canon`, `Formalization.Kernel.NatLit.refGmp_spec`, `Formalization.Kernel.NatLit.inferLit_fix`, `Formalization.Kernel.NatLit.inferLit_ok`, `Formalization.Kernel.NatLit.natLitToConstructor_val`, `Formalization.Kernel.NatLit.isNatSucc_val`, `Formalization.Kernel.NatLit.isDefEqOffset_true`.
 
 #### TB-RUNTIME: Runtime: reference counting, memory, GMP
 
