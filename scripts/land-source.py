@@ -1,3 +1,4 @@
+# Role: lands a source excerpt and emits a receipt spec for scripts/receipt.mjs.
 """Land a source excerpt and emit a receipt spec for scripts/receipt.mjs.
 
 Usage: python3 scripts/land-source.py spec.json > receipt-spec.json

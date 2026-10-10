@@ -1,4 +1,5 @@
 #!/bin/bash
+# Role: runs the level-equivalence kernel probes against a given lean binary (a from-source build with the patch; not in CI).
 # Run the level-equivalence kernel probes against a given `lean` binary.
 # Usage: tests/level-patched-kernel.sh <path/to/lean> [test.lean ...]
 # Default: tests/LevelEquivGap.lean, reports/gap/GeqKernel.lean and tests/LevelPatchedKernel.lean,

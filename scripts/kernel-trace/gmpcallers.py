@@ -1,3 +1,4 @@
+# Role: gdb script: records the immediate callers of GMP functions during a kernel replay (feature profile).
 import gdb, re, collections
 C = collections.Counter()
 EX = collections.defaultdict(list)

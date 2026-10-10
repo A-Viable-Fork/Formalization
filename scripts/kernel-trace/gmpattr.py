@@ -1,3 +1,4 @@
+# Role: gdb script: counts every GMP call during a kernel replay and attributes it to the kernel function that made it (feature profile; first pass, fixed output path).
 import gdb, re, collections
 C = collections.Counter()
 EX = collections.defaultdict(list)

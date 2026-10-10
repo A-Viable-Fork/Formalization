@@ -1,3 +1,4 @@
+# Role: turns gdb's breakpoint listing into hit counts per kernel function (entry counts).
 import re,sys
 cur=None;out=[]
 for line in open(sys.argv[1]):
