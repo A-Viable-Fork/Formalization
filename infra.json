@@ -48,5 +48,13 @@
       "name": "map",
       "run": "scripts/map-check.mjs"
     }
-  ]
+  ],
+  "exceptions": {
+    "dashes.verbatim": "trusted-base/sources/**/excerpt*.txt are landed verbatim from the Lean sources, papers and postmortems; they keep their dashes.",
+    "provenance": "not enabled: sources are recorded in trusted-base/sources/*/meta.json, not PROVENANCE.json; scripts/check.mjs (local check map) verifies every excerpt's sha256 against meta.json. Moving to PROVENANCE.json is the kit's F4 adoption, a migration of its own.",
+    "receipts": "not enabled: requires provenance; scripts/check.mjs (local check map) verifies every receipt's quote at its offsets in a hashed excerpt and that a node cites it (F5, same migration).",
+    "corrections": "not enabled: this repository keeps no corrections ledger yet.",
+    "tokens": "not enabled: this repository has no interface.",
+    "docgraph": "not enabled: no document carries typed front matter."
+  }
 }
