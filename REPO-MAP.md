@@ -41,6 +41,7 @@
 | `reports/nested` | Working files of the nested round trip report (reports/2026-10-05-nested.md). |
 | `reports/normalize` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/explore` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
+| `reports/recbuild` | Working files of the recursor construction report (reports/2026-10-05-recbuild.md). |
 | `reports/recreduce` | Working files of the recursor reduction report. |
 | `reports/smoke` | The pipeline smoke test: a toy challenge, solutions and logs (reports/2026-10-01-pipeline-smoke.md). |
 | `reports/strat` | Kernel trace outputs for the stratification and feature profile reports. |
@@ -152,6 +153,8 @@
 | `reports/layer2/tc.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/natlit/gmpcensus.py` | GMP census and probes for the Nat literal report. |
 | `reports/nested/land.py` | Re-lands a fork's excerpts. |
+| `reports/recbuild/land.py` | Re-lands a fork's excerpts. |
+| `reports/recbuild/make-challenge.py` | Working files of the recursor construction report (reports/2026-10-05-recbuild.md). |
 | `scripts/arena-summary.py` | derives a deterministic plain-text summary of a Lean Kernel Arena results.json and lands it as a source. |
 | `scripts/check.mjs` | checks the trusted-base map and renders TRUSTED-BASE.md. |
 | `scripts/ci-local.mjs` | runs every step of .github/workflows/check.yml on this machine, so a commit is checked without spending Actions minutes. |
@@ -223,6 +226,8 @@
 | `Formalization/Kernel/LevelNormalize.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/NatLit.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/NestedGuard.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
+| `Formalization/Kernel/RecBuild.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
+| `Formalization/Kernel/RecBuildProof.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/RecReduce.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `Formalization/Kernel/Whnf.lean` | A kernel mirror and its proofs; its trusted-base node names the theorems. |
 | `OUTBOUND.md` | Findings that may go upstream, held until the operator signs off. |
@@ -252,6 +257,7 @@
 | `challenges/Challenges/Kernel/LevelNormalize.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/NatLit.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/NestedGuard.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
+| `challenges/Challenges/Kernel/RecBuild.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/RecReduce.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/Whnf.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Negative/Complete.lean` | A negative-control challenge the gold run must reject. |
@@ -299,6 +305,7 @@
 | `reports/2026-10-05-env.md` | A dated report. |
 | `reports/2026-10-05-inductive-positivity.md` | A dated report. |
 | `reports/2026-10-05-nested.md` | A dated report. |
+| `reports/2026-10-05-recbuild.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -350,6 +357,7 @@
 | `reports/normalize/search-enum.log` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/search-rand.log` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
 | `reports/normalize/test.log` | Patches, searches, logs and the exploration package for the level normalization and #12747 reports. |
+| `reports/recbuild/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/recreduce/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/smoke/Challenge.lean` | The pipeline smoke test: a toy challenge, solutions and logs (reports/2026-10-01-pipeline-smoke.md). |
 | `reports/smoke/Smoke-negative-addition.lean` | The pipeline smoke test: a toy challenge, solutions and logs (reports/2026-10-01-pipeline-smoke.md). |
@@ -412,6 +420,8 @@
 | `tests/LevelPredDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/NatLitDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/NestedGuardDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
+| `tests/RecBuildAnnotProbe.lean` | A differential test, probe or exposure test (README.md, scripts table). |
+| `tests/RecBuildDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/RecReduceDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/WhnfDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `trusted-base/coverage.json` | Generated by scripts/coverage.py: per-function kernel coverage and ranked proof targets. |
@@ -431,6 +441,7 @@
 | `trusted-base/sources/lean4-470d5ce-Environment_lean/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-Environment_lean/meta.json` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-infer.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
+| `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt-recbuild.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-Expr_lean/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-Expr_lean/meta.json` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-Level_lean/excerpt-2.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
@@ -458,6 +469,7 @@
 | `trusted-base/sources/lean4-470d5ce-environment/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-environment/meta.json` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-expr/excerpt-debruijn.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
+| `trusted-base/sources/lean4-470d5ce-expr/excerpt-recbuild.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-expr/excerpt-recreduce.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-expr/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-expr/meta.json` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
@@ -480,6 +492,7 @@
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-natlit.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-positivity.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
+| `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt-recreduce.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/excerpt.txt` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
 | `trusted-base/sources/lean4-470d5ce-inductive/meta.json` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |

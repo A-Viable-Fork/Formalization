@@ -74,6 +74,7 @@
     "reports/gmp/**": "GMP identification runs and the toolchain hashes they were made on.",
     "reports/inductive-positivity/**": "Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md).",
     "reports/nested/**": "Working files of the nested round trip report (reports/2026-10-05-nested.md).",
+    "reports/recbuild/**": "Working files of the recursor construction report (reports/2026-10-05-recbuild.md).",
     "reports/infer/**": "Working files of the type inference report.",
     "reports/instantiate-isprop/**": "Working files of the universe instantiation and is_prop report.",
     "reports/layer2/**": "Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md).",
