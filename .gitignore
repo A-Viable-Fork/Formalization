@@ -1,2 +1,5 @@
 __pycache__/
 .lake/
+# Step logs written by the CI workflow and scripts/ci-local.mjs
+/*.log
+/sorries.jsonl
