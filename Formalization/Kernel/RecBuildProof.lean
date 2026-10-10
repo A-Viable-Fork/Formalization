@@ -4,7 +4,7 @@ namespace Formalization.Kernel.RecBuild
 
 open Formalization.Kernel.Level (Level)
 open Formalization.Kernel.Expr (Expr Name)
-open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN anyConst anyFVar getAppFn_mkAppN getAppArgs_mkAppN mkAppN_append)
+open Formalization.Kernel.Expr.Expr (getAppFn getAppArgs mkAppN anyConst anyFVar getAppFn_mkAppN getAppArgs_mkAppN mkAppN_append getAppFn_app)
 open Formalization.Kernel.DeBruijn (instantiate instantiateRev abstract fvars nth rename liftRen lams
   subst up upN scons instSubst range hasFVar instantiateRev_eq instSubst_zero subst_congr subst_bvar
   subst_rename subst_subst rename_subst scons_lt scons_ge scons_append upN_add upN_lt len_append
@@ -1539,5 +1539,236 @@ theorem mkInfos_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (D : DeclD) (hD 
     · simp only [List.map_cons, mkInfos]
       rw [h1]; simp only; rw [h1']
     · rw [h3] at h3'; exact h3'
+
+/-! ## `mk_rec_infos`, second loop: inductive hypotheses and minor premises -/
+
+theorem len_drop {α : Type} : ∀ (l : List α) (n : Nat), (l.drop n).length = l.length - n
+  | [], 0 => rfl
+  | [], _ + 1 => (Nat.zero_sub _).symm
+  | _ :: _, 0 => rfl
+  | _ :: l, n + 1 => by rw [List.drop_succ_cons, len_drop l n, List.length_cons, Nat.add_sub_add_right]
+
+/-- A recursive field's telescope, moved past the block `CM` after the parameters and past the
+fields after it, opened over the full context, is the telescope opened over its own context. -/
+theorem op_tr (P CM bu L : List Nat) (f : Nat) (hf : f ≤ bu.length) (e : Expr) :
+    op (P ++ CM ++ bu ++ L) (sh L.length (bu.length - f) (sh (f + L.length) CM.length e)) =
+      op (P ++ bu.take f ++ L) e := by
+  have e1 : P ++ CM ++ bu ++ L = (P ++ CM ++ bu.take f) ++ bu.drop f ++ L := by
+    conv => lhs; rw [← List.take_append_drop f bu]
+    simp only [List.append_assoc]
+  rw [e1, op_sh _ (bu.drop f) L _ rfl (by rw [len_drop])]
+  have e2 : P ++ CM ++ bu.take f ++ L = P ++ CM ++ (bu.take f ++ L) := by simp only [List.append_assoc]
+  rw [e2, op_sh P CM _ _ (by rw [List.length_append, len_take _ _ hf]) rfl, List.append_assoc]
+
+theorem arith_tr {np n nf f q : Nat} (hf : f ≤ nf) : np + f + q + n + (nf - f) = np + n + nf + q := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hf
+  rw [Nat.add_sub_cancel_left]; simp +arith
+
+theorem good_tr {np n nf f q : Nat} (hf : f ≤ nf) {e : Expr} (he : Good (np + f + q) e) :
+    Good (np + n + nf + q) (sh q (nf - f) (sh (f + q) n e)) := by
+  have := good_sh (good_sh he (f + q) n) q (nf - f)
+  rwa [arith_tr hf] at this
+
+theorem sub_one_sub_lt' {n k : Nat} (h : k < n) : n - 1 - k < n := Formalization.Kernel.DeBruijn.sub_one_sub_lt h
+
+theorem cta_pis_head {b : Expr} (hb : ∀ n ls, getAppFn b ≠ .const n ls) : ∀ (Ts : List Expr), cta (pis Ts b) = pis Ts b
+  | [] => cta_of_head b (fun n ls h => absurd h (hb n ls))
+  | _ :: _ => rfl
+
+/-- `cta` leaves a recursive field's type alone. -/
+theorem cta_rec {C : Cfg} {D : DeclD} (hD : WF C D) {f : Nat} {B : Expr} {ys : List Expr} {k : Nat} {is : List Expr}
+    (h : D.recShape f B = some (ys, k, is)) (hB : Good (D.np + f) B) : cta B = B := by
+  obtain ⟨_, _, _, ⟨T, hT, hhead⟩, _⟩ := recShape_facts h hB
+  refine cta_of_head B (fun n ls hn => ?_)
+  cases B with
+  | pi d b => cases hn
+  | _ =>
+    rw [show stripPis _ = ([], _) from rfl] at hhead
+    rw [hhead] at hn
+    cases hn
+    exact hD.annot T hT
+
+theorem nth_map_cta (F : List Expr) (f : Nat) : nth (.bvar 0) (F.map cta) f = cta (nth (.bvar 0) F f) := by
+  induction F generalizing f with
+  | nil => rfl
+  | cons a F ih => cases f with
+    | zero => rfl
+    | succ f => exact ih f
+
+theorem inferFVar_has {s : St} {x : Nat} {T : Expr} (h : Has s x T) : inferFVar s.lctx x = some T := by
+  rw [inferFVar, h.2]
+
+/-- `u_i_ty := whnf(infer_type(u_i))`, its telescope and `get_I_indices`, for a recursive field. -/
+theorem ihHead_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {D : DeclD} (hD : WF C D) {K : Fixed} (hK : Rel K D)
+    (F : List Expr) (hF : GoodTel D.np F) (hFf : ∀ B ∈ F, (stripPis B).1.length ≤ C.fuel)
+    (bu : List Nat) (s : St) (hbu : Tel s K.params bu (F.map cta))
+    (hnd : (K.params ++ bu).Nodup) (hlt : ∀ y ∈ K.params ++ bu, y < s.next)
+    {f : Nat} (hf : f < F.length) {ys : List Expr} {k : Nat} {is : List Expr}
+    (hr : D.recShape f (nth (.bvar 0) F f) = some (ys, k, is)) :
+    ∃ xs s1, ihHead C K s (nth 0 bu f) = some ((xs, k, is.map (op (K.params ++ bu.take f ++ xs))), s1) ∧
+      Ext s s1 ∧ Fr s.next s1.next xs ∧ Tel s1 (K.params ++ bu.take f) xs (ys.map cta) ∧ xs.length = ys.length := by
+  obtain ⟨hlen, hhas⟩ := tel_nth hbu
+  have hf' : f < bu.length := by rw [hlen, len_map]; exact hf
+  have hB : Good (D.np + f) (nth (.bvar 0) F f) := goodTel_nth hF f hf
+  obtain ⟨hys, hv, _, _, _, _, _⟩ := recShape_facts hr hB
+  have hinf := inferFVar_has (hhas f hf')
+  rw [nth_map_cta, cta_rec hD hr hB] at hinf
+  have hpis := pis_stripPis (nth (.bvar 0) F f)
+  rw [← hys] at hpis
+  have hfuel : ys.length ≤ C.fuel := by
+    rw [hys]; exact hFf _ (Formalization.Kernel.DeBruijn.mem_nth _ F f hf)
+  obtain ⟨xs, s1, h1, h2, h3, h4, h5, _⟩ := ihWalk_spec C hW _ (stripPis_notPi _) ys (K.params ++ bu.take f)
+    C.fuel s [] hfuel
+  refine ⟨xs, s1, ?_, h2, h4, h3, h5⟩
+  have hgB := good_stripPis hB
+  have hnd2 : (K.params ++ (bu.take f ++ xs)).Nodup := by
+    rw [← List.append_assoc]
+    refine nodup_append_fresh ?_ (fun y hy => hlt y ?_) h4
+    · exact List.Nodup.sublist (List.Sublist.append_left (List.take_sublist f bu) _) hnd
+    · rcases List.mem_append.1 hy with hy | hy
+      · exact List.mem_append_left _ hy
+      · exact List.mem_append_right _ (List.mem_of_mem_take hy)
+  have hgi := getIIndices_op hK (bu.take f ++ xs) hnd2 _ hgB.2.2
+  rw [List.length_append, len_take _ _ (Nat.le_of_lt hf'), h5, hv] at hgi
+  have hw : ihWalk C C.fuel s (op (K.params ++ bu.take f) (nth (.bvar 0) F f)) [] =
+      some ((xs, op (K.params ++ bu.take f ++ xs) (stripPis (nth (.bvar 0) F f)).2), s1) := by
+    conv => lhs; rw [← hpis]
+    rw [h1, List.nil_append]
+  rw [ihHead, hinf]
+  simp only
+  rw [hW, hw]
+  simp only
+  rw [List.append_assoc, hgi]
+  rfl
+
+theorem lt_of_lt_add {x n : Nat} (h : x < n) {A B : Nat} (hB : A + n ≤ B) : A + x < B :=
+  Nat.lt_of_lt_of_le (Nat.add_lt_add_left h A) hB
+
+theorem disj_fresh {L xs : List Nat} {lo hi : Nat} (hL : ∀ y ∈ L, y < lo) (hx : Fr lo hi xs) : ∀ x ∈ xs, x ∉ L :=
+  fr_lt hx hL
+
+/-- The type of the inductive-hypothesis variable `mk_rec_infos` builds for a recursive field. -/
+theorem ihTy_close (P Cs bu xs : List Nat) (s1 : St) {np : Nat} (hP : P.length = np) (D : DeclD)
+    {f : Nat} {ys : List Expr} {k : Nat} {is : List Expr} (hf : f < bu.length) (hk : k < Cs.length)
+    (htel : Tel s1 (P ++ bu.take f) xs (ys.map cta)) (hxs : xs.length = ys.length)
+    (hnd : xs.Nodup) (hdis : ∀ x ∈ xs, x ∉ P ++ Cs ++ bu)
+    (hys : GoodTel (np + f) ys) (his : ∀ e ∈ is, Good (np + f + ys.length) e) :
+    mkPi s1 xs (.app (mkAppN (.fvar (nth 0 Cs k)) (is.map (op (P ++ bu.take f ++ xs))))
+        (mkAppN (.fvar (nth 0 bu f)) (fvars xs))) =
+      op (P ++ Cs ++ bu) (DeclD.ihTy Cs.length bu.length (f, ys, k, is)) := by
+  have hb : Expr.app (mkAppN (.fvar (nth 0 Cs k)) (is.map (op (P ++ bu.take f ++ xs))))
+        (mkAppN (.fvar (nth 0 bu f)) (fvars xs)) =
+      op (P ++ Cs ++ bu ++ xs) (.app (mkAppN (.bvar (bu.length + ys.length + (Cs.length - 1 - k)))
+          (is.map (fun e => sh ys.length (bu.length - f) (sh (f + ys.length) Cs.length e))))
+        (mkAppN (.bvar (ys.length + (bu.length - 1 - f))) (bvars 0 ys.length))) := by
+    rw [op_app, op_mkAppN, op_mkAppN, List.map_map]
+    congr 1
+    · congr 1
+      · rw [List.append_assoc (P ++ Cs) bu xs,
+          op_ref P Cs (bu ++ xs) hk (by rw [List.length_append, hxs])]
+      · refine List.map_congr_left (fun e _ => ?_)
+        show _ = op (P ++ Cs ++ bu ++ xs) (sh ys.length (bu.length - f) (sh (f + ys.length) Cs.length e))
+        rw [← hxs, op_tr P Cs bu xs f (Nat.le_of_lt hf) e]
+    · congr 1
+      · rw [op_ref (P ++ Cs) bu xs hf (by rw [hxs])]
+      · rw [show P ++ Cs ++ bu ++ xs = P ++ Cs ++ bu ++ xs ++ [] by simp,
+          op_bvars [] (P ++ Cs ++ bu) xs (k := 0) (a := ys.length) hxs.symm rfl]
+  have ht' := tel_map0 s1 (P ++ bu.take f) (P ++ Cs ++ bu)
+    (fun q e => sh q (bu.length - f) (sh (f + q) Cs.length e))
+    (fun L U => op_tr P Cs bu L f (Nat.le_of_lt hf) U) xs (ys.map cta) htel
+  have hlen3 : (P ++ Cs ++ bu).length = np + Cs.length + bu.length := by simp [hP, Nat.add_assoc]
+  have hc := close false s1 (P ++ Cs ++ bu) xs _
+    (.app (mkAppN (.bvar (bu.length + ys.length + (Cs.length - 1 - k)))
+          (is.map (fun e => sh ys.length (bu.length - f) (sh (f + ys.length) Cs.length e))))
+        (mkAppN (.bvar (ys.length + (bu.length - 1 - f))) (bvars 0 ys.length))) ht' hnd hdis
+    (by
+      rw [hlen3]
+      refine goodTel_mapFrom _ (goodTel_cta hys) (fun q e he => ?_)
+      rw [Nat.zero_add]; exact good_tr (Nat.le_of_lt hf) he)
+    (by
+      rw [hlen3, hxs]
+      refine good_app (good_mkAppN (good_bvar ?_) (fun e he => ?_)) (good_mkAppN (good_bvar ?_) (fun e he => ?_))
+      · exact lt_of_lt_add (sub_one_sub_lt' hk) (by simp +arith)
+      · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+        exact good_tr (Nat.le_of_lt hf) (his e' he')
+      · exact lt_of_lt_add (sub_one_sub_lt' hf) (by simp +arith)
+      · exact good_bvars (by simp +arith) e he)
+  rw [mkPi, hb, hc, binds_false]
+  rfl
+
+theorem recFields_mem (D : DeclD) : ∀ (Fs : List Expr) (f0 : Nat) (h : Nat × List Expr × Nat × List Expr),
+    h ∈ D.recFields f0 Fs → f0 ≤ h.1 ∧ h.1 < f0 + Fs.length ∧ D.recShape h.1 (nth (.bvar 0) Fs (h.1 - f0)) = some h.2
+  | [], _, _, hm => absurd hm List.not_mem_nil
+  | B :: Fs, f0, h, hm => by
+      simp only [DeclD.recFields] at hm
+      split at hm
+      · next ys k is hr =>
+        rcases List.mem_cons.1 hm with rfl | hm
+        · refine ⟨Nat.le_refl _, Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp +arith), ?_⟩
+          rw [Nat.sub_self]; exact hr
+        · obtain ⟨h1, h2, h3⟩ := recFields_mem D Fs (f0 + 1) h hm
+          refine ⟨Nat.le_of_succ_le h1, by simpa [Nat.add_assoc, Nat.add_comm 1] using h2, ?_⟩
+          obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le h1
+          rw [hd, Nat.add_sub_cancel_left] at h3
+          rw [hd, show f0 + 1 + d - f0 = d + 1 by rw [Nat.add_assoc, Nat.add_sub_cancel_left, Nat.add_comm]]
+          exact h3
+      · obtain ⟨h1, h2, h3⟩ := recFields_mem D Fs (f0 + 1) h hm
+        refine ⟨Nat.le_of_succ_le h1, by simpa [Nat.add_assoc, Nat.add_comm 1] using h2, ?_⟩
+        obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le h1
+        rw [hd, Nat.add_sub_cancel_left] at h3
+        rw [hd, show f0 + 1 + d - f0 = d + 1 by rw [Nat.add_assoc, Nat.add_sub_cancel_left, Nat.add_comm]]
+        exact h3
+
+theorem getAppFn_ihTy_body (n nf : Nat) (h : Nat × List Expr × Nat × List Expr) :
+    ∀ nn ls, getAppFn (.app (mkAppN (.bvar (nf + h.2.1.length + (n - 1 - h.2.2.1)))
+        (h.2.2.2.map (fun e => sh h.2.1.length (nf - h.1) (sh (h.1 + h.2.1.length) n e))))
+      (mkAppN (.bvar (h.2.1.length + (nf - 1 - h.1))) (bvars 0 h.2.1.length))) ≠ .const nn ls := by
+  intro nn ls hc
+  rw [getAppFn_app, getAppFn_mkAppN] at hc
+  cases hc
+
+theorem cta_ihTy (n nf : Nat) (h : Nat × List Expr × Nat × List Expr) : cta (DeclD.ihTy n nf h) = DeclD.ihTy n nf h :=
+  cta_pis_head (getAppFn_ihTy_body n nf h) _
+
+/-- The `v` loop of `mk_rec_infos`: one hypothesis per recursive field, declared with its type. -/
+theorem mkIHs_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {D : DeclD} (hD : WF C D) {K : Fixed} (hK : Rel K D)
+    (Cs : List Nat) (F : List Expr) (hF : GoodTel D.np F) (hFf : ∀ B ∈ F, (stripPis B).1.length ≤ C.fuel)
+    (bu : List Nat) (hbuF : bu.length = F.length) (hnd : (K.params ++ bu).Nodup) :
+    ∀ (hs : List (Nat × List Expr × Nat × List Expr)) (s : St) (pre : List Nat),
+      (∀ h ∈ hs, h.1 < F.length ∧ D.recShape h.1 (nth (.bvar 0) F h.1) = some h.2 ∧ h.2.2.1 < Cs.length) →
+      Tel s K.params bu (F.map cta) → (∀ y ∈ K.params ++ Cs ++ bu, y < s.next) →
+    ∃ v s', mkIHs C K Cs s (hs.map (fun h => nth 0 bu h.1)) = some (v, s') ∧ Ext s s' ∧
+      Fr s.next s'.next v ∧ v.length = hs.length ∧
+      Tel s' (K.params ++ Cs ++ bu ++ pre) v (DeclD.ihTys Cs.length bu.length pre.length hs)
+  | [], s, _, _, _, _ => ⟨[], s, rfl, ext_refl s, fr_nil _ _, rfl, trivial⟩
+  | ⟨f, ys, k, is⟩ :: hs, s, pre, hhs, htel, hlt => by
+    obtain ⟨hf, hr, hk⟩ := hhs _ (.head _)
+    have hlt' : ∀ y ∈ K.params ++ bu, y < s.next := fun y hy => hlt y (by
+      rcases List.mem_append.1 hy with hy | hy
+      · exact List.mem_append_left _ (List.mem_append_left _ hy)
+      · exact List.mem_append_right _ hy)
+    obtain ⟨xs, s1, h1, h2, h3, h4, h5⟩ := ihHead_spec C hW hD hK F hF hFf bu s htel hnd hlt' hf hr
+    have hB : Good (D.np + f) (nth (.bvar 0) F f) := goodTel_nth hF f hf
+    obtain ⟨hys, _, _, _, hgys, his, _⟩ := recShape_facts hr hB
+    have hP : K.params.length = D.np := hK.plen
+    have hcl := ihTy_close K.params Cs bu xs s1 hP D (hbuF ▸ hf) hk h4 h5 h3.nodup (fr_lt h3 hlt) hgys his
+    let s2 := (mkLocal s1 (op (K.params ++ Cs ++ bu) (DeclD.ihTy Cs.length bu.length (f, ys, k, is)))).2
+    have hs2 : Ext s1 s2 := ext_mkLocal _ _
+    obtain ⟨v, s', h1', h2', h3', h4', h5'⟩ := mkIHs_spec C hW hD hK Cs F hF hFf bu hbuF hnd hs s2 (pre ++ [s1.next])
+      (fun h hm => hhs h (.tail _ hm)) ((htel.ext h2).ext hs2) (lt_mono hlt (Nat.le_trans h2.1 hs2.1))
+    refine ⟨s1.next :: v, s', ?_, ext_trans h2 (ext_trans hs2 h2'), ?_, congrArg (· + 1) h4', ⟨?_, ?_⟩⟩
+    · simp only [List.map_cons, mkIHs]
+      rw [h1]
+      simp only
+      rw [hcl, mkLocal_fst]
+      rw [h1']
+    · exact fr_cons rfl (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) h2'.1)
+        (h3'.mono (Nat.le_trans (Nat.le_refl _) (Nat.le_of_eq (mkLocal_next _ _).symm)) (Nat.le_refl _)) |>.mono
+        h2.1 (Nat.le_refl _)
+    · have := has_mkLocal s1 (op (K.params ++ Cs ++ bu) (DeclD.ihTy Cs.length bu.length (f, ys, k, is)))
+      rw [cta_op, cta_ihTy] at this
+      rw [op_sh0 _ pre _ rfl]
+      exact this.ext h2'
+    · rw [List.length_append, List.length_singleton, ← List.append_assoc] at h5'; exact h5'
 
 end Formalization.Kernel.RecBuild
