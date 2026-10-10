@@ -2131,4 +2131,333 @@ theorem ihVal_close (P Cs ms bu xs : List Nat) (s1 : St) {np : Nat} (hP : P.leng
   rw [mkLam, hb, hc, binds_true, hbV]
   rfl
 
+/-! ### Scoping of the header -/
+
+theorem goodTel_split : ∀ {R : Nat} {l l' : List Expr}, GoodTel R (l ++ l') → GoodTel R l ∧ GoodTel (R + l.length) l'
+  | _, [], _, h => ⟨trivial, by simpa using h⟩
+  | R, t :: l, l', h => by
+      have := goodTel_split h.2
+      refine ⟨⟨h.1, this.1⟩, ?_⟩
+      have e1 : R + (l.length + 1) = R + 1 + l.length := by simp +arith
+      rw [List.length_cons, e1]; exact this.2
+
+theorem good_motiveTy {C : Cfg} {D : DeclD} (hD : WF C D) (elim : Level) {T : TypeD} (hT : T ∈ D.types) :
+    Good D.np (D.motiveTy elim T) := by
+  unfold DeclD.motiveTy
+  rw [← binds_false]
+  refine good_binds false (goodTel_cta (hD.idx T hT)) ?_
+  rw [List.length_map]
+  exact good_pi_iff.2 ⟨good_majorD D T, good_sort _ _⟩
+
+theorem goodTel_motives {C : Cfg} {D : DeclD} (hD : WF C D) (elim : Level) :
+    ∀ (Ts : List TypeD) (j : Nat), (∀ T ∈ Ts, T ∈ D.types) → GoodTel (D.np + j) (D.motives elim j Ts)
+  | [], _, _ => trivial
+  | T :: Ts, j, h => ⟨good_sh (good_motiveTy hD elim (h T (.head _))) 0 j,
+      by rw [Nat.add_assoc]; exact goodTel_motives hD elim Ts (j + 1) (fun T hT => h T (.tail _ hT))⟩
+
+theorem good_minorTy {C : Cfg} {D : DeclD} (hD : WF C D) {T : TypeD} (hT : T ∈ D.types) {c : CtorD}
+    (hc : c ∈ T.ctors) {j : Nat} (hj : j < D.types.length) :
+    Good (D.np + D.types.length) (D.minorTy D.types.length j c) := by
+  have hF := hD.fields T hT c hc
+  have hres := hD.res T hT c hc
+  have hok := recFields_ok hD hF
+  have hgih : ∀ h ∈ D.recFields 0 c.fields,
+      Good (D.np + D.types.length + c.fields.length) (DeclD.ihTy D.types.length c.fields.length h) := by
+    intro h hm
+    obtain ⟨hf, hr, hk⟩ := hok h hm
+    obtain ⟨_, _, _, _, hgys, his, _⟩ := recShape_facts hr (goodTel_nth hF _ hf)
+    exact good_ihTy hf hk hgys his
+  have hgihs : GoodTel (D.np + D.types.length + c.fields.length)
+      (DeclD.ihTys D.types.length c.fields.length 0 (D.recFields 0 c.fields)) := by
+    have := goodTel_ihTys D.types.length c.fields.length (D.np + D.types.length + c.fields.length) _ 0 hgih
+    simpa using this
+  unfold DeclD.minorTy
+  simp only
+  rw [pis_append, ← binds_false, ← binds_false]
+  refine good_binds false ?_ (good_binds false ?_ ?_)
+  · refine goodTel_mapFrom _ (goodTel_cta hF) (fun q e he => ?_)
+    rw [Nat.zero_add]
+    exact (good_sh he q D.types.length).mono (by simp +arith)
+  · rw [len_mapFrom, List.length_map]; exact hgihs
+  · rw [len_mapFrom, List.length_map, len_ihTys]
+    refine good_app (good_mkAppN (good_bvar ?_) (fun e he => ?_)) (good_mkAppN (good_const _ _ _) (fun e he => ?_))
+    · exact lt_of_lt_add (sub_one_sub_lt' hj) (by simp +arith)
+    · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+      have := good_sh (good_sh (hres e' he').1 c.fields.length D.types.length) 0 (D.recFields 0 c.fields).length
+      exact this.mono (by simp +arith)
+    · rcases List.mem_append.1 he with he | he
+      · exact good_bvars (by simp +arith) e he
+      · exact good_bvars (by simp +arith) e he
+
+theorem allCtors_mem : ∀ (j0 : Nat) (Ts : List TypeD) (j : Nat) (c : CtorD), (j, c) ∈ allCtors j0 Ts →
+    j0 ≤ j ∧ j < j0 + Ts.length ∧ ∃ T ∈ Ts, c ∈ T.ctors
+  | _, [], _, _, h => absurd h List.not_mem_nil
+  | j0, T :: Ts, j, c, h => by
+      rcases List.mem_append.1 h with h | h
+      · obtain ⟨c', hc', he⟩ := List.mem_map.1 h
+        cases he
+        exact ⟨Nat.le_refl _, Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp +arith), T, .head _, hc'⟩
+      · obtain ⟨h1, h2, T', hT', hc⟩ := allCtors_mem (j0 + 1) Ts j c h
+        exact ⟨Nat.le_of_succ_le h1, by simpa [Nat.add_assoc, Nat.add_comm 1] using h2, T', .tail _ hT', hc⟩
+
+theorem goodTel_minors {C : Cfg} {D : DeclD} (hD : WF C D) :
+    ∀ (l : List (Nat × CtorD)) (m : Nat), (∀ p ∈ l, p ∈ D.ctors) →
+      GoodTel (D.np + D.types.length + m) (D.minors D.types.length m l)
+  | [], _, _ => trivial
+  | (j, c) :: l, m, h => by
+      obtain ⟨_, hj, T, hT, hc⟩ := allCtors_mem 0 D.types j c (h _ (.head _))
+      rw [Nat.zero_add] at hj
+      exact ⟨good_sh (good_minorTy hD hT hc hj) 0 m,
+        by rw [Nat.add_assoc]; exact goodTel_minors hD l (m + 1) (fun p hp => h p (.tail _ hp))⟩
+
+theorem len_motives (D : DeclD) (elim : Level) : ∀ (j : Nat) (Ts : List TypeD), (D.motives elim j Ts).length = Ts.length
+  | _, [] => rfl
+  | j, _ :: Ts => congrArg (· + 1) (len_motives D elim (j + 1) Ts)
+
+theorem goodTel_header {C : Cfg} {D : DeclD} (hD : WF C D) (elim : Level) :
+    GoodTel 0 (D.header elim) := by
+  unfold DeclD.header
+  refine goodTel_append (goodTel_append (goodTel_cta hD.params) ?_) ?_
+  · rw [Nat.zero_add, List.length_map]
+    have := goodTel_motives hD elim D.types 0 (fun T h => h)
+    simpa [DeclD.np] using this
+  · rw [Nat.zero_add, List.length_append, List.length_map, len_motives D elim 0 D.types]
+    have := goodTel_minors hD D.ctors 0 (fun p h => h)
+    simpa [DeclD.np] using this
+
+theorem good_ihVal (D : DeclD) (rlvls : List Level) {np n M nf : Nat} (hnp : D.np = np)
+    {h : Nat × List Expr × Nat × List Expr} (hf : h.1 < nf)
+    (hys : GoodTel (np + h.1) h.2.1) (his : ∀ e ∈ h.2.2.2, Good (np + h.1 + h.2.1.length) e) :
+    Good (np + (n + M) + nf) (D.ihVal rlvls n M nf h) := by
+  unfold DeclD.ihVal
+  rw [← binds_true]
+  refine good_binds true ?_ ?_
+  · refine goodTel_mapFrom _ (goodTel_cta hys) (fun q e he => ?_)
+    rw [Nat.zero_add]; exact good_tr (Nat.le_of_lt hf) he
+  · rw [len_mapFrom, List.length_map]
+    refine good_mkAppN (good_const _ _ _) (fun e he => ?_)
+    simp only [List.mem_append, List.mem_singleton] at he
+    rcases he with (((he | he) | he) | he) | rfl
+    · exact good_bvars (by rw [hnp]; simp +arith) e he
+    · exact good_bvars (by simp +arith) e he
+    · exact good_bvars (by simp +arith) e he
+    · obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
+      exact good_tr (Nat.le_of_lt hf) (his e' he')
+    · refine good_mkAppN (good_bvar ?_) (fun e he => good_bvars (by simp +arith) e he)
+      exact lt_of_lt_add (sub_one_sub_lt' hf) (by simp +arith)
+
+/-- The `v` loop of `mk_rec_rules`. -/
+theorem mkRecArgs_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {D : DeclD} (hD : WF C D) {K : Fixed} (hK : Rel K D)
+    (names : List Name) (hnames : names = D.names) (rlvls : List Level) (Cs ms : List Nat)
+    (F : List Expr) (hF : GoodTel D.np F) (hFf : ∀ B ∈ F, (stripPis B).1.length ≤ C.fuel)
+    (bu : List Nat) (hbuF : bu.length = F.length) (hnd : (K.params ++ bu).Nodup) :
+    ∀ (hs : List (Nat × List Expr × Nat × List Expr)) (s : St),
+      (∀ h ∈ hs, h.1 < F.length ∧ D.recShape h.1 (nth (.bvar 0) F h.1) = some h.2) →
+      Tel s K.params bu (F.map cta) → (∀ y ∈ K.params ++ Cs ++ ms ++ bu, y < s.next) →
+    ∃ s', mkRecArgs C K names rlvls Cs ms s (hs.map (fun h => nth 0 bu h.1)) =
+        some (hs.map (fun h => op (K.params ++ Cs ++ ms ++ bu) (D.ihVal rlvls Cs.length ms.length bu.length h)), s') ∧
+      Ext s s'
+  | [], s, _, _, _ => ⟨s, rfl, ext_refl s⟩
+  | ⟨f, ys, k, is⟩ :: hs, s, hhs, htel, hlt => by
+    obtain ⟨hf, hr⟩ := hhs _ (.head _)
+    have hlt' : ∀ y ∈ K.params ++ bu, y < s.next := fun y hy => hlt y (by
+      rcases List.mem_append.1 hy with hy | hy
+      · exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ hy))
+      · exact List.mem_append_right _ hy)
+    obtain ⟨xs, s1, h1, h2, h3, h4, h5⟩ := ihHead_spec C hW hD hK F hF hFf bu s htel hnd hlt' hf hr
+    have hB : Good (D.np + f) (nth (.bvar 0) F f) := goodTel_nth hF f hf
+    obtain ⟨_, _, _, _, hgys, his, _⟩ := recShape_facts hr hB
+    have hcl := ihVal_close K.params Cs ms bu xs s1 hK.plen D rfl rlvls (k := k) (hbuF ▸ hf) h4 h5 h3.nodup
+      (fr_lt h3 hlt) hgys his
+    obtain ⟨s', h1', h2'⟩ := mkRecArgs_spec C hW hD hK names hnames rlvls Cs ms F hF hFf bu hbuF hnd hs s1
+      (fun h hm => hhs h (.tail _ hm)) (htel.ext h2) (lt_mono hlt h2.1)
+    refine ⟨s', ?_, ext_trans h2 h2'⟩
+    simp only [List.map_cons, mkRecArgs, mkRecArg]
+    rw [h1]
+    simp only
+    rw [hnames] at h1'
+    rw [hnames, hcl, h1']
+
+
+/-- The whole constructor walk on a constructor of the declaration. -/
+theorem ctorWalk_full (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) {D : DeclD} (hD : WF C D) {K : Fixed} (hK : Rel K D)
+    (hPnd : K.params.Nodup) {T : TypeD} (hT : T ∈ D.types) {c : CtorD} (hc : c ∈ T.ctors) (s : St)
+    (hlt : ∀ y ∈ K.params, y < s.next) :
+    ∃ bu s1, ctorWalk C K C.fuel 0 s (D.ctorType T c) [] [] =
+        some ((bu, (D.recFields 0 c.fields).map (fun h => nth 0 bu h.1),
+          op (K.params ++ bu) (mkAppN (.const T.name D.lvls) (bvars c.fields.length D.np ++ c.res))), s1) ∧
+      Ext s s1 ∧ Tel s1 K.params bu (c.fields.map cta) ∧ Fr s.next s1.next bu ∧ bu.length = c.fields.length := by
+  have hP : K.params.length = D.np := hK.plen
+  have hF := hD.fields T hT c hc
+  have hfuel := hD.fuelC T hT c hc
+  have hF' : C.fuel = (C.fuel - D.np) + D.params.length := (Nat.sub_add_cancel (Nat.le_trans (Nat.le_add_right _ _) hfuel)).symm
+  have hwp := ctorWalk_params C K (hP.trans hK.np.symm) c.fields
+    (mkAppN (.const T.name D.lvls) (bvars c.fields.length D.np ++ c.res)) D.params 0 (C.fuel - D.np) s [] []
+    (by rw [Nat.zero_add, hK.np]; rfl)
+  rw [List.take_zero, op_nil, ← hF'] at hwp
+  obtain ⟨bu, s1, h1, h2, h3, h4, h5⟩ := ctorWalk_fields C hW hK _ (notPi_mkAppN_const _ _ _) c.fields
+    (C.fuel - D.np) K.np s [] [] (Nat.le_sub_of_add_le (by rw [Nat.add_comm]; exact hfuel)) (Nat.le_refl _)
+    (fun B hB => ⟨goodTel_mem hF B hB, hD.fuelF T hT c hc B hB⟩) (by rw [List.append_nil]; exact hPnd)
+    (by rw [List.append_nil]; exact hlt)
+  simp only [List.append_nil, List.nil_append, List.length_nil] at h1 h3
+  refine ⟨bu, s1, ?_, h2, h3, h4, h5⟩
+  rw [show D.ctorType T c = pis (D.params ++ c.fields) (mkAppN (.const T.name D.lvls)
+    (bvars c.fields.length D.np ++ c.res)) from rfl, hwp, h1]
+
+/-- The header: parameters, motives and minor premises, declared as the specification says. -/
+structure HeaderOK (D : DeclD) (elim : Level) (s : St) (P Cs ms : List Nat) : Prop where
+  params : Tel s [] P (D.params.map cta)
+  motives : Tel s P Cs (D.motives elim 0 D.types)
+  minors : Tel s (P ++ Cs) ms (D.minors D.types.length 0 D.ctors)
+  plen : P.length = D.np
+  clen : Cs.length = D.types.length
+  mlen : ms.length = D.ctors.length
+  nodup : (P ++ Cs ++ ms).Nodup
+
+theorem HeaderOK.ext {D : DeclD} {elim : Level} {s s' : St} {P Cs ms : List Nat} (h : HeaderOK D elim s P Cs ms)
+    (he : Ext s s') : HeaderOK D elim s' P Cs ms :=
+  ⟨h.params.ext he, h.motives.ext he, h.minors.ext he, h.plen, h.clen, h.mlen, h.nodup⟩
+
+/-- Closing the header around a body (`mk_pi`/`mk_lambda` of params, `Cs`, minors). -/
+theorem close_header (isLam : Bool) {C : Cfg} {D : DeclD} (hD : WF C D) {elim : Level} {s : St} {P Cs ms : List Nat}
+    (h : HeaderOK D elim s P Cs ms) (b : Expr) (hb : Good (D.np + D.types.length + D.ctors.length) b) :
+    mkBinding isLam false s.lctx P (mkBinding isLam false s.lctx Cs (mkBinding isLam false s.lctx ms
+      (op (P ++ Cs ++ ms) b))) = binds isLam (D.header elim) b := by
+  have hnd := h.nodup
+  rw [List.nodup_append] at hnd
+  have hnd1 := hnd.1
+  rw [List.nodup_append] at hnd1
+  have hgh := goodTel_header hD elim
+  unfold DeclD.header at hgh
+  have hs1 := goodTel_split hgh
+  have hs2 := goodTel_split hs1.1
+  have c3 := close isLam s (P ++ Cs) ms _ b h.minors hnd.2.1
+    (fun x hx hxL => hnd.2.2 x hxL x hx rfl)
+    (by
+      rw [List.length_append, h.plen, h.clen]
+      have := hs1.2; simpa [List.length_append, len_motives, DeclD.np] using this)
+    (by rw [List.length_append, h.plen, h.clen, h.mlen]; exact hb)
+  have c2 := close isLam s P Cs _ (binds isLam (D.minors D.types.length 0 D.ctors) b) h.motives hnd1.2.1
+    (fun x hx hxL => hnd1.2.2 x hxL x hx rfl)
+    (by rw [h.plen]; have := hs2.2; simpa [DeclD.np] using this)
+    (by
+      rw [h.plen, h.clen]
+      refine good_binds isLam ?_ ?_
+      · have := hs1.2; simpa [List.length_append, len_motives, DeclD.np] using this
+      · rw [len_minors]; exact hb)
+  have c1 := close isLam s [] P _ (binds isLam (D.motives elim 0 D.types) (binds isLam (D.minors D.types.length 0 D.ctors) b))
+    h.params hnd1.1 (fun _ _ h => absurd h List.not_mem_nil) (by simpa using hs2.1)
+    (by
+      rw [List.length_nil, Nat.zero_add, h.plen]
+      refine good_binds isLam ?_ (good_binds isLam ?_ ?_)
+      · have := hs2.2; simpa [DeclD.np] using this
+      · have := hs1.2; simpa [List.length_append, len_motives, DeclD.np] using this
+      · rw [len_motives, len_minors]; exact hb)
+  rw [c3, c2, List.nil_append] at *
+  rw [c1, op_nil, DeclD.header, binds_append, binds_append]
+
+/-- The rule of one constructor. -/
+theorem mkRule_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D)
+    {K : Fixed} (hK : Rel K D) (names : List Name) (hnames : names = D.names) (elim : Level) (rlvls : List Level)
+    {s : St} {Cs ms : List Nat} (hH : HeaderOK D elim s K.params Cs ms)
+    (hlt : ∀ y ∈ K.params ++ Cs ++ ms, y < s.next)
+    {T : TypeD} (hT : T ∈ D.types) {c : CtorD} (hc : c ∈ T.ctors) {mi : Nat} (hmi : mi < D.ctors.length) :
+    ∃ s', mkRule C K names rlvls Cs ms mi s (c.name, D.ctorType T c) =
+        some (⟨c.name, c.fields.length, D.ruleRhs elim rlvls mi c⟩, s') ∧ Ext s s' := by
+  have hPnd : K.params.Nodup := by
+    have := hH.nodup; rw [List.append_assoc] at this; exact (List.nodup_append.1 this).1
+  have hF := hD.fields T hT c hc
+  obtain ⟨bu, s1, h1, h2, h3, h4, h5⟩ := ctorWalk_full C hW hD hK hPnd hT hc s
+    (fun y hy => hlt y (List.mem_append_left _ (List.mem_append_left _ hy)))
+  have hnd : (K.params ++ bu).Nodup := nodup_append_fresh hPnd
+    (fun y hy => hlt y (List.mem_append_left _ (List.mem_append_left _ hy))) h4
+  have hlt1 : ∀ y ∈ K.params ++ Cs ++ ms ++ bu, y < s1.next := by
+    intro y hy
+    rcases List.mem_append.1 hy with hy | hy
+    · exact Nat.lt_of_lt_of_le (hlt y hy) h2.1
+    · exact (h4.2 y hy).2
+  have hok := recFields_ok hD hF
+  obtain ⟨s2, h1', h2'⟩ := mkRecArgs_spec C hW hD hK names hnames rlvls Cs ms c.fields hF (hD.fuelF T hT c hc) bu h5 hnd
+    (D.recFields 0 c.fields) s1 (fun h hm => ⟨(hok h hm).1, (hok h hm).2.1⟩) h3 hlt1
+  have hmi' : mi < ms.length := by rw [hH.mlen]; exact hmi
+  obtain ⟨bodyR, hbR⟩ : ∃ b, b = mkAppN (.bvar (c.fields.length + (D.ctors.length - 1 - mi)))
+      (bvars 0 c.fields.length ++ (D.recFields 0 c.fields).map (D.ihVal rlvls D.types.length D.ctors.length c.fields.length)) :=
+    ⟨_, rfl⟩
+  have he : mkAppN (.fvar (nth 0 ms mi)) (fvars bu ++
+      (D.recFields 0 c.fields).map (fun h => op (K.params ++ Cs ++ ms ++ bu)
+        (D.ihVal rlvls D.types.length D.ctors.length c.fields.length h))) =
+      op (K.params ++ Cs ++ ms ++ bu) bodyR := by
+    rw [hbR, op_mkAppN, op_ref (K.params ++ Cs) ms bu hmi' (by rw [h5, hH.mlen]), List.map_append, List.map_map,
+      show K.params ++ Cs ++ ms ++ bu = K.params ++ Cs ++ ms ++ bu ++ [] by simp,
+      op_bvars [] (K.params ++ Cs ++ ms) bu (k := 0) h5.symm rfl]
+    rfl
+  have hlenH : (K.params ++ Cs ++ ms).length = D.np + D.types.length + D.ctors.length := by
+    simp [hH.plen, hH.clen, hH.mlen, Nat.add_assoc]
+  have hgih : ∀ h ∈ D.recFields 0 c.fields,
+      Good (D.np + (D.types.length + D.ctors.length) + c.fields.length) (D.ihVal rlvls D.types.length D.ctors.length c.fields.length h) := by
+    intro h hm
+    obtain ⟨hf, hr, _⟩ := hok h hm
+    obtain ⟨_, _, _, _, hgys, his, _⟩ := recShape_facts hr (goodTel_nth hF _ hf)
+    exact good_ihVal D rlvls rfl hf hgys his
+  have hgb : Good (D.np + D.types.length + D.ctors.length + c.fields.length) bodyR := by
+    rw [hbR]
+    refine good_mkAppN (good_bvar ?_) (fun e he => ?_)
+    · exact lt_of_lt_add (sub_one_sub_lt' hmi) (by simp +arith)
+    · rcases List.mem_append.1 he with he | he
+      · exact good_bvars (by simp +arith) e he
+      · obtain ⟨h, hm, rfl⟩ := List.mem_map.1 he
+        exact (hgih h hm).mono (by simp +arith)
+  have hcl := close true s2 (K.params ++ Cs ++ ms) bu (mapFrom (fun q e => sh q (D.types.length + D.ctors.length) e) 0
+      (c.fields.map cta)) bodyR
+    (tel_map0 s2 K.params (K.params ++ Cs ++ ms) (fun q e => sh q (D.types.length + D.ctors.length) e)
+      (fun L U => by
+        rw [show K.params ++ Cs ++ ms ++ L = K.params ++ (Cs ++ ms) ++ L by simp]
+        exact op_sh K.params (Cs ++ ms) L U rfl (by simp [hH.clen, hH.mlen])) bu _ (h3.ext h2'))
+    h4.nodup (fr_lt h4 (fun y hy => hlt y hy))
+    (by
+      rw [hlenH]
+      refine goodTel_mapFrom _ (goodTel_cta hF) (fun q e he => ?_)
+      rw [Nat.zero_add]
+      exact (good_sh he q _).mono (by simp +arith))
+    (by rw [hlenH, h5]; exact hgb)
+  have hhd := close_header true hD (hH.ext (ext_trans h2 h2'))
+    (binds true (mapFrom (fun q e => sh q (D.types.length + D.ctors.length) e) 0 (c.fields.map cta)) bodyR)
+    (by
+      refine good_binds true ?_ ?_
+      · refine goodTel_mapFrom _ (goodTel_cta hF) (fun q e he => ?_)
+        rw [Nat.zero_add]
+        exact (good_sh he q _).mono (by simp +arith)
+      · rw [len_mapFrom, List.length_map]; exact hgb)
+  refine ⟨s2, ?_, ext_trans h2 h2'⟩
+  simp only [mkRule]
+  rw [h1]
+  simp only
+  rw [hv]
+  simp only
+  rw [h1']
+  simp only
+  rw [h5]
+  congr 3
+  rw [hH.clen, hH.mlen, he, mkLam, mkLam, mkLam, mkLam, hcl, hhd, DeclD.ruleRhs, ← binds_true, binds_append, hbR]
+
+/-- The rules of one type, the minor-premise index advancing by one per constructor. -/
+theorem mkRules_spec (C : Cfg) (hW : ∀ Γ e, C.whnf Γ e = e) (hv : C.variant = .faithful) {D : DeclD} (hD : WF C D)
+    {K : Fixed} (hK : Rel K D) (names : List Name) (hnames : names = D.names) (elim : Level) (rlvls : List Level)
+    {Cs ms : List Nat} {T : TypeD} (hT : T ∈ D.types) :
+    ∀ (cs : List CtorD) (mi : Nat) (s : St), (∀ c ∈ cs, c ∈ T.ctors) → mi + cs.length ≤ D.ctors.length →
+      HeaderOK D elim s K.params Cs ms → (∀ y ∈ K.params ++ Cs ++ ms, y < s.next) →
+    ∃ s', mkRules C K names rlvls Cs ms mi s (cs.map (fun c => (c.name, D.ctorType T c))) =
+        some (D.rules elim rlvls mi cs, s') ∧ Ext s s'
+  | [], _, s, _, _, _, _ => ⟨s, rfl, ext_refl s⟩
+  | c :: cs, mi, s, hcs, hlen, hH, hlt => by
+    obtain ⟨s1, h1, h2⟩ := mkRule_spec C hW hv hD hK names hnames elim rlvls hH hlt hT (hcs c (.head _))
+      (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by rw [List.length_cons] at hlen; simpa [Nat.add_assoc] using
+        (Nat.le_trans (Nat.le_add_right (mi + 1) cs.length) (by simpa [Nat.add_assoc, Nat.add_comm 1] using hlen))))
+    obtain ⟨s', h1', h2'⟩ := mkRules_spec C hW hv hD hK names hnames elim rlvls hT cs (mi + 1) s1
+      (fun c h => hcs c (.tail _ h)) (by rw [List.length_cons] at hlen; simpa [Nat.add_assoc, Nat.add_comm 1] using hlen)
+      (hH.ext h2) (lt_mono hlt h2.1)
+    refine ⟨s', ?_, ext_trans h2 h2'⟩
+    simp only [List.map_cons, mkRules]
+    rw [h1]; simp only; rw [h1']; rfl
+
 end Formalization.Kernel.RecBuild
