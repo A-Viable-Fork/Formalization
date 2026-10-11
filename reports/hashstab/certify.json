@@ -1,0 +1,47 @@
+{
+ "cascade": 190507,
+ "roots_all_in_top300": 56582,
+ "all_roots_certified": 225,
+ "top_blockers": [
+  [
+   "Decidable",
+   55389,
+   "shape"
+  ],
+  [
+   "Decidable.decide",
+   55369,
+   "error:value:function expected"
+  ],
+  [
+   "dite",
+   55061,
+   "error:value:function expected"
+  ],
+  [
+   "ite",
+   54415,
+   "error:value:function expected"
+  ],
+  [
+   "Nat.decLe",
+   53438,
+   "not-defeq:value"
+  ],
+  [
+   "AddMonoid",
+   15773,
+   "not-defeq:ctor1"
+  ],
+  [
+   "AddMonoid.toZero",
+   15608,
+   "not-defeq:value"
+  ],
+  [
+   "Monoid",
+   11952,
+   "not-defeq:ctor1"
+  ]
+ ]
+}

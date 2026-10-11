@@ -1,0 +1,32 @@
+{
+ "theorems_old": 252496,
+ "present_in_both": 249823,
+ "gone": 2673,
+ "stable": 15533,
+ "cascade": 190507,
+ "local": 44049,
+ "changed_decls": 628842,
+ "roots": 96414,
+ "roots_reaching_cascade": 16316,
+ "roots_by_kind": {
+  "thm": 74156,
+  "def": 21684,
+  "induct": 475,
+  "ctor": 44,
+  "opaque": 52,
+  "rec": 3
+ },
+ "roots_by_toplevel": {
+  "Mathlib": 91705,
+  "Std": 770,
+  "Lean": 2626,
+  "Init": 929,
+  "Batteries": 254,
+  "Aesop": 50,
+  "ProofWidgets": 51,
+  "Plausible": 8,
+  "Qq": 10,
+  "ImportGraph": 8,
+  "LeanSearchClient": 3
+ }
+}

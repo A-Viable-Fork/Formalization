@@ -71,6 +71,7 @@
     "reports/comparator/**": "Working files of the comparator audit (reports/2026-10-03-comparator-audit.md).",
     "reports/coverage/**": "Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md).",
     "reports/debruijn/**": "Working files of the de Bruijn report.",
+    "reports/hashstab/**": "Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs.",
     "reports/defeq/**": "Working files of the is_def_eq report.",
     "reports/env/**": "Working files of the declaration-path report (reports/2026-10-05-env.md).",
     "reports/exprdata/**": "Working files of the cached term data report.",

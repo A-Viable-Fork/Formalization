@@ -34,6 +34,9 @@
 | `reports/fvarcache` | Working files of the fresh-name and cache report. |
 | `reports/gap` | Lean files, export and kernel logs for the level-equivalence gap probes. |
 | `reports/gmp` | GMP identification runs and the toolchain hashes they were made on. |
+| `reports/hashstab` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
 | `reports/inductive-positivity` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer` | Working files of the type inference report. |
 | `reports/instantiate-isprop` | Working files of the universe instantiation and is_prop report. |
@@ -144,6 +147,9 @@
 | `reports/env/land.py` | Re-lands a fork's excerpts. |
 | `reports/env/make-challenge.py` | Working files of the declaration-path report (reports/2026-10-05-env.md). |
 | `reports/fvarcache/land.py` | Re-lands a fork's excerpts. |
+| `reports/hashstab/analyze.py` | compare two statement-hash tables (StmtHash.lean output) for the hash-stability test. |
+| `reports/hashstab/certify.py` | of the changed theorems whose roots all lie in the checked sample's top 300, how many have every root certified by transport. |
+| `reports/hashstab/curve.py` | how many root changes, certified by hand, would restore exact matching; and spot checks of roots. |
 | `reports/inductive-positivity/land.py` | Re-lands a fork's excerpts. |
 | `reports/inductive-positivity/make-challenge.py` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer/land.py` | Re-lands a fork's excerpts. |
@@ -311,6 +317,7 @@
 | `reports/2026-10-05-nested.md` | A dated report. |
 | `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
+| `reports/2026-10-11-hash-stability.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -329,6 +336,17 @@
 | `reports/gmp/run-4.33.0-control.txt` | GMP identification runs and the toolchain hashes they were made on. |
 | `reports/gmp/run-4.35.0-rc3.txt` | GMP identification runs and the toolchain hashes they were made on. |
 | `reports/gmp/toolchain.sha256` | GMP identification runs and the toolchain hashes they were made on. |
+| `reports/hashstab/certify.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/content-match.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/curve.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher/StmtHash.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher/lakefile.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/roots-check.tsv` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/roots-top300.txt` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/sample-roots.txt` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/summary.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport/Xport.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport/lakefile.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
 | `reports/inductive-positivity/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/infer/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/instantiate-isprop/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
