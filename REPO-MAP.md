@@ -17,6 +17,8 @@
 | `Blueprint` | The blueprint library: stated-but-owed results, each sorry a floor carried as a liability (CONTRACT.md, Floors). |
 | `Formalization` | The closed library: no sorry, standard axioms only, the default target. |
 | `Formalization/Kernel` | Lean mirrors of the C++ kernel at 470d5ce and their proofs, one module per trusted-base node. |
+| `Teaching` | The teaching library: proofs written to be read by a learner, each the fact a Tutor practice topic rests on; core Lean only, held to the closed library's floor (no sorry, standard axioms only). |
+| `Teaching/Foundations` | Foundations rungs of the teaching library, one module per rung (number, algebra, functions, geometry, logic). |
 | `challenges` | The gold standard on our own theorems: a separate Lean package of hand-written challenges for lake comparator. |
 | `challenges/Challenges` | Challenge modules. |
 | `challenges/Challenges/Kernel` | One challenge file per kernel module, restating its main theorems. |
@@ -32,6 +34,9 @@
 | `reports/fvarcache` | Working files of the fresh-name and cache report. |
 | `reports/gap` | Lean files, export and kernel logs for the level-equivalence gap probes. |
 | `reports/gmp` | GMP identification runs and the toolchain hashes they were made on. |
+| `reports/hashstab` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
 | `reports/inductive-positivity` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer` | Working files of the type inference report. |
 | `reports/instantiate-isprop` | Working files of the universe instantiation and is_prop report. |
@@ -50,6 +55,7 @@
 | `scripts/kernel-trace` | gdb and callgrind tracers for a kernel replay, and the scripts that summarize their output. |
 | `tests` | Differential tests of the kernel mirrors against the compiled kernel, probes, and the exposure test. |
 | `tests/negative` | Negative controls for the checking pipeline and adversarial cases against lake comparator. |
+| `tests/teaching-answer-key` | Tutor's answer-key samples, copied verbatim with their source record, checked in Lean by scripts/teaching-answer-key.mjs. |
 | `trusted-base` | The trusted-base map: nodes, receipts, bugs, landed sources and the kernel coverage map, rendered to TRUSTED-BASE.md. |
 | `trusted-base/sources` | Landed sources, one directory each: meta.json (url, hashes, purpose) and verbatim excerpts. |
 | `trusted-base/sources/carneiro-lean4lean-2403.14064` | A landed source: meta.json with url, hashes and purpose, and verbatim excerpts. |
@@ -141,6 +147,9 @@
 | `reports/env/land.py` | Re-lands a fork's excerpts. |
 | `reports/env/make-challenge.py` | Working files of the declaration-path report (reports/2026-10-05-env.md). |
 | `reports/fvarcache/land.py` | Re-lands a fork's excerpts. |
+| `reports/hashstab/analyze.py` | compare two statement-hash tables (StmtHash.lean output) for the hash-stability test. |
+| `reports/hashstab/certify.py` | of the changed theorems whose roots all lie in the checked sample's top 300, how many have every root certified by transport. |
+| `reports/hashstab/curve.py` | how many root changes, certified by hand, would restore exact matching; and spot checks of roots. |
 | `reports/inductive-positivity/land.py` | Re-lands a fork's excerpts. |
 | `reports/inductive-positivity/make-challenge.py` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer/land.py` | Re-lands a fork's excerpts. |
@@ -176,6 +185,7 @@
 | `scripts/lean-audit.mjs` | writes trusted-base/lean-audit.json, the axiom audit the kit's lean-audit check verifies, over every theorem a trusted-base node names. |
 | `scripts/map-check.mjs` | the kit's local check for the trusted-base map: runs `node scripts/check.mjs --check` (receipts, nodes, bugs, pins, TRUSTED-BASE.md current) and passes its exit code on. |
 | `scripts/receipt.mjs` | lands trusted-base receipts. |
+| `scripts/teaching-answer-key.mjs` | checks Tutor's answer key in Lean. |
 | `tests/level-patched-kernel.sh` | runs the level-equivalence kernel probes against a given lean binary (a from-source build with the patch; not in CI). |
 | `tests/negative/comparator-attacks.sh` | adversarial cases against lake comparator: statement-match attacks and the trust-boundary attacks B1 and B2. |
 | `tests/negative/run.sh` | negative controls for the checking pipeline: the gold-standard commands must accept a correct proof and reject each bad case. |
@@ -229,6 +239,12 @@
 | `README.md` | What the repository is: its layers, documents, scripts and tests. |
 | `REPO-MAP.md` | Generated by node .infra/tools/repo-map.mjs from Role headers and this manifest. |
 | `TRUSTED-BASE.md` | Generated by node scripts/check.mjs from trusted-base/; never edited by hand. |
+| `Teaching.lean` | Root module of the teaching library. |
+| `Teaching/Foundations/Algebra.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
+| `Teaching/Foundations/Functions.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
+| `Teaching/Foundations/Geometry.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
+| `Teaching/Foundations/Logic.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
+| `Teaching/Foundations/Number.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
 | `challenges/Challenges.lean` | Root module of the challenge package. |
 | `challenges/Challenges/Kernel/DeBruijn.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/DefEq.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
@@ -299,7 +315,9 @@
 | `reports/2026-10-05-env.md` | A dated report. |
 | `reports/2026-10-05-inductive-positivity.md` | A dated report. |
 | `reports/2026-10-05-nested.md` | A dated report. |
+| `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
+| `reports/2026-10-11-hash-stability.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -318,6 +336,17 @@
 | `reports/gmp/run-4.33.0-control.txt` | GMP identification runs and the toolchain hashes they were made on. |
 | `reports/gmp/run-4.35.0-rc3.txt` | GMP identification runs and the toolchain hashes they were made on. |
 | `reports/gmp/toolchain.sha256` | GMP identification runs and the toolchain hashes they were made on. |
+| `reports/hashstab/certify.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/content-match.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/curve.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher/StmtHash.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/hasher/lakefile.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/roots-check.tsv` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/roots-top300.txt` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/sample-roots.txt` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/summary.json` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport/Xport.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
+| `reports/hashstab/xport/lakefile.lean` | Working files of the statement-hash stability report (reports/2026-10-11-hash-stability.md): the hasher, the transport check, the analysis scripts and their outputs. |
 | `reports/inductive-positivity/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/infer/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/instantiate-isprop/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
@@ -414,7 +443,10 @@
 | `tests/NatLitDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/NestedGuardDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/RecReduceDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
+| `tests/TeachingAxioms.lean` | A differential test, probe or exposure test (README.md, scripts table). |
 | `tests/WhnfDiff.lean` | A differential test, probe or exposure test (README.md, scripts table). |
+| `tests/teaching-answer-key/SOURCE.json` | Where samples.json was copied from in A-Viable-Fork/Tutor, and the sha256 it must match. |
+| `tests/teaching-answer-key/samples.json` | Answer-key samples generated by Tutor (seed 2026, ten per topic), copied verbatim. |
 | `trusted-base/coverage.json` | Generated by scripts/coverage.py: per-function kernel coverage and ranked proof targets. |
 | `trusted-base/kernel-inventory.json` | The C++ files of src/kernel, src/runtime and lean.h at the pin, with paths, git blob hashes and line counts (input to the coverage map). |
 | `trusted-base/lean-audit.json` | Generated by node scripts/lean-audit.mjs: the axioms of every theorem a node names, with the hash of the Lean sources (kit lean-audit check). |
@@ -665,6 +697,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `scripts/land-source.py` |
 | `README.md` | names | `scripts/receipt.mjs` |
 | `README.md` | names | `scripts/sorries.lean` |
+| `README.md` | names | `scripts/teaching-answer-key.mjs` |
 | `README.md` | names | `tests/DeBruijnDiff.lean` |
 | `README.md` | names | `tests/DefEqDiff.lean` |
 | `README.md` | names | `tests/EnvDiff.lean` |
@@ -687,6 +720,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `tests/negative/run.sh` |
 | `README.md` | names | `tests/NestedGuardDiff.lean` |
 | `README.md` | names | `tests/RecReduceDiff.lean` |
+| `README.md` | names | `tests/teaching-answer-key/samples.json` |
+| `README.md` | names | `tests/TeachingAxioms.lean` |
 | `README.md` | names | `tests/WhnfDiff.lean` |
 | `README.md` | names | `TRUSTED-BASE.md` |
 | `README.md` | names | `trusted-base/coverage.json` |
@@ -748,6 +783,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/map-check.mjs` | names | `TRUSTED-BASE.md` |
 | `scripts/receipt.mjs` | names | `scripts/check.mjs` |
 | `scripts/receipt.mjs` | names | `trusted-base/receipts.js` |
+| `scripts/teaching-answer-key.mjs` | names | `tests/teaching-answer-key/samples.json` |
 | `tests/level-patched-kernel.sh` | names | `reports/2026-10-03-patch-compiled.md` |
 | `tests/level-patched-kernel.sh` | names | `reports/gap/gap.ndjson` |
 | `tests/level-patched-kernel.sh` | names | `reports/gap/GeqKernel.lean` |
