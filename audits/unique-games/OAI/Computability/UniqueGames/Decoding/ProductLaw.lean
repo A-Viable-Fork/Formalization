@@ -58,62 +58,62 @@ theorem table_split (μ : P → FiniteDistribution Q) (K : Finset P) :
         simp [splitCoordinates, Equiv.piEquivPiSubtypeProd, i.property]
 
 theorem probability_product_and (μ : FiniteDistribution Q) (ν : FiniteDistribution S)
-    (event : Q → Bool) (given : S → Bool) :
-    (μ.product ν).probability (fun x => event x.1 && given x.2) =
-      μ.probability event * ν.probability given := by
+    (event : Q → Bool) («given» : S → Bool) :
+    (μ.product ν).probability (fun x => event x.1 && «given» x.2) =
+      μ.probability event * ν.probability «given» := by
   classical
   simp only [FiniteDistribution.probability, FiniteDistribution.product,
     Fintype.sum_prod_type]
   calc
     _ = ∑ q, ∑ s, (if event q then μ.weight q else 0) *
-        (if given s then ν.weight s else 0) := by
+        (if «given» s then ν.weight s else 0) := by
       apply Finset.sum_congr rfl
       intro q _
       apply Finset.sum_congr rfl
       intro s _
-      cases event q <;> cases given s <;> simp
+      cases event q <;> cases «given» s <;> simp
     _ = _ := by rw [Finset.sum_mul_sum]
 
 theorem probability_product_right (μ : FiniteDistribution Q)
-    (ν : FiniteDistribution S) (given : S → Bool) :
-    (μ.product ν).probability (fun x => given x.2) = ν.probability given := by
-  simpa using probability_product_and μ ν (fun _ => true) given
+    (ν : FiniteDistribution S) («given» : S → Bool) :
+    (μ.product ν).probability (fun x => «given» x.2) = ν.probability «given» := by
+  simpa using probability_product_and μ ν (fun _ => true) «given»
 
 /-- Exact factorization for an arbitrary joint event of clean coordinates and
 an arbitrary observation/event depending only on the nonclean coordinates. -/
 theorem table_inside_outside (μ : P → FiniteDistribution Q) (K : Finset P)
     (event : (PositionInside K → Q) → Bool)
-    (given : (PositionOutside K → Q) → Bool) :
+    («given» : (PositionOutside K → Q) → Bool) :
     (FiniteDistribution.table μ).probability
-        (fun x => event (fun i => x i.val) && given (fun i => x i.val)) =
+        (fun x => event (fun i => x i.val) && «given» (fun i => x i.val)) =
       (FiniteDistribution.table (fun i : PositionInside K => μ i.val)).probability event *
-        (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability given := by
+        (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability «given» := by
   rw [← probability_product_and, ← table_split]
   exact (FiniteDistribution.probability_transport (FiniteDistribution.table μ)
-    (splitCoordinates K) (fun pieces => event pieces.1 && given pieces.2)).symm
+    (splitCoordinates K) (fun pieces => event pieces.1 && «given» pieces.2)).symm
 
 theorem table_outside (μ : P → FiniteDistribution Q) (K : Finset P)
-    (given : (PositionOutside K → Q) → Bool) :
-    (FiniteDistribution.table μ).probability (fun x => given (fun i => x i.val)) =
-      (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability given := by
-  simpa using table_inside_outside μ K (fun _ => true) given
+    («given» : (PositionOutside K → Q) → Bool) :
+    (FiniteDistribution.table μ).probability (fun x => «given» (fun i => x i.val)) =
+      (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability «given» := by
+  simpa using table_inside_outside μ K (fun _ => true) «given»
 
 /-- The normalized conditional law is the ordinary independent product law.
 The only hypothesis is that the observed outside event has positive mass. -/
 theorem conditioned_inside (μ : P → FiniteDistribution Q) (K : Finset P)
-    (given : (PositionOutside K → Q) → Bool)
+    («given» : (PositionOutside K → Q) → Bool)
     (positive : 0 < (FiniteDistribution.table μ).probability
-      (fun x => given (fun i => x i.val)))
+      (fun x => «given» (fun i => x i.val)))
     (event : (PositionInside K → Q) → Bool) :
     ((FiniteDistribution.table μ).condition
-      (fun x => given (fun i => x i.val)) positive).probability
+      (fun x => «given» (fun i => x i.val)) positive).probability
         (fun x => event (fun i => x i.val)) =
       (FiniteDistribution.table (fun i : PositionInside K => μ i.val)).probability event := by
   rw [FiniteDistribution.probability_condition]
-  simp_rw [Bool.and_comm (given _)]
+  simp_rw [Bool.and_comm («given» _)]
   rw [table_inside_outside, table_outside]
   have hne : (FiniteDistribution.table
-      (fun i : PositionOutside K => μ i.val)).probability given ≠ 0 := by
+      (fun i : PositionOutside K => μ i.val)).probability «given» ≠ 0 := by
     rw [table_outside] at positive
     exact ne_of_gt positive
   exact mul_div_cancel_right₀ _ hne
@@ -123,18 +123,18 @@ all slope data, without exposing any of the clean questions. The seed's mass
 and the outside-observation mass factor off from every clean event. -/
 theorem seeded_inside_outside (ν : FiniteDistribution S)
     (μ : P → FiniteDistribution Q) (seed : S) (K : Finset P)
-    (given : (PositionOutside K → Q) → Bool)
+    («given» : (PositionOutside K → Q) → Bool)
     (event : (PositionInside K → Q) → Bool) :
     (ν.product (FiniteDistribution.table μ)).probability
-      (fun x => (decide (x.1 = seed) && given (fun i => x.2 i.val)) &&
+      (fun x => (decide (x.1 = seed) && «given» (fun i => x.2 i.val)) &&
         event (fun i => x.2 i.val)) =
       (FiniteDistribution.table (fun i : PositionInside K => μ i.val)).probability event *
         (ν.weight seed *
-          (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability given) := by
-  simp_rw [Bool.and_assoc, Bool.and_comm (given _)]
+          (FiniteDistribution.table (fun i : PositionOutside K => μ i.val)).probability «given») := by
+  simp_rw [Bool.and_assoc, Bool.and_comm («given» _)]
   rw [probability_product_and ν (FiniteDistribution.table μ)
     (fun s => decide (s = seed))
-    (fun x : P → Q => event (fun i => x i.val) && given (fun i => x i.val)),
+    (fun x : P → Q => event (fun i => x i.val) && «given» (fun i => x i.val)),
     table_inside_outside]
   have hseed : ν.probability (fun s => decide (s = seed)) = ν.weight seed := by
     simp [FiniteDistribution.probability]
@@ -147,15 +147,15 @@ product law unchanged. `K` may be any function of `seed`; it is fixed here after
 the public seed has been exposed. -/
 theorem conditioned_seed_inside (ν : FiniteDistribution S)
     (μ : P → FiniteDistribution Q) (seed : S) (K : Finset P)
-    (given : (PositionOutside K → Q) → Bool)
+    («given» : (PositionOutside K → Q) → Bool)
     (positive : 0 < (ν.product (FiniteDistribution.table μ)).probability
-      (fun x => decide (x.1 = seed) && given (fun i => x.2 i.val)))
+      (fun x => decide (x.1 = seed) && «given» (fun i => x.2 i.val)))
     (event : (PositionInside K → Q) → Bool) :
     ((ν.product (FiniteDistribution.table μ)).condition
-      (fun x => decide (x.1 = seed) && given (fun i => x.2 i.val)) positive).probability
+      (fun x => decide (x.1 = seed) && «given» (fun i => x.2 i.val)) positive).probability
         (fun x => event (fun i => x.2 i.val)) =
       (FiniteDistribution.table (fun i : PositionInside K => μ i.val)).probability event := by
-  have hgiven := seeded_inside_outside ν μ seed K given (fun _ => true)
+  have hgiven := seeded_inside_outside ν μ seed K «given» (fun _ => true)
   simp only [Bool.and_true, FiniteDistribution.probability_true, one_mul] at hgiven
   rw [FiniteDistribution.probability_condition, seeded_inside_outside, hgiven]
   exact mul_div_cancel_right₀ _ (ne_of_gt (hgiven ▸ positive))
@@ -188,12 +188,12 @@ theorem conditioned_incidence_reindex
           (fun x => event (fun i => incidence name (x (e i).val))) =
       ((μ.pushforward (incidence name)).iid r).probability event := by
   classical
-  let given : (PositionOutside (zeroSet J gamma) → O × Fin 3) → Bool :=
+  let «given» : (PositionOutside (zeroSet J gamma) → O × Fin 3) → Bool :=
     fun x => decide ((fun i => incidence name (x i)) = observed)
   let insideEvent : (PositionInside (zeroSet J gamma) → O × Fin 3) → Bool :=
     fun x => event (fun i => incidence name (x (e i)))
   have h := conditioned_inside (fun _ : P => μ) (zeroSet J gamma)
-    given positive insideEvent
+    «given» positive insideEvent
   change _ = _ at h
   rw [FiniteDistribution.iid_pushforward, FiniteDistribution.probability_pushforward]
   rw [← table_reindex μ e, FiniteDistribution.probability_transport]

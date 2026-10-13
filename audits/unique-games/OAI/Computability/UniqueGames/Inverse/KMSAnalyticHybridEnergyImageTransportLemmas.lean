@@ -164,10 +164,6 @@ theorem product_energy_eq_filter_coefficient
   apply Finset.sum_congr rfl
   intro frequency _
   congr 1
-  unfold productFiberCoefficient
-  apply Finset.sum_congr rfl
-  intro dualMap _
-  split_ifs <;> rfl
 
 /-- One actual compressed-image contribution follows from the uniform
 mixed-slice premise, retaining the exact finite-coordinate cost. -/

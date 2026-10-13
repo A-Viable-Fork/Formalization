@@ -20,37 +20,37 @@ namespace FiniteDistribution
 
 variable {Ω : Type*} [Fintype Ω]
 
-def condition (μ : FiniteDistribution Ω) (given : Ω → Bool)
-    (positive : 0 < μ.probability given) : FiniteDistribution Ω where
-  weight x := if given x then μ.weight x / μ.probability given else 0
+def condition (μ : FiniteDistribution Ω) («given» : Ω → Bool)
+    (positive : 0 < μ.probability «given») : FiniteDistribution Ω where
+  weight x := if «given» x then μ.weight x / μ.probability «given» else 0
   nonnegative x := by
     split
     · exact div_nonneg (μ.nonnegative x) positive.le
     · exact le_rfl
   normalized := by
     calc
-      _ = (∑ x, if given x then μ.weight x else 0) / μ.probability given := by
+      _ = (∑ x, if «given» x then μ.weight x else 0) / μ.probability «given» := by
         simp only [div_eq_mul_inv, Finset.sum_mul]
         apply Finset.sum_congr rfl
         intro x _
-        by_cases hx : given x = true <;> simp [hx]
+        by_cases hx : «given» x = true <;> simp [hx]
       _ = 1 := div_self (ne_of_gt positive)
 
-theorem probability_condition (μ : FiniteDistribution Ω) (given event : Ω → Bool)
-    (positive : 0 < μ.probability given) :
-    (μ.condition given positive).probability event =
-      μ.probability (fun x => given x && event x) / μ.probability given := by
+theorem probability_condition (μ : FiniteDistribution Ω) («given» event : Ω → Bool)
+    (positive : 0 < μ.probability «given») :
+    (μ.condition «given» positive).probability event =
+      μ.probability (fun x => «given» x && event x) / μ.probability «given» := by
   simp only [probability, condition, div_eq_mul_inv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro x _
-  by_cases hg : given x = true <;> by_cases he : event x = true <;> simp [hg, he]
+  by_cases hg : «given» x = true <;> by_cases he : event x = true <;> simp [hg, he]
 
 theorem probability_inter_eq_mul_conditional (μ : FiniteDistribution Ω)
-    (given event : Ω → Bool) (positive : 0 < μ.probability given) :
-    μ.probability (fun x => given x && event x) =
-      μ.probability given * (μ.condition given positive).probability event := by
+    («given» event : Ω → Bool) (positive : 0 < μ.probability «given») :
+    μ.probability (fun x => «given» x && event x) =
+      μ.probability «given» * (μ.condition «given» positive).probability event := by
   have h := (eq_div_iff (ne_of_gt positive)).mp
-    (μ.probability_condition given event positive)
+    (μ.probability_condition «given» event positive)
   simpa only [mul_comm] using h.symm
 
 theorem probability_and_le_left (μ : FiniteDistribution Ω) (event event' : Ω → Bool) :
@@ -68,15 +68,15 @@ theorem probability_and_le_right (μ : FiniteDistribution Ω) (event event' : Ω
   exact h.2
 
 theorem probability_and_eq_zero_of_probability_eq_zero (μ : FiniteDistribution Ω)
-    (given event : Ω → Bool) (zero : μ.probability given = 0) :
-    μ.probability (fun x => given x && event x) = 0 := by
+    («given» event : Ω → Bool) (zero : μ.probability «given» = 0) :
+    μ.probability (fun x => «given» x && event x) = 0 := by
   apply le_antisymm
-  · exact (μ.probability_and_le_left given event).trans_eq zero
+  · exact (μ.probability_and_le_left «given» event).trans_eq zero
   · exact μ.probability_nonnegative _
 
 @[simp] theorem probability_condition_given (μ : FiniteDistribution Ω)
-    (given : Ω → Bool) (positive : 0 < μ.probability given) :
-    (μ.condition given positive).probability given = 1 := by
+    («given» : Ω → Bool) (positive : 0 < μ.probability «given») :
+    (μ.condition «given» positive).probability «given» = 1 := by
   rw [μ.probability_condition]
   simpa only [Bool.and_self] using div_self (ne_of_gt positive)
 

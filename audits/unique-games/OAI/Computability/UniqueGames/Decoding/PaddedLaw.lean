@@ -462,7 +462,6 @@ theorem blockKernel_uniform_pushforward (c : ProjectionChoice) (d : BlockDraw V)
   cases c with
   | none =>
       cases d <;> simp [blockKernel, pushforwardWeight, choiceEmbed, ChoiceValue]
-      exact fun h => False.elim (h (Finset.mem_univ _))
   | some i =>
       cases d with
       | inl ab => simp [blockKernel, pushforwardWeight, choiceEmbed, ChoiceValue]
@@ -471,7 +470,6 @@ theorem blockKernel_uniform_pushforward (c : ProjectionChoice) (d : BlockDraw V)
           by_cases h : i = j <;>
             simp [blockKernel, pushforwardWeight, choiceEmbed, ChoiceValue,
               Prod.mk.injEq, h]
-          exact fun h => False.elim (h (Finset.mem_univ _))
 
 theorem pushforwardWeight_pi_dep {I B : Type*} [Fintype I]
     {A : I → Type*} [∀ i, Fintype (A i)]
