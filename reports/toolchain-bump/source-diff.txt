@@ -1,0 +1,28 @@
+# git diff 470d5ce1400764999581fd26d5d72b00d990b0f4 eb6cafb7290e8bd5f2937522d8d804f58f02bafc (v4.35.0-rc3 to v4.35.0), run 2026-10-13 in a clone of leanprover/lean4
+## src/kernel: 0 files differ
+## src/runtime: 0 files differ
+## src/include/lean/lean.h: 0 files differ
+## src/lake: 0 files differ
+## src/Lean/Environment.lean: 0 files differ
+## src/LeanChecker: 0 files differ
+## src/util: 0 files differ
+## every changed file outside stage0
+ .github/workflows/ci.yml                                 |   2 +-
+ src/CMakeLists.txt                                       |   6 +++---
+ src/Init/Prelude.lean                                    |   6 ++----
+ src/Lean/Compiler/LCNF/ToDecl.lean                       |  86 --------------------------------------------------------------------------------------
+ src/Lean/Compiler/LCNF/ToLCNF.lean                       |  88 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+ src/Lean/LibrarySuggestions/Basic.lean                   | 131 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++------------------
+ src/Lean/LibrarySuggestions/SineQuaNon.lean              |  61 ++++++++++++++++++++++++++++++-------------------------------
+ src/Lean/LibrarySuggestions/SymbolFrequency.lean         | 110 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----------------
+ src/LeanExport/Json.lean                                 | 103 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/LeanExport/Parse.lean                                |  16 +++++++++++++---
+ tests/elab/14859.lean                                    |  33 +++++++++++++++++++++++++++++++++
+ tests/elab/15427.lean                                    |  97 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/elab/csimp_macroinline.lean                        |  70 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/elab/leanExportParse.lean                          |  87 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/elab/library_suggestions_lazy.lean                 |   3 +++
+ tests/elab/library_suggestions_shared_cache.lean         | 112 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/elab/library_suggestions_shared_cache.lean.init.sh |   1 +
+ tests/elab/symbolFrequency_foldRelevantConsts.lean       |  81 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 18 files changed, 925 insertions(+), 168 deletions(-)

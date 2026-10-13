@@ -43,8 +43,8 @@ jobs:
           node scripts/teaching-answer-key.mjs > teaching-answer-key.lean
           test "$(grep -c '^example' teaching-answer-key.lean)" -eq "$(grep -c '"topic"' tests/teaching-answer-key/samples.json)"
           lake env lean teaching-answer-key.lean
-      - name: GMP and sticky reference counts in the toolchain binaries (con-leche is known to carry GMP 6.1.2 and a pre-fix runtime)
-        run: python3 scripts/gmp-version.py --rc-test --known-old con-leche
+      - name: GMP and sticky reference counts in the toolchain binaries, bundled kernels included
+        run: python3 scripts/gmp-version.py --rc-test
       - name: Sorry inventory (closed library must have none)
         run: |
           lake env lean scripts/sorries.lean | tee sorries.jsonl

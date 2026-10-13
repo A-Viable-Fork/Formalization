@@ -5252,6 +5252,56 @@ const RECEIPTS = [
     "end": 254,
     "quote": "`.verified` is the\n  default mode.",
     "note": "The mode the theorem is about is con-leche's default, the one the gate runs (K910)."
+  },
+  {
+    "id": "K912",
+    "source": "conleche-67f0463-MainTheorem",
+    "file": "trusted-base/sources/conleche-67f0463-MainTheorem/excerpt.txt",
+    "sha256": "bbbb52ea69179728e62946c2b57661a147b360bdd91293bc0a30303a1cf8ef69",
+    "start": 1620,
+    "end": 1822,
+    "quote": "theorem model_exists (V : Type w) [SetTheory V]\n    (pins : List NatOpPinSet) (ds : Array Declaration) (env : Env)\n    (accepted : checkDecls .verified pins ds = .ok env) :\n    Nonempty (Model V env) :=",
+    "note": "At 67f0463 the main theorem is that every environment the verified mode accepts has a set-theoretic model, at every pin list."
+  },
+  {
+    "id": "K913",
+    "source": "conleche-67f0463-MainTheorem",
+    "file": "trusted-base/sources/conleche-67f0463-MainTheorem/excerpt.txt",
+    "sha256": "bbbb52ea69179728e62946c2b57661a147b360bdd91293bc0a30303a1cf8ef69",
+    "start": 220,
+    "end": 298,
+    "quote": "`env.consts` are the\n  constants it accepted; `.verified` is the default mode.",
+    "note": "The verified mode is still the default, the one the paranoid gate runs (K910)."
+  },
+  {
+    "id": "K914",
+    "source": "conleche-67f0463-MainTheorem",
+    "file": "trusted-base/sources/conleche-67f0463-MainTheorem/excerpt.txt",
+    "sha256": "bbbb52ea69179728e62946c2b57661a147b360bdd91293bc0a30303a1cf8ef69",
+    "start": 1110,
+    "end": 1171,
+    "quote": "The axioms used are exactly `propext`, `Classical.choice` and",
+    "note": "Stated axiom footprint at 67f0463, pinned by tests/ConLecheTests/Axioms.lean (rebuilt here: reports/2026-10-13-toolchain-bump.md)."
+  },
+  {
+    "id": "K915",
+    "source": "conleche-67f0463-MainTheorem",
+    "file": "trusted-base/sources/conleche-67f0463-MainTheorem/excerpt.txt",
+    "sha256": "bbbb52ea69179728e62946c2b57661a147b360bdd91293bc0a30303a1cf8ef69",
+    "start": 525,
+    "end": 661,
+    "quote": "* `False` and `Eq` are built in: the checker installs them from its own\n  pins, and a stream that declares them differently is rejected.",
+    "note": "False is pinned, so the theorem's False is the standard empty inductive."
+  },
+  {
+    "id": "K916",
+    "source": "conleche-67f0463-MainC",
+    "file": "trusted-base/sources/conleche-67f0463-MainC/excerpt.txt",
+    "sha256": "0f535aa54802d0595b8eac178ec2495ee13cfc0b091240184003a558804734a9",
+    "start": 220,
+    "end": 499,
+    "quote": "theorem no_proof_of_False_cached (V : Type w) [SetTheory V]\n    {μ : CheckMode} (hμ : μ.verifiedChecks = true)\n    {ds : Array Declaration} {env' : Env}\n    (h : checkDecls μ pins ds = .ok env') :\n    ∀ c ∈ env'.consts,\n      c.toConstantVal.type = .const falseName [] → False :=",
+    "note": "At 67f0463, the statement b46cb0e called no_proof_of_False (K900): an accepted environment holds no constant of type False, for every validating mode and pin list."
   }
 ];
 

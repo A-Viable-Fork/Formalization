@@ -1,8 +1,11 @@
 {
  "repository": "https://github.com/leanprover/lean4",
- "tag": "v4.35.0-rc3",
- "commit": "470d5ce1400764999581fd26d5d72b00d990b0f4",
- "method": "git ls-tree -r at the commit over src/kernel, src/runtime and src/include/lean/lean.h; lines counted as newline bytes.",
+ "tag": "v4.35.0",
+ "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+ "identical_to": [
+  "470d5ce1400764999581fd26d5d72b00d990b0f4"
+ ],
+ "method": "git ls-tree -r at the commit over src/kernel, src/runtime and src/include/lean/lean.h; lines counted as newline bytes. Re-listed at v4.35.0 (2026-10-13): every path and blob identical to v4.35.0-rc3 (470d5ce1400764999581fd26d5d72b00d990b0f4).",
  "files": [
   {
    "path": "src/include/lean/lean.h",

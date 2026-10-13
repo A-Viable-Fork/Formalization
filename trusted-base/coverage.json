@@ -2,8 +2,8 @@
  "meta": {
   "generated_by": "scripts/coverage.py",
   "pin": {
-   "tag": "v4.35.0-rc3",
-   "commit": "470d5ce1400764999581fd26d5d72b00d990b0f4"
+   "tag": "v4.35.0",
+   "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
   },
   "sources": {
    "src/kernel/abstract.cpp": "65c13cb02371abba9069eaa747838f8693f18155",

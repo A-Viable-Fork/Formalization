@@ -18,7 +18,7 @@ from collections import defaultdict
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUT = os.path.join(ROOT, 'trusted-base', 'coverage.json')
 TRACE = os.path.join(ROOT, 'reports', 'coverage')
-TOOLCHAIN_DIR = os.path.expanduser('~/.elan/toolchains/leanprover--lean4---v4.35.0-rc3')
+TOOLCHAIN_DIR = os.path.expanduser('~/.elan/toolchains/leanprover--lean4---v4.35.0')
 
 # ---------------------------------------------------------------------------------------------
 # Hand annotations. Each key is (file, qualified name) or (file, qualified name, start line) for
@@ -1064,7 +1064,7 @@ def build(src_dir):
         m = re.match(r'lean4-470d5ce-(\w+)$', r['source'])
         if not m: continue
         meta = json.load(open(os.path.join(ROOT, 'trusted-base', 'sources', r['source'], 'meta.json')))
-        path = meta['original']['url'].split(inv['commit'] + '/')[1]
+        path = re.match(r'.*/lean4/[0-9a-f]{40}/(.*)$', meta['original']['url']).group(1)  # read at 470d5ce; identical at the pin (kernel-inventory.json)
         base = os.path.basename(path)
         if base not in srcs: continue
         text = srcs[base]['text']

@@ -23,7 +23,7 @@ Native computation (`native_decide`, `bv_decide`) is not used: external checkers
 
 ## Computational resources
 
-**Lean.** Toolchain `leanprover/lean4:v4.35.0-rc3` (commit 470d5ce1400764999581fd26d5d72b00d990b0f4), with the kernels it bundles: the default and paranoid Lean kernels, lean4lean, nanoda, con-leche and con-ron. Sandboxing uses bubblewrap 0.9.0.
+**Lean.** Toolchain `leanprover/lean4:v4.35.0` (commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc; until 2026-10-13, v4.35.0-rc3 at 470d5ce1400764999581fd26d5d72b00d990b0f4, whose kernel, runtime and Lake sources are identical), with the kernels it bundles: the default and paranoid Lean kernels, lean4lean, nanoda, con-leche and con-ron. Sandboxing uses bubblewrap 0.9.0.
 
 **Container.** An ephemeral Linux x86_64 cloud container. Sources are fetched over HTTPS through the container's proxy and hashed on arrival; originals are not committed, so a reader re-fetches them and compares hashes.
 
