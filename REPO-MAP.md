@@ -19,6 +19,26 @@
 | `Formalization/Kernel` | Lean mirrors of the C++ kernel at 470d5ce and their proofs, one module per trusted-base node. |
 | `Teaching` | The teaching library: proofs written to be read by a learner, each the fact a Tutor practice topic rests on; core Lean only, held to the closed library's floor (no sorry, standard axioms only). |
 | `Teaching/Foundations` | Foundations rungs of the teaching library, one module per rung (number, algebra, functions, geometry, logic). |
+| `audits` | Audits of formalizations made elsewhere, each a Lean package of its own judged by the gold standard (README.md, Audits). |
+| `audits/unique-games` | Audit of openai/math's Unique Games theorem (theorem11): the landed source, its port to this toolchain, a hand-written challenge, and the step to the conjecture (README.md there). |
+| `audits/unique-games/OAI` | openai/math lean/OAI/Computability/UniqueGames at fd4aeeb, landed verbatim (SOURCE.json); port changes in PORT.md. |
+| `audits/unique-games/OAI/Computability` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/UGBlueprint` | The audit's own Lean: checks on theorem11's statement and the step from it to the conjecture. |
+| `audits/unique-games/challenge` | The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh. |
+| `audits/unique-games/challenge/Negative` | Stronger or redefined challenges the gold run must reject (negative controls). |
 | `challenges` | The gold standard on our own theorems: a separate Lean package of hand-written challenges for lake comparator. |
 | `challenges/Challenges` | Challenge modules. |
 | `challenges/Challenges/Kernel` | One challenge file per kernel module, restating its main theorems. |
@@ -144,6 +164,7 @@
 | `.infra/tools/lean-audit.mjs` | writes the audit the lean-audit check verifies (FUNCTIONS.md F21): runs `#print axioms` on each declaration through the project's own toolchain and records each one's axioms and status, with the hash of the Lean sources it was taken from. |
 | `.infra/tools/receipt.mjs` | lands receipts (FUNCTIONS.md F5). |
 | `.infra/tools/repo-map.mjs` | writes the repository map the repomap check verifies (FUNCTIONS.md F9). |
+| `audits/unique-games/gold.sh` | the gold standard for the Unique Games audit: exports the hand-written challenge from an isolated copy with its own Mathlib, then runs lake comparator --challenge-from-export --paranoid against the audited library, plus two negative controls that must be rejected. |
 | `reports/env/land.py` | Re-lands a fork's excerpts. |
 | `reports/env/make-challenge.py` | Working files of the declaration-path report (reports/2026-10-05-env.md). |
 | `reports/fvarcache/land.py` | Re-lands a fork's excerpts. |
@@ -245,6 +266,502 @@
 | `Teaching/Foundations/Geometry.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
 | `Teaching/Foundations/Logic.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
 | `Teaching/Foundations/Number.lean` | One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record. |
+| `audits/unique-games/LICENSE-openai-math` | openai/math's LICENSE (Apache-2.0) at fd4aeeb, which covers the landed source. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/A13IndexLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/A5FrequencyTransportLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/A5IndexCount.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/A5ReverseIndex.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/AntecedentCountLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/BadConvolution.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/CompressionCountLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/DegreeCover.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/DerivativeInduction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/DyadicError.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/FiberEnergyLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/HybridCompositionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/HybridCounting.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/Identities.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixCharactersLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixEnergy.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixNoiseLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixParityRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixRestrictions.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/MatrixSubspaceCount.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/OperatorPartitions.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/ParityLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/RestrictionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/RestrictionTransport.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/SubspaceCountingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Analysis/WeightedFourthMoment.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualAdviceBridgeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualAdviceStochasticBridgeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualAdviceUpperLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualMatrixContradiction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualProjectedTransfer.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualSeedPointwise.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualSeedSamplingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ActualSpectralLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/AdviceFibersLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/AdviceImageLaw.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/AnswerBridge.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/CoefficientSampling.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/DimensionSelection.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/Experiment.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/IncidenceGap.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/LocalReplay.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/MaskMomentLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/MatrixCoordinates.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/MatrixGapFromInverseLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/NativeExperiment.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/PaddedLaw.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/PrivateStrategyLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/ProductLaw.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/SelectedFiberLaw.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/SparseLawLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/StochasticBound.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/TableKeysAddressGameLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/TableKeysCompletenessLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/TableKeysGame.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/TableKeysLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/UniformConditioning.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/UpperBound.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/VisiblePoliciesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/VisibleTransferLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Decoding/WeightedPartition.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/Basic.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/Conditioning.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/FiniteTrialsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/KernelSampling.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/LabelBound.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/MixtureLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/PinskerLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/Rectangle.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/SamplingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/SharedProfiles.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Foundations/ValueLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/ActualGadgetLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/AdaptivePathsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/BaseConstruction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/BlockDescentLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/ConcatenationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/Final.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/NonlinearRecurrenceLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/OrientedBlockKernel.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/QuadraticStageNoise.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Gadgets/QuotientLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/CompletedSamplingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/FactorizationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/FinishBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/MaskedVariation.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/Overlap.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/PartialRevealLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/ProductLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/ProductMachineSemantics.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/ProductSoundness.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/ProductTarget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/RoundingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/SelectedCommonMarginalLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/SelectedInformationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/SelectionSequence.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/SubdivisionEncoding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/SubdivisionTarget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/UniformRoundingTarget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/UniformTarget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Games/Variation.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/AffineWitnessLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/AffineWitnessNormalizationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/EqualityFiber.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/FactorSampling.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAffineRestrictionComplementLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAffineRestrictionPresentationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticBlockFrequenciesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticCharacterInduction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridCoordinatesConditions.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridCoordinatesRankLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyImageTransportCoreLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyImageTransportLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergySupport.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyTransport.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyTransportSmall.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSAnalyticHybridEnergyTransportSmallMixed.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSBasisComparisonLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSBasisComparisonNeighborsRetention.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSBasisComparisonPseudorandomTupleMapLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSDimensionOne.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSFoundationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSFourthMomentMixedBaseLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSFourthMomentMixedEnergyLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSFourthMomentMixedScalarLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSFourthMomentZoomInAlgebraLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSKernelOrbitsFourierLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/KMSLowLevelLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/MatrixChartIntervalsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/MatrixChartLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/RowErasureConcentration.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/RowErasureLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/RowErasureMatrixLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/RowErasureTail.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/ShortcodeFiberConditioning.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/ShortcodeFiberLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/ShortcodeFromGrassmannLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/ShortcodeInterfaceLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Inverse/ShortcodeTheorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFLoopLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFMachineLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFOutputLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFPattern.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFRowPlanLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFStream.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFTableAdapter.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/FinalCNFTemplate.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/GraphCounterFinish.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/GraphCounterModel.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/GraphCounterStartLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/GraphIterationBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineAppendAt.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryFormulaLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryHeaderMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryInputReductionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryLiteralMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryNameCompare.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryNameMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryNameSearch.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryParsingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryRenameLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryRenameMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryRenameWords.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryTokenMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryTotalInputMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineBinaryValidatorMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCanonicalOutputLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCeilingPower.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100Certified.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100Headers.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100Loop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100Run.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100TableLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineClone100Triples.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCloudCount.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCloudPadding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCloudPrefix.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCloudRankLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCompare.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCompositionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineControlLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineCopy.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineDrain.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineDrainManyLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderFamily.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderFamilyBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderFamilyLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderFamilyTapes.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderFamilyTransferLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderRowCleanup.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderRowDivision.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderRowEmitLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderRowFrames.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderTableLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderTableProgramLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderTableReverse.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineExpanderTableRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineFiniteAlphabet.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineFiniteTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineFixedCopiesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineFixedDivMod.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineInitialHeaders.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLazyCodec.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLazyRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLazyTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLazyTableRuntime.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLogCounter.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLookupCore.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLookupDiscard.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineLookupLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineOverlayRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineOverlayTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePaddedExpanderFamilyBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePaddedOverlay.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePaddedOverlayRuntimeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePaddingRowsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePaddingTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachinePortReindex.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductFieldLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductGatherBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductHeadersFrameLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductProgram.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductRuntime.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineProductSeed.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRadixStepLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularDummyRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularFamily.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularInternalRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularLift.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularMetadata.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOriginalBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOriginalBodyBounds.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOriginalClean.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOriginalRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOwnerBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOwnerBodyBounds.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOwnerCleanup.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularOwnerProgram.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularTableBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularTableTrace.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRegularVertexBlock.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineRepeat.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSingleOrbitBridgeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSingleOrbitFinishLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSingleOrbitProgramLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSubdivisionBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSubdivisionBodySpecLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSubdivisionDynamicRowsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSubdivisionTableRead.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineSubroutineLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineTableSplit.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineTransducerCopy.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineTranslationTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineTupleOdometer.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUnaryAddAt.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUnaryAffineAt.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUnaryEqualityBit.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUnaryLessAtLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUnaryMultiply.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUniformCopyOrder.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUniformRounding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineUniformRun.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/MachineVertexPadding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringGlobalEnumerationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringInitializeFrame.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineEqualityField.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineFinish.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineInitialize.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineOuterLoopLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineRelationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineRow.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineRowBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMachineVertex.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringMasterState.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringPlanBudget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/PoweringPolynomialBudgetLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Machines/Runtime.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Main.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Model.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Addresses.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AlphabetGraphLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AlphabetReductionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AlphabetRetractionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AlphabetTableBoundsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AmplificationIteration.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/AssignmentTester.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/BinaryParityReduction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Body.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CayleySampling.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CayleyTailCount.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ClauseVerifierLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CleanupLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Clone100.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Clone100Encoding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Clone100Triples.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CloudRoundingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CodeComposition.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/CompareLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/DriverLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/EmitRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Emitter.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ExpanderRowControlLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ExpanderTableEnumeration.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ExpanderTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ExpandersLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/FinalBooleanVerifier.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/FinalConstantsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/FinalTableFormula.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/FoldedEquationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/FourierResponseLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/GenericGraphTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/GraphTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/HonestTestLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/InitialGraphLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Initialization.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/InputLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/LoopInitializationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/LoopState.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/MachineRawInitialTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/NameCompaction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/OverlayLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PortTableEncoding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PortTableLookup.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringLabelsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringOpinionTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringOpinionsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringPortReindexLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringTableLayout.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringTableSemanticsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PoweringTablesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Preprocessing.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingInternalRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingLazyWords.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingOverlayTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingOverlayWords.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingPaddingOffsets.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingPaddingTables.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingPaddingWords.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingRegularLoopWordsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingRegularSoundness.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingRegularTablesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingRegularWords.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingTableSpectral.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/PreprocessingTablesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/QueriesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineCleanup.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineFinish.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineLoop.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineLoopData.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachinePhases.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineReadClause.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineRows.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialMachineStart.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RawInitialTablesLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RoundSize.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/RuntimeModel.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Setup.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceAddressArithmeticLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceContextClear.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceContextLoad.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceDescriptorEmissionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceFieldArrayLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceGapLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceHeaderAccumulate.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceHeaderCounts.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceHonestLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceIncidence.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceLoopInitLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceMachine.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceNoiseParameterLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceOccurrences.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceQueryLoopLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceQueryOrderLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceRuntimeSpace.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceSignaturePrepareLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceTupleBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/SourceTupleBound.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/Table.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/TableGapReductionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/TableIteration.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/VertexPadding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/PCP/ZigzagGraphsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/Alignment.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/AlignmentCertificateLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/Block.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockCounting.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockDimension.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockKernelLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockNoise.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockNoiseProbabilityLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockRestriction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockSpanLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/BlockTrace.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/GenericFieldChoice.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/GenericSeparationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/GenericSubspaceProbability.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/HarmonicLoss.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/OrientedRestrictionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/TraceDual.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Quadratic/UniformSubspaces.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ActualCanonicalLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ActualCompleteness.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ActualGame.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ActualSourceLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressMachineInitial.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressMachineLoopLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressMachineSpace.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressOdometerSchedule.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressOutcomeSpecs.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressOutputSize.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressTupleBody.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressTupleBudget.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressTupleCleanupLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/AddressTuplePolynomialLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/BinaryCoordinates.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/BinaryLinear.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/CanonicalBodyTemplateLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/CloneMachineModelLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/CloneTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/EncodingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ExplicitLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/FinalParametersLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/FinishReduction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/FixedOutcomes.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/FromMatrixGap.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/GameEncodingSizeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/GapSemanticsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/IncidenceProbabilityLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineAddressEdgeLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineAddressHeaders.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineFieldTemplate.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineReverse.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineRhsLoad.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineSubstitution.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineTemplateAddress.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineTransducer.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/MachineTransfer.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/NoiseEnumerationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/OuterCompletenessLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/OutputSize.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/OutputTranslationsLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/ParameterSelection.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/RealTargetLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/SourceEquationLookupLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/SourceIncidenceLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/TableReduction.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/WeightRounding.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Reduction/WeightedSource.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/AnalyticCheegerLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/AnalyticRateLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/CollisionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/RoundingKernel.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/RoundingPaddingLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/RoundingSampling.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/RoundingThresholdLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Repetition/TensorAlgebraLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ActualCanonicalPullbackLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ActualPointAnswers.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ConditionalLocality.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ConditionalReindex.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ConditionalSimulationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ExpectationComparisonLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/LinearMapDensityLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/PartnerLinearLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/PartnerMapCoordinates.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/RawPrivateTable.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/RawTargetLawLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/SubsetIntersectionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ZeroInformationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/OAI/Computability/UniqueGames/Theorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/PORT.md` | Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement. |
+| `audits/unique-games/SOURCE.json` | Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched. |
+| `audits/unique-games/UGBlueprint/Axioms.lean` | Prints the axioms of theorem11, the two floors, ugHard and gameBits_injective (lake env lean UGBlueprint/Axioms.lean). |
+| `audits/unique-games/UGBlueprint/Encoding.lean` | Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of. |
+| `audits/unique-games/UGBlueprint/Hardness.lean` | The Unique Games Conjecture as NP-hardness of the gap, proved from theorem11 and two floors stated with sorry: Cook-Levin for binary 3SAT and composition of polynomial-time machines. |
+| `audits/unique-games/challenge/Challenge.lean` | theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean. |
+| `audits/unique-games/challenge/Negative/Redefined.lean` | The source language without satisfiability: a redefinition the comparator must reject. |
+| `audits/unique-games/challenge/Negative/Stronger.lean` | theorem11 for errors up to 1: a stronger statement the comparator must reject. |
+| `audits/unique-games/challenge/comparator.json` | Comparator configuration for the challenge: theorem11 only, no definition holes, the three standard axioms. |
+| `audits/unique-games/challenge/comparator.negative-redefined.json` | Comparator configuration for the redefined-language control. |
+| `audits/unique-games/challenge/comparator.negative-stronger.json` | Comparator configuration for the stronger-statement control. |
+| `audits/unique-games/challenge/lake-manifest.json` | The challenge package's dependency manifest, the audit's Mathlib pin. |
+| `audits/unique-games/challenge/lakefile.toml` | The challenge package: Challenge and Negative, on Mathlib 380f2aa. |
+| `audits/unique-games/challenge/lean-toolchain` | The challenge toolchain, which gold.sh requires to equal the audit's. |
+| `audits/unique-games/lake-manifest.json` | Lake's dependency manifest for the audit package (Mathlib 380f2aa and its dependencies). |
+| `audits/unique-games/lakefile.toml` | The audit package: the landed library on Mathlib 380f2aa, and the blueprint step to the conjecture. |
+| `audits/unique-games/lean-toolchain` | The audit package's toolchain, this repository's v4.35.0-rc3. |
 | `challenges/Challenges.lean` | Root module of the challenge package. |
 | `challenges/Challenges/Kernel/DeBruijn.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/DefEq.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
@@ -318,6 +835,7 @@
 | `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/2026-10-11-hash-stability.md` | A dated report. |
+| `reports/2026-10-13-unique-games-audit.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -624,6 +1142,10 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 |---|---|---|
 | `AGENTS.md` | names | `.infra/CONVENTIONS.md` |
 | `AGENTS.md` | names | `CLAUDE.md` |
+| `audits/unique-games/gold.sh` | names | `scripts/gold.sh` |
+| `audits/unique-games/PORT.md` | names | `lake-manifest.json` |
+| `audits/unique-games/PORT.md` | names | `lakefile.toml` |
+| `audits/unique-games/PORT.md` | names | `lean-toolchain` |
 | `CLAUDE.md` | names | `.github/workflows/check.yml` |
 | `CLAUDE.md` | names | `.infra/CONVENTIONS.md` |
 | `CLAUDE.md` | names | `.infra/run.mjs` |
@@ -689,6 +1211,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `OUTBOUND.md` |
 | `README.md` | names | `reports/2026-10-03-kernel-coverage.md` |
 | `README.md` | names | `reports/2026-10-03-layer2-scoping.md` |
+| `README.md` | names | `reports/2026-10-13-unique-games-audit.md` |
 | `README.md` | names | `scripts/arena-summary.py` |
 | `README.md` | names | `scripts/check.mjs` |
 | `README.md` | names | `scripts/coverage.py` |

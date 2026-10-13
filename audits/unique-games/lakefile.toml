@@ -1,0 +1,22 @@
+name = "uniquegames"
+defaultTargets = ["OAI"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "380f2aafb622cb2c1c93dac545b6389083c68c51"
+
+[[lean_lib]]
+name = "OAI"
+roots = ["OAI.Computability.UniqueGames.Theorem"]
+globs = ["OAI.Computability.UniqueGames.+"]
+
+
+# Checks on the statement and the step from theorem11 to the conjecture, with its two premises as
+# sorries (README.md).
+[[lean_lib]]
+name = "UGBlueprint"
+roots = ["UGBlueprint.Hardness", "UGBlueprint.Encoding"]
