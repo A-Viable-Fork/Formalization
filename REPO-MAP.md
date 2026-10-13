@@ -318,6 +318,7 @@
 | `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/2026-10-11-hash-stability.md` | A dated report. |
+| `reports/2026-10-13-outbound-review.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -669,6 +670,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `OUTBOUND.md` | names | `reports/2026-10-03-patch-additive.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-03-patch-compiled.md` |
 | `OUTBOUND.md` | names | `reports/2026-10-04-infer.md` |
+| `OUTBOUND.md` | names | `reports/2026-10-13-outbound-review.md` |
 | `OUTBOUND.md` | names | `reports/normalize/normalize-additive.patch` |
 | `OUTBOUND.md` | names | `scripts/gmp-version.py` |
 | `OUTBOUND.md` | names | `tests/CheapBetaLooseProbe.lean` |
