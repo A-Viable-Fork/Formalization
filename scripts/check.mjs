@@ -66,7 +66,8 @@ for (const n of NODES) {
 for (const b of BUGS) {
   if (!N.has(b.node)) err.push(`${b.id}: unknown node ${b.node}`);
   for (const k of [...b.receipts, ...(b.pinned ? [b.pinned] : [])]) { if (!R.has(k)) err.push(`${b.id}: unknown receipt ${k}`); cited.add(k); }
-  if (b.pinned && R.has(b.pinned) && !R.get(b.pinned).source.startsWith(`lean4-${INV.commit.slice(0, 7)}`))
+  // A fix site read at an earlier commit counts when the inventory lists that commit's kernel tree as identical.
+  if (b.pinned && R.has(b.pinned) && ![INV.commit, ...(INV.identical_to || [])].some((c) => R.get(b.pinned).source.startsWith(`lean4-${c.slice(0, 7)}`)))
     err.push(`${b.id}: pinned receipt ${b.pinned} is not from the pinned commit`);
 }
 for (const k of R.keys()) if (!cited.has(k)) err.push(`receipt ${k} is cited by no node or bug`);

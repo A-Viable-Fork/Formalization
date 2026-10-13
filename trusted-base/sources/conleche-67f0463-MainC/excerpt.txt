@@ -1,0 +1,16 @@
+y
+
+/-- **The fold's letter about `False`** (task #181): the same letter at
+the pinned `False` block — no hypothesis about how the stream declared
+`False`.  The step the main corollary rests on is this at `.verified`. -/
+theorem no_proof_of_False_cached (V : Type w) [SetTheory V]
+    {μ : CheckMode} (hμ : μ.verifiedChecks = true)
+    {ds : Array Declaration} {env' : Env}
+    (h : checkDecls μ pins ds = .ok env') :
+    ∀ c ∈ env'.consts,
+      c.toConstantVal.type = .const falseName [] → False := by
+  obtain ⟨mp⟩ := checkDecls_sound (V := V) hμ h
+  exact fun c hc hty => no_constant_of_False mp c hc hty
+
+/-- **Coverage on what the fold accepts**: a carrier in
+which every stored inductive but `Quot` is a member of

@@ -1,0 +1,15 @@
+{
+  "source_id": "conleche-67f0463-MainTheorem",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/con-leche/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/MainTheorem.lean",
+    "sha256": "cf76ba7275a8be8846395654aa5b16275cc97329bdc45945d6a93e91f20fb229",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/conleche-67f0463-MainTheorem/excerpt.txt",
+      "sha256": "bbbb52ea69179728e62946c2b57661a147b360bdd91293bc0a30303a1cf8ef69",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche main theorem at 67f0463, the commit Lean v4.35.0 bundles (K909). Apache-2.0. Original: https://raw.githubusercontent.com/leanprover/con-leche/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/MainTheorem.lean, sha256 cf76ba7275a8be8846395654aa5b16275cc97329bdc45945d6a93e91f20fb229."
+    }
+  ]
+}

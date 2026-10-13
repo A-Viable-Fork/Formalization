@@ -1,0 +1,15 @@
+{
+  "source_id": "conleche-67f0463-MainC",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/con-leche/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/Verify/Cached/MainC.lean",
+    "sha256": "4391f8b9654db9bb0720aba51459b1a21d450cdb4ad518fbd8a09381976244e0",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/conleche-67f0463-MainC/excerpt.txt",
+      "sha256": "0f535aa54802d0595b8eac178ec2495ee13cfc0b091240184003a558804734a9",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche at 67f0463: the fold's statement about False. Original: https://raw.githubusercontent.com/leanprover/con-leche/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/Verify/Cached/MainC.lean, sha256 4391f8b9654db9bb0720aba51459b1a21d450cdb4ad518fbd8a09381976244e0."
+    }
+  ]
+}

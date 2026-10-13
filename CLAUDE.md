@@ -1,6 +1,6 @@
 # Formalization
 
-The Lean side of the map. This repository owns the toolchain (`lean-toolchain`, v4.35.0-rc3) and formalizes as much of the map as possible on the way to its targets, with every layer compiled and every remaining gap carried as a named liability. Its first layer is the trusted base: everything a Lean theorem here relies on, from the logic down to the kernel's C++ at the pinned commit 470d5ce, each part with a status, its receipts, and what it still assumes (README.md).
+The Lean side of the map. This repository owns the toolchain (`lean-toolchain`, v4.35.0, whose kernel, runtime and Lake sources are byte-identical to 470d5ce) and formalizes as much of the map as possible on the way to its targets, with every layer compiled and every remaining gap carried as a named liability. Its first layer is the trusted base: everything a Lean theorem here relies on, from the logic down to the kernel's C++ at the pinned commit 470d5ce, each part with a status, its receipts, and what it still assumes (README.md).
 
 @.infra/CONVENTIONS.md
 

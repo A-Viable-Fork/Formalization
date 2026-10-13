@@ -1,0 +1,56 @@
+m about which
+  step erred or why.
+* `Declaration` is a parsed declaration, and the records travel as an
+  `Array` of them — what the parse returns and what the fold folds;
+  `Env` is the environment the checker builds; `env.consts` are the
+  constants it accepted; `.verified` is the default mode.
+* `jsonWithTheoremFalse` (`ConLeche/Accepts.lean`) is one particular
+  JSON file declaring a theorem of type `False`, as a whole-file
+  template over the chunks' concatenation — not every proof of `False`,
+  one shape of one.
+* `False` and `Eq` are built in: the checker installs them from its own
+  pins, and a stream that declares them differently is rejected.
+* `pins` is the list of `Nat.div`/`Nat.mod` pin variants the fold's
+  install gate tries (task #304).  Both statements are for EVERY list:
+  consistency does not depend on it — under the empty list every
+  stream that d
+
+[...]
+
+he
+  shipped `con-leche` binary runs the fold at `natOpPinSets`, the
+  variants this toolchain committed.
+* `SetTheory V` is the set theory the model lives in; the proof works
+  for any `V` implementing that interface.
+
+The axioms used are exactly `propext`, `Classical.choice` and
+`Quot.sound` (`tests/ConLecheTests/Axioms.lean`).
+-/
+
+namespace ConLeche
+
+open SetTheory
+open ConLeche.Cached (checkDecls)
+
+universe w
+
+/-- **The main theorem.**  Every environment the checker accepts has a
+model in eve
+
+[...]
+
+ist, so
+consistency does not depend on which variants the install gate is
+handed (the empty list included: under it every stream that declares
+`Nat.div` declines).  The shipped binary runs the fold at
+`natOpPinSets`. -/
+theorem model_exists (V : Type w) [SetTheory V]
+    (pins : List NatOpPinSet) (ds : Array Declaration) (env : Env)
+    (accepted : checkDecls .verified pins ds = .ok env) :
+    Nonempty (Model V env) := by
+  obtain ⟨m⟩ := Cached.checkDecls_sound (V := V) rfl accepted
+  exact ⟨Model.Model.ofEnvModelM m⟩
+
+open Frontend in
+/-- **The main corollary.**  A file declaring a theorem of type `False`
+in the shape `jsonWithTheore

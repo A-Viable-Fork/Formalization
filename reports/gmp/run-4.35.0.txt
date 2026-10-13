@@ -1,0 +1,13 @@
+toolchain: ~/.elan/toolchains/leanprover--lean4---v4.35.0
+GMP linkage: static (needed: ld-linux-x86-64.so.2, libInit_shared.so, libc.so.6, libdl.so.2, libleanshared.so, libleanshared_1.so, libleanshared_2.so, libm.so.6, libpthread.so.0, librt.so.1)
+shipped archive: ~/.elan/toolchains/leanprover--lean4---v4.35.0/lib/libgmp.a, __gmp_version 6.3.0
+GMP functions in libleanshared.so: 506 compared, 506 match, 0 differ, 0 not in archive
+matched code: 274777 bytes compared, 12532 relocation bytes masked
+control <lean-4.33.0-linux>/lib/libgmp.a (GMP 6.1.2): 311 match, 92 differ, 103 not in archive -> distinguishes
+sticky reference counts in libleanshared.so (lean_inc_ref_huge_n exported): True
+rc-test ok (built with toolchain leanc)
+GMP version in libleanshared.so: 6.3.0 (required >= 6.3.0)
+bin/con-leche: own runtime; GMP 6.3.0 (shipped archive) (90/188 discriminators, control 0); sticky counts yes [gdb: sticky drop count -1610612736 -> -1610612736]
+bin/lean4lean: own runtime; GMP 6.3.0 (shipped archive) (84/188 discriminators, control 0); sticky counts yes [gdb: sticky drop count -1610612736 -> -1610612736]
+bin/leanchecker-paranoid: own runtime, stripped; GMP 6.3.0 (shipped archive) (90/188 discriminators, control 0); sticky counts yes
+exit=0
