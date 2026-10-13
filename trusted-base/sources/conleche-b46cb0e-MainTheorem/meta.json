@@ -1,0 +1,20 @@
+{
+  "source_id": "conleche-b46cb0e-MainTheorem",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/con-leche/b46cb0e6138d975e657857526839a3c7d8a1df20/ConLeche/MainTheorem.lean",
+    "sha256": "62167dd432adb53f66379a2e8fe7d76161ad59489f006fd1add39ea75b28ab17",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt.txt",
+      "sha256": "74a7f4bfe0969442aebb255702ca358d30fe23f2eed7cf31e76a27a64c69380d",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche main theorem, at the commit Lean v4.35.0-rc3 bundles (src/CMakeLists.txt GIT_TAG). Apache-2.0. Original: https://raw.githubusercontent.com/leanprover/con-leche/b46cb0e6138d975e657857526839a3c7d8a1df20/ConLeche/MainTheorem.lean, sha256 62167dd432adb53f66379a2e8fe7d76161ad59489f006fd1add39ea75b28ab17."
+    },
+    {
+      "path": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt-mode.txt",
+      "sha256": "5db3fae9853a3a28bd348d1838507866e77ea8b98252714f1b31ea9613caacfa",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche main theorem at b46cb0e: which checker mode it is about. Original: https://raw.githubusercontent.com/leanprover/con-leche/b46cb0e6138d975e657857526839a3c7d8a1df20/ConLeche/MainTheorem.lean, sha256 62167dd432adb53f66379a2e8fe7d76161ad59489f006fd1add39ea75b28ab17."
+    }
+  ]
+}

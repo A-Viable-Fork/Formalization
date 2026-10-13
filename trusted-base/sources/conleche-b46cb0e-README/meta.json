@@ -1,0 +1,15 @@
+{
+  "source_id": "conleche-b46cb0e-README",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/con-leche/b46cb0e6138d975e657857526839a3c7d8a1df20/README.md",
+    "sha256": "097fe57059fa7a994f34a6da284b98e2aef5819a4eaaf832863ca36647e8e993",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/conleche-b46cb0e-README/excerpt.txt",
+      "sha256": "e03fbb5d1bbfce1fad528a2d4b1b2e188c356f14dee37d0c9df95b7b747a31cd",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche README at b46cb0e (human-written, by its own statement). Apache-2.0. Original: https://raw.githubusercontent.com/leanprover/con-leche/b46cb0e6138d975e657857526839a3c7d8a1df20/README.md, sha256 097fe57059fa7a994f34a6da284b98e2aef5819a4eaaf832863ca36647e8e993."
+    }
+  ]
+}

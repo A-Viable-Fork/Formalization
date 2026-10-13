@@ -1,0 +1,15 @@
+{
+  "source_id": "lean4-v4.35.0-src-cmake",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/CMakeLists.txt",
+    "sha256": "0cc2ed9110836428d6d48d73c9042faa7980c3475f3943837de577fd5a04d1c4",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/lean4-v4.35.0-src-cmake/excerpt.txt",
+      "sha256": "824c93cd4419fa95f5d271691ed69ac42c0401c2e59e35a2c290bc10eb503a71",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Lean 4 tag v4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc: the bundled checkers. Original: https://raw.githubusercontent.com/leanprover/lean4/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/CMakeLists.txt, sha256 0cc2ed9110836428d6d48d73c9042faa7980c3475f3943837de577fd5a04d1c4."
+    }
+  ]
+}

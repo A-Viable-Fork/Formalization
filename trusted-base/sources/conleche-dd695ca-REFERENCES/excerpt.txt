@@ -1,0 +1,15 @@
+where in the development. The checker's acceptance is
+  proved to imply a semantic invariant (every accepted term denotes,
+  hereditarily, in a set-theoretic model), and the consistency theorem
+  is a corollary of that. Nothing of the form "accepted ⇒ derivable"
+  is stated, so no metatheory of the abstract calculus (confluence,
+  subject reduction, normalisation, transitivity of definitional
+  equality) is needed or proved.
+* **Only the accepting direction is claimed.** The checker may reject
+  or decline anything; the theorem says nothing about what it must
+  accept. Completeness with respect to the official kernel is measured
+  empirically (the kernel arena, Mathlib), not proved.
+* **The model is Werner's, mechanised, behind an interface.** The
+  target theory is a class `SetTheory V`: ZF-style operators plus a
+  tower of Tarski–Grothendieck universes. The consistency proof is
+  parametric in an

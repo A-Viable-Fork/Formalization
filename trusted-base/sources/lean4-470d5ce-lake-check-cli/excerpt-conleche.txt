@@ -1,0 +1,12 @@
+ension
+  #[
+    ("Lean paranoid", #[(exe "leanchecker-paranoid").toString, "--silent", "--from-export"]),
+    ("lean4lean", #[(exe "lean4lean").toString, "--import"]),
+    ("nanoda", #[(exe "nanoda_bin").toString]),
+    ("con-leche", #[(exe "con-leche").toString]),
+    ("con-ron", #[(exe "con-ron").toString])
+  ]
+
+def resolveModuleStore (cmd : String)
+    (entries : Array (String × ModuleKind × Option System.FilePath)) :
+    IO (Except ExitCode (Std.HashMap ModuleKind System.FileP
