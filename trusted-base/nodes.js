@@ -27,8 +27,8 @@ const NODES = [
     id: "TB-LOGIC", parent: "TB-ROOT", status: "receipted",
     title: "Consistency of Lean's type theory",
     claim: "Lean's logic is consistent relative to ZFC with n inaccessible cardinals for every finite n (Carneiro's thesis).",
-    residual: "The thesis proof does not cover nested inductive types or structure eta, both in Lean 4. Unique typing and definitional inversion were downgraded to conjectures after an error in a technical lemma; consistency survives by a route that avoids them. The relative consistency proof is not yet formalized. The bug-hunt postmortem reports that ind-models derives inductive types from first principles and that the soundness bugs were implementation mistakes.",
-    receipts: ["K050", "K051", "K052", "K053", "K054", "K056", "K022"],
+    residual: "The thesis proof does not cover nested inductive types or structure eta, both in Lean 4. Unique typing and definitional inversion were downgraded to conjectures after an error in a technical lemma; consistency survives by a route that avoids them. The relative consistency proof is not yet formalized. The bug-hunt postmortem reports that ind-models derives inductive types from first principles and that the soundness bugs were implementation mistakes. A second, formalized route covers this repository's closed library: con-leche at b46cb0e, the commit the pinned toolchain bundles (K908), proves that any environment its verified mode accepts holds no constant of type False, for any V with SetTheory V (no_proof_of_False, K900), with False pinned (K902), on the three standard axioms (K901, rebuilt here at b46cb0e: reports/2026-10-13-global-theorem-routes.md). Its proof builds a set-theoretic model of what the checker accepts (K905), so it needs none of the conjectured metatheory (K907), nested inductives included. con-leche is one of the six kernels lake check --paranoid requires, run in that default verified mode (K910, K911), so the closed library's accepted environment is consistent relative to set theory with inaccessibles. That route trusts the compiled con-leche binary (its compiler and its v4.33.0 runtime, TB-RUNTIME), the export it reads (TB-OLEAN), and con-leche's own proof, which is AI-generated under supervision (K904, TB-THREAT). It is a theorem about con-leche, not about the official kernel: con-leche rejects declarations the official kernel accepts (theorem bodies are opaque, K903; witness in reports/2026-10-13-global-theorem-routes.md). Hales's 2026-10-09 post contests the route K053 describes; it is secondary, not landed (rights unstated).",
+    receipts: ["K050", "K051", "K052", "K053", "K054", "K056", "K022", "K900", "K901", "K902", "K903", "K904", "K905", "K907", "K908", "K910", "K911"],
   },
   {
     id: "TB-AXIOMS", parent: "TB-ROOT", status: "receipted",
@@ -282,8 +282,8 @@ const NODES = [
     id: "TB-INDEP", parent: "TB-ROOT", status: "redundant",
     title: "Independent checkers: no bug shared by all",
     claim: "No ill-typed declaration is accepted by every checker in use.",
-    residual: "The gold standard's own residual. Correlation is real: lean4lean ported the reference kernel's inductive handling and shared #14576; the #14576 exploit was built to also pass an old nanoda; nanoda accepted #14807. In the current arena round the official kernel, nanoda, ind-models and lean4lean each reject all 71 invalid tests. The arena measures the tests it has, so this bounds known bug classes only. con-leche, one of the six kernels the paranoid gate runs, is bundled built on the v4.33.0 runtime (GMP 6.1.2, no sticky counts; reports/2026-10-02-gmp-binary.md), so against the #14833 and #14838 classes the gate's independence rests on the other five.",
-    receipts: ["K042", "K005", "K006", "K016", "K017", "K067", "K068", "K069", "K070", "K071", "K072", "K073", "K074", "K075"],
+    residual: "The gold standard's own residual. Correlation is real: lean4lean ported the reference kernel's inductive handling and shared #14576; the #14576 exploit was built to also pass an old nanoda; nanoda accepted #14807. In the current arena round the official kernel, nanoda, ind-models and lean4lean each reject all 71 invalid tests. The arena measures the tests it has, so this bounds known bug classes only. con-leche, one of the six kernels the paranoid gate runs, is bundled built on the v4.33.0 runtime (GMP 6.1.2, no sticky counts; reports/2026-10-02-gmp-binary.md), so against the #14833 and #14838 classes the gate's independence rests on the other five. Upstream v4.35.0 bundles con-leche 67f0463 (K909), built on the v4.35.0-rc3 runtime, so a toolchain bump closes this gap (reports/2026-10-13-global-theorem-routes.md).",
+    receipts: ["K042", "K005", "K006", "K016", "K017", "K067", "K068", "K069", "K070", "K071", "K072", "K073", "K074", "K075", "K909"],
   },
   {
     id: "TB-COMPARATOR", parent: "TB-ROOT", status: "receipted",
@@ -296,8 +296,8 @@ const NODES = [
     id: "TB-VERIFIED", parent: "TB-ROOT", status: "open",
     title: "A verified kernel",
     claim: "A kernel proved correct against a formal specification of Lean's type theory.",
-    residual: "lean4lean defines the typing judgment and verifies representative functions; the remainder is future work, and its consistency proof did not cover inductive types as of August 2026. When it lands, TB-KERNEL can move from redundant to proved for the parts covered, still on top of TB-RUNTIME.",
-    receipts: ["K055", "K007", "K023"],
+    residual: "lean4lean defines the typing judgment and verifies representative functions; the remainder is future work, and its consistency proof did not cover inductive types as of August 2026. When it lands, TB-KERNEL can move from redundant to proved for the parts covered, still on top of TB-RUNTIME. con-leche is a verified kernel of a different kind: its main theorem is soundness of its own checker against a set-theoretic model (K900, K905), not against a typing judgment for Lean, and its completeness with respect to the official kernel is measured, not proved (K906). It closes TB-LOGIC for what it accepts (see there) and leaves this node open for the official kernel. The routes to a theorem about the official kernel, and the ranking proposed for them, are in reports/2026-10-13-global-theorem-routes.md.",
+    receipts: ["K055", "K007", "K023", "K900", "K905", "K906"],
   },
   {
     id: "TB-PIPELINE", parent: "TB-ROOT", status: "redundant",

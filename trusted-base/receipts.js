@@ -5132,6 +5132,126 @@ const RECEIPTS = [
     "end": 7969,
     "quote": "expr new_type = res.restore_nested(cnstr_info.get_type(), aux_env);",
     "note": "add_inductive: constructor types are restored with the default, empty recursor-name map (hrecAux holds trivially for constructor types)."
+  },
+  {
+    "id": "K900",
+    "source": "conleche-b46cb0e-MainTheorem",
+    "file": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt.txt",
+    "sha256": "74a7f4bfe0969442aebb255702ca358d30fe23f2eed7cf31e76a27a64c69380d",
+    "start": 828,
+    "end": 1037,
+    "quote": "theorem no_proof_of_False (V : Type w) [SetTheory V]\n    (ds : List DeclC) (env : Env)\n    (accepted : checkDecls .verified ds = .ok env) :\n    ¬ ∃ c ∈ env.consts, c.toConstantVal.type = .const falseName [] :=",
+    "note": "con-leche's headline theorem at b46cb0e: an environment the verified mode accepts holds no constant of type False, for any V with SetTheory V."
+  },
+  {
+    "id": "K901",
+    "source": "conleche-b46cb0e-MainTheorem",
+    "file": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt.txt",
+    "sha256": "74a7f4bfe0969442aebb255702ca358d30fe23f2eed7cf31e76a27a64c69380d",
+    "start": 476,
+    "end": 537,
+    "quote": "The axioms used are exactly `propext`, `Classical.choice` and",
+    "note": "Its stated axiom footprint, guarded by a test module (built here: reports/2026-10-13-global-theorem-routes.md)."
+  },
+  {
+    "id": "K902",
+    "source": "conleche-b46cb0e-MainTheorem",
+    "file": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt.txt",
+    "sha256": "74a7f4bfe0969442aebb255702ca358d30fe23f2eed7cf31e76a27a64c69380d",
+    "start": 220,
+    "end": 290,
+    "quote": "* `False` is built in: the checker installs it from its own pin, and a",
+    "note": "False is pinned, so the theorem's False is the standard empty inductive."
+  },
+  {
+    "id": "K903",
+    "source": "conleche-b46cb0e-README",
+    "file": "trusted-base/sources/conleche-b46cb0e-README/excerpt.txt",
+    "sha256": "e03fbb5d1bbfce1fad528a2d4b1b2e188c356f14dee37d0c9df95b7b747a31cd",
+    "start": 804,
+    "end": 912,
+    "quote": "In anticipation of [lean4#14896](https://github.com/leanprover/lean4/pull/14896), theorem bodies are opaque.",
+    "note": "By design con-leche never unfolds a theorem body, so it rejects declarations the official kernel accepts by unfolding one."
+  },
+  {
+    "id": "K904",
+    "source": "conleche-b46cb0e-README",
+    "file": "trusted-base/sources/conleche-b46cb0e-README/excerpt.txt",
+    "sha256": "e03fbb5d1bbfce1fad528a2d4b1b2e188c356f14dee37d0c9df95b7b747a31cd",
+    "start": 220,
+    "end": 355,
+    "quote": "It was implemented and proven to be consistent by Claude (Fable and Opus), under heavy supervision by Joachim Breitner at the Lean FRO.",
+    "note": "Provenance of the checker and its proof: AI-generated under supervision (TB-THREAT applies to it as to this repository)."
+  },
+  {
+    "id": "K905",
+    "source": "conleche-b46cb0e-README",
+    "file": "trusted-base/sources/conleche-b46cb0e-README/excerpt.txt",
+    "sha256": "e03fbb5d1bbfce1fad528a2d4b1b2e188c356f14dee37d0c9df95b7b747a31cd",
+    "start": 1361,
+    "end": 1545,
+    "quote": "The idea of the consistency proof is that we define a model in set theory, classical and extensional, and show that our checker only accepts Lean terms that have a model in that world.",
+    "note": "The proof is a set-theoretic model of what the checker accepts, not a declarative typing judgment."
+  },
+  {
+    "id": "K906",
+    "source": "conleche-dd695ca-REFERENCES",
+    "file": "trusted-base/sources/conleche-dd695ca-REFERENCES/excerpt.txt",
+    "sha256": "1aabef09a2d5bd46b079326a74f079d8bb81bd5b48022a8cd17b70f6144ec9c0",
+    "start": 576,
+    "end": 691,
+    "quote": "Completeness with respect to the official kernel is measured\n  empirically (the kernel arena, Mathlib), not proved.",
+    "note": "con-leche claims only the accepting direction; agreement with the official kernel is empirical."
+  },
+  {
+    "id": "K907",
+    "source": "conleche-dd695ca-REFERENCES",
+    "file": "trusted-base/sources/conleche-dd695ca-REFERENCES/excerpt.txt",
+    "sha256": "1aabef09a2d5bd46b079326a74f079d8bb81bd5b48022a8cd17b70f6144ec9c0",
+    "start": 220,
+    "end": 428,
+    "quote": "Nothing of the form \"accepted ⇒ derivable\"\n  is stated, so no metatheory of the abstract calculus (confluence,\n  subject reduction, normalisation, transitivity of definitional\n  equality) is needed or proved.",
+    "note": "Why con-leche needs no Pi-injectivity or subject reduction: it targets a model, not a typing judgment."
+  },
+  {
+    "id": "K908",
+    "source": "lean4-470d5ce-src-cmake",
+    "file": "trusted-base/sources/lean4-470d5ce-src-cmake/excerpt-conleche.txt",
+    "sha256": "c627d953435d63fea6e9518124ffb5c5503bd7e0d098e56db420cfb375caee90",
+    "start": 220,
+    "end": 327,
+    "quote": "GIT_REPOSITORY https://github.com/leanprover/con-leche\n    GIT_TAG b46cb0e6138d975e657857526839a3c7d8a1df20",
+    "note": "The pinned toolchain bundles con-leche at b46cb0e, the commit whose main theorem K900 quotes."
+  },
+  {
+    "id": "K909",
+    "source": "lean4-v4.35.0-src-cmake",
+    "file": "trusted-base/sources/lean4-v4.35.0-src-cmake/excerpt.txt",
+    "sha256": "824c93cd4419fa95f5d271691ed69ac42c0401c2e59e35a2c290bc10eb503a71",
+    "start": 220,
+    "end": 327,
+    "quote": "GIT_REPOSITORY https://github.com/leanprover/con-leche\n    GIT_TAG 67f04630d88718e81aa4d07ab64501f68f105398",
+    "note": "v4.35.0 bundles con-leche 67f0463, whose lean-toolchain is v4.35.0-rc3: the OB-1 runtime gap is closed upstream (also at v4.35.0-rc4)."
+  },
+  {
+    "id": "K910",
+    "source": "lean4-470d5ce-lake-check-cli",
+    "file": "trusted-base/sources/lean4-470d5ce-lake-check-cli/excerpt-conleche.txt",
+    "sha256": "44c22567548e2dc752ee80d628e03a7ddcae41d2d8576e0dc2f7c1ea11a5bfc4",
+    "start": 220,
+    "end": 265,
+    "quote": "(\"con-leche\", #[(exe \"con-leche\").toString]),",
+    "note": "The paranoid gate runs con-leche with no mode flag, so in its default verified mode."
+  },
+  {
+    "id": "K911",
+    "source": "conleche-b46cb0e-MainTheorem",
+    "file": "trusted-base/sources/conleche-b46cb0e-MainTheorem/excerpt-mode.txt",
+    "sha256": "5db3fae9853a3a28bd348d1838507866e77ea8b98252714f1b31ea9613caacfa",
+    "start": 220,
+    "end": 254,
+    "quote": "`.verified` is the\n  default mode.",
+    "note": "The mode the theorem is about is con-leche's default, the one the gate runs (K910)."
   }
 ];
 
