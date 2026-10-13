@@ -835,6 +835,7 @@
 | `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/2026-10-11-hash-stability.md` | A dated report. |
+| `reports/2026-10-13-unique-games-audit.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -1210,6 +1211,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `OUTBOUND.md` |
 | `README.md` | names | `reports/2026-10-03-kernel-coverage.md` |
 | `README.md` | names | `reports/2026-10-03-layer2-scoping.md` |
+| `README.md` | names | `reports/2026-10-13-unique-games-audit.md` |
 | `README.md` | names | `scripts/arena-summary.py` |
 | `README.md` | names | `scripts/check.mjs` |
 | `README.md` | names | `scripts/coverage.py` |
