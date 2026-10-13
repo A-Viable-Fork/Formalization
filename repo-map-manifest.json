@@ -22,7 +22,9 @@
     "tests/teaching-answer-key": "Tutor's answer-key samples, copied verbatim with their source record, checked in Lean by scripts/teaching-answer-key.mjs.",
     "audits": "Audits of formalizations made elsewhere, each a Lean package of its own judged by the gold standard (README.md, Audits).",
     "audits/unique-games": "Audit of openai/math's Unique Games theorem (theorem11): the landed source, its port to this toolchain, a hand-written challenge, and the step to the conjecture (README.md there).",
-    "audits/unique-games/OAI": "openai/math lean/OAI/Computability/UniqueGames at fd4aeeb, landed verbatim (SOURCE.json); port changes in PORT.md."
+    "audits/unique-games/OAI": "openai/math lean/OAI/Computability/UniqueGames at fd4aeeb, landed verbatim (SOURCE.json); port changes in PORT.md.",
+    "audits/unique-games/challenge": "The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh.",
+    "audits/unique-games/challenge/Negative": "Stronger or redefined challenges the gold run must reject (negative controls)."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -67,7 +69,16 @@
     "audits/unique-games/PORT.md": "Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement.",
     "audits/unique-games/lakefile.toml": "The audit package: the landed library on Mathlib 380f2aa, and the blueprint step to the conjecture.",
     "audits/unique-games/lake-manifest.json": "Lake's dependency manifest for the audit package (Mathlib 380f2aa and its dependencies).",
-    "audits/unique-games/lean-toolchain": "The audit package's toolchain, this repository's v4.35.0-rc3."
+    "audits/unique-games/lean-toolchain": "The audit package's toolchain, this repository's v4.35.0-rc3.",
+    "audits/unique-games/challenge/Challenge.lean": "theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean.",
+    "audits/unique-games/challenge/Negative/Stronger.lean": "theorem11 for errors up to 1: a stronger statement the comparator must reject.",
+    "audits/unique-games/challenge/Negative/Redefined.lean": "The source language without satisfiability: a redefinition the comparator must reject.",
+    "audits/unique-games/challenge/comparator.json": "Comparator configuration for the challenge: theorem11 only, no definition holes, the three standard axioms.",
+    "audits/unique-games/challenge/comparator.negative-stronger.json": "Comparator configuration for the stronger-statement control.",
+    "audits/unique-games/challenge/comparator.negative-redefined.json": "Comparator configuration for the redefined-language control.",
+    "audits/unique-games/challenge/lakefile.toml": "The challenge package: Challenge and Negative, on Mathlib 380f2aa.",
+    "audits/unique-games/challenge/lake-manifest.json": "The challenge package's dependency manifest, the audit's Mathlib pin.",
+    "audits/unique-games/challenge/lean-toolchain": "The challenge toolchain, which gold.sh requires to equal the audit's."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",

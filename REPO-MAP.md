@@ -36,6 +36,8 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Reduction` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Repetition` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Soundness` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/challenge` | The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh. |
+| `audits/unique-games/challenge/Negative` | Stronger or redefined challenges the gold run must reject (negative controls). |
 | `challenges` | The gold standard on our own theorems: a separate Lean package of hand-written challenges for lake comparator. |
 | `challenges/Challenges` | Challenge modules. |
 | `challenges/Challenges/Kernel` | One challenge file per kernel module, restating its main theorems. |
@@ -161,6 +163,7 @@
 | `.infra/tools/lean-audit.mjs` | writes the audit the lean-audit check verifies (FUNCTIONS.md F21): runs `#print axioms` on each declaration through the project's own toolchain and records each one's axioms and status, with the hash of the Lean sources it was taken from. |
 | `.infra/tools/receipt.mjs` | lands receipts (FUNCTIONS.md F5). |
 | `.infra/tools/repo-map.mjs` | writes the repository map the repomap check verifies (FUNCTIONS.md F9). |
+| `audits/unique-games/gold.sh` | the gold standard for the Unique Games audit: exports the hand-written challenge from an isolated copy with its own Mathlib, then runs lake comparator --challenge-from-export --paranoid against the audited library, plus two negative controls that must be rejected. |
 | `reports/env/land.py` | Re-lands a fork's excerpts. |
 | `reports/env/make-challenge.py` | Working files of the declaration-path report (reports/2026-10-05-env.md). |
 | `reports/fvarcache/land.py` | Re-lands a fork's excerpts. |
@@ -743,6 +746,15 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Theorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/PORT.md` | Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement. |
 | `audits/unique-games/SOURCE.json` | Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched. |
+| `audits/unique-games/challenge/Challenge.lean` | theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean. |
+| `audits/unique-games/challenge/Negative/Redefined.lean` | The source language without satisfiability: a redefinition the comparator must reject. |
+| `audits/unique-games/challenge/Negative/Stronger.lean` | theorem11 for errors up to 1: a stronger statement the comparator must reject. |
+| `audits/unique-games/challenge/comparator.json` | Comparator configuration for the challenge: theorem11 only, no definition holes, the three standard axioms. |
+| `audits/unique-games/challenge/comparator.negative-redefined.json` | Comparator configuration for the redefined-language control. |
+| `audits/unique-games/challenge/comparator.negative-stronger.json` | Comparator configuration for the stronger-statement control. |
+| `audits/unique-games/challenge/lake-manifest.json` | The challenge package's dependency manifest, the audit's Mathlib pin. |
+| `audits/unique-games/challenge/lakefile.toml` | The challenge package: Challenge and Negative, on Mathlib 380f2aa. |
+| `audits/unique-games/challenge/lean-toolchain` | The challenge toolchain, which gold.sh requires to equal the audit's. |
 | `audits/unique-games/lake-manifest.json` | Lake's dependency manifest for the audit package (Mathlib 380f2aa and its dependencies). |
 | `audits/unique-games/lakefile.toml` | The audit package: the landed library on Mathlib 380f2aa, and the blueprint step to the conjecture. |
 | `audits/unique-games/lean-toolchain` | The audit package's toolchain, this repository's v4.35.0-rc3. |
@@ -1125,6 +1137,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 |---|---|---|
 | `AGENTS.md` | names | `.infra/CONVENTIONS.md` |
 | `AGENTS.md` | names | `CLAUDE.md` |
+| `audits/unique-games/gold.sh` | names | `scripts/gold.sh` |
 | `audits/unique-games/PORT.md` | names | `lake-manifest.json` |
 | `audits/unique-games/PORT.md` | names | `lakefile.toml` |
 | `audits/unique-games/PORT.md` | names | `lean-toolchain` |
