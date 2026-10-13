@@ -14,3 +14,8 @@ name = "OAI"
 roots = ["OAI.Computability.UniqueGames.Theorem"]
 globs = ["OAI.Computability.UniqueGames.+"]
 
+
+# Checks on the statement (README.md): the output encoding is injective.
+[[lean_lib]]
+name = "UGBlueprint"
+roots = ["UGBlueprint.Encoding"]

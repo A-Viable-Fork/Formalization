@@ -36,6 +36,7 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Reduction` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Repetition` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Soundness` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/UGBlueprint` | The audit's own Lean: checks on theorem11's statement and the step from it to the conjecture. |
 | `audits/unique-games/challenge` | The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh. |
 | `audits/unique-games/challenge/Negative` | Stronger or redefined challenges the gold run must reject (negative controls). |
 | `challenges` | The gold standard on our own theorems: a separate Lean package of hand-written challenges for lake comparator. |
@@ -746,6 +747,7 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Theorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/PORT.md` | Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement. |
 | `audits/unique-games/SOURCE.json` | Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched. |
+| `audits/unique-games/UGBlueprint/Encoding.lean` | Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of. |
 | `audits/unique-games/challenge/Challenge.lean` | theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean. |
 | `audits/unique-games/challenge/Negative/Redefined.lean` | The source language without satisfiability: a redefinition the comparator must reject. |
 | `audits/unique-games/challenge/Negative/Stronger.lean` | theorem11 for errors up to 1: a stronger statement the comparator must reject. |

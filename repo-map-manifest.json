@@ -24,7 +24,8 @@
     "audits/unique-games": "Audit of openai/math's Unique Games theorem (theorem11): the landed source, its port to this toolchain, a hand-written challenge, and the step to the conjecture (README.md there).",
     "audits/unique-games/OAI": "openai/math lean/OAI/Computability/UniqueGames at fd4aeeb, landed verbatim (SOURCE.json); port changes in PORT.md.",
     "audits/unique-games/challenge": "The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh.",
-    "audits/unique-games/challenge/Negative": "Stronger or redefined challenges the gold run must reject (negative controls)."
+    "audits/unique-games/challenge/Negative": "Stronger or redefined challenges the gold run must reject (negative controls).",
+    "audits/unique-games/UGBlueprint": "The audit's own Lean: checks on theorem11's statement and the step from it to the conjecture."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -78,7 +79,8 @@
     "audits/unique-games/challenge/comparator.negative-redefined.json": "Comparator configuration for the redefined-language control.",
     "audits/unique-games/challenge/lakefile.toml": "The challenge package: Challenge and Negative, on Mathlib 380f2aa.",
     "audits/unique-games/challenge/lake-manifest.json": "The challenge package's dependency manifest, the audit's Mathlib pin.",
-    "audits/unique-games/challenge/lean-toolchain": "The challenge toolchain, which gold.sh requires to equal the audit's."
+    "audits/unique-games/challenge/lean-toolchain": "The challenge toolchain, which gold.sh requires to equal the audit's.",
+    "audits/unique-games/UGBlueprint/Encoding.lean": "Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
