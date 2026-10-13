@@ -1,0 +1,9 @@
+{
+ "population": 252496,
+ "same_name_same_hash": 15533,
+ "renamed_inside_statement_only": 266,
+ "gone": 2673,
+ "gone_found_by_content": 127,
+ "matched_by_content_anywhere": 15686,
+ "fraction": 0.0621
+}
