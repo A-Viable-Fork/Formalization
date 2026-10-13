@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Computability.TuringMachine.Computable
+import Mathlib.Data.ZMod.Defs
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Nat.Bits
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace OAI
 

@@ -741,7 +741,11 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Soundness/SubsetIntersectionLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Soundness/ZeroInformationLemmas.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/OAI/Computability/UniqueGames/Theorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
+| `audits/unique-games/PORT.md` | Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement. |
 | `audits/unique-games/SOURCE.json` | Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched. |
+| `audits/unique-games/lake-manifest.json` | Lake's dependency manifest for the audit package (Mathlib 380f2aa and its dependencies). |
+| `audits/unique-games/lakefile.toml` | The audit package: the landed library on Mathlib 380f2aa, and the blueprint step to the conjecture. |
+| `audits/unique-games/lean-toolchain` | The audit package's toolchain, this repository's v4.35.0-rc3. |
 | `challenges/Challenges.lean` | Root module of the challenge package. |
 | `challenges/Challenges/Kernel/DeBruijn.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
 | `challenges/Challenges/Kernel/DefEq.lean` | Challenge statements for one kernel module, listed in challenges/comparator.json. |
@@ -1121,6 +1125,9 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 |---|---|---|
 | `AGENTS.md` | names | `.infra/CONVENTIONS.md` |
 | `AGENTS.md` | names | `CLAUDE.md` |
+| `audits/unique-games/PORT.md` | names | `lake-manifest.json` |
+| `audits/unique-games/PORT.md` | names | `lakefile.toml` |
+| `audits/unique-games/PORT.md` | names | `lean-toolchain` |
 | `CLAUDE.md` | names | `.github/workflows/check.yml` |
 | `CLAUDE.md` | names | `.infra/CONVENTIONS.md` |
 | `CLAUDE.md` | names | `.infra/run.mjs` |
