@@ -15,7 +15,8 @@ roots = ["OAI.Computability.UniqueGames.Theorem"]
 globs = ["OAI.Computability.UniqueGames.+"]
 
 
-# Checks on the statement (README.md): the output encoding is injective.
+# Checks on the statement and the step from theorem11 to the conjecture, with its two premises as
+# sorries (README.md).
 [[lean_lib]]
 name = "UGBlueprint"
-roots = ["UGBlueprint.Encoding"]
+roots = ["UGBlueprint.Hardness", "UGBlueprint.Encoding"]

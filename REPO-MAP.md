@@ -747,7 +747,9 @@
 | `audits/unique-games/OAI/Computability/UniqueGames/Theorem.lean` | Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says. |
 | `audits/unique-games/PORT.md` | Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement. |
 | `audits/unique-games/SOURCE.json` | Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched. |
+| `audits/unique-games/UGBlueprint/Axioms.lean` | Prints the axioms of theorem11, the two floors, ugHard and gameBits_injective (lake env lean UGBlueprint/Axioms.lean). |
 | `audits/unique-games/UGBlueprint/Encoding.lean` | Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of. |
+| `audits/unique-games/UGBlueprint/Hardness.lean` | The Unique Games Conjecture as NP-hardness of the gap, proved from theorem11 and two floors stated with sorry: Cook-Levin for binary 3SAT and composition of polynomial-time machines. |
 | `audits/unique-games/challenge/Challenge.lean` | theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean. |
 | `audits/unique-games/challenge/Negative/Redefined.lean` | The source language without satisfiability: a redefinition the comparator must reject. |
 | `audits/unique-games/challenge/Negative/Stronger.lean` | theorem11 for errors up to 1: a stronger statement the comparator must reject. |
