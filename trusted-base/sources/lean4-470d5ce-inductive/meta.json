@@ -60,6 +60,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-nested.txt",
       "sha256": "5fab8131dd09e3d03bdee99271773c5f983d1d27d4415fbce395f4a3dd2e0392",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive types: nested elimination (elim_nested_inductive_fn) and restoration (restore_nested). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-inductive/excerpt-recbuild.txt",
+      "sha256": "16fd28eaf75a7fe557f9c66454a2d1bc95e9a330b71563ecaba63567635a5cfa",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Kernel inductive declarations: the recursor construction (init_elim_level, mk_rec_infos, mk_rec_rules, declare_recursors). Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/kernel/inductive.cpp, sha256 ad549d9a85bf75ea0405cd84f2c6759651c193474f7865ffc823d1467a79c7d6."
     }
   ]
 }

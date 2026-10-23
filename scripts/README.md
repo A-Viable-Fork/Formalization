@@ -37,6 +37,8 @@ What each script and the main tests do. The design they serve is in `README.md`;
 | `tests/EnvDiff.lean` | differential test of the `environment::add` and `add_quot` mirror against `Kernel.Environment.addDecl` |
 | `tests/InductivePositivityDiff.lean` | differential test of the positivity, constructor and mutual-block mirror against `Kernel.Environment.addDecl` |
 | `tests/InductiveNestedDiff.lean` | round trip of nested-inductive elimination and restoration against the constructor types `Kernel.Environment.addDecl` stores, with the two kernel probes behind the corrected statement |
+| `tests/RecBuildDiff.lean` | differential test of the recursor-construction mirror against the recursors and rules `Kernel.Environment.addDecl` installs |
+| `tests/RecBuildAnnotProbe.lean` | probe: a recursor built through a non-identity `outParam` is rejected by `check_recursors` at the pin |
 | `tests/KernelExposure.lean` | fails if any theorem in the closed library regains `omega`'s kernel exposure (GMP via `Nat.gcd`, nested inductives via `Lean.Syntax`) in its closure |
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/comparator-attacks.sh` | adversarial cases against `lake comparator`: thirteen statement-match attacks rejected or correctly accepted, and the trust-boundary attacks B1 and B2 asserted as accepted, with the `--challenge-from-export` mitigation rejecting B1 |
