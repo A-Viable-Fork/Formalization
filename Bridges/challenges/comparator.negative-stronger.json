@@ -1,0 +1,13 @@
+{
+  "challenge_module": "BridgesNegative.Stronger",
+  "solution_module": "Bridges",
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "theorem_names": [
+    "Bridges.Laplace.laplace_cexp_neg_mul"
+  ]
+}

@@ -20,7 +20,7 @@ Section 7 of the report ranks nine proposals: the relation layer above; the D8 f
 
 ## 4. Formal links proposed for the Laplace entries
 
-Formalization's `Bridges/Bridges/Laplace.lean` proves the claims below over Mathlib `380f2aa` on the toolchain `v4.35.0-rc3`, 35 theorems on the standard axioms, the closure replayed by the six kernels of `lake check --paranoid` (report, section 8); Formalization's gold standard (challenges under `lake comparator`) is not yet run on them, so its ledger does not yet call them proved. Math_Map's `formal.js` links Mathlib declarations and `lean.js` its own `lean/` project, so a link to a theorem in Formalization needs a ruling: link it in place, or port the file into `lean/` (it imports only `Mathlib.Analysis.MellinInversion` and `Mathlib.Analysis.Convolution`).
+Formalization's `Bridges/Bridges/Laplace.lean` proves the claims below over Mathlib `380f2aa` on the toolchain `v4.35.0-rc3`, 35 theorems on the standard axioms, the closure replayed by the six kernels of `lake check --paranoid` (report, section 8); the theorems in the table below pass Formalization's gold standard (hand-reviewed challenges under `lake comparator --paranoid`, with two negative controls rejected; report, section 9). Math_Map's `formal.js` links Mathlib declarations and `lean.js` its own `lean/` project, so a link to a theorem in Formalization needs a ruling: link it in place, or port the file into `lean/` (it imports only `Mathlib.Analysis.MellinInversion` and `Mathlib.Analysis.Convolution`).
 
 | Entry | Field | Theorem (namespace `Bridges.Laplace`) | Proposed grade |
 |---|---|---|---|

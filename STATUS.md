@@ -36,12 +36,12 @@ The `is_geq` proof, the completeness of level equivalence, the two `inductive.cp
 
 ## Map results
 
-In `Bridges/Bridges/Laplace.lean`, over Mathlib `380f2aa`: the one-sided and two-sided Laplace transforms from the Mellin transform, with half-plane convergence under an exponential bound, linearity, convolution to product, the derivative rule, the initial and final value theorems (and a counterexample to the final value theorem's converse) and Bromwich inversion. 35 theorems on the standard axioms, each statement with a non-degeneracy instance; the closure accepted by all six kernels of `lake check --from-export --paranoid` (`reports/2026-11-06-map-intake-stress.md`, section 8). Not yet "proved" in the ledger's sense: their gold-standard challenges are owed.
+In `Bridges/Bridges/Laplace.lean`, over Mathlib `380f2aa`: the one-sided and two-sided Laplace transforms from the Mellin transform, with half-plane convergence under an exponential bound, linearity, convolution to product, the derivative rule, the initial and final value theorems (and a counterexample to the final value theorem's converse) and Bromwich inversion. 35 theorems on the standard axioms, each statement with a non-degeneracy instance; the closure accepted by all six kernels of `lake check --from-export --paranoid` (`reports/2026-11-06-map-intake-stress.md`, section 8). The 23 theorems the map's claims rest on pass the gold standard (`scripts/bridges-gold.sh` over `Bridges/challenges/`, both negative controls rejected), so they are proved in the ledger's sense, over Mathlib's cache oleans.
 
 ## Owed
 
 - The five open trusted-base nodes: TB-ROOT, TB-K-LEVELEQ (level equivalence is incomplete in the kernel), TB-RUNTIME (reference counting, memory, GMP), TB-VERIFIED (a verified kernel) and TB-STATEMENT (statement fidelity, open by nature).
-- Layer 2: the scoping's audit steps for Mathlib (a source build against the cache, the census, per-declaration closures); challenges for `Bridges/` and its place in `scripts/ci-local.mjs`; a ruling on how a theorem here becomes a formal link in Math_Map (draft note `reports/intake/to-math-map.md`). Layer 4, the ledger.
+- Layer 2: the scoping's audit steps for Mathlib (a source build against the cache, the census, per-declaration closures); a CI step for `scripts/bridges-gold.sh` (it needs Mathlib's cache on the runner); a ruling on how a theorem here becomes a formal link in Math_Map (draft note `reports/intake/to-math-map.md`). Layer 4, the ledger.
 - Findings held in `OUTBOUND.md` until the operator signs off.
 
 ## CI
