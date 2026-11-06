@@ -15,6 +15,8 @@
 | `.infra/templates` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/tools` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `Blueprint` | The blueprint library: stated-but-owed results, each sorry a floor carried as a liability (CONTRACT.md, Floors). |
+| `Bridges` | Results of the map that need Mathlib: a Lake workspace of its own, Mathlib pinned at Math_Map's pin, so Mathlib's closure stays out of the root workspace and its kernel proofs (README, layers 2 and 3). |
+| `Bridges/Bridges` | Modules of the Bridges library, one per map family it formalizes. |
 | `Formalization` | The closed library: no sorry, standard axioms only, the default target. |
 | `Formalization/Kernel` | Lean mirrors of the C++ kernel at 470d5ce and their proofs, one module per trusted-base node. |
 | `Teaching` | The teaching library: proofs written to be read by a learner, each the fact a Tutor practice topic rests on; core Lean only, held to the closed library's floor (no sorry, standard axioms only). |
@@ -210,6 +212,11 @@
 | `AGENTS.md` | Points agents other than Claude Code to CLAUDE.md (kit template). |
 | `Blueprint.lean` | Root module of the blueprint library. |
 | `Blueprint/Basic.lean` | Empty placeholder: every blueprint floor stated so far has been paid. |
+| `Bridges/Bridges.lean` | Root module of the Bridges library. |
+| `Bridges/Bridges/Laplace.lean` | The Laplace transform from Mellin: convergence, linearity, convolution, the derivative rule, the value theorems and Bromwich inversion for Math_Map D6-086, D6-073 and D2-028, with non-degeneracy instances. |
+| `Bridges/lake-manifest.json` | Lake's lock file for Bridges: Mathlib and its dependencies at the revisions the layer 2 scoping's pin check lists. |
+| `Bridges/lakefile.toml` | The Bridges package: requires Mathlib at 380f2aa (Math_Map's pin), library Bridges. |
+| `Bridges/lean-toolchain` | The toolchain for Bridges, the same as the root's. |
 | `CLAUDE.md` | Instructions for agents: imports the shared conventions, then this repository's checks, layout and rules. |
 | `CONTRACT.md` | What each status means, floors, the crux record, statement fidelity, subsumption and sublation. |
 | `DISCLOSURE.md` | Tools and computational resources used. |
@@ -665,6 +672,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `CLAUDE.md` | names | `scripts/receipt.mjs` |
 | `CLAUDE.md` | names | `scripts/sorries.lean` |
 | `CLAUDE.md` | names | `scripts/teaching-answer-key.mjs` |
+| `CLAUDE.md` | names | `STATUS.md` |
 | `CLAUDE.md` | names | `tests/KernelExposure.lean` |
 | `CLAUDE.md` | names | `tests/TeachingAxioms.lean` |
 | `CLAUDE.md` | names | `TRUSTED-BASE.md` |
