@@ -42,6 +42,7 @@
 | `reports/inductive-positivity` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer` | Working files of the type inference report. |
 | `reports/instantiate-isprop` | Working files of the universe instantiation and is_prop report. |
+| `reports/intake` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md). |
 | `reports/layer2` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/leveldata` | Working files of the cached level data report. |
 | `reports/natlit` | GMP census and probes for the Nat literal report. |
@@ -158,6 +159,10 @@
 | `reports/inductive-positivity/make-challenge.py` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer/land.py` | Re-lands a fork's excerpts. |
 | `reports/infer/make-challenge.py` | Working files of the type inference report. |
+| `reports/intake/draw.mjs` | draws the hand-graded sample for the map intake stress test: six mathematical homes per domain D1 to D8 (no clones, no D9 contracts, no flagged entries), by a seeded generator, so the draw is reproducible from the seed and the map's commit. |
+| `reports/intake/measure.mjs` | corpus measurements for the map intake stress test (reports/2026-11-06-map-intake-stress.md). |
+| `reports/intake/misalign.mjs` | misalignment leads for the map intake stress test. |
+| `reports/intake/tally.mjs` | tallies the hand grades in reports/intake/sample.json for the map intake stress test. |
 | `reports/layer2/central.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/grades.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/match.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
@@ -336,6 +341,7 @@
 | `reports/2026-10-05-teaching-handoff.md` | A dated report. |
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/2026-10-11-hash-stability.md` | A dated report. |
+| `reports/2026-11-06-map-intake-stress.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
 | `reports/coverage/gdb-crosscheck.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -368,6 +374,12 @@
 | `reports/inductive-positivity/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/infer/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/instantiate-isprop/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
+| `reports/intake/d8-misaligned.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
+| `reports/intake/kernel-check.txt` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
+| `reports/intake/measure.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
+| `reports/intake/routes.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
+| `reports/intake/sample.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
+| `reports/intake/to-math-map.md` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure. |
 | `reports/layer2/TrustSurface.lean` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/central.json` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/closure-checks.txt` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
@@ -694,6 +706,8 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `HANDOFF.md` | names | `OUTBOUND.md` |
 | `HANDOFF.md` | names | `reports/2026-10-03-patch-additive.md` |
 | `HANDOFF.md` | names | `reports/2026-10-10-coverage-refresh.md` |
+| `HANDOFF.md` | names | `reports/2026-11-06-map-intake-stress.md` |
+| `HANDOFF.md` | names | `reports/intake/to-math-map.md` |
 | `HANDOFF.md` | names | `reports/wip/inductive-admission.bundle` |
 | `HANDOFF.md` | names | `scripts/check.mjs` |
 | `HANDOFF.md` | names | `scripts/ci-local.mjs` |
@@ -854,11 +868,14 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/receipt.mjs` | names | `trusted-base/receipts.js` |
 | `scripts/teaching-answer-key.mjs` | names | `tests/teaching-answer-key/samples.json` |
 | `STATUS.md` | names | `.infra/run.mjs` |
+| `STATUS.md` | names | `Bridges/Bridges/Laplace.lean` |
 | `STATUS.md` | names | `CONTRACT.md` |
 | `STATUS.md` | names | `lakefile.toml` |
 | `STATUS.md` | names | `OUTBOUND.md` |
 | `STATUS.md` | names | `README.md` |
 | `STATUS.md` | names | `reports/2026-10-03-layer2-scoping.md` |
+| `STATUS.md` | names | `reports/2026-11-06-map-intake-stress.md` |
+| `STATUS.md` | names | `reports/intake/to-math-map.md` |
 | `STATUS.md` | names | `scripts/check.mjs` |
 | `STATUS.md` | names | `scripts/ci-local.mjs` |
 | `STATUS.md` | names | `scripts/README.md` |

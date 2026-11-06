@@ -2,6 +2,11 @@
 
 For the next session. `CLAUDE.md` (with `.infra/CONVENTIONS.md`) has the conventions; this is what is in flight.
 
+## 2026-11-06: map intake stress test and the first Mathlib workspace
+
+- `reports/2026-11-06-map-intake-stress.md` answers the operator's question about Math_Map's intake. Its draft note for Math_Map, `reports/intake/to-math-map.md` (13 unflagged misaligned D8 rows, the dropped `ISO / DEP / CS` layer, schema proposals, formal links for the Laplace entries), waits for the operator to carry it into Math_Map's `docs/inbound/`; this repository cannot push there.
+- `Bridges/` is a Lake workspace requiring Mathlib at `380f2aa`. A fresh container needs `cd Bridges && lake exe cache get` (about 7 GB, under 30 minutes) before `lake build`, and `bubblewrap` (`apt-get install -y bubblewrap`) for `lake check` and the gold standard. Owed there: challenges, a step in `scripts/ci-local.mjs`, the layer-2 audit steps 2 to 7.
+
 ## State
 
 - Branch `ccr-664fa731-7w9q3u` carries everything since PR #7 (merged 2026-10-10): TB-K-NESTED (the blueprint's last sorry paid in corrected form; `Blueprint/` owes nothing), TB-K-RECBUILD (recursor construction on non-nested blocks), the coverage cache moved to `~/.cache/formalization/kernel-src`, and main merged back in (the Teaching library). Not yet in a pull request.

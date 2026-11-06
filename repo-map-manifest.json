@@ -22,7 +22,8 @@
     "tests/teaching-answer-key": "Tutor's answer-key samples, copied verbatim with their source record, checked in Lean by scripts/teaching-answer-key.mjs.",
     "reports/wip": "Unfinished work saved for the next session (see HANDOFF.md).",
     "Bridges": "Results of the map that need Mathlib: a Lake workspace of its own, Mathlib pinned at Math_Map's pin, so Mathlib's closure stays out of the root workspace and its kernel proofs (README, layers 2 and 3).",
-    "Bridges/Bridges": "Modules of the Bridges library, one per map family it formalizes."
+    "Bridges/Bridges": "Modules of the Bridges library, one per map family it formalizes.",
+    "reports/intake": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md)."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -106,6 +107,7 @@
     "reports/strat/**": "Kernel trace outputs for the stratification and feature profile reports.",
     "reports/whnf/**": "Working files of the whnf report.",
     "trusted-base/sources/**": "A landed source: meta.json with url, hashes and purpose, and verbatim excerpts.",
-    "Teaching/Foundations/*.lean": "One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record."
+    "Teaching/Foundations/*.lean": "One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record.",
+    "reports/intake/**": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, and the six-kernel log of the Laplace closure."
   }
 }
