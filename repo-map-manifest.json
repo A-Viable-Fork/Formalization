@@ -64,7 +64,8 @@
     "tests/TeachingAxioms.lean": "Lists the axioms of every Teaching theorem; fails on any beyond the standard three.",
     "HANDOFF.md": "What is in flight for the next session: state, unfinished work, what waits on the operator.",
     "reports/wip/inductive-admission.bundle": "Git bundle of the unfinished inductive-admission work (four commits on 4d897c3); recovery in HANDOFF.md.",
-    "scripts/README.md": "What each script and the main tests do, moved from the README."
+    "scripts/README.md": "What each script and the main tests do, moved from the README.",
+    "THIRD_PARTY.md": "Third-party material: the licence of each group of landed sources in trusted-base/sources/, read 2026-11-29, and the five whose rights are not stated."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
