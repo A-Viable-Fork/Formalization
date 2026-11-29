@@ -65,7 +65,8 @@
     "HANDOFF.md": "What is in flight for the next session: state, unfinished work, what waits on the operator.",
     "reports/wip/inductive-admission.bundle": "Git bundle of the unfinished inductive-admission work (four commits on 4d897c3); recovery in HANDOFF.md.",
     "scripts/README.md": "What each script and the main tests do, moved from the README.",
-    "THIRD_PARTY.md": "Third-party material: the licence of each group of landed sources in trusted-base/sources/, read 2026-11-29, and the five whose rights are not stated."
+    "THIRD_PARTY.md": "Third-party material: the licence of each group of landed sources in trusted-base/sources/, read 2026-11-29, and the five whose rights are not stated.",
+    "LICENSE": "The Apache License 2.0, text as published at apache.org, for everything here but the third-party excerpts listed in THIRD_PARTY.md."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
