@@ -56,3 +56,7 @@ Sources land with `python3 scripts/land-source.py spec.json`, receipts with `nod
     node scripts/ci-local.mjs    # before every push
 
 The first runs the shared kit in `.infra/` (configured by `infra.json`) and the local map check, which verifies receipts, nodes, bugs and pins, that every proved node names theorems in the closed library, and that `TRUSTED-BASE.md` is current. The second runs every step of `.github/workflows/check.yml` on this machine, read from the workflow itself: both builds, the sorry inventory, every differential test, `lake check --paranoid`, the negative controls and the gold standard. Agents start from `CLAUDE.md` (or `AGENTS.md`).
+
+## Licence
+
+Apache License 2.0 (`LICENSE`). Excerpts of other works in `trusted-base/sources/` keep their own licences, listed in `THIRD_PARTY.md`.
