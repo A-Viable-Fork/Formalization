@@ -1,0 +1,20 @@
+{
+ "about": "D8 entries whose landed content describes another operation, found by reading the leads of reports/intake/misalign.mjs at Math_Map 0a3c92b (map.json builtFrom dacfc7c). None is flagged in mapfill/flags.js at that commit; each is landed, unaudited and anchorable, and no clone, composite, formal link or correction refers to it. 'contentOf' names the entry, or the operation, the row's text describes. The pattern in most rows is a shift by one within an alphabetical run: the row carries the content of the name just before it. Evidence: read (the row's own text against standard usage of its name); the operation each text describes is recalled.",
+ "leadsInD8": 15,
+ "notMisaligned": ["D8-015 Bowyer-Watson (content is Bowyer-Watson)", "D8-056 Fiat-Shamir (content is Fiat-Shamir)", "D8-097 Inverse accumulation (reverse-mode AD is inverse accumulation)"],
+ "misaligned": [
+  {"id": "D8-030", "name": "Confluent persistence transformation", "contentOf": "dynamization (D8-048): static to dynamic structure with O(log n) updates"},
+  {"id": "D8-051", "name": "Exponential transform", "contentOf": "Euclidean distance transform (D8-050), 'variant with exact L2 metric'"},
+  {"id": "D8-052", "name": "Extended Euclidean transformation", "contentOf": "exponential transform (D8-051's name): E{f}(s) = sum f(n) s^n / n!"},
+  {"id": "D8-074", "name": "Gaussian mechanism transformation", "contentOf": "Laplace mechanism (D8-111): Laplace noise scaled to L1 sensitivity for epsilon-DP"},
+  {"id": "D8-078", "name": "Geometric hashing transformation", "contentOf": "generalized Schur (QZ) decomposition (D8-077): 'Generalizes Schur for matrix pairs (A,B)'"},
+  {"id": "D8-079", "name": "Graph minor transformation", "contentOf": "geometric hashing (D8-078's name): points to a hash table via geometric invariants"},
+  {"id": "D8-082", "name": "Haar transform", "contentOf": "Groebner basis (D8-081): 'Grobner basis: see D2-156'"},
+  {"id": "D8-109", "name": "Kernelization transformation", "contentOf": "Karhunen-Loeve / PCA (D8-108): 'See D5-077'"},
+  {"id": "D8-121", "name": "Leverage-score sampling transformation", "contentOf": "leverage-based random projection, read as the LESS sketch (D8-120); plausible, not certain"},
+  {"id": "D8-122", "name": "Line graph transformation", "contentOf": "leverage-score sampling (D8-121's name): rows sampled by leverage scores"},
+  {"id": "D8-207", "name": "Succinctness transformation", "contentOf": "post-processing of differential privacy: 'Applies any data-independent map to differentially private output'"},
+  {"id": "D8-208", "name": "Sumudu transform", "contentOf": "topological sort (D8-215's name): linear ordering of a DAG"},
+  {"id": "D8-220", "name": "Turing (Cook) reduction", "contentOf": "Tucker decomposition (D8-219): core tensor times factor matrices"}
+ ]
+}

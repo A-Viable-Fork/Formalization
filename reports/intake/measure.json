@@ -1,0 +1,144 @@
+{
+ "entries": 2066,
+ "builtFrom": {
+  "commit": "dacfc7cf23c19aa4b102050e34f1b5739df14575"
+ },
+ "homes": 1693,
+ "fieldWords": {
+  "description": {
+   "median": 13,
+   "p10": 7,
+   "p90": 26
+  },
+  "input": {
+   "median": 5,
+   "p10": 2,
+   "p90": 9
+  },
+  "output": {
+   "median": 4,
+   "p10": 2,
+   "p90": 8
+  },
+  "preserved": {
+   "median": 4,
+   "p10": 2,
+   "p90": 8
+  },
+  "broken": {
+   "median": 3,
+   "p10": 2,
+   "p90": 8
+  },
+  "complexity": {
+   "median": 1,
+   "p10": 1,
+   "p90": 5
+  }
+ },
+ "pointerFields": {
+  "description": 5,
+  "input": 2,
+  "output": 5,
+  "preserved": 11,
+  "broken": 7,
+  "complexity": 876
+ },
+ "items": {
+  "preserved": 2791,
+  "broken": 2033
+ },
+ "distinctStatus": 6,
+ "complexityNA": 954,
+ "hypothesesInline": {
+  "description": 127,
+  "input": 1,
+  "output": 12,
+  "preserved": 56,
+  "broken": 39
+ },
+ "hypothesesAnyField": 207,
+ "conditionsOverlay": 10,
+ "quantitative": 241,
+ "probabilistic": 52,
+ "intertwiningInPreserved": 17,
+ "intertwiningAnywhere": 244,
+ "intertwiningExamples": [
+  "D1-003 Line graph: Edge count becomes vertex count; Eulerian property translates to Hamiltonian property",
+  "D1-071 Hall transformation: Ring structure, algebraic independence, Schur positivity (maps Schur to Schur)",
+  "D2-075 Field of Fractions Construction: Ring ops, injectivity R -> Frac(R)",
+  "D2-186 Fractional (Mobius) Transformation: Cross-ratio, circles->circles, conformality",
+  "D3-030 Henkin construction: Consistency -> satisfiability, completeness",
+  "D5-023 Choi-Jamiolkowski isomorphism: CP <-> pos. semidef., trace preservation",
+  "D6-013 Bilinear transform: Stability (left half s-plane -> unit disk), frequency warping",
+  "D6-018 Cayley transform: Spectrum mapping (R -> unit circle), bijectivity",
+  "D6-022 Continuous Fourier transform: L^2 norm (Parseval/Plancherel), convolution -> multiplication",
+  "D6-032 Discrete Fourier transform: Parseval, periodicity assumption, convolution -> multiplication",
+  "D6-036 Discrete-time Fourier transform: Periodicity of spectrum, convolution -> multiplication",
+  "D6-086 Laplace transform: Linearity, convolution->multiplication, initial/final value theorems"
+ ],
+ "proseRelations": {
+  "inverse": 12,
+  "dual": 18,
+  "specialCase": 0,
+  "generalizes": 17,
+  "analogue": 10,
+  "variant": 24,
+  "discretization": 9,
+  "limit": 15,
+  "adjoint": 47,
+  "composite": 14
+ },
+ "proseRelationsAny": 158,
+ "inverseNamePairs": 8,
+ "inverseNamePairsExamples": [
+  [
+   "D8-221",
+   "D2-029"
+  ],
+  [
+   "D8-221",
+   "D3-163"
+  ],
+  [
+   "D4-247",
+   "D4-197"
+  ],
+  [
+   "D8-221",
+   "D5-071"
+  ],
+  [
+   "D6-086",
+   "D6-073"
+  ],
+  [
+   "D6-100",
+   "D6-074"
+  ],
+  [
+   "D8-234",
+   "D8-102"
+  ],
+  [
+   "D8-221",
+   "D8-101"
+  ]
+ ],
+ "nameMentionEdges": 148,
+ "entriesMentioningAnother": 127,
+ "descriptionsWithFormula": 387,
+ "overlay": {
+  "namedInvariants": 64,
+  "actsOn": 64,
+  "conditions": 10,
+  "counterexamples": 2,
+  "formal": 94,
+  "lean": 12
+ },
+ "kinds": {
+  "Transformer": 1328,
+  "Constructor": 291,
+  "Correspondence": 74
+ }
+}

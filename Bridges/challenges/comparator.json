@@ -1,0 +1,35 @@
+{
+  "challenge_module": "BridgesChallenges",
+  "solution_module": "Bridges",
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "theorem_names": [
+    "Bridges.Laplace.laplaceConvergent_of_le_exp",
+    "Bridges.Laplace.LaplaceConvergent.mono_re",
+    "Bridges.Laplace.laplace_add",
+    "Bridges.Laplace.laplace_sub",
+    "Bridges.Laplace.laplace_const_smul",
+    "Bridges.Laplace.bilaplace_eq_mellin",
+    "Bridges.Laplace.bilaplaceConvergent_iff_mellinConvergent",
+    "Bridges.Laplace.bromwich_eq_mellinInv",
+    "Bridges.Laplace.bromwich_bilaplace",
+    "Bridges.Laplace.laplace_eq_bilaplace_indicator",
+    "Bridges.Laplace.bromwich_laplace_of_pos",
+    "Bridges.Laplace.bromwich_laplace_of_neg",
+    "Bridges.Laplace.bilaplace_conv",
+    "Bridges.Laplace.conv_eq_integral_Ioo",
+    "Bridges.Laplace.laplace_conv",
+    "Bridges.Laplace.laplace_deriv",
+    "Bridges.Laplace.tendsto_mul_laplace_nhdsGT_zero",
+    "Bridges.Laplace.tendsto_mul_laplace_atTop",
+    "Bridges.Laplace.laplace_cexp_neg_mul",
+    "Bridges.Laplace.laplace_cexp_mul_I",
+    "Bridges.Laplace.not_tendsto_cexp_mul_I",
+    "Bridges.Laplace.tendsto_mul_laplace_cexp_mul_I",
+    "Bridges.Laplace.laplace_example_inv"
+  ]
+}

@@ -15,6 +15,11 @@
 | `.infra/templates` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/tools` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `Blueprint` | The blueprint library: stated-but-owed results, each sorry a floor carried as a liability (CONTRACT.md, Floors). |
+| `Bridges` | Results of the map that need Mathlib: a Lake workspace of its own, Mathlib pinned at Math_Map's pin, so Mathlib's closure stays out of the root workspace and its kernel proofs (README, layers 2 and 3). |
+| `Bridges/Bridges` | Modules of the Bridges library, one per map family it formalizes. |
+| `Bridges/challenges` | The gold standard on Bridges: a separate Lean package of hand-reviewed challenges for lake comparator, built from a copy of this directory alone (scripts/bridges-gold.sh). |
+| `Bridges/challenges/BridgesChallenges` | Challenge modules, one per Bridges module. |
+| `Bridges/challenges/BridgesNegative` | Negative controls the Bridges gold run must reject. |
 | `Formalization` | The closed library: no sorry, standard axioms only, the default target. |
 | `Formalization/Kernel` | Lean mirrors of the C++ kernel at 470d5ce and their proofs, one module per trusted-base node. |
 | `Teaching` | The teaching library: proofs written to be read by a learner, each the fact a Tutor practice topic rests on; core Lean only, held to the closed library's floor (no sorry, standard axioms only). |
@@ -40,6 +45,7 @@
 | `reports/inductive-positivity` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer` | Working files of the type inference report. |
 | `reports/instantiate-isprop` | Working files of the universe instantiation and is_prop report. |
+| `reports/intake` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md). |
 | `reports/layer2` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/leveldata` | Working files of the cached level data report. |
 | `reports/natlit` | GMP census and probes for the Nat literal report. |
@@ -156,6 +162,10 @@
 | `reports/inductive-positivity/make-challenge.py` | Working files of the inductive positivity report (reports/2026-10-05-inductive-positivity.md). |
 | `reports/infer/land.py` | Re-lands a fork's excerpts. |
 | `reports/infer/make-challenge.py` | Working files of the type inference report. |
+| `reports/intake/draw.mjs` | draws the hand-graded sample for the map intake stress test: six mathematical homes per domain D1 to D8 (no clones, no D9 contracts, no flagged entries), by a seeded generator, so the draw is reproducible from the seed and the map's commit. |
+| `reports/intake/measure.mjs` | corpus measurements for the map intake stress test (reports/2026-11-06-map-intake-stress.md). |
+| `reports/intake/misalign.mjs` | misalignment leads for the map intake stress test. |
+| `reports/intake/tally.mjs` | tallies the hand grades in reports/intake/sample.json for the map intake stress test. |
 | `reports/layer2/central.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/grades.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/match.py` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
@@ -166,6 +176,7 @@
 | `reports/recbuild/land.py` | Re-lands a fork's excerpts. |
 | `reports/recbuild/make-challenge.py` | Working files of the recursor construction report (reports/2026-10-05-recbuild.md). |
 | `scripts/arena-summary.py` | derives a deterministic plain-text summary of a Lean Kernel Arena results.json and lands it as a source. |
+| `scripts/bridges-gold.sh` | the gold standard on the Bridges library: exports the challenges of Bridges/challenges from an isolated copy, then runs lake comparator --challenge-from-export --paranoid against Bridges, with two negative controls that must be rejected. |
 | `scripts/check.mjs` | checks the trusted-base map and renders TRUSTED-BASE.md. |
 | `scripts/ci-local.mjs` | runs every step of .github/workflows/check.yml on this machine, so a commit is checked without spending Actions minutes. |
 | `scripts/coverage.py` | kernel coverage map. |
@@ -210,6 +221,21 @@
 | `AGENTS.md` | Points agents other than Claude Code to CLAUDE.md (kit template). |
 | `Blueprint.lean` | Root module of the blueprint library. |
 | `Blueprint/Basic.lean` | Empty placeholder: every blueprint floor stated so far has been paid. |
+| `Bridges/Bridges.lean` | Root module of the Bridges library. |
+| `Bridges/Bridges/Laplace.lean` | The Laplace transform from Mellin: convergence, linearity, convolution, the derivative rule, the value theorems and Bromwich inversion for Math_Map D6-086, D6-073 and D2-028, with non-degeneracy instances. |
+| `Bridges/challenges/BridgesChallenges.lean` | Root module of the Bridges challenges. |
+| `Bridges/challenges/BridgesChallenges/Laplace.lean` | Challenge for Bridges/Bridges/Laplace.lean: its definitions in full and 23 claims with sorry proofs. |
+| `Bridges/challenges/BridgesNegative/Redefined.lean` | Negative control: laplace redefined with the kernel e^{st}; comparator must reject the definition. |
+| `Bridges/challenges/BridgesNegative/Stronger.lean` | Negative control: a Laplace claim without its region hypothesis; comparator must reject the statement. |
+| `Bridges/challenges/comparator.json` | Comparator configuration for the Bridges gold run: the 23 challenged theorem names, no definition holes, the standard axioms. |
+| `Bridges/challenges/comparator.negative-redefined.json` | Comparator configuration for the redefined-definition negative control. |
+| `Bridges/challenges/comparator.negative-stronger.json` | Comparator configuration for the stronger-statement negative control. |
+| `Bridges/challenges/lake-manifest.json` | Lake's lock file for the challenge package, the same revisions as Bridges'. |
+| `Bridges/challenges/lakefile.toml` | The challenge package for Bridges: Mathlib at the same pin, libraries BridgesChallenges and BridgesNegative. |
+| `Bridges/challenges/lean-toolchain` | The challenge package's toolchain; bridges-gold.sh checks it equals Bridges'. |
+| `Bridges/lake-manifest.json` | Lake's lock file for Bridges: Mathlib and its dependencies at the revisions the layer 2 scoping's pin check lists. |
+| `Bridges/lakefile.toml` | The Bridges package: requires Mathlib at 380f2aa (Math_Map's pin), library Bridges. |
+| `Bridges/lean-toolchain` | The toolchain for Bridges, the same as the root's. |
 | `CLAUDE.md` | Instructions for agents: imports the shared conventions, then this repository's checks, layout and rules. |
 | `CONTRACT.md` | What each status means, floors, the crux record, statement fidelity, subsumption and sublation. |
 | `DISCLOSURE.md` | Tools and computational resources used. |
@@ -332,6 +358,7 @@
 | `reports/2026-10-10-coverage-refresh.md` | A dated report. |
 | `reports/2026-10-11-hash-stability.md` | A dated report. |
 | `reports/2026-10-13-outbound-review.md` | A dated report. |
+| `reports/2026-11-06-map-intake-stress.md` | A dated report. |
 | `reports/2026-11-29-ob3-upstream-docs.md` | A dated report. |
 | `reports/comparator/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/coverage/cg-counts.tsv` | Callgrind and gdb data behind the coverage map (reports/2026-10-03-kernel-coverage.md). |
@@ -365,6 +392,13 @@
 | `reports/inductive-positivity/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/infer/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
 | `reports/instantiate-isprop/receipts-pending.json` | Receipt specs staged by a fork, landed with scripts/receipt.mjs. |
+| `reports/intake/bridges-gold.txt` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/d8-misaligned.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/kernel-check.txt` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/measure.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/routes.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/sample.json` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
+| `reports/intake/to-math-map.md` | Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard. |
 | `reports/layer2/TrustSurface.lean` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/central.json` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
 | `reports/layer2/closure-checks.txt` | Scans, samples and trust surface for the layer 2 scoping (reports/2026-10-03-layer2-scoping.md). |
@@ -659,6 +693,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `CLAUDE.md` | names | `OUTBOUND.md` |
 | `CLAUDE.md` | names | `README.md` |
 | `CLAUDE.md` | names | `reports/2026-10-03-expr-data.md` |
+| `CLAUDE.md` | names | `scripts/bridges-gold.sh` |
 | `CLAUDE.md` | names | `scripts/check.mjs` |
 | `CLAUDE.md` | names | `scripts/ci-local.mjs` |
 | `CLAUDE.md` | names | `scripts/coverage.py` |
@@ -669,6 +704,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `CLAUDE.md` | names | `scripts/receipt.mjs` |
 | `CLAUDE.md` | names | `scripts/sorries.lean` |
 | `CLAUDE.md` | names | `scripts/teaching-answer-key.mjs` |
+| `CLAUDE.md` | names | `STATUS.md` |
 | `CLAUDE.md` | names | `tests/KernelExposure.lean` |
 | `CLAUDE.md` | names | `tests/TeachingAxioms.lean` |
 | `CLAUDE.md` | names | `TRUSTED-BASE.md` |
@@ -690,7 +726,10 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `HANDOFF.md` | names | `OUTBOUND.md` |
 | `HANDOFF.md` | names | `reports/2026-10-03-patch-additive.md` |
 | `HANDOFF.md` | names | `reports/2026-10-10-coverage-refresh.md` |
+| `HANDOFF.md` | names | `reports/2026-11-06-map-intake-stress.md` |
+| `HANDOFF.md` | names | `reports/intake/to-math-map.md` |
 | `HANDOFF.md` | names | `reports/wip/inductive-admission.bundle` |
+| `HANDOFF.md` | names | `scripts/bridges-gold.sh` |
 | `HANDOFF.md` | names | `scripts/check.mjs` |
 | `HANDOFF.md` | names | `scripts/ci-local.mjs` |
 | `HANDOFF.md` | names | `scripts/coverage.py` |
@@ -733,6 +772,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `lean-toolchain` |
 | `README.md` | names | `LICENSE` |
 | `README.md` | names | `OUTBOUND.md` |
+| `README.md` | names | `scripts/bridges-gold.sh` |
 | `README.md` | names | `scripts/ci-local.mjs` |
 | `README.md` | names | `scripts/gold.sh` |
 | `README.md` | names | `scripts/land-source.py` |
@@ -746,6 +786,10 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `THIRD_PARTY.md` |
 | `README.md` | names | `TRUSTED-BASE.md` |
 | `scripts/arena-summary.py` | names | `scripts/receipt.mjs` |
+| `scripts/bridges-gold.sh` | names | `Bridges/challenges/lean-toolchain` |
+| `scripts/bridges-gold.sh` | names | `Bridges/lean-toolchain` |
+| `scripts/bridges-gold.sh` | names | `reports/2026-10-03-layer2-scoping.md` |
+| `scripts/bridges-gold.sh` | names | `scripts/gold.sh` |
 | `scripts/check.mjs` | imports | `trusted-base/bugs.js` |
 | `scripts/check.mjs` | imports | `trusted-base/nodes.js` |
 | `scripts/check.mjs` | imports | `trusted-base/receipts.js` |
@@ -810,6 +854,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/README.md` | names | `README.md` |
 | `scripts/README.md` | names | `reports/2026-10-03-kernel-coverage.md` |
 | `scripts/README.md` | names | `scripts/arena-summary.py` |
+| `scripts/README.md` | names | `scripts/bridges-gold.sh` |
 | `scripts/README.md` | names | `scripts/check.mjs` |
 | `scripts/README.md` | names | `scripts/ci-local.mjs` |
 | `scripts/README.md` | names | `scripts/coverage.py` |
@@ -854,11 +899,16 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/receipt.mjs` | names | `trusted-base/receipts.js` |
 | `scripts/teaching-answer-key.mjs` | names | `tests/teaching-answer-key/samples.json` |
 | `STATUS.md` | names | `.infra/run.mjs` |
+| `STATUS.md` | names | `Bridges/Bridges/Laplace.lean` |
 | `STATUS.md` | names | `CONTRACT.md` |
 | `STATUS.md` | names | `lakefile.toml` |
 | `STATUS.md` | names | `OUTBOUND.md` |
 | `STATUS.md` | names | `README.md` |
 | `STATUS.md` | names | `reports/2026-10-03-layer2-scoping.md` |
+| `STATUS.md` | names | `reports/2026-11-06-map-intake-stress.md` |
+| `STATUS.md` | names | `reports/intake/bridges-gold.txt` |
+| `STATUS.md` | names | `reports/intake/to-math-map.md` |
+| `STATUS.md` | names | `scripts/bridges-gold.sh` |
 | `STATUS.md` | names | `scripts/check.mjs` |
 | `STATUS.md` | names | `scripts/ci-local.mjs` |
 | `STATUS.md` | names | `scripts/README.md` |

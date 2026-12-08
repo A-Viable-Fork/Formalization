@@ -43,6 +43,7 @@ What each script and the main tests do. The design they serve is in `README.md`;
 | `tests/LevelPredDiff.lean` | differential test of the `normalizes_to_zero` and `is_not_zero` mirrors against the compiled kernel |
 | `tests/negative/comparator-attacks.sh` | adversarial cases against `lake comparator`: thirteen statement-match attacks rejected or correctly accepted, and the trust-boundary attacks B1 and B2 asserted as accepted, with the `--challenge-from-export` mitigation rejecting B1 |
 | `scripts/gold.sh [export\|judge] [dir]` | the gold standard on our own theorems: exports the hand-written challenges in `challenges/` from an isolated copy, then runs `lake comparator --challenge-from-export --paranoid` against the closed library, plus two stronger challenges that must be rejected (CI jobs `challenge` and `gold`) |
+| `scripts/bridges-gold.sh [dir]` | the gold standard on `Bridges/`: exports the challenges in `Bridges/challenges/` from an isolated copy (sharing only Mathlib's packages), then runs `lake comparator --challenge-from-export --paranoid` against Bridges, plus two negative controls that must be rejected; run locally, not yet a CI step |
 | `tests/negative/run.sh` | seven controls: the gold-standard commands must accept a correct proof and reject a sorry, a custom axiom, `native_decide`, a changed statement, and a sorry under comparator |
 
 CI (`.github/workflows/check.yml`) runs the map check, both builds, the sorry inventory, `lake check --paranoid` and the negative controls.
