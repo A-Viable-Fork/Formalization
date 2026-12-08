@@ -1,0 +1,25 @@
+# lake check --from-export --paranoid on the closure of the 35 theorems of Bridges/Bridges/Laplace.lean
+# Mathlib 380f2aa from cache oleans, toolchain v4.35.0-rc3; export by: lake env leanexport Bridges.Laplace -- <the 35 names> (327 MB)
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 48815 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 48814 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 48814 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Uses axioms: propext, Quot.sound, Classical.choice
+
+real	4m31.439s
+user	0m11.618s
+sys	0m0.247s
+rc=0

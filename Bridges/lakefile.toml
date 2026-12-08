@@ -1,0 +1,13 @@
+# Results of the map that need Mathlib (README, layers 2 and 3). A workspace of its own, so Mathlib's
+# closure (Lean.Syntax, omega, GMP-backed Nat.gcd) stays out of the root workspace and its kernel proofs.
+# Mathlib is pinned at Math_Map's pin, on the root toolchain.
+name = "bridges"
+defaultTargets = ["Bridges"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "380f2aafb622cb2c1c93dac545b6389083c68c51"
+
+[[lean_lib]]
+name = "Bridges"

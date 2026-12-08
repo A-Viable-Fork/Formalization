@@ -20,7 +20,13 @@
     "Teaching": "The teaching library: proofs written to be read by a learner, each the fact a Tutor practice topic rests on; core Lean only, held to the closed library's floor (no sorry, standard axioms only).",
     "Teaching/Foundations": "Foundations rungs of the teaching library, one module per rung (number, algebra, functions, geometry, logic).",
     "tests/teaching-answer-key": "Tutor's answer-key samples, copied verbatim with their source record, checked in Lean by scripts/teaching-answer-key.mjs.",
-    "reports/wip": "Unfinished work saved for the next session (see HANDOFF.md)."
+    "reports/wip": "Unfinished work saved for the next session (see HANDOFF.md).",
+    "Bridges": "Results of the map that need Mathlib: a Lake workspace of its own, Mathlib pinned at Math_Map's pin, so Mathlib's closure stays out of the root workspace and its kernel proofs (README, layers 2 and 3).",
+    "Bridges/Bridges": "Modules of the Bridges library, one per map family it formalizes.",
+    "reports/intake": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md).",
+    "Bridges/challenges": "The gold standard on Bridges: a separate Lean package of hand-reviewed challenges for lake comparator, built from a copy of this directory alone (scripts/bridges-gold.sh).",
+    "Bridges/challenges/BridgesChallenges": "Challenge modules, one per Bridges module.",
+    "Bridges/challenges/BridgesNegative": "Negative controls the Bridges gold run must reject."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -66,7 +72,22 @@
     "reports/wip/inductive-admission.bundle": "Git bundle of the unfinished inductive-admission work (four commits on 4d897c3); recovery in HANDOFF.md.",
     "scripts/README.md": "What each script and the main tests do, moved from the README.",
     "THIRD_PARTY.md": "Third-party material: the licence of each group of landed sources in trusted-base/sources/, read 2026-11-29, and the five whose rights are not stated.",
-    "LICENSE": "The Apache License 2.0, text as published at apache.org, for everything here but the third-party excerpts listed in THIRD_PARTY.md."
+    "LICENSE": "The Apache License 2.0, text as published at apache.org, for everything here but the third-party excerpts listed in THIRD_PARTY.md.",
+    "Bridges/lakefile.toml": "The Bridges package: requires Mathlib at 380f2aa (Math_Map's pin), library Bridges.",
+    "Bridges/lake-manifest.json": "Lake's lock file for Bridges: Mathlib and its dependencies at the revisions the layer 2 scoping's pin check lists.",
+    "Bridges/lean-toolchain": "The toolchain for Bridges, the same as the root's.",
+    "Bridges/Bridges.lean": "Root module of the Bridges library.",
+    "Bridges/Bridges/Laplace.lean": "The Laplace transform from Mellin: convergence, linearity, convolution, the derivative rule, the value theorems and Bromwich inversion for Math_Map D6-086, D6-073 and D2-028, with non-degeneracy instances.",
+    "Bridges/challenges/lakefile.toml": "The challenge package for Bridges: Mathlib at the same pin, libraries BridgesChallenges and BridgesNegative.",
+    "Bridges/challenges/lake-manifest.json": "Lake's lock file for the challenge package, the same revisions as Bridges'.",
+    "Bridges/challenges/lean-toolchain": "The challenge package's toolchain; bridges-gold.sh checks it equals Bridges'.",
+    "Bridges/challenges/BridgesChallenges.lean": "Root module of the Bridges challenges.",
+    "Bridges/challenges/BridgesChallenges/Laplace.lean": "Challenge for Bridges/Bridges/Laplace.lean: its definitions in full and 23 claims with sorry proofs.",
+    "Bridges/challenges/BridgesNegative/Stronger.lean": "Negative control: a Laplace claim without its region hypothesis; comparator must reject the statement.",
+    "Bridges/challenges/BridgesNegative/Redefined.lean": "Negative control: laplace redefined with the kernel e^{st}; comparator must reject the definition.",
+    "Bridges/challenges/comparator.json": "Comparator configuration for the Bridges gold run: the 23 challenged theorem names, no definition holes, the standard axioms.",
+    "Bridges/challenges/comparator.negative-stronger.json": "Comparator configuration for the stronger-statement negative control.",
+    "Bridges/challenges/comparator.negative-redefined.json": "Comparator configuration for the redefined-definition negative control."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
@@ -101,6 +122,7 @@
     "reports/strat/**": "Kernel trace outputs for the stratification and feature profile reports.",
     "reports/whnf/**": "Working files of the whnf report.",
     "trusted-base/sources/**": "A landed source: meta.json with url, hashes and purpose, and verbatim excerpts.",
-    "Teaching/Foundations/*.lean": "One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record."
+    "Teaching/Foundations/*.lean": "One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record.",
+    "reports/intake/**": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard."
   }
 }

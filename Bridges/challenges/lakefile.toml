@@ -1,0 +1,18 @@
+# Trusted challenges for Bridges (the gold standard on its theorems). Built on its own, from a copy
+# of this directory alone, and never sharing a .lake with the solution beyond Mathlib's packages
+# (scripts/bridges-gold.sh). Mathlib at the solution's pin.
+name = "bridgesChallenges"
+defaultTargets = ["BridgesChallenges"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "380f2aafb622cb2c1c93dac545b6389083c68c51"
+
+[[lean_lib]]
+name = "BridgesChallenges"
+
+# Negative controls: a stronger statement and a changed definition. Each must be rejected.
+[[lean_lib]]
+name = "BridgesNegative"
+roots = ["BridgesNegative.Stronger", "BridgesNegative.Redefined"]
