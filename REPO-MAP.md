@@ -906,6 +906,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `STATUS.md` | names | `README.md` |
 | `STATUS.md` | names | `reports/2026-10-03-layer2-scoping.md` |
 | `STATUS.md` | names | `reports/2026-11-06-map-intake-stress.md` |
+| `STATUS.md` | names | `reports/intake/bridges-gold.txt` |
 | `STATUS.md` | names | `reports/intake/to-math-map.md` |
 | `STATUS.md` | names | `scripts/bridges-gold.sh` |
 | `STATUS.md` | names | `scripts/check.mjs` |

@@ -1,6 +1,6 @@
 # Status
 
-What is built against the design in `README.md` and `CONTRACT.md`, as of 2026-11-06 (read at main `071e8c4`, with the work of `reports/2026-11-06-map-intake-stress.md`). Update this file when the state changes; the README stays as the design. Counts for the trusted base are regenerated in `TRUSTED-BASE.md` by `node scripts/check.mjs`.
+What is built against the design in `README.md` and `CONTRACT.md`, as of 2026-12-08 (read at the merge of `claude/gifted-gates-3blhch` at `ec4d139` into main at `a707161`, which brings `Bridges/` and the work of `reports/2026-11-06-map-intake-stress.md` to main). Update this file when the state changes; the README stays as the design. Counts for the trusted base are regenerated in `TRUSTED-BASE.md` by `node scripts/check.mjs`.
 
 ## Toolchain
 
@@ -36,7 +36,7 @@ The `is_geq` proof, the completeness of level equivalence, the two `inductive.cp
 
 ## Map results
 
-In `Bridges/Bridges/Laplace.lean`, over Mathlib `380f2aa`: the one-sided and two-sided Laplace transforms from the Mellin transform, with half-plane convergence under an exponential bound, linearity, convolution to product, the derivative rule, the initial and final value theorems (and a counterexample to the final value theorem's converse) and Bromwich inversion. 35 theorems on the standard axioms, each statement with a non-degeneracy instance; the closure accepted by all six kernels of `lake check --from-export --paranoid` (`reports/2026-11-06-map-intake-stress.md`, section 8). The 23 theorems the map's claims rest on pass the gold standard (`scripts/bridges-gold.sh` over `Bridges/challenges/`, both negative controls rejected), so they are proved in the ledger's sense, over Mathlib's cache oleans.
+In `Bridges/Bridges/Laplace.lean`, over Mathlib `380f2aa`: the one-sided and two-sided Laplace transforms from the Mellin transform, with half-plane convergence under an exponential bound, linearity, convolution to product, the derivative rule, the initial and final value theorems (and a counterexample to the final value theorem's converse) and Bromwich inversion. 35 theorems on the standard axioms, each statement with a non-degeneracy instance; the closure accepted by all six kernels of `lake check --from-export --paranoid` (`reports/2026-11-06-map-intake-stress.md`, section 8). The 23 theorems the map's claims rest on pass the gold standard (`scripts/bridges-gold.sh` over `Bridges/challenges/`, both negative controls rejected), so they are proved in the ledger's sense, over Mathlib's cache oleans. That is the limit of the check: the challenge package is built from a copy of `Bridges/challenges/` alone, but it reads Mathlib through the same packages as the solution (a link to `Bridges/.lake/packages`), so the challenge and the solution share Mathlib's oleans, and where those oleans came from is unsettled until the layer-2 scoping's step 2 compares a source build against the cache. Readings: run once on 2026-11-06 (`reports/intake/bridges-gold.txt`); run again on 2026-12-08 at the merge commit `ec8c8fd` (`GOLD_REV=HEAD`): the same verdicts, gold accepted by all six kernels in 359 s, both negative controls rejected, 457 s in all, on a fresh cache fetch and a machine shared with `ci-local.mjs`.
 
 ## Owed
 
@@ -46,4 +46,4 @@ In `Bridges/Bridges/Laplace.lean`, over Mathlib `380f2aa`: the one-sided and two
 
 ## CI
 
-GitHub Actions minutes are held [ruling: operator, 2026-10-10]; the local gate (`node .infra/run.mjs`) and `node scripts/ci-local.mjs` are the checks of record until it is lifted.
+GitHub Actions minutes are held [ruling: operator, 2026-10-10]; the local gate (`node .infra/run.mjs`) and `node scripts/ci-local.mjs` are the checks of record until it is lifted. `scripts/bridges-gold.sh` is not among the steps `ci-local.mjs` runs, since it reads the workflow and the workflow has no Bridges job; it is run by hand before a push that touches `Bridges/`, after `cd Bridges && lake exe cache get` (about 7 GB) and with `bubblewrap` installed.

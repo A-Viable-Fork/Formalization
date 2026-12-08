@@ -49,6 +49,11 @@ With Lean from `elan` on `PATH` (the version in `lean-toolchain`):
     lake check --paranoid
     GOLD_REV=WORKTREE scripts/gold.sh      # the gold standard on the working tree (needs bubblewrap)
 
+The `Bridges/` workspace pins Mathlib and builds apart from the root:
+
+    cd Bridges && lake exe cache get && lake build   # Mathlib's cache oleans, about 7 GB
+    GOLD_REV=WORKTREE scripts/bridges-gold.sh        # the gold standard on Bridges (needs bubblewrap)
+
 Sources land with `python3 scripts/land-source.py spec.json`, receipts with `node scripts/receipt.mjs spec.json`, at exact offsets in the landed excerpts.
 
 ## Checks
@@ -56,7 +61,7 @@ Sources land with `python3 scripts/land-source.py spec.json`, receipts with `nod
     node .infra/run.mjs          # before every commit
     node scripts/ci-local.mjs    # before every push
 
-The first runs the shared kit in `.infra/` (configured by `infra.json`) and the local map check, which verifies receipts, nodes, bugs and pins, that every proved node names theorems in the closed library, and that `TRUSTED-BASE.md` is current. The second runs every step of `.github/workflows/check.yml` on this machine, read from the workflow itself: both builds, the sorry inventory, every differential test, `lake check --paranoid`, the negative controls and the gold standard. Agents start from `CLAUDE.md` (or `AGENTS.md`).
+The first runs the shared kit in `.infra/` (configured by `infra.json`) and the local map check, which verifies receipts, nodes, bugs and pins, that every proved node names theorems in the closed library, and that `TRUSTED-BASE.md` is current. The second runs every step of `.github/workflows/check.yml` on this machine, read from the workflow itself: both builds, the sorry inventory, every differential test, `lake check --paranoid`, the negative controls and the gold standard. The gold standard on `Bridges/` is outside that workflow and is run by hand with `scripts/bridges-gold.sh` before a push that touches `Bridges/`; its challenge and solution share Mathlib's packages, so it rests on the provenance of Mathlib's cache oleans (STATUS.md, Map results). Agents start from `CLAUDE.md` (or `AGENTS.md`).
 
 ## Licence
 
