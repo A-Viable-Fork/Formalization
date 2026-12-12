@@ -3,8 +3,8 @@
 //   Either way it fails on: a receipt whose file hash differs from meta.json or whose quote is not at
 //   its offsets; a node or bug citing an unknown receipt, node or status; a parent cycle; a receipt
 //   cited nowhere; a pinned receipt whose source is not the pinned commit; an inventory that does not
-//   name the pinned commit; a root node whose stated status is better than its floor (the weakest status
-//   in its subtree, rendered beside each node's own status).
+//   name the pinned commit; a root node whose stated status is better than any member of its floor (the
+//   weakest statuses in its subtree under a partial order, rendered beside each node's own status).
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -19,6 +19,9 @@ const { BUGS } = require("../trusted-base/bugs.js");
 const INV = JSON.parse(readFileSync(join(ROOT, "trusted-base/kernel-inventory.json"), "utf8"));
 const TOOLCHAIN = readFileSync(join(ROOT, "lean-toolchain"), "utf8").trim();
 const STATUSES = ["proved", "redundant", "receipted", "assumed", "open"];
+// A root may state the incomparable pair as its status [ruling: operator, 2026-12-11; F24].
+const PAIR = "redundant + receipted";
+const members = (status) => (status === PAIR ? ["redundant", "receipted"] : [status]);
 const err = [];
 
 const R = new Map();
@@ -47,7 +50,8 @@ if (readFileSync(join(chDir, "lean-toolchain"), "utf8").trim() !== TOOLCHAIN) er
 const N = new Map(NODES.map((n) => [n.id, n]));
 const cited = new Set();
 for (const n of NODES) {
-  if (!STATUSES.includes(n.status)) err.push(`${n.id}: unknown status ${n.status}`);
+  if (n.status === PAIR) { if (n.parent !== null) err.push(`${n.id}: only a root may state ${PAIR}`); }
+  else if (!STATUSES.includes(n.status)) err.push(`${n.id}: unknown status ${n.status}`);
   if (n.parent !== null && !N.has(n.parent)) err.push(`${n.id}: unknown parent ${n.parent}`);
   for (const k of n.receipts) { if (!R.has(k)) err.push(`${n.id}: unknown receipt ${k}`); cited.add(k); }
   if (n.status === "proved" && !(n.lean?.length)) err.push(`${n.id}: proved without Lean theorems`);
@@ -65,24 +69,34 @@ for (const n of NODES) {
   for (let p = n.parent; p; p = N.get(p)?.parent) { if (seen.has(p)) { err.push(`${n.id}: parent cycle`); break; } seen.add(p); }
 }
 // Floor [ruling: operator, 2026-12-11; Repo-Infrastructure FUNCTIONS.md F24]: a node's own status says how its
-// own claim is checked; its floor is the weakest status anywhere in its subtree, itself included, in STATUSES
-// order (strongest first). A root (parent null) may not state a status better than its floor.
-const rank = (s) => STATUSES.indexOf(s);
+// own claim is checked; its floor is the weakest status anywhere in its subtree, itself included. The order is
+// partial [ruling: operator, 2026-12-11]: proved above redundant and receipted, both above assumed, assumed above
+// open. Redundant and receipted are incomparable (a bug shared by every checker against a wrong source), so a
+// subtree whose weakest statuses are both has both as its floor, rendered "redundant + receipted". A root
+// (parent null) must be no better than every member of its floor: for each member, one of the root's own
+// statuses equals it or is weaker. A root may state the pair itself [ruling: operator, 2026-12-11]; stating
+// either member alone over a pair floor fails, since each overclaims on the other's failure mode.
+const LEVEL = { proved: 0, redundant: 1, receipted: 1, assumed: 2, open: 3 };
 const FLOOR = new Map();
 const floorOf = (n, path = new Set()) => {
   if (FLOOR.has(n.id)) return FLOOR.get(n.id);
-  if (path.has(n.id)) return n.status; // a parent cycle, reported above
+  if (path.has(n.id)) return members(n.status); // a parent cycle, reported above
   path.add(n.id);
-  let f = rank(n.status);
-  for (const c of NODES.filter((m) => m.parent === n.id)) f = Math.max(f, rank(floorOf(c, path)));
+  const all = new Set(members(n.status));
+  for (const c of NODES.filter((m) => m.parent === n.id)) for (const s of floorOf(c, path)) all.add(s);
   path.delete(n.id);
-  const s = f >= 0 ? STATUSES[f] : n.status;
-  FLOOR.set(n.id, s);
-  return s;
+  const known = [...all].filter((s) => s in LEVEL);
+  const low = Math.max(...known.map((s) => LEVEL[s]));
+  const f = known.length ? STATUSES.filter((s) => all.has(s) && LEVEL[s] === low) : members(n.status);
+  FLOOR.set(n.id, f);
+  return f;
 };
+const floorText = (id) => FLOOR.get(id).join(" + ");
 for (const n of NODES) {
   const f = floorOf(n);
-  if (n.parent === null && rank(n.status) >= 0 && rank(n.status) < rank(f)) err.push(`${n.id}: root states ${n.status} but its floor is ${f}`);
+  const own = members(n.status).filter((s) => s in LEVEL);
+  if (n.parent === null && own.length && !f.every((m) => own.some((s) => s === m || LEVEL[s] > LEVEL[m])))
+    err.push(`${n.id}: root states ${n.status} but its floor is ${floorText(n.id)}`);
 }
 for (const b of BUGS) {
   if (!N.has(b.node)) err.push(`${b.id}: unknown node ${b.node}`);
@@ -100,18 +114,19 @@ const out = [];
 out.push("# Trusted base", "",
   "Generated by `scripts/check.mjs` from `trusted-base/`. Do not edit by hand.", "",
   `Toolchain: \`${TOOLCHAIN}\`, commit \`${INV.commit}\`. Kernel source: ${lines("src/kernel")} lines in src/kernel, ${lines("src/runtime")} in src/runtime (\`trusted-base/kernel-inventory.json\`). ${RECEIPTS.length} receipts from ${new Set(RECEIPTS.map((r) => r.source)).size} sources.`, "",
-  "Statuses: **proved** (a machine-checked proof covers it), **redundant** (independent checkers; failure needs a shared bug), **receipted** (sources, not re-derived), **assumed** (no check available), **open** (known gap). A node's **floor** is the weakest status in its subtree, itself included: own status says how the node's claim is checked, the floor how far a result resting on it can be trusted.", "");
-const counts = Object.fromEntries(STATUSES.map((s) => [s, NODES.filter((n) => n.status === s).length]));
-out.push("| Status | Nodes |", "|---|---|", ...STATUSES.map((s) => `| ${s} | ${counts[s]} |`), "");
+  "Statuses: **proved** (a machine-checked proof covers it), **redundant** (independent checkers; failure needs a shared bug), **receipted** (sources, not re-derived), **assumed** (no check available), **open** (known gap). A node's **floor** is the weakest status in its subtree, itself included: own status says how the node's claim is checked, the floor how far a result resting on it can be trusted. Proved ranks above redundant and receipted, both above assumed, assumed above open; redundant and receipted do not compare, so a subtree whose weakest are both shows both (redundant + receipted), and a root may state that pair as its status.", "");
+const shown = NODES.some((n) => n.status === PAIR) ? [...STATUSES, PAIR] : STATUSES;
+const counts = Object.fromEntries(shown.map((s) => [s, NODES.filter((n) => n.status === s).length]));
+out.push("| Status | Nodes |", "|---|---|", ...shown.map((s) => `| ${s} | ${counts[s]} |`), "");
 const order = [];
 const visit = (n) => { order.push(n); for (const c of NODES.filter((m) => m.parent === n.id)) visit(c); };
 for (const n of NODES.filter((n) => n.parent === null)) visit(n);
-out.push("| Node | Status | Floor |", "|---|---|---|", ...order.map((n) => `| ${n.id} | ${n.status} | ${FLOOR.get(n.id)} |`), "");
+out.push("| Node | Status | Floor |", "|---|---|---|", ...order.map((n) => `| ${n.id} | ${n.status} | ${floorText(n.id)} |`), "");
 out.push("## Nodes", "");
 const kids = (id) => NODES.filter((n) => n.parent === id);
 const walk = (n, depth) => {
   out.push(`${"#".repeat(Math.min(3 + depth, 6))} ${n.id}: ${n.title}`, "",
-    `**Status:** ${n.status}. **Floor:** ${FLOOR.get(n.id)}. **Claim:** ${n.claim}`, "", n.residual, "",
+    `**Status:** ${n.status}. **Floor:** ${floorText(n.id)}. **Claim:** ${n.claim}`, "", n.residual, "",
     `Receipts: ${n.receipts.map(q).join(", ")}.`, "");
   if (n.lean?.length) out.push(`Lean: ${n.lean.map((t) => "`" + t + "`").join(", ")}.`, "");
   const bs = BUGS.filter((b) => b.node === n.id);
