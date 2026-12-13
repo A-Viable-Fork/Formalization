@@ -10,12 +10,14 @@
 //   - denylist: HMAC-SHA256 digests, keyed by an environment variable (or a key file outside the
 //     repository), of values that must never appear. Every token, digit run and two- or three-word phrase of
 //     each file is hashed and compared. With no key the layer is skipped with a notice.
+//   Incremental (opts.only): scans only the changed files; the denylist, the allow file and the key (as a
+//   keyed probe digest, never the key) are the fingerprint, so a change to any forces a full scan.
 // Invariant: read-only. Generalized from A-Viable-Fork/phone scripts/leak-check.mjs (2026-10-02).
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { listFiles, read, result } from "../lib/core.mjs";
+import { listFiles, read, result, readFileSync, scoped, scopeNote, sha256 } from "../lib/core.mjs";
 
 const luhn = (s) => { let sum = 0; for (let i = 0; i < s.length; i++) { let d = +s[s.length - 1 - i]; if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; } return sum % 10 === 0; };
 export const PATTERNS = {
@@ -25,8 +27,11 @@ export const PATTERNS = {
   "api-key": (l) => l.match(/\bsk-[A-Za-z0-9_-]{20,}\b/g),
   "mac": (l) => l.match(/\b[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}\b/g),
   "phone-nanp": (l) => l.match(/(?<![\w.])(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\w.])/g),
-  "imei": (l) => (l.match(/(?<!\d)\d{15}(?!\d)/g) || []).filter(luhn),
-  "email": null, // handled with emailAllow below
+  // bounded by hex characters, not only by digits: a 15-digit run inside a sha256 or a commit id is part of a
+  // hash, not a device number (epistack's anchor files carried 24 such runs). The cost: an IMEI glued to a
+  // letter a to f is missed; one standing as a token, or after a label and a space, is still caught.
+  "imei": (l) => (l.match(/(?<![0-9A-Fa-f])\d{15}(?![0-9A-Fa-f])/g) || []).filter(luhn),
+  "email": null, // handled with emailAllow below; a domain ends in a letter label, so a package spec (name@1.2.3) is not an address
 };
 const DEFAULT_EMAIL_OK = ["^noreply@anthropic\\.com$", "^noreply@github\\.com$", "^[\\w.-]+@users\\.noreply\\.github\\.com$"];
 
@@ -53,10 +58,11 @@ export function candidates(text) {
 
 const lines = (root, f) => (f && existsSync(join(root, f)) ? read(root, f).split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : []);
 
-export default function leak(root, cfg = {}) {
+export default function leak(root, cfg = {}, opts = {}) {
   const den = cfg.denylist || {};
   const exclude = [...(cfg.exclude || []), ...(den.file ? [den.file] : [])];
-  const files = listFiles(root, { exclude });
+  const all = listFiles(root, { exclude });
+  const files = scoped(all, opts);
   const names = cfg.patterns || Object.keys(PATTERNS);
   for (const n of names) if (!(n in PATTERNS)) throw new Error(`leak: unknown pattern "${n}"`);
   const allow = new Set(lines(root, cfg.allowFile));
@@ -70,7 +76,7 @@ export default function leak(root, cfg = {}) {
     t.split("\n").forEach((l, i) => {
       const at = `${f}:${i + 1}`;
       for (const n of names) {
-        if (n === "email") { for (const m of l.matchAll(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g)) if (!emailOk.some((r) => r.test(m[0])) && !allow.has(m[0])) fails.push(`${at}: e-mail address`); continue; }
+        if (n === "email") { for (const m of l.matchAll(/[\w.+-]+@(?:[\w-]+\.)+[A-Za-z][A-Za-z-]*[A-Za-z]\b/g)) if (!emailOk.some((r) => r.test(m[0])) && !allow.has(m[0])) fails.push(`${at}: e-mail address`); continue; }
         for (const m of PATTERNS[n](l) || []) if (!allow.has(m)) fails.push(`${at}: ${n}`);
       }
       for (const [t0, re] of terms) if (re.test(l)) fails.push(`${at}: term "${t0}"`);
@@ -78,5 +84,11 @@ export default function leak(root, cfg = {}) {
     if (key && deny.size) for (const c of candidates(t)) if (deny.has(digest(key, c))) fails.push(`${f}: a denylisted value`);
   }
   const layer = !deny.size ? "denylist empty" : key ? `${deny.size} denylisted values checked` : `denylist SKIPPED: no key (${den.keyEnv || "keyEnv unset"})`;
-  return result("leak", [...new Set(fails)], `${files.length} files; ${names.length} patterns${terms.length ? `, ${terms.length} terms` : ""}; ${layer}`);
+  return result("leak", [...new Set(fails)], `${all.length} files${scopeNote(files, all, opts)}; ${names.length} patterns${terms.length ? `, ${terms.length} terms` : ""}; ${layer}`);
 }
+leak.incremental = true;
+leak.fingerprint = (root, cfg = {}) => {
+  const den = cfg.denylist || {}, key = leakKey(den);
+  const f = (p) => (p && existsSync(join(root, p)) ? sha256(read(root, p)) : "none");
+  return `deny ${f(den.file)}\nallow ${f(cfg.allowFile)}\nkey ${key ? digest(key, "infra incremental probe") : "none"}`;
+};

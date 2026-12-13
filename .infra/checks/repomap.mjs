@@ -4,9 +4,9 @@
 //   failure the map reports, and on a map that differs from a fresh render, or is missing; the map is
 //   written by `node .infra/tools/repo-map.mjs`.
 // Invariant: read-only; renders in memory.
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { result } from "../lib/core.mjs";
+import { result, readFileSync } from "../lib/core.mjs";
 import { mapState } from "../lib/repomap.mjs";
 
 export default function repomap(root, cfg = {}) {

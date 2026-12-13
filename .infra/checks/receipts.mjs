@@ -10,10 +10,10 @@
 //   provenance check's `manifests` globs, default `**/PROVENANCE.json`), and the check requires provenance
 //   to be enabled. `landed: false` drops both, restoring 0.2: a receipt may then point at any file.
 // Invariant: read-only. Receipts are written by .infra/tools/receipt.mjs.
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { listFiles, result, sha256 } from "../lib/core.mjs";
+import { listFiles, result, sha256, readFileSync } from "../lib/core.mjs";
 
 export function loadReceipts(root, path) {
   const p = join(root, path);

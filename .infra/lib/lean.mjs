@@ -7,10 +7,10 @@
 //   "axiom". parseAxioms(output, decls) returns { decl: { status, axioms } } or throws naming a declaration
 //   Lean reported nothing for.
 // Invariant: reads only; no Lean needed.
-import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { readdirSync, statSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
-import { glob } from "./core.mjs";
+import { glob, readFileSync } from "./core.mjs";
 
 export const STANDARD = ["propext", "Classical.choice", "Quot.sound"];
 

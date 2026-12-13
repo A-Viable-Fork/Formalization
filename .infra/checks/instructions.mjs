@@ -6,9 +6,9 @@
 //   than maxLines, the length Claude Code's documentation advises against (2026-10-07). The import path
 //   resolves against the file's own directory, as Claude Code resolves it.
 // Invariant: read-only.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
-import { result } from "../lib/core.mjs";
+import { result, readFileSync } from "../lib/core.mjs";
 
 /** The text with fenced blocks and code spans removed, where Claude Code does not read an import. */
 export function importable(text) {

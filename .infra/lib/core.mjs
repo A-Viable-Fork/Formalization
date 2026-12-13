@@ -1,19 +1,34 @@
 // Role: shared plumbing for every kit check: the consumer's config, its file list, glob matching, hashing.
 // Contract: loadConfig(root) reads infra.json; listFiles(root, {ext, include, exclude}) returns repository-
 //   relative paths git tracks or sees as untracked (not ignored); glob(pattern) compiles a path glob
-//   (`**` any depth, `*` one segment, `?` one character) to a RegExp; sha256(buffer) hex.
+//   (`**` any depth, `*` one segment, `?` one character) to a RegExp; sha256(buffer) hex. readFileSync is
+//   node:fs's, metered: every check reads through it (or through read), so meterStart() and meterStop()
+//   around a check give the distinct files and the bytes it read (the gate's cost report, F1).
 // Invariant: read-only; no dependencies beyond Node 22.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync as fsRead, existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+
+// The meter: files are counted once per check by resolved path; bytes are counted per read, so a check
+// that reads a file twice pays for it twice, as it does in time.
+const METER = { files: new Set(), bytes: 0 };
+export function readFileSync(p, enc) {
+  const b = fsRead(p, enc);
+  if (typeof p === "string") METER.files.add(resolve(p));
+  METER.bytes += typeof b === "string" ? Buffer.byteLength(b) : b.length;
+  return b;
+}
+export const meterStart = () => { METER.files = new Set(); METER.bytes = 0; };
+export const meterStop = () => ({ files: METER.files.size, bytes: METER.bytes });
 
 export const TEXT_EXT = /\.(md|js|mjs|cjs|json|yml|yaml|txt|py|sh|toml|lean|tex|bib)$/;
 
 export function loadConfig(root) {
   const p = join(root, "infra.json");
   if (!existsSync(p)) throw new Error("no infra.json at the repository root");
-  return JSON.parse(readFileSync(p, "utf8"));
+  return JSON.parse(fsRead(p, "utf8"));
 }
 
 export function glob(pattern) {
@@ -38,6 +53,10 @@ export function listFiles(root, { ext = TEXT_EXT, include = [], exclude = [] } =
   return [...new Set(all)].filter((f) => ext.test(f) && inc(f) && !exc(f) && existsSync(join(root, f)));
 }
 
+// Incremental scanning (F1): the gate passes opts.only, a Set of paths changed since the recorded passing
+// commit, or null for a full scan; a check marked incremental keeps only those files.
+export const scoped = (files, opts = {}) => (opts.only ? files.filter((f) => opts.only.has(f)) : files);
+export const scopeNote = (files, all, opts = {}) => (opts.only ? `; incremental: ${files.length} of ${all.length} changed` : "");
 export const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 export const read = (root, f) => readFileSync(join(root, f), "utf8");
 // The outcome protocol (FUNCTIONS.md F1, after Unset-Emerald's checklib.py): PASS 0, it ran and what it

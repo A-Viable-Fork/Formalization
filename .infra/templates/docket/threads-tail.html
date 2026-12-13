@@ -1,0 +1,182 @@
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const rulings = {}; let db = null, canWrite = false, filter = 'open';
+  // Cards a thread wrote to the page's `cards` collection (ADDING.md); a card in the built data wins over one here.
+  const liveCards = {};
+  const builtIds = new Set(D.items.map(i => i.id));
+  const okCard = c => c && typeof c.id === 'string' && typeof c.title === 'string' && Array.isArray(c.options) && c.options.length
+    && c.options.every(o => o && typeof o.id === 'string' && typeof o.label === 'string') && Array.isArray(c.now);
+  const allItems = () => D.items.concat(Object.values(liveCards).filter(c => !builtIds.has(c.id)).sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))));
+  const threadOf = it => (typeof it.thread === 'string' && it.thread.trim()) ? it.thread.trim() : 'No thread named';
+  let thread = '';
+  try { thread = localStorage.getItem('docket-thread') || ''; } catch (e) {}
+  const $ = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const safeUrl = u => (typeof u === 'string' && u.startsWith('https://')) ? u : null;
+  const notice = msg => { const n = document.getElementById('notice'); n.textContent = msg; n.hidden = !msg; };
+  function fmt(iso){ try { return new Date(iso).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); } catch(e){ return iso; } }
+
+  function receipt(r){
+    const box = $('div','rc');
+    box.appendChild($('div','rmeta', r.work + ' · ' + r.rid + ' · ' + r.rights));
+    const p = $('p');
+    if (r.context && r.before) { p.appendChild($('span','ctx', '… ' + r.before + ' ')); }
+    p.appendChild($('mark', null, r.quote));
+    if (r.context && r.after) { p.appendChild($('span','ctx', ' ' + r.after + ' …')); }
+    box.appendChild(p);
+    if (!r.context) box.appendChild($('div','rmeta','Closed work: the quote only, as receipted.'));
+    const u = safeUrl(r.url); if (u) { const a = $('a', null, 'Open the receipt file'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.style.fontSize = '.8rem'; box.appendChild(a); }
+    return box;
+  }
+
+  function card(it){
+    const ruled = rulings[it.id];
+    const art = $('article', ruled ? 'ruled' : 'open'); art.id = 'item-' + it.id;
+    const meta = $('div','meta'); meta.appendChild($('span','kind', it.kind || 'Card')); meta.appendChild($('span', null, it.from || ''));
+    const tt = $('button','thread-tag', threadOf(it)); tt.type = 'button'; tt.title = 'Show only this thread';
+    tt.addEventListener('click', () => setThread(threadOf(it))); meta.appendChild(tt);
+    if (!builtIds.has(it.id)) meta.appendChild($('span', null, 'added live'));
+    meta.appendChild($('span','status ' + (ruled ? 'ruled' : 'open'), ruled ? 'Ruled' : 'Open')); art.appendChild(meta);
+    art.appendChild($('h2', null, it.title));
+    if (it.question) art.appendChild($('p','q', it.question));
+    (it.now || []).forEach(n => {
+      const s = $('section','now'); s.appendChild($('p','label','Now'));
+      s.appendChild($('blockquote', null, String(n.text || '')));
+      const l = $('div','links');
+      (n.where||[]).forEach(w => { const u = safeUrl(w.url); if (!u) return; const a = $('a', null, w.label); a.href = u; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a); });
+      s.appendChild(l); art.appendChild(s);
+    });
+    if (it.context) art.appendChild($('p','q', it.context));
+    if (ruled) {
+      const rb = $('div','ruling'); const b = $('b', null, 'Ruled: '); rb.appendChild(b);
+      const opt = (it.options || []).find(o => o.id === ruled.choice);
+      rb.appendChild(document.createTextNode((opt ? opt.label : ruled.choice) + ' · ' + fmt(ruled.at)));
+      if (ruled.note) { rb.appendChild($('div', null, 'Note: ' + ruled.note)); }
+      if (D.applied && D.applied[it.id]) { rb.appendChild($('div', null, D.applied[it.id])); }
+      art.appendChild(rb);
+    }
+    const fs = $('fieldset'); const lg = $('legend','label','Options'); fs.appendChild(lg);
+    it.options.forEach(o => { o = Object.assign({}, o, { text: String(o.text || '') });
+      const lab = $('label','opt'); const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'opt-' + it.id; inp.id = 'opt-' + it.id + '-' + o.id; inp.value = o.id;
+      if (ruled && ruled.choice === o.id) inp.checked = true;
+      const txt = $('div'); txt.appendChild($('strong', null, '(' + o.id + ') ' + o.label));
+      const mine = ruled && ruled.choice === o.id && ruled.reworded;
+      txt.appendChild($('span', null, mine ? ruled.reworded : o.text));
+      if (mine) txt.appendChild($('em','was', 'Reworded by you. Original: ' + o.text));
+      const rw = $('button','ghost small', mine ? 'Edit wording' : 'Reword'); rw.type = 'button'; rw.id = 'rw-' + it.id + '-' + o.id;
+      const ta = document.createElement('textarea'); ta.id = 'rwt-' + it.id + '-' + o.id; ta.className = 'rwt'; ta.hidden = true; ta.value = mine ? ruled.reworded : o.text;
+      ta.setAttribute('aria-label', 'Your wording of option ' + o.id);
+      rw.addEventListener('click', e => { e.preventDefault(); ta.hidden = !ta.hidden; inp.checked = true; fs.dispatchEvent(new Event('change')); if (!ta.hidden) ta.focus(); });
+      txt.appendChild(rw); txt.appendChild(ta);
+      lab.appendChild(inp); lab.appendChild(txt); fs.appendChild(lab);
+    });
+    art.appendChild(fs);
+    if (Array.isArray(it.receipts) && it.receipts.length) {
+      const d = $('details'); d.appendChild($('summary', null, 'Receipts (' + it.receipts.length + ')'));
+      it.receipts.forEach(r => d.appendChild(receipt(r))); art.appendChild(d);
+    }
+    const note = document.createElement('textarea'); note.id = 'note-' + it.id; note.placeholder = 'Note or restatement in your words (optional)';
+    if (ruled && ruled.note) note.value = ruled.note; art.appendChild(note);
+    const act = $('div','actions'); const btn = $('button','rule', ruled ? 'Update ruling' : 'Record ruling'); btn.id = 'btn-' + it.id;
+    const st = $('span','saved'); st.setAttribute('aria-live','polite');
+    const sync = () => { btn.disabled = !canWrite || !fs.querySelector('input:checked'); };
+    fs.addEventListener('change', sync); sync();
+    if (!canWrite) st.textContent = db ? 'Only the owner records rulings here.' : 'Saving is not available in this view.';
+    btn.addEventListener('click', async () => {
+      const ch = fs.querySelector('input:checked'); if (!ch || !db) return;
+      btn.disabled = true; st.textContent = 'Saving…';
+      const body = { choice: ch.value, note: note.value.trim(), at: new Date().toISOString(), item: it.id, thread: threadOf(it), snapshot: { {{docket:snapshot_key}}: D.repo } };
+      const o = it.options.find(x => x.id === ch.value); if (o) o.text = String(o.text || ''); const ta = document.getElementById('rwt-' + it.id + '-' + ch.value);
+      const w = ta ? ta.value.trim() : '';
+      if (o && w && w !== o.text.trim()) { body.reworded = w; body.original = o.text; }
+      try { await db.doc('rulings/' + it.id).set(body); st.textContent = 'Saved.'; }
+      catch (e) { st.textContent = (e && e.code === 'invalid_argument') ? 'This view cannot save rulings.' : 'Not saved: ' + ((e && e.message) || 'try again'); btn.disabled = false; }
+    });
+    act.appendChild(btn); act.appendChild(st); art.appendChild(act);
+    return art;
+  }
+
+  function setThread(t){
+    thread = t; try { localStorage.setItem('docket-thread', t); } catch (e) {}
+    render(); window.scrollTo(0, 0);
+  }
+
+  function threads(){
+    const order = [], seen = {};
+    allItems().forEach(i => { const t = threadOf(i); if (!seen[t]) { seen[t] = { n: 0, open: 0 }; order.push(t); } seen[t].n++; if (!rulings[i.id]) seen[t].open++; });
+    return { order, seen };
+  }
+
+  function fillSelect(){
+    const sel = document.getElementById('thread'); const { order, seen } = threads();
+    if (thread && !seen[thread]) thread = '';
+    sel.replaceChildren();
+    const all = document.createElement('option'); all.value = ''; all.textContent = 'All threads, grouped'; sel.appendChild(all);
+    order.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t + ' (' + seen[t].open + ' open of ' + seen[t].n + ')'; sel.appendChild(o); });
+    sel.value = thread;
+  }
+
+  function render(){
+    fillSelect();
+    const list = document.getElementById('list'); list.replaceChildren();
+    const pool = allItems().filter(i => !thread || threadOf(i) === thread);
+    const n = pool.length, r = pool.filter(i => rulings[i.id]).length;
+    const t = document.getElementById('tally'); t.replaceChildren();
+    [['Items', n], ['Open', n - r], ['Ruled', r]].forEach(([k, v]) => { const s = $('span'); s.appendChild($('b', null, String(v))); s.appendChild(document.createTextNode(' ' + k.toLowerCase())); t.appendChild(s); });
+    if (thread) { const s = $('span', null, 'in ' + thread); t.appendChild(s); }
+    if (filter === 'voice') { renderVoice(list, pool); return; }
+    const show = pool.filter(i => filter === 'all' || (filter === 'ruled') === !!rulings[i.id]);
+    if (!show.length) { list.appendChild($('p','intro', filter === 'open' ? 'Nothing open here. Every item has a ruling.' : 'No rulings recorded here yet. Open items are under Open.')); return; }
+    if (thread) { show.forEach(i => list.appendChild(card(i))); return; }
+    const groups = []; const at = {};
+    show.forEach(i => { const g = threadOf(i); if (!(g in at)) { at[g] = groups.length; groups.push([g, []]); } groups[at[g]][1].push(i); });
+    groups.forEach(([g, cs]) => {
+      const h = $('h3','group', g); h.appendChild($('span', null, cs.length + (cs.length === 1 ? ' card' : ' cards'))); list.appendChild(h);
+      cs.forEach(i => list.appendChild(card(i)));
+    });
+  }
+
+  function renderVoice(list, pool){
+    const rows = pool.filter(i => rulings[i.id] && rulings[i.id].reworded);
+    list.appendChild($('p','intro', 'Every option you reworded, the original beside your wording. A session reads these pairs to learn your voice and puts each rule it draws from them to you before applying it elsewhere.'));
+    if (!rows.length) { list.appendChild($('p','intro','No rewordings yet. Tap Reword under any option to put it in your words.')); return; }
+    rows.forEach(i => {
+      const r = rulings[i.id]; const art = $('article','ruled');
+      art.appendChild($('h2', null, i.title));
+      const a = $('section','now'); a.appendChild($('p','label','Original')); a.appendChild($('blockquote', null, r.original)); art.appendChild(a);
+      const b = $('section','now'); b.appendChild($('p','label','Your wording · ' + fmt(r.at))); b.appendChild($('blockquote', null, r.reworded)); art.appendChild(b);
+      list.appendChild(art);
+    });
+  }
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); render();
+  }));
+  document.getElementById('thread').addEventListener('change', e => setThread(e.target.value));
+  document.getElementById('foot').textContent = 'Snapshot: {{docket:name}} ' + D.repo.slice(0,7) + ' · generated ' + D.generated;
+  render();
+
+  (async () => {
+    try {
+      db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+      const user = window.claude && window.claude.use ? await window.claude.use('user') : null;
+      if (!db) { notice('Rulings cannot be saved or shown in this view. Everything else here reads as normal.'); render(); return; }
+      canWrite = user ? (!!(await user.isOwner()) || (await user.can('data.write')) !== false) : true;
+      let first = true; const timer = setTimeout(() => notice('Saved rulings cannot be reached yet; what shows may be out of date.'), 10000);
+      db.collection('rulings').onSnapshot(snap => {
+        snap.docs.forEach(d => { if (d.exists) rulings[d.id] = d.data(); });
+        snap.docChanges().forEach(ch => { if (ch.type === 'removed') delete rulings[ch.doc.id]; });
+        if (!snap.metadata.fromCache) { clearTimeout(timer); notice(''); }
+        if (first || !document.activeElement || document.activeElement.tagName !== 'TEXTAREA') render();
+        first = false;
+      }, e => { clearTimeout(timer); notice('Saved rulings could not be loaded (' + (e && e.code || 'error') + ').'); });
+      db.collection('cards').onSnapshot(snap => {
+        snap.docs.forEach(d => { const c = d.exists ? d.data() : null; if (okCard(c) && c.id === d.id) liveCards[d.id] = c; });
+        snap.docChanges().forEach(ch => { if (ch.type === 'removed') delete liveCards[ch.doc.id]; });
+        if (!document.activeElement || document.activeElement.tagName !== 'TEXTAREA') render();
+      }, () => {});
+      render();
+    } catch (e) { notice('Rulings cannot be saved in this view.'); render(); }
+  })();
+})();
+</script>
