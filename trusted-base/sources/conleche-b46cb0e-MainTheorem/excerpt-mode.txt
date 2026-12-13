@@ -1,0 +1,9 @@
+cls`), so the success line is printed
+  from an accept of `checkDecls` and from nothing else.
+* `DeclC` is a parsed declaration; `Env` is the environment the checker
+  builds; `env.consts` are the constants it accepted; `.verified` is the
+  default mode.
+* `False` is built in: the checker installs it from its own pin, and a
+  stream that declares `False` or `False.rec` differently is rejected.
+* `SetTheory V` is the set theory the model lives in; the proof works
+  for a

@@ -1,0 +1,15 @@
+{
+  "source_id": "conleche-dd695ca-REFERENCES",
+  "original": {
+    "url": "https://raw.githubusercontent.com/leanprover/con-leche/dd695ca631306626e3bff8df30208fc594779d75/REFERENCES.md",
+    "sha256": "af525a9f6c5982ce73a2d41335a1f5075755b3e9f7095509d350cfd6c34888e7",
+    "committed": false
+  },
+  "files": [
+    {
+      "path": "trusted-base/sources/conleche-dd695ca-REFERENCES/excerpt.txt",
+      "sha256": "1aabef09a2d5bd46b079326a74f079d8bb81bd5b48022a8cd17b70f6144ec9c0",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. con-leche REFERENCES at dd695ca (master, 2026-10-13). Apache-2.0. Original: https://raw.githubusercontent.com/leanprover/con-leche/dd695ca631306626e3bff8df30208fc594779d75/REFERENCES.md, sha256 af525a9f6c5982ce73a2d41335a1f5075755b3e9f7095509d350cfd6c34888e7."
+    }
+  ]
+}
