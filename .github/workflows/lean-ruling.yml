@@ -1,0 +1,96 @@
+# The Lean standing ruling as one check (Repo-Infrastructure coordination queue job a3, 2026-12-13): lake build passes at the head, no new
+# axiom, no new sorry, and each sorry the head closes keeps its statement byte for byte and its elaborated type (scripts/lean-ruling.mjs).
+# Runs on pull requests and by hand. The base is the pull request's base, or for a manual run the input ref (default main), taken at its
+# merge base with the head. Both sides are built on their own runner with their own lean-toolchain, so a toolchain bump is judged too.
+name: lean-ruling
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base ref to judge against (its merge base with the head is used)"
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  refs:
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.refs.outputs.base }}
+      head: ${{ steps.refs.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: refs
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          head="${PR_HEAD:-$(git rev-parse HEAD)}"
+          if [ -n "$PR_BASE" ]; then target="$PR_BASE"; else target="origin/${INPUT_BASE:-main}"; fi
+          base="$(git merge-base "$target" "$head")"
+          echo "base=$base" >> "$GITHUB_OUTPUT"; echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "judging $head against $base"
+
+  inventory:
+    needs: refs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        side: [base, head]
+    steps:
+      - name: Tree to build (${{ matrix.side }})
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'base' && needs.refs.outputs.base || needs.refs.outputs.head }}
+          path: tree
+      - name: The ruling script, always the head's
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refs.outputs.head }}
+          path: head
+          sparse-checkout: scripts/lean-ruling.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install elan
+        run: |
+          for i in 1 2 3 4 5; do (set -o pipefail; curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none) && break; [ $i = 5 ] && exit 1; sleep $((i * 15)); done  # GitHub release downloads intermittently return 5xx
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake build, every lean_lib in lakefile.toml
+        working-directory: tree
+        run: lake build $(node -e 'import("../head/scripts/lean-ruling.mjs").then(m => console.log(m.leanLibs(require("fs").readFileSync("lakefile.toml","utf8")).join(" ")))')
+      - name: Declaration inventory
+        working-directory: tree
+        run: node ../head/scripts/lean-ruling.mjs inventory --out "$RUNNER_TEMP/${{ matrix.side }}.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-${{ matrix.side }}
+          path: ${{ runner.temp }}/${{ matrix.side }}.jsonl
+
+  judge:
+    needs: [refs, inventory]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refs.outputs.head }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: inventory-*
+          path: ${{ runner.temp }}/inv
+          merge-multiple: true
+      - name: Selftest of the comparison
+        run: node scripts/lean-ruling.mjs --selftest
+      - name: No new axiom, no new sorry, closed sorries keep their statements
+        run: node scripts/lean-ruling.mjs compare --base "$RUNNER_TEMP/inv/base.jsonl" --head "$RUNNER_TEMP/inv/head.jsonl" --base-rev "${{ needs.refs.outputs.base }}"
