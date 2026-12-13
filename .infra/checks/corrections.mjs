@@ -9,10 +9,10 @@
 //   (whitespace-normalized) and a failed quote fails. The report is rendered by
 //   .infra/tools/corrections-report.mjs and kept fresh by the freshness check.
 // Invariant: read-only.
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { result } from "../lib/core.mjs";
+import { result, readFileSync } from "../lib/core.mjs";
 
 export function loadCorrections(root, cfg = {}) {
   const p = join(root, cfg.file || "corrections/corrections.js");

@@ -13,6 +13,7 @@
 | `.infra/checks` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/lib` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/templates` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/templates/docket` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/tools` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `Blueprint` | The blueprint library: stated-but-owed results, each sorry a floor carried as a liability (CONTRACT.md, Floors). |
 | `Bridges` | Results of the map that need Mathlib: a Lake workspace of its own, Mathlib pinned at Math_Map's pin, so Mathlib's closure stays out of the root workspace and its kernel proofs (README, layers 2 and 3). |
@@ -127,30 +128,47 @@
 
 | File | Role |
 |---|---|
+| `.infra/checks/attention.mjs` | a repository's own flags (FUNCTIONS.md F26). |
 | `.infra/checks/corrections.mjs` | corrections (FUNCTIONS.md F12). |
 | `.infra/checks/dashes.mjs` | the style floor. |
 | `.infra/checks/docgraph.mjs` | the document graph (FUNCTIONS.md F10). |
+| `.infra/checks/facts.mjs` | stated facts stay true (FUNCTIONS.md F25). |
 | `.infra/checks/freshness.mjs` | generated files stay fresh (FUNCTIONS.md F8). |
 | `.infra/checks/headers.mjs` | self-description (FUNCTIONS.md F9). |
+| `.infra/checks/imports.mjs` | the import check (FUNCTIONS.md F13): derives the import graph of a repository's code from its source text and fails on any edge that crosses a trust boundary the repository declares in infra.json. |
+| `.infra/checks/instructions-budget.mjs` | the instruction budget (FUNCTIONS.md F22): what a session pays to read before it starts, which is every instruction file the harness loads and every file they import, measured in bytes, lines and an estimate of tokens, and held to a budget where the repository sets one. |
 | `.infra/checks/instructions.mjs` | shared instructions (FUNCTIONS.md F22). |
 | `.infra/checks/kit.mjs` | the kit's own integrity in a consuming repository (FUNCTIONS.md F6). |
 | `.infra/checks/leak.mjs` | the leak check. |
 | `.infra/checks/lean-audit.mjs` | the proof-assistant audit (FUNCTIONS.md F21). |
+| `.infra/checks/local-ci.mjs` | CI run locally (FUNCTIONS.md F1): reads the repository's GitHub Actions workflows and runs, on this machine, each step it can run, naming each step it skips and why, so a check listed only as a CI step is not left unrun when CI is not. |
+| `.infra/checks/phrases.mjs` | the banned-phrases list (FUNCTIONS.md F2). |
+| `.infra/checks/pins.mjs` | the pin check (FUNCTIONS.md F6): every pin of another repository in the lock is well formed, every copy this tree holds matches its recorded hash, and, with --online, every pinned commit exists upstream, on its recorded day, with the recorded files. |
 | `.infra/checks/provenance.mjs` | keeps landed sources verbatim. |
 | `.infra/checks/receipts.mjs` | receipts (FUNCTIONS.md F5). |
 | `.infra/checks/repomap.mjs` | the repository map stays complete and current (FUNCTIONS.md F9). |
 | `.infra/checks/tokens.mjs` | interface tokens (FUNCTIONS.md F18, UI.md). |
 | `.infra/lib/anchor.mjs` | the kit pin's out-of-tree anchor (FUNCTIONS.md F19). |
 | `.infra/lib/core.mjs` | shared plumbing for every kit check: the consumer's config, its file list, glob matching, hashing. |
+| `.infra/lib/docstamp.mjs` | anchors, hashes and the stamp lock for the document graph's staleness rule (FUNCTIONS.md F10). |
+| `.infra/lib/facts.mjs` | stated facts (FUNCTIONS.md F25): computes the values a repository declares in infra.json, and finds the fact spans, literal statements and dated stamps in its text, for checks/facts.mjs and tools/facts.mjs. |
 | `.infra/lib/headers.mjs` | reads what a file says about itself. |
 | `.infra/lib/lean.mjs` | shared plumbing for the proof-assistant audit (FUNCTIONS.md F21): the hash of a Lean project's sources, the status a declaration's axioms earn, and the parse of Lean's `#print axioms` output. |
+| `.infra/lib/pins.mjs` | the pin lock format (FUNCTIONS.md F6): its shape, its canonical hash, and the online anchor of a pinned commit. |
 | `.infra/lib/repomap.mjs` | the repository map (FUNCTIONS.md F9), generalized from A-Viable-Fork/philosophy scripts/repo-map.mjs and A-Viable-Fork/physics build/emit-repo-map.mjs. |
+| `.infra/lib/workflow.mjs` | reads GitHub Actions workflows without a YAML dependency, for the local-ci check (FUNCTIONS.md F1). |
 | `.infra/run.mjs` | the gate (FUNCTIONS.md F1). |
 | `.infra/tools/corrections-report.mjs` | renders the corrections report (FUNCTIONS.md F12), in the form of A-Viable-Fork/phone's. |
+| `.infra/tools/docgraph-stamp.mjs` | records a document as checked against what it depends on (FUNCTIONS.md F10, staleness), and shows what changed since it last was. |
+| `.infra/tools/docket.mjs` | builds a ruling docket (FUNCTIONS.md F23): one HTML page of cards, each a decision held for a person (the question, the text as it stands with links at a commit, the options, the receipts), published as a claude.ai artifact whose `rulings` collection holds the person's choices. |
+| `.infra/tools/facts.mjs` | writes the fact spans the facts check verifies (FUNCTIONS.md F25): every live span gets its fact's value now. |
 | `.infra/tools/land.mjs` | lands a source verbatim: fetches it, writes it unmodified, and records it in the provenance manifest beside it. |
 | `.infra/tools/leak-add.mjs` | adds a value to a repository's leak denylist without writing the value anywhere. |
 | `.infra/tools/lean-audit.mjs` | writes the audit the lean-audit check verifies (FUNCTIONS.md F21): runs `#print axioms` on each declaration through the project's own toolchain and records each one's axioms and status, with the hash of the Lean sources it was taken from. |
+| `.infra/tools/mirror.mjs` | keeps copies of a repository's files held outside it (a project's shared folder) from falling behind. |
+| `.infra/tools/pins-convert.mjs` | converts the lock and pin files the repositories already keep into one pin lock (lib/pins.mjs, pins/1), for the pins check. |
 | `.infra/tools/receipt.mjs` | lands receipts (FUNCTIONS.md F5). |
+| `.infra/tools/refresh.mjs` | brings everything the tree generates up to date in one command (FUNCTIONS.md F8, F9, F25): the outputs `freshness` declares, the fact spans, then the repository map, which describes them all. |
 | `.infra/tools/repo-map.mjs` | writes the repository map the repomap check verifies (FUNCTIONS.md F9). |
 | `reports/env/land.py` | Re-lands a fork's excerpts. |
 | `reports/env/make-challenge.py` | Working files of the declaration-path report (reports/2026-10-05-env.md). |
@@ -216,7 +234,12 @@
 | `.gitignore` | Ignores Lake build output and Python caches. |
 | `.infra/CONVENTIONS.md` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/VERSION` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/phrases.json` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/templates/AGENTS.md` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/templates/docket/plain-head.html` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/templates/docket/plain-tail.html` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/templates/docket/threads-head.html` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
+| `.infra/templates/docket/threads-tail.html` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/templates/generation.md` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `AGENTS.md` | Points agents other than Claude Code to CLAUDE.md (kit template). |
 | `Blueprint.lean` | Root module of the blueprint library. |

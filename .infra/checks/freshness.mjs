@@ -1,25 +1,37 @@
 // Role: generated files stay fresh (FUNCTIONS.md F8). Each generated file is exactly what its generator
 //   writes now; a hand edit or a forgotten regeneration fails.
 // Contract: config `freshness: { outputs: [{ path, command }] }`. The working tree (tracked and untracked,
-//   not ignored) is copied to a temporary directory and staged in a fresh git index there, each command
+//   not ignored, with each initialized submodule's own files) is copied to a temporary directory and staged in a fresh git index there, each command
 //   runs there with a shell, and each
 //   output is compared byte for byte with the repository's copy. A differing or missing output FAILs; a
 //   command that exits nonzero is an ERROR for the whole check.
 // Invariant: read-only on the repository: generators run only in the temporary copy.
-import { mkdtempSync, cpSync, readFileSync, existsSync, rmSync, mkdirSync } from "node:fs";
+import { mkdtempSync, cpSync, existsSync, rmSync, mkdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { result, errored } from "../lib/core.mjs";
+import { result, errored, readFileSync } from "../lib/core.mjs";
+
+// Every file the working tree holds, as paths relative to root. A submodule appears in the index as one
+// gitlink entry (mode 160000) naming a directory; it is expanded to the submodule's own files, recursively,
+// so generators that read it find it in the copy. An uninitialized submodule contributes nothing.
+function treeFiles(root, prefix = "") {
+  const ls = (...a) => execFileSync("git", ["ls-files", "-z", ...a], { cwd: join(root, prefix), maxBuffer: 1 << 28 }).toString().split("\0").filter(Boolean);
+  const links = new Set(ls("--stage").filter((l) => l.startsWith("160000 ")).map((l) => l.slice(l.indexOf("\t") + 1)));
+  const out = [];
+  for (const f of ls("--cached", "--others", "--exclude-standard")) {
+    if (!links.has(f)) { out.push(prefix + f); continue; }
+    if (existsSync(join(root, prefix, f, ".git"))) out.push(...treeFiles(root, prefix + f + "/"));
+  }
+  return out;
+}
 
 export default function freshness(root, cfg = {}) {
   const outputs = cfg.outputs || [];
   if (!outputs.length) return result("freshness", [], "no outputs declared");
   const tmp = mkdtempSync(join(tmpdir(), "infra-fresh-"));
   try {
-    const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, maxBuffer: 1 << 28 })
-      .toString().split("\0").filter(Boolean);
-    for (const f of new Set(files)) {
+    for (const f of new Set(treeFiles(root))) {
       if (!existsSync(join(root, f))) continue;
       mkdirSync(dirname(join(tmp, f)), { recursive: true });
       cpSync(join(root, f), join(tmp, f));

@@ -1,0 +1,42 @@
+{
+  "_comment": "The shared list of banned phrases and cliches, read by checks/phrases.mjs. Each entry names what to write instead. status: ruled (the author ruled it; a hit fails) or proposed (seeded by an agent; a hit warns until the author rules). An entry with check and no pattern points at the check that enforces it. Patterns are JavaScript regular expressions, matched case-insensitively per line. A repository adds its own entries under checks.phrases.extra in infra.json.",
+  "entries": [
+    {
+      "id": "own-work",
+      "status": "ruled",
+      "ruling": "[ruling: author, 2026-11-21]",
+      "pattern": "\\bnature['\u2019]s own work\\b",
+      "use": "S is nature's work; S is the work of nature by source; the work of nature by source is S",
+      "why": "The author's first entry: the 'own' intensifier on a personified nature is a cliche."
+    },
+    {
+      "id": "own-work-any",
+      "status": "proposed",
+      "pattern": "\\b(?!nature['\u2019]s)[a-z]+['\u2019]s own work\\b",
+      "use": "X's work, or the work of X by source",
+      "why": "Generalizes own-work from nature to any possessor; the author's to rule, since a literal 'a person's own work' (their labour, as against care for others) may be meant."
+    },
+    {
+      "id": "own-intensifier",
+      "status": "proposed",
+      "pattern": "\\b(?:nature|the earth|the planet|the land|the soil|the forest|the ecosystem|life)['\u2019]s own\\b",
+      "use": "drop 'own': nature's work, the soil's carbon",
+      "why": "The same intensifier on other personified natural subjects, flagged by the coordinator as the banned pattern (2026-11-21)."
+    },
+    {
+      "id": "negation-frame",
+      "status": "proposed",
+      "pattern": "\\b(?:is|are|was|were)(?: not|n['\u2019]t)\\b[^.;:?!]{1,60}?\\bbut\\b|\\bnot (?:a|an|the) [^.;:?!,]{1,40}? but\\b|\\b(?:is|are)(?: not|n['\u2019]t) really\\b",
+      "use": "say what it is: 'X is Y', and drop the foil",
+      "why": "The conventions' rule 'say what a thing is, not what it is not' (CONVENTIONS.md, Writing), caught in its commonest shapes: 'is not A but B' and 'isn't really'. A heuristic, so it warns until the author rules it."
+    },
+    {
+      "id": "dashes",
+      "status": "ruled",
+      "ruling": "CONVENTIONS.md, Writing",
+      "check": "dashes",
+      "use": "commas, semicolons, colons, periods, or ' - '",
+      "why": "Listed so the list is whole; the dashes check enforces it."
+    }
+  ]
+}

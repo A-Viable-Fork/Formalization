@@ -7,11 +7,17 @@
 //   "Depended on by", and the reverse. Targets outside the included set (a trellis, a README) need only
 //   exist. Paths are relative to the repository root. After A-Viable-Fork/epitrellis
 //   scripts/verify-docs.py and epistack build/check-docs.mjs.
+//   Staleness (0.9.0, opt-in): with `stamps: { lock = "docgraph.lock.json" }`, a "Depends on" target may
+//   name one section (`path#§Heading`), and the lock records each target's hash as it stood when the
+//   dependent was last checked against it (`node .infra/tools/docgraph-stamp.mjs PATH`). A target that
+//   changed since fails its dependent as stale, and an edge never stamped fails, until a session reads the
+//   change, brings the dependent in step and stamps it. Hashes read Markdown as prose (lib/docstamp.mjs).
 // Invariant: read-only.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { listFiles, read, result } from "../lib/core.mjs";
 import { frontMatter } from "../lib/headers.mjs";
+import { anchorHash, readLock, split } from "../lib/docstamp.mjs";
 
 const FIELDS = ["Type", "Purpose", "Depends on", "Depended on by"];
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -26,17 +32,24 @@ export default function docgraph(root, cfg = {}) {
     if (cfg.types && fm.fields.Type && !cfg.types.includes(fm.fields.Type)) fails.push(`${d}: Type "${fm.fields.Type}" not in ${cfg.types.join(", ")}`);
     H.set(d, { on: list(fm.fields["Depends on"]), by: list(fm.fields["Depended on by"]) });
   }
-  let edges = 0;
+  let edges = 0, stale = 0;
+  const lock = cfg.stamps ? readLock(join(root, cfg.stamps.lock || "docgraph.lock.json")) : null;
   for (const [d, h] of H) {
-    for (const t of h.on) {
+    for (const anchor of h.on) {
       edges++;
-      if (!existsSync(join(root, t))) fails.push(`${d}: depends on ${t}, which does not exist`);
-      else if (H.has(t) && !H.get(t).by.includes(d)) fails.push(`${d}: depends on ${t}, which does not list it under "Depended on by"`);
+      const [t] = split(anchor);
+      if (!existsSync(join(root, t))) { fails.push(`${d}: depends on ${t}, which does not exist`); continue; }
+      if (H.has(t) && !H.get(t).by.includes(d)) fails.push(`${d}: depends on ${t}, which does not list it under "Depended on by"`);
+      if (!lock) continue;
+      const now = anchorHash(root, anchor), was = lock[d]?.[anchor];
+      if (now == null) fails.push(`${d}: depends on ${anchor}, which names no section of ${t}`);
+      else if (was == null) fails.push(`${d}: depends on ${anchor}, never stamped; check it, then stamp ${d}`);
+      else if (was !== now) { stale++; fails.push(`${d}: STALE against ${anchor} (changed since ${d} was last checked); --why ${d}`); }
     }
     for (const s of h.by) {
       if (!existsSync(join(root, s))) fails.push(`${d}: depended on by ${s}, which does not exist`);
-      else if (H.has(s) && !H.get(s).on.includes(d)) fails.push(`${d}: claims ${s} depends on it, but ${s} does not say so`);
+      else if (H.has(s) && !H.get(s).on.some((a) => split(a)[0] === d)) fails.push(`${d}: claims ${s} depends on it, but ${s} does not say so`);
     }
   }
-  return result("docgraph", fails, `${docs.length} documents, ${H.size} with headers, ${edges} dependency edges`);
+  return result("docgraph", fails, `${docs.length} documents, ${H.size} with headers, ${edges} dependency edges${lock ? `, ${stale} stale` : ""}`);
 }

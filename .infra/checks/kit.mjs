@@ -16,9 +16,9 @@
 //   This check runs from the vendored copy, so it is a tripwire; the authority is tools/verify-pin.mjs run
 //   from Repo-Infrastructure's own tree (CONTRACT.md, trusted base).
 // Invariant: read-only; hashes are recomputed from disk every run.
-import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
-import { result, errored, sha256 } from "../lib/core.mjs";
+import { result, errored, sha256, readFileSync } from "../lib/core.mjs";
 import { anchorKit } from "../lib/anchor.mjs";
 
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });

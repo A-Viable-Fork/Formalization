@@ -11,10 +11,10 @@
 //   outside any family: "imports" (a relative import or require that resolves to a file) and "names" (a
 //   tracked path quoted or written as a word in the text). The map never scans itself.
 // Invariant: read-only; files are those git tracks or sees as untracked and not ignored.
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { execFileSync } from "node:child_process";
-import { glob } from "./core.mjs";
+import { glob, readFileSync } from "./core.mjs";
 import { header, fields } from "./headers.mjs";
 
 const CODE = /\.(js|mjs|cjs|py|sh)$/;
