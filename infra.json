@@ -50,6 +50,14 @@
     {
       "name": "map",
       "run": "scripts/map-check.mjs"
+    },
+    {
+      "name": "lean-ruling-selftest",
+      "cmd": [
+        "node",
+        "scripts/lean-ruling.mjs",
+        "--selftest"
+      ]
     }
   ],
   "exceptions": {
