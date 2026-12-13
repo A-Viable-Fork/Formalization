@@ -1,0 +1,21 @@
+# The trusted challenge for the Unique Games audit (README.md). Built on its own, from a copy that
+# holds only this directory, with its own Mathlib built from the pinned source, and never sharing a
+# .lake with the audited library (gold.sh).
+name = "ugchallenge"
+defaultTargets = ["Challenge"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "380f2aafb622cb2c1c93dac545b6389083c68c51"
+
+[[lean_lib]]
+name = "Challenge"
+
+# Negative controls: a stronger statement and a redefined source language. Each must be rejected.
+[[lean_lib]]
+name = "Negative"
+roots = ["Negative.Stronger", "Negative.Redefined"]

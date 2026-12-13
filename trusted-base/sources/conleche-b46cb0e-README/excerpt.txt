@@ -1,0 +1,29 @@
+cker is practically useful; it can process a mathlib export in about an hour within 12GB of memory. It is a relatively slow checker (see below for why), roughly 1.6× slower than the official kernel on common workloads.
+
+It was implemented and proven to be consistent by Claude (Fable and Opus), under heavy supervision by Joachim Breitner at the Lean FRO. See the git history for all the detours and dead ends it took. It is a huge pile of code and a mess. Maybe this will improve over time. Until then: It works and is proven. 
+
+This README is actually human written (with A
+
+[...]
+
+nd we dropped the dependency.
+
+* Accepted incompleteness: Primitive projections are only supported
+  - for structures that are not mutually recursive
+  - inside the projection *functions* that the elaborator produces.
+* In anticipation of [lean4#14896](https://github.com/leanprover/lean4/pull/14896), theorem bodies are opaque. A k-rule like hack for `And` allows processing proofs built by Lean versions before that change.
+* Accelerated Nat operations are performed using Lean’s `Nat` type.
+* It accepts only the three standard Lean axiom in the
+
+[...]
+
+nstalling* all declarations (including annotating) and *checking*. The last stage can be run parallel using `--jobs`.
+* The parser is an agentic-hand-written parser over the input bytes.
+
+## Design of the checker proof
+
+The idea of the consistency proof is that we define a model in set theory, classical and extensional, and show that our checker only accepts Lean terms that have a model in that world.
+
+### The main theorem
+
+In [`ConLeche/MainTheorem.lean`](./ConLeche/MainTheorem.lean) we prove that if the `checkDecls` function, when run in `--verified` mode, accepts a list of declarations `ds`, then no declaration of

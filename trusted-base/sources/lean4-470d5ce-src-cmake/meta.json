@@ -10,6 +10,11 @@
       "path": "trusted-base/sources/lean4-470d5ce-src-cmake/excerpt.txt",
       "sha256": "5a9e32f98dd780d84cf1c91fcbdf3a101ea9956a7719c7b4d1910044a85c2fc5",
       "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. Build configuration. Lean 4 tag v4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, the commit the installed toolchain reports. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/CMakeLists.txt, sha256 d44b02e4bd7a4a2ab5c823a4b7c4be61133440b9093cc02e625fd345d4267609."
+    },
+    {
+      "path": "trusted-base/sources/lean4-470d5ce-src-cmake/excerpt-conleche.txt",
+      "sha256": "c627d953435d63fea6e9518124ffb5c5503bd7e0d098e56db420cfb375caee90",
+      "method": "the file decoded as UTF-8, unchanged; windows of 220 characters either side of each receipted quote, merged, joined by '[...]'. Quotes located allowing only whitespace and NFKC differences; each receipt quotes the extracted text exactly. The bundled con-leche commit at the pin. Original: https://raw.githubusercontent.com/leanprover/lean4/470d5ce1400764999581fd26d5d72b00d990b0f4/src/CMakeLists.txt, sha256 d44b02e4bd7a4a2ab5c823a4b7c4be61133440b9093cc02e625fd345d4267609."
     }
   ]
 }
