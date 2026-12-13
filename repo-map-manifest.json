@@ -26,7 +26,13 @@
     "reports/intake": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md).",
     "Bridges/challenges": "The gold standard on Bridges: a separate Lean package of hand-reviewed challenges for lake comparator, built from a copy of this directory alone (scripts/bridges-gold.sh).",
     "Bridges/challenges/BridgesChallenges": "Challenge modules, one per Bridges module.",
-    "Bridges/challenges/BridgesNegative": "Negative controls the Bridges gold run must reject."
+    "Bridges/challenges/BridgesNegative": "Negative controls the Bridges gold run must reject.",
+    "audits": "Audits of formalizations made elsewhere, each a Lean package of its own judged by the gold standard (README.md, Audits).",
+    "audits/unique-games": "Audit of openai/math's Unique Games theorem (theorem11): the landed source, its port to this toolchain, a hand-written challenge, and the step to the conjecture (README.md there).",
+    "audits/unique-games/OAI": "openai/math lean/OAI/Computability/UniqueGames at fd4aeeb, landed verbatim (SOURCE.json); port changes in PORT.md.",
+    "audits/unique-games/challenge": "The trusted challenge for theorem11: a Lean package of its own, built in isolation with its own Mathlib by gold.sh.",
+    "audits/unique-games/challenge/Negative": "Stronger or redefined challenges the gold run must reject (negative controls).",
+    "audits/unique-games/UGBlueprint": "The audit's own Lean: checks on theorem11's statement and the step from it to the conjecture."
   },
   "docs": {
     ".github/workflows/check.yml": "CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs).",
@@ -87,7 +93,25 @@
     "Bridges/challenges/BridgesNegative/Redefined.lean": "Negative control: laplace redefined with the kernel e^{st}; comparator must reject the definition.",
     "Bridges/challenges/comparator.json": "Comparator configuration for the Bridges gold run: the 23 challenged theorem names, no definition holes, the standard axioms.",
     "Bridges/challenges/comparator.negative-stronger.json": "Comparator configuration for the stronger-statement negative control.",
-    "Bridges/challenges/comparator.negative-redefined.json": "Comparator configuration for the redefined-definition negative control."
+    "Bridges/challenges/comparator.negative-redefined.json": "Comparator configuration for the redefined-definition negative control.",
+    "audits/unique-games/LICENSE-openai-math": "openai/math's LICENSE (Apache-2.0) at fd4aeeb, which covers the landed source.",
+    "audits/unique-games/SOURCE.json": "Provenance of the landed source: repository, commit, licence and the sha256 of every file as fetched.",
+    "audits/unique-games/PORT.md": "Every change from the landed source made to build it on this toolchain, with why and whether it bears on the statement.",
+    "audits/unique-games/lakefile.toml": "The audit package: the landed library on Mathlib 380f2aa, and the blueprint step to the conjecture.",
+    "audits/unique-games/lake-manifest.json": "Lake's dependency manifest for the audit package (Mathlib 380f2aa and its dependencies).",
+    "audits/unique-games/lean-toolchain": "The audit package's toolchain, this repository's v4.35.0-rc3.",
+    "audits/unique-games/challenge/Challenge.lean": "theorem11's statement with a sorry proof and every definition it mentions, read line by line against Model.lean.",
+    "audits/unique-games/challenge/Negative/Stronger.lean": "theorem11 for errors up to 1: a stronger statement the comparator must reject.",
+    "audits/unique-games/challenge/Negative/Redefined.lean": "The source language without satisfiability: a redefinition the comparator must reject.",
+    "audits/unique-games/challenge/comparator.json": "Comparator configuration for the challenge: theorem11 only, no definition holes, the three standard axioms.",
+    "audits/unique-games/challenge/comparator.negative-stronger.json": "Comparator configuration for the stronger-statement control.",
+    "audits/unique-games/challenge/comparator.negative-redefined.json": "Comparator configuration for the redefined-language control.",
+    "audits/unique-games/challenge/lakefile.toml": "The challenge package: Challenge and Negative, on Mathlib 380f2aa.",
+    "audits/unique-games/challenge/lake-manifest.json": "The challenge package's dependency manifest, the audit's Mathlib pin.",
+    "audits/unique-games/challenge/lean-toolchain": "The challenge toolchain, which gold.sh requires to equal the audit's.",
+    "audits/unique-games/UGBlueprint/Encoding.lean": "Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of.",
+    "audits/unique-games/UGBlueprint/Hardness.lean": "The Unique Games Conjecture as NP-hardness of the gap, proved from theorem11 and two floors stated with sorry: Cook-Levin for binary 3SAT and composition of polynomial-time machines.",
+    "audits/unique-games/UGBlueprint/Axioms.lean": "Prints the axioms of theorem11, the two floors, ugHard and gameBits_injective (lake env lean UGBlueprint/Axioms.lean)."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",
@@ -123,6 +147,7 @@
     "reports/whnf/**": "Working files of the whnf report.",
     "trusted-base/sources/**": "A landed source: meta.json with url, hashes and purpose, and verbatim excerpts.",
     "Teaching/Foundations/*.lean": "One foundations rung of the teaching library: each theorem a Tutor topic's fact, proved step by step with a crux record.",
-    "reports/intake/**": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard."
+    "reports/intake/**": "Working files of the map intake stress test (reports/2026-11-06-map-intake-stress.md): measurements, the sample and its grades, the route probe, the D8 misalignment list and a draft note for Math_Map, the six-kernel log of the Laplace closure and the log of its gold standard.",
+    "audits/unique-games/OAI/**": "Lean source of openai/math at fd4aeeb, Apache-2.0, landed verbatim except where PORT.md says."
   }
 }
