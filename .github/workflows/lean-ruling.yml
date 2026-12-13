@@ -46,6 +46,7 @@ jobs:
           HEAD_SHA: ${{ steps.refs.outputs.head }}
         run: |
           judge="scripts/lean-ruling.mjs .github/workflows/lean-ruling.yml"
+          if [ -z "$BASE" ] || [ -z "$HEAD_SHA" ]; then echo "::error::No base or head commit to judge."; exit 1; fi
           if ! git cat-file -e "$BASE:scripts/lean-ruling.mjs" 2>/dev/null; then
             echo "::error::The base has no scripts/lean-ruling.mjs, so there is no judge to run. This pull request is outside the Lean ruling; it goes to Randy."
             exit 1
