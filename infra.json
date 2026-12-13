@@ -41,7 +41,8 @@
         "Formalization/**/*.lean"
       ],
       "stated": "fail"
-    }
+    },
+    "phrases": {}
   },
   "local": [
     {
