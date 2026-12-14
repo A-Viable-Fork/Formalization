@@ -1345,6 +1345,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `README.md` | names | `scripts/sorries.lean` |
 | `README.md` | names | `scripts/teaching-answer-key.mjs` |
 | `README.md` | names | `STATUS.md` |
+| `README.md` | names | `Teaching/Foundations/Number.lean` |
 | `README.md` | names | `tests/KernelExposure.lean` |
 | `README.md` | names | `tests/TeachingAxioms.lean` |
 | `README.md` | names | `THIRD_PARTY.md` |
