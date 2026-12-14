@@ -5,9 +5,9 @@
     "repo": "Repo-Infrastructure",
     "url": "https://github.com/A-Viable-Fork/Repo-Infrastructure.git"
   },
-  "version": "0.15.0",
-  "commit_hash": "bc7785972de50cc5f142c3a0e04581be03a463fb",
-  "acquisition_date": "2026-12-13",
+  "version": "0.15.1",
+  "commit_hash": "65a926765eeb61b18acf4b3b406db1788a721b0e",
+  "acquisition_date": "2026-12-14",
   "provisional": false,
   "repin_obligation": "None standing.",
   "extraction": {
@@ -15,8 +15,8 @@
     "vendor_root": ".infra/"
   },
   "extracted_files": {
-    "CONVENTIONS.md": "178b641655b8fcaf6a4f8178e14dde907bb40f837e0e70dd4fdcaf327b995681",
-    "VERSION": "f8405a7330c287028d470c3ee3506f878f1ad85ed79c1d1adc19df2ff7398915",
+    "CONVENTIONS.md": "cffb7c8f7bc10f6999dfabe61a00414e5f64950e1abf47dea19eaae19c83e2bb",
+    "VERSION": "44abf66b02260179b3a509b0f10b5f26f431f316ef4ca50f18764c9e4b8cfd4a",
     "checks/attention.mjs": "ec7e3da325291fe617fc81ddeb31c810452c3acbafee76aa56231f16657d363b",
     "checks/corrections.mjs": "122f4154ec36772c6928938649c09d51cfc73d740115cc94e5b05ea4c4bc1e59",
     "checks/dashes.mjs": "b10458182f564fe0a667ef8cff453009ce359c60ca8d3b1105a717175c92d96b",

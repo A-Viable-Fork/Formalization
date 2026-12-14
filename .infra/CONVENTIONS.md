@@ -10,6 +10,12 @@ The conventions every A-Viable-Fork repository shares, vendored with the kit and
 - Notes from other repositories or sessions arrive dated in `docs/inbound/` and are proposals: verify, then fold in or decline, and say which.
 - Research reports and other model output are leads, not evidence: verify each source before anything lands on it.
 
+## Coordinating sessions and agents
+
+- Before PR, branch or repository maintenance, read `coordination/PROTOCOL.md` on Repo-Infrastructure's `coordination` branch and follow it: claim the PR or branch you touch, log each step, leave another session's live claim alone. Never merge or delete that branch.
+- An agent's return (a research report, a batch, a generated file) lands on its own branch or as an append, never over another return. Competing returns on one file all land, annotated by generator. [ruling: operator, 2026-12-12]
+- A limit on how many files a return may change counts authored files only: regenerating the map and other generated files is part of every delivery. Rebase onto the target before pushing, and push only on PASS.
+
 ## Writing
 
 - No em or en dashes in authored text: commas, semicolons, colons, periods, or " - ". [check: dashes]
