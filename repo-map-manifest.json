@@ -111,7 +111,8 @@
     "audits/unique-games/challenge/lean-toolchain": "The challenge toolchain, which gold.sh requires to equal the audit's.",
     "audits/unique-games/UGBlueprint/Encoding.lean": "Proves gameBits injective for each alphabet: the bits a machine writes determine the instance the contract speaks of.",
     "audits/unique-games/UGBlueprint/Hardness.lean": "The Unique Games Conjecture as NP-hardness of the gap, proved from theorem11 and two floors stated with sorry: Cook-Levin for binary 3SAT and composition of polynomial-time machines.",
-    "audits/unique-games/UGBlueprint/Axioms.lean": "Prints the axioms of theorem11, the two floors, ugHard and gameBits_injective (lake env lean UGBlueprint/Axioms.lean)."
+    "audits/unique-games/UGBlueprint/Axioms.lean": "Prints the axioms of theorem11, the two floors, ugHard and gameBits_injective (lake env lean UGBlueprint/Axioms.lean).",
+    ".github/workflows/lean-ruling.yml": "CI: the Lean standing ruling on pull requests and by hand: lake build, no new axiom, no new sorry, closed sorries keep their statements (scripts/lean-ruling.mjs)."
   },
   "families": {
     "Formalization/Kernel/*.lean": "A kernel mirror and its proofs; its trusted-base node names the theorems.",

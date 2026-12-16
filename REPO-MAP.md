@@ -242,6 +242,7 @@
 | `scripts/kernel-trace/trace.py` | gdb script: logs every call the C++ kernel makes to its universe-level functions. |
 | `scripts/land-source.py` | lands a source excerpt and emits a receipt spec for scripts/receipt.mjs. |
 | `scripts/lean-audit.mjs` | writes trusted-base/lean-audit.json, the axiom audit the kit's lean-audit check verifies, over every theorem a trusted-base node names. |
+| `scripts/lean-ruling.mjs` | the Lean standing ruling as one check: between a base and a head commit, no new axiom, no new sorry, and every sorry the head closes keeps its statement byte for byte and its elaborated type. |
 | `scripts/map-check.mjs` | the kit's local check for the trusted-base map: runs `node scripts/check.mjs --check` (receipts, nodes, bugs, pins, TRUSTED-BASE.md current) and passes its exit code on. |
 | `scripts/receipt.mjs` | lands trusted-base receipts. |
 | `scripts/teaching-answer-key.mjs` | checks Tutor's answer key in Lean. |
@@ -257,6 +258,7 @@
 | File | What it is |
 |---|---|
 | `.github/workflows/check.yml` | CI: the map check, both builds, the sorry inventory, every differential test, lake check --paranoid, negative controls, and the gold standard (held; run locally by scripts/ci-local.mjs). |
+| `.github/workflows/lean-ruling.yml` | CI: the Lean standing ruling on pull requests and by hand: lake build, no new axiom, no new sorry, closed sorries keep their statements (scripts/lean-ruling.mjs). |
 | `.gitignore` | Ignores Lake build output and Python caches. |
 | `.infra/CONVENTIONS.md` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
 | `.infra/VERSION` | Part of the vendored kit, pinned by infra.lock.json (Repo-Infrastructure). |
@@ -1410,6 +1412,7 @@ Extracted from code and Markdown files outside any family: `imports` (a relative
 | `scripts/lean-audit.mjs` | names | `.infra/tools/lean-audit.mjs` |
 | `scripts/lean-audit.mjs` | names | `trusted-base/lean-audit.json` |
 | `scripts/lean-audit.mjs` | names | `trusted-base/nodes.js` |
+| `scripts/lean-ruling.mjs` | names | `lakefile.toml` |
 | `scripts/map-check.mjs` | names | `scripts/check.mjs` |
 | `scripts/map-check.mjs` | names | `TRUSTED-BASE.md` |
 | `scripts/README.md` | names | `.github/workflows/check.yml` |
